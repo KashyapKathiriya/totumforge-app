@@ -1,0 +1,252 @@
+"use client";
+import { Bookmark, CornerDownLeft, Keyboard, House, List, Moon, PaletteIcon, Rows2, Search, SlidersHorizontal, type LucideIcon } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { getTool, parseCommand, run, tools, type ToolDeclaration } from "@/bridge";
+import { EmptyState } from "@/visual/components/controls";
+import { Glyph } from "@/visual/components/Glyph";
+import { getCategory } from "@/visual/lib/categories";
+import { cn } from "@/visual/lib/cn";
+import { showKeys } from "@/visual/lib/keys";
+import { DEFAULT_LIBRARY, library } from "@/visual/lib/library";
+import { copyText, outputText } from "@/visual/lib/output";
+import { LOOKS, setLook, setPref, toggleTheme, type LookName, type Prefs } from "@/visual/lib/prefs";
+import { prepare } from "@/visual/lib/sessions";
+import { useStore } from "@/visual/lib/useStore";
+import { customizeOpen, findConversion, palette, searchTools, shortcutsOpen, type Picker } from "@/visual/lib/ui";
+import { useIsMac } from "@/visual/lib/useIsMac";
+import { Dialog } from "./Dialog";
+
+interface Item {
+  key: string;
+  label: string;
+  note?: string;
+  icon?: LucideIcon;
+  tool?: ToolDeclaration;
+  /** Shown whole, because it is the answer itself. */
+  answer?: boolean;
+  run: () => void;
+}
+interface Group {
+  name: string;
+  items: Item[];
+}
+
+/** Runs a one-line command such as "uuid" or "b64 hello" as it is typed. */
+function useAnswer(query: string, enabled: boolean): string | null {
+  const [answer, setAnswer] = useState<{ query: string; text: string } | null>(null);
+  useEffect(() => {
+    if (!enabled || !query.trim()) return;
+    const controller = new AbortController();
+    void (async () => {
+      const command = await parseCommand(query);
+      if (!command || controller.signal.aborted) return;
+      const { output } = await run(command.slug, command.inputs, command.options, { signal: controller.signal });
+      const text = outputText(output);
+      if (text && !controller.signal.aborted) setAnswer({ query, text });
+    })().catch(() => {
+      // A half-typed command often fails. The search results below still help.
+    });
+    return () => controller.abort();
+  }, [query, enabled]);
+  return enabled && answer?.query === query ? answer.text : null;
+}
+
+function PaletteDialog({ picker }: { picker: Picker | null }) {
+  const id = useId();
+  const router = useRouter();
+  const mac = useIsMac();
+  const list = useRef<HTMLUListElement>(null);
+  const { bench, recent, presets, keys } = useStore(library, null) ?? DEFAULT_LIBRARY;
+  const [query, setQuery] = useState("");
+  const [selected, setSelected] = useState(0);
+  const answer = useAnswer(query, !picker);
+  const close = () => palette.set(false);
+
+  const groups = useMemo<Group[]>(() => {
+    const open = (tool: ToolDeclaration) => router.push(`/tools/${tool.slug}`);
+    const forTool = (tool: ToolDeclaration, note = getCategory(tool.category).name): Item => ({
+      key: tool.slug,
+      label: tool.name,
+      note,
+      tool,
+      run: () => (picker ? picker.pick(tool) : open(tool)),
+    });
+    const actions: Item[] = [
+      { key: "home", label: "Home", icon: House, note: showKeys(keys.home, mac), run: () => router.push("/") },
+      { key: "tools", label: "All tools", icon: List, note: showKeys(keys.tools, mac), run: () => router.push("/tools") },
+      { key: "customize", label: "Customize", icon: SlidersHorizontal, note: showKeys(keys.customize, mac), run: () => customizeOpen.set(true) },
+      { key: "theme", label: "Switch light and dark", icon: Moon, note: showKeys(keys.theme, mac), run: toggleTheme },
+      { key: "help", label: "Keyboard shortcuts", icon: Keyboard, note: showKeys(keys.help, mac), run: () => shortcutsOpen.set(true) },
+      ...(Object.keys(LOOKS) as LookName[]).map((look) => ({
+        key: `look-${look}`,
+        label: `Look: ${LOOKS[look].name}`,
+        icon: PaletteIcon,
+        run: () => setLook(look),
+      })),
+      ...(["compact", "default", "comfortable"] as Prefs["density"][]).map((density) => ({
+        key: `density-${density}`,
+        label: `Density: ${density}`,
+        icon: Rows2,
+        run: () => setPref("density", density),
+      })),
+    ];
+
+    const q = query.trim().toLowerCase();
+    const pinned = bench;
+    if (picker) return [{ name: picker.title, items: searchTools(q, picker.from).map((tool) => forTool(tool)) }];
+    if (!q) {
+      const others = recent.filter((slug) => !pinned.includes(slug)).slice(0, 5);
+      const rest = tools.filter((tool) => !pinned.includes(tool.slug) && !others.includes(tool.slug));
+      return [
+        { name: "On your bench", items: pinned.map((slug, i) => forTool(getTool(slug)!, i < 9 ? showKeys(`alt+${i + 1}`, mac) : undefined)) },
+        { name: "Recent", items: others.map((slug) => forTool(getTool(slug)!)) },
+        { name: "More tools", items: rest.slice(0, 5).map((tool) => forTool(tool)) },
+        { name: "Go to and change", items: actions.slice(0, 5) },
+      ];
+    }
+    const conversion = findConversion(q);
+    return [
+      {
+        name: "Answer",
+        items: answer ? [{ key: "answer", label: answer, note: "Copy", icon: CornerDownLeft, answer: true, run: () => void copyText(answer) }] : [],
+      },
+      {
+        name: "Conversion",
+        items: conversion
+          ? [
+              {
+                ...forTool(conversion.tool, conversion.label),
+                key: "conversion",
+                run: () => {
+                  prepare(conversion.tool.slug, { options: conversion.options });
+                  open(conversion.tool);
+                },
+              },
+            ]
+          : [],
+      },
+      { name: "Tools", items: searchTools(q, tools, [...pinned, ...recent]).map((tool) => forTool(tool)) },
+      {
+        name: "Presets",
+        items: Object.entries(presets).flatMap(([slug, saved]) => {
+          const tool = getTool(slug)!;
+          return saved
+            .filter((preset) => `${preset.name} ${tool.name}`.toLowerCase().includes(q))
+            .map((preset) => ({
+              key: `${slug}-${preset.name}`,
+              label: preset.name,
+              note: tool.name,
+              icon: Bookmark,
+              run: () => {
+                prepare(slug, { options: preset.options });
+                open(tool);
+              },
+            }));
+        }),
+      },
+      { name: "Go to and change", items: actions.filter((action) => action.label.toLowerCase().includes(q)) },
+    ];
+  }, [query, picker, answer, bench, recent, presets, keys, mac, router]);
+
+  const shown = groups.filter((group) => group.items.length);
+  const items = shown.flatMap((group) => group.items);
+  const index = Math.min(selected, items.length - 1);
+  const choose = (item: Item | undefined) => {
+    if (!item) return;
+    close();
+    item.run();
+  };
+
+  useEffect(() => {
+    const option = list.current?.querySelector('[aria-selected="true"]');
+    // The heading above the first result should stay visible.
+    if (index === 0) list.current?.scrollTo(0, 0);
+    else option?.scrollIntoView({ block: "nearest" });
+  }, [index]);
+
+  return (
+    <Dialog className="palette" aria-label="Search" onClose={close}>
+      <div className="q">
+        <Search aria-hidden />
+        <input
+          role="combobox"
+          aria-expanded="true"
+          aria-controls={id}
+          aria-autocomplete="list"
+          aria-label="Search"
+          aria-activedescendant={items.length ? `${id}-${index}` : undefined}
+          placeholder={picker?.title ?? "Find a tool, or run one: b64 hello"}
+          autoComplete="off"
+          spellCheck={false}
+          autoFocus
+          value={query}
+          onChange={(event) => {
+            setQuery(event.target.value);
+            setSelected(0);
+          }}
+          onKeyDown={(event) => {
+            const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
+            if (step && items.length) {
+              event.preventDefault();
+              setSelected((index + step + items.length) % items.length);
+            } else if (event.key === "Enter" && !event.nativeEvent.isComposing) {
+              event.preventDefault();
+              choose(items[index]);
+            }
+          }}
+        />
+      </div>
+      <ul id={id} role="listbox" aria-label="Results" ref={list}>
+        {shown.map((group) => (
+          <li key={group.name} role="presentation">
+            <ul role="group" aria-label={group.name}>
+              <li className="g" role="presentation">
+                {group.name}
+              </li>
+              {group.items.map((item) => {
+                const at = items.indexOf(item);
+                return (
+                  <li
+                    key={item.key}
+                    id={`${id}-${at}`}
+                    className="o"
+                    role="option"
+                    aria-selected={at === index}
+                    onClick={() => choose(item)}
+                    onPointerMove={() => at !== index && setSelected(at)}
+                  >
+                    {item.tool ? <Glyph tool={item.tool.slug} /> : item.icon && <item.icon aria-hidden />}
+                    <span className={cn(item.answer ? "ans" : "clip")}>{item.label}</span>
+                    {item.note && <span className="caption clip">{item.note}</span>}
+                  </li>
+                );
+              })}
+            </ul>
+          </li>
+        ))}
+        {!items.length && (
+          <li role="presentation">
+            <EmptyState title={`Nothing matches “${query}”`}>
+              <p>Try what you have, such as “json”, or what you want, such as “compress”.</p>
+            </EmptyState>
+          </li>
+        )}
+      </ul>
+      {!picker && (
+        <footer>
+          <span>
+            Also try: <b>uuid</b>
+          </span>
+          <b>password 24</b>
+          <b>png to webp</b>
+        </footer>
+      )}
+    </Dialog>
+  );
+}
+
+export function Palette() {
+  const open = useStore(palette);
+  return open ? <PaletteDialog picker={open === true ? null : open} /> : null;
+}

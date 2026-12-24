@@ -1,0 +1,150 @@
+"use client";
+import { useId, useState } from "react";
+import type { Option, OptionValue } from "@/bridge";
+import { cn } from "@/visual/lib/cn";
+
+interface Props<T extends Option = Option> {
+  option: T;
+  value: OptionValue;
+  onChange: (value: OptionValue) => void;
+}
+
+/** Four short choices or fewer fit side by side. More become a menu. */
+const fitsInRow = (labels: string[]) => labels.length <= 4 && labels.join("").length < 24;
+
+function Choice({ option, value, onChange }: Props<Extract<Option, { type: "choice" }>>) {
+  const id = useId();
+  const hint = option.hint && (
+    <p className="caption" id={`${id}-hint`}>
+      {option.hint}
+    </p>
+  );
+  const described = option.hint ? `${id}-hint` : undefined;
+  if (fitsInRow(option.choices.map((choice) => choice.label)))
+    return (
+      <div className="field" role="radiogroup" aria-labelledby={`${id}-label`} aria-describedby={described}>
+        <div className="field-label" id={`${id}-label`}>
+          {option.label}
+        </div>
+        <div className="segmented">
+          {option.choices.map((choice) => (
+            <label key={choice.value}>
+              <input type="radio" name={id} value={choice.value} checked={choice.value === value} onChange={() => onChange(choice.value)} />
+              {choice.label}
+            </label>
+          ))}
+        </div>
+        {hint}
+      </div>
+    );
+  return (
+    <div className="field">
+      <label className="field-label" htmlFor={id}>
+        {option.label}
+      </label>
+      <select className="input" id={id} value={String(value)} aria-describedby={described} onChange={(event) => onChange(event.target.value)}>
+        {option.choices.map((choice) => (
+          <option key={choice.value} value={choice.value}>
+            {choice.label}
+          </option>
+        ))}
+      </select>
+      {hint}
+    </div>
+  );
+}
+
+function Switch({ option, value, onChange }: Props<Extract<Option, { type: "switch" }>>) {
+  return (
+    <label className="switch">
+      <span>
+        {option.label}
+        {option.hint && <span className="caption block">{option.hint}</span>}
+      </span>
+      <input type="checkbox" role="switch" checked={Boolean(value)} onChange={(event) => onChange(event.target.checked)} />
+    </label>
+  );
+}
+
+function Range({ option, value, onChange }: Props<Extract<Option, { type: "range" }>>) {
+  const id = useId();
+  // Holds a half-typed number, so "1" can become "12" without jumping to the minimum.
+  const [draft, setDraft] = useState<string | null>(null);
+  const commit = () => {
+    if (draft === null) return;
+    const number = Math.round(Number(draft));
+    if (draft.trim() && Number.isFinite(number)) onChange(Math.min(option.max, Math.max(option.min, number)));
+    setDraft(null);
+  };
+  return (
+    <div className="field">
+      <div className="field-label">
+        <label htmlFor={id}>{option.label}</label>
+        <span className="number-field">
+          <input
+            className="input"
+            type="number"
+            aria-label={`${option.label} value`}
+            min={option.min}
+            max={option.max}
+            value={draft ?? String(value)}
+            onChange={(event) => setDraft(event.target.value)}
+            onBlur={commit}
+            onKeyDown={(event) => event.key === "Enter" && commit()}
+          />
+          {option.unit}
+        </span>
+      </div>
+      <input
+        type="range"
+        id={id}
+        min={option.min}
+        max={option.max}
+        value={Number(value)}
+        onChange={(event) => {
+          setDraft(null);
+          onChange(event.target.valueAsNumber);
+        }}
+      />
+      {option.hint && <p className="caption">{option.hint}</p>}
+    </div>
+  );
+}
+
+function Text({ option, value, onChange }: Props<Extract<Option, { type: "text" | "color" }>>) {
+  const id = useId();
+  const color = option.type === "color";
+  return (
+    <div className="field">
+      <label className="field-label" htmlFor={id}>
+        {option.label}
+      </label>
+      <input
+        className={cn("input", color && "color-input", !color && option.mono && "mono")}
+        id={id}
+        type={color ? "color" : option.secret ? "password" : "text"}
+        value={String(value)}
+        placeholder={color ? undefined : option.placeholder}
+        spellCheck={false}
+        autoCapitalize="off"
+        autoComplete="off"
+        onChange={(event) => onChange(event.target.value)}
+      />
+      {option.hint && <p className="caption">{option.hint}</p>}
+    </div>
+  );
+}
+
+/** Draws the right control for an option in a tool's declaration. */
+export function OptionControl({ option, ...props }: Props) {
+  switch (option.type) {
+    case "choice":
+      return <Choice option={option} {...props} />;
+    case "switch":
+      return <Switch option={option} {...props} />;
+    case "range":
+      return <Range option={option} {...props} />;
+    default:
+      return <Text option={option} {...props} />;
+  }
+}

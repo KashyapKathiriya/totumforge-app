@@ -1,6 +1,0 @@
-@import "tailwindcss";
-:root { color-scheme: dark; }
-body { margin:0; background:#0c0e14; color:#edeef4; font-family:Arial,Helvetica,sans-serif; }
-button,input,textarea,select { font:inherit; }
-button { cursor:pointer; }
-::selection { background:#a78bfa; color:#111; }

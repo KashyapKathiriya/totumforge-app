@@ -1,0 +1,162 @@
+.page-head {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin: calc(var(--nav) * -1) calc(var(--edge-space) * -1) 0;
+  padding: calc(var(--nav) + 56px) var(--edge-space) 72px;
+}
+.page-head h1 {
+  max-width: 15em;
+  font-size: clamp(1.875rem, 3.6vw, 3.25rem);
+}
+.page-head .silk {
+  left: auto;
+  width: 60%;
+  mask: linear-gradient(90deg, #0000 15%, #000 70%), linear-gradient(#000 55%, #0000);
+  mask-composite: intersect;
+}
+.page-head .glyph {
+  width: 64px;
+  height: 64px;
+}
+.filters {
+  position: sticky;
+  top: var(--nav);
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 14px 0;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+}
+.filters .input {
+  width: auto;
+}
+.filters .q {
+  flex: 1 1 220px;
+}
+.filters .switch {
+  min-height: 0;
+  gap: 8px;
+}
+.category-section {
+  display: grid;
+  grid-template-columns: minmax(0, 280px) minmax(0, 1fr);
+  gap: 24px;
+  padding: 24px 0;
+  border-bottom: 1px solid var(--line);
+}
+.category-section h2 {
+  font-size: 1.5rem;
+}
+.category-section h2 a:hover {
+  color: var(--accent);
+}
+.category-section .side {
+  position: sticky;
+  top: calc(var(--nav) + 84px);
+  align-self: start;
+}
+.tool-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2px 16px;
+}
+.tool-list a {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: calc(var(--control) + 14px);
+  padding: 4px 12px;
+  border-radius: var(--radius);
+  font-weight: 550;
+  transition: background var(--fast);
+}
+.tool-list a:hover {
+  background: var(--soft);
+}
+.tool-list.rows {
+  grid-template-columns: minmax(0, 1fr);
+}
+.tool-list .tool-description {
+  display: none;
+}
+.tool-list.rows .tool-description {
+  display: block;
+  flex: 1;
+  font-weight: 400;
+  color: var(--muted);
+}
+.tool-list.rows .tool-name {
+  width: 190px;
+  flex: none;
+}
+.tool-list mark,
+.palette mark {
+  background: none;
+  color: var(--accent);
+  font-weight: 650;
+}
+.specimens {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 40px 24px;
+}
+.specimens > :only-child {
+  grid-column: 1 / -1;
+}
+.specimen {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: 16px;
+}
+.specimen .specimen-text {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  color: var(--muted);
+}
+.specimen b {
+  display: block;
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--text);
+  transition: color var(--fast);
+}
+.specimen:hover b {
+  color: var(--accent);
+}
+.specimen:hover .glyph path {
+  transform: translate(calc(var(--n) * 1.6px), calc(var(--n) * -1.6px));
+}
+.specimen .showcase {
+  min-height: 0;
+  height: 440px;
+}
+/* A still wash instead of moving silk, because a long page can hold many of these. */
+.specimen .showcase::before {
+  content: "";
+  position: absolute;
+  inset: -45%;
+  z-index: -1;
+  background: var(--flow);
+  opacity: 0.5;
+  transition: transform 1200ms var(--ease);
+}
+.specimen:nth-child(even) .showcase::before {
+  transform: rotate(180deg);
+}
+.specimen:hover .showcase::before {
+  transform: rotate(24deg);
+}
+.specimen:nth-child(even):hover .showcase::before {
+  transform: rotate(204deg);
+}
+.specimen .window.sample {
+  top: 58%;
+  max-height: 34%;
+}

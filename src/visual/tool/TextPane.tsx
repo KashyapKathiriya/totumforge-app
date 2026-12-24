@@ -1,0 +1,86 @@
+"use client";
+import { File as FileIcon, Upload, X } from "lucide-react";
+import { useId, useMemo, useRef, type Ref } from "react";
+import { formatBytes, type EngineFile, type TextInput } from "@/bridge";
+import { Button, IconButton } from "@/visual/components/controls";
+import { cn } from "@/visual/lib/cn";
+import { chooseFiles } from "@/visual/lib/output";
+import { plural } from "@/visual/lib/plural";
+import { toast } from "@/visual/lib/ui";
+
+const MAX_NUMBERED = 5000;
+export const TEXT_FILES = "text/*,.json,.csv,.tsv,.md,.log,.xml,.yml,.yaml";
+
+interface Props {
+  input: TextInput;
+  value: string | EngineFile;
+  onChange: (value: string | EngineFile) => void;
+  /** Line to mark in the margin. */
+  errorLine?: number;
+  onFiles: (files: EngineFile[]) => void;
+  areaRef: Ref<HTMLTextAreaElement>;
+  /** Shown in place of the usual hint. */
+  placeholder?: string;
+}
+
+export function TextPane({ input, value, onChange, errorLine, onFiles, areaRef, placeholder }: Props) {
+  const id = useId();
+  const gutter = useRef<HTMLDivElement>(null);
+  const text = typeof value === "string" ? value : "";
+  const lines = useMemo(() => text.split("\n").length, [text]);
+  const clear = () => {
+    onChange("");
+    toast("Input cleared", () => onChange(value));
+  };
+
+  return (
+    <div className="pane">
+      <div className="pane-head">
+        <label className="grow" htmlFor={id}>
+          {input.label} <span className="caption num">{text && plural(lines, "line")}</span>
+        </label>
+        <Button variant="ghost" onClick={() => onChange(input.sample)}>
+          Try a sample
+        </Button>
+        <IconButton
+          icon={Upload}
+          label={input.acceptsFile ? "Open a file" : "Open a text file"}
+          onClick={() => chooseFiles({ accept: input.acceptsFile ? "" : TEXT_FILES }, onFiles)}
+        />
+        <IconButton icon={X} label="Clear" disabled={!value} onClick={clear} />
+      </div>
+      {typeof value === "string" ? (
+        <div className={cn("editor", input.format === "code" && "code", input.format === "wrap" && "wrapped")}>
+          {input.format === "code" && (
+            <div className="gutter" aria-hidden ref={gutter}>
+              {Array.from({ length: Math.min(lines, MAX_NUMBERED) }, (_, i) => (
+                <div key={i} className={i + 1 === errorLine ? "error-line" : undefined}>
+                  {i + 1}
+                </div>
+              ))}
+            </div>
+          )}
+          <textarea
+            id={id}
+            ref={areaRef}
+            value={value}
+            placeholder={placeholder ?? input.placeholder}
+            spellCheck={false}
+            autoCapitalize="off"
+            aria-invalid={errorLine ? true : undefined}
+            onChange={(event) => onChange(event.target.value)}
+            onScroll={(event) => {
+              if (gutter.current) gutter.current.scrollTop = event.currentTarget.scrollTop;
+            }}
+          />
+        </div>
+      ) : (
+        <div className="empty-state">
+          <FileIcon aria-hidden />
+          <h2 id={id}>{value.name}</h2>
+          <p className="num">{formatBytes(value.blob.size)}</p>
+        </div>
+      )}
+    </div>
+  );
+}

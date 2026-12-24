@@ -1,0 +1,235 @@
+import { createStore } from "./store";
+
+/** How the app looks. Small, and needed before the first paint, so it lives in localStorage. */
+export const ACCENTS = {
+  meadow: { light: "#00705c", dark: "#7ae6bd", flow: ["#0a9f86", "#5fd08a", "#d3f05a", "#4cc4ff", "#1a55ee"] },
+  coral: { light: "#c2350f", dark: "#ff9d7d", flow: ["#e8331c", "#ff7a4a", "#ffd08f", "#ff86a6", "#b3164b"] },
+  ocean: { light: "#1546dd", dark: "#8fb4ff", flow: ["#0c2fd6", "#2a86ff", "#7ee3ff", "#c9fbef", "#0a7fb5"] },
+  amber: { light: "#9a4a00", dark: "#f9b13c", flow: ["#d9560b", "#f6a623", "#ffe58f", "#8fd6c4", "#12718a"] },
+  rose: { light: "#be123c", dark: "#fb8da0", flow: ["#c2184b", "#ff5c8a", "#ffd0da", "#ffb27a", "#e0451f"] },
+  graphite: { light: "#263038", dark: "#dfe7ea", flow: ["#4b5560", "#98a3ad", "#e6ebee", "#b9c3ca", "#2b333b"] },
+};
+export type AccentName = keyof typeof ACCENTS;
+
+const SANS = "system-ui, sans-serif";
+export const FONTS = {
+  Hanken: `var(--font-hanken), ${SANS}`,
+  Geist: `var(--font-geist), ${SANS}`,
+  Manrope: `var(--font-manrope), ${SANS}`,
+  Roboto: `var(--font-roboto), ${SANS}`,
+  "Fira Code": "var(--font-fira-code), ui-monospace, monospace",
+  System: SANS,
+};
+const FIRA = "var(--font-fira-code), ui-monospace, monospace";
+const SYSTEM_CODE = 'ui-monospace, "Cascadia Mono", Consolas, monospace';
+
+export interface Prefs {
+  /** The ready-made look in use, or "" after any part of it is changed. */
+  look: LookName | "";
+  theme: "system" | "light" | "dark";
+  /** A named set of colors, or one color such as "#336699". */
+  accent: AccentName | `#${string}`;
+  tone: "cool" | "warm";
+  size: "small" | "regular" | "large";
+  density: "compact" | "default" | "comfortable";
+  radius: number;
+  font: keyof typeof FONTS;
+  options: "left" | "top" | "right";
+  /** Icons in several colors. */
+  categoryColors: boolean;
+  motion: boolean;
+}
+
+export const LOOKS = {
+  silk: {
+    name: "Silk",
+    set: { theme: "system", accent: "meadow", tone: "cool", size: "regular", density: "default", radius: 7, font: "Hanken", options: "right" },
+  },
+  terminal: {
+    name: "Terminal",
+    set: { theme: "dark", accent: "meadow", tone: "cool", size: "small", density: "compact", radius: 0, font: "Fira Code", options: "left" },
+  },
+  paper: {
+    name: "Paper",
+    set: { theme: "light", accent: "coral", tone: "warm", size: "regular", density: "comfortable", radius: 14, font: "Manrope", options: "right" },
+  },
+  ledger: {
+    name: "Ledger",
+    set: { theme: "light", accent: "graphite", tone: "cool", size: "small", density: "compact", radius: 3, font: "Geist", options: "top" },
+  },
+} satisfies Record<string, { name: string; set: Partial<Prefs> }>;
+export type LookName = "silk" | "terminal" | "paper" | "ledger";
+
+export const DEFAULT_PREFS: Prefs = {
+  look: "silk",
+  theme: "system",
+  accent: "meadow",
+  tone: "cool",
+  size: "regular",
+  density: "default",
+  radius: 7,
+  font: "Hanken",
+  options: "right",
+  categoryColors: true,
+  motion: true,
+};
+export const MAX_RADIUS = 16;
+
+const oneOf = <T>(value: unknown, allowed: readonly T[], fallback: T): T => (allowed.includes(value as T) ? (value as T) : fallback);
+const flag = (value: unknown, fallback: boolean) => (typeof value === "boolean" ? value : fallback);
+
+/** Accepts anything, such as an imported file, and returns usable settings. */
+export function cleanPrefs(input: unknown): Prefs {
+  const given = (input && typeof input === "object" ? input : {}) as Record<string, unknown>;
+  const base = DEFAULT_PREFS;
+  const radius = Number(given.radius ?? base.radius);
+  return {
+    look: oneOf(given.look, [...(Object.keys(LOOKS) as LookName[]), ""], ""),
+    theme: oneOf(given.theme, ["system", "light", "dark"], base.theme),
+    accent: /^#[\da-f]{6}$/i.test(String(given.accent))
+      ? (given.accent as `#${string}`)
+      : oneOf(given.accent, Object.keys(ACCENTS) as AccentName[], base.accent),
+    tone: oneOf(given.tone, ["cool", "warm"], base.tone),
+    size: oneOf(given.size, ["small", "regular", "large"], base.size),
+    density: oneOf(given.density, ["compact", "default", "comfortable"], base.density),
+    radius: Number.isFinite(radius) ? Math.min(MAX_RADIUS, Math.max(0, Math.round(radius))) : base.radius,
+    font: oneOf(given.font, Object.keys(FONTS) as (keyof typeof FONTS)[], base.font),
+    options: oneOf(given.options, ["left", "top", "right"], base.options),
+    categoryColors: flag(given.categoryColors, base.categoryColors),
+    motion: flag(given.motion, base.motion),
+  };
+}
+
+/* ---------- Contrast ---------- */
+
+function luminance(hex: string): number {
+  const [r, g, b] = [1, 3, 5].map((i) => {
+    const channel = parseInt(hex.slice(i, i + 2), 16) / 255;
+    return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+export function contrast(a: string, b: string): number {
+  const [light, dark] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (light + 0.05) / (dark + 0.05);
+}
+/** White or near-black, whichever is readable on this color. */
+export const inkOn = (color: string) => (contrast(color, "#ffffff") >= 4.5 ? "#ffffff" : "#09090b");
+
+export const accentColors = (accent: Prefs["accent"]) => (accent in ACCENTS ? ACCENTS[accent as AccentName] : { light: accent, dark: accent });
+
+/** Moves a color toward black, or toward white when the amount is positive. */
+function shade(hex: string, amount: number): string {
+  const channel = (at: number) => {
+    const value = parseInt(hex.slice(at, at + 2), 16);
+    return Math.round(amount > 0 ? value + (255 - value) * amount : value * (1 + amount))
+      .toString(16)
+      .padStart(2, "0");
+  };
+  return `#${channel(1)}${channel(3)}${channel(5)}`;
+}
+/** The five colors that flow through the silk. */
+export const flowOf = (accent: Prefs["accent"]): string[] =>
+  accent in ACCENTS ? ACCENTS[accent as AccentName].flow : [-0.15, 0.25, 0.75, 0.45, -0.45].map((amount) => shade(accent, amount));
+
+/* ---------- Applying the look ---------- */
+
+interface Applied {
+  data: Record<string, string>;
+  style: Record<string, string>;
+}
+
+export function describeLook(prefs: Prefs): Applied {
+  const { light, dark } = accentColors(prefs.accent);
+  return {
+    data: {
+      theme: prefs.theme,
+      tone: prefs.tone,
+      density: prefs.density,
+      options: prefs.options,
+      size: prefs.size,
+      cats: prefs.categoryColors ? "on" : "off",
+      motion: prefs.motion ? "on" : "off",
+    },
+    style: {
+      "--accent": `light-dark(${light}, ${dark})`,
+      "--on-accent": `light-dark(${inkOn(light)}, ${inkOn(dark)})`,
+      "--font-ui": FONTS[prefs.font],
+      "--font-code": prefs.font === "System" ? SYSTEM_CODE : FIRA,
+      "--flow": `linear-gradient(115deg, ${flowOf(prefs.accent).join(", ")})`,
+      "--radius": `${prefs.radius}px`,
+      "--radius-panel": `${prefs.radius * 2}px`,
+    },
+  };
+}
+
+const KEY = "totumforge:prefs";
+const APPLIED = "totumforge:applied";
+const VERSION = 2;
+
+/** Runs in the page head before the first paint, so the saved look never flashes. */
+export const BOOT_SCRIPT = `(function(){try{var l=JSON.parse(localStorage.getItem("${APPLIED}")),d=document.documentElement,k;if(!l)return;for(k in l.data)d.dataset[k]=l.data[k];for(k in l.style)d.style.setProperty(k,l.style[k])}catch(e){}})()`;
+
+function apply(prefs: Prefs) {
+  const root = document.documentElement;
+  const look = describeLook(prefs);
+  Object.assign(root.dataset, look.data);
+  for (const [name, value] of Object.entries(look.style)) root.style.setProperty(name, value);
+  return look;
+}
+
+export const prefs = createStore<Prefs>(DEFAULT_PREFS);
+
+/** Version 1 had another look. Settings about how someone works carry over, and colors, fonts and corners start fresh. */
+export function upgradePrefs(saved: unknown): Prefs {
+  const given = (saved && typeof saved === "object" ? saved : {}) as Record<string, unknown>;
+  if (given.version === VERSION) return cleanPrefs(given);
+  const { theme, density, options, motion } = given;
+  const kept = cleanPrefs({ theme, density, options, motion });
+  const { set } = LOOKS.silk;
+  return { ...kept, look: kept.theme === set.theme && kept.density === set.density && kept.options === set.options ? "silk" : "" };
+}
+
+function read(): Prefs | null {
+  try {
+    const saved = localStorage.getItem(KEY);
+    if (saved) return upgradePrefs(JSON.parse(saved));
+    // Before this version, only the theme was saved.
+    const theme = localStorage.getItem("totumforge:theme");
+    return theme === "light" || theme === "dark" ? { ...DEFAULT_PREFS, theme } : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Loads the saved look and keeps every open tab in step. */
+export function startPrefs(): () => void {
+  prefs.set(read() ?? DEFAULT_PREFS);
+  apply(prefs.get());
+  const fromOtherTab = (event: StorageEvent) => {
+    if (event.key !== KEY) return;
+    prefs.set(read() ?? DEFAULT_PREFS);
+    apply(prefs.get());
+  };
+  window.addEventListener("storage", fromOtherTab);
+  return () => window.removeEventListener("storage", fromOtherTab);
+}
+
+export function savePrefs(next: Prefs) {
+  prefs.set(next);
+  const look = apply(next);
+  try {
+    localStorage.setItem(KEY, JSON.stringify({ version: VERSION, ...next }));
+    localStorage.setItem(APPLIED, JSON.stringify(look));
+  } catch {
+    // Private windows may refuse to save. The look still applies until the tab closes.
+  }
+}
+
+const PART_OF_LOOK = new Set<keyof Prefs>(["theme", "accent", "tone", "size", "density", "radius", "font", "options"]);
+export const setPref = <K extends keyof Prefs>(key: K, value: Prefs[K]) =>
+  savePrefs({ ...prefs.get(), [key]: value, ...(PART_OF_LOOK.has(key) ? { look: "" } : {}) });
+export const setLook = (look: LookName) => savePrefs({ ...prefs.get(), ...(LOOKS[look].set as Partial<Prefs>), look });
+
+export const isDark = (theme: Prefs["theme"]) => (theme === "system" ? window.matchMedia("(prefers-color-scheme: dark)").matches : theme === "dark");
+export const toggleTheme = () => setPref("theme", isDark(prefs.get().theme) ? "light" : "dark");

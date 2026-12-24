@@ -1,0 +1,83 @@
+"use client";
+import { ArrowRight } from "lucide-react";
+import { formatBytes, type EngineFile, type ToolDeclaration } from "@/bridge";
+import type { Specimen } from "@/visual/lib/useSpecimen";
+import { useFileUrl } from "./FilePicture";
+import { TextView } from "./OutputView";
+
+const LINES = 12;
+const FACTS = 3;
+const PAPERS = 3;
+const start = (text: string) => text.trim().split("\n").slice(0, LINES).join("\n");
+
+function Photo({ file, output }: { file: EngineFile; output?: EngineFile }) {
+  const url = useFileUrl(output?.blob ?? file.blob);
+  return (
+    <div className="window photo">
+      {/* eslint-disable-next-line @next/next/no-img-element -- A file in memory, which the image service cannot reach. */}
+      {url && <img src={url} alt="" />}
+      {output && (
+        <p className="num">
+          {formatBytes(file.blob.size)} <ArrowRight aria-hidden /> <b>{formatBytes(output.blob.size)}</b>
+        </p>
+      )}
+    </div>
+  );
+}
+
+/** Shows what a tool does, with its own sample and its own result. */
+export function SpecimenView({ tool, specimen }: { tool: ToolDeclaration; specimen: Specimen | null }) {
+  if (!specimen) return null;
+  const { output, sources } = specimen;
+  const [input] = tool.inputs;
+  const sample = input?.kind === "text" ? start(input.sample) : "";
+  const picture = sources[0]?.type?.startsWith("image/") ? sources[0] : undefined;
+  if (picture) return <Photo file={picture} output={output?.kind === "file" ? output.file : undefined} />;
+  if (output?.kind === "text" && sample && !output.value.trim().includes("\n"))
+    return (
+      <div className="window">
+        <small>Before</small>
+        <pre>{sample}</pre>
+        <hr />
+        <small>After</small>
+        <pre>{start(output.value)}</pre>
+      </div>
+    );
+  if (output?.kind === "text")
+    return (
+      <>
+        <div className="window result">
+          <TextView value={start(output.value)} json={output.format === "json"} />
+        </div>
+        {sample && (
+          <div className="window sample">
+            <pre>{sample}</pre>
+          </div>
+        )}
+      </>
+    );
+  if (output?.kind === "record")
+    return (
+      <div className="window record">
+        <p>{sample}</p>
+        <dl>
+          {output.rows.slice(0, FACTS).map(({ label, value }) => (
+            <div key={label}>
+              <dt>{label}</dt>
+              <dd className="num">{value}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    );
+  return (
+    <div className="papers">
+      {sources.slice(0, PAPERS).map((file, i) => (
+        <div key={file.name} style={{ "--i": i - (Math.min(PAPERS, sources.length) - 1) / 2 } as React.CSSProperties}>
+          <b className="clip">{file.name.replace(/\.\w+$/, "").replaceAll("-", " ")}</b>
+          <i />
+        </div>
+      ))}
+    </div>
+  );
+}

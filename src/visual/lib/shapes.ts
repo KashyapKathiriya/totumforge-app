@@ -1,0 +1,140 @@
+import type { CategoryId } from "@/bridge";
+
+/** Icons made of a few solid layers on a 48 by 48 grid. `s` is a line width. Without it, the layer is filled. */
+export const HUES = {
+  red: ["#ff7a4a", "#f2401f"],
+  yellow: ["#ffdc4d", "#f5b400"],
+  green: ["#4fdcae", "#04a47e"],
+  sky: ["#62cbff", "#0c9be8"],
+  blue: ["#4b86ff", "#1650ea"],
+  lime: ["#bfec45", "#74bd14"],
+};
+export interface Layer {
+  d: string;
+  c: keyof typeof HUES | "#fff";
+  s?: number;
+}
+
+const box = (x: number, y: number, w: number, h: number, r: number) =>
+  `M${x + r} ${y}h${w - 2 * r}a${r} ${r} 0 0 1 ${r} ${r}v${h - 2 * r}a${r} ${r} 0 0 1 ${-r} ${r}h${2 * r - w}a${r} ${r} 0 0 1 ${-r} ${-r}v${2 * r - h}a${r} ${r} 0 0 1 ${r} ${-r}z`;
+const dot = (x: number, y: number, r: number) => `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0z`;
+
+/** A tool without its own icon gets the icon of its category. */
+const TOOLS: Record<string, Layer[]> = {
+  "json-formatter": [
+    { d: "M19 7h-3a5 5 0 0 0-5 5v6.5a5.5 5.5 0 0 1-5.5 5.5 5.5 5.5 0 0 1 5.5 5.5V36a5 5 0 0 0 5 5h3", c: "blue", s: 5 },
+    { d: "M29 7h3a5 5 0 0 1 5 5v6.5a5.5 5.5 0 0 0 5.5 5.5 5.5 5.5 0 0 0-5.5 5.5V36a5 5 0 0 1-5 5h-3", c: "lime", s: 5 },
+    { d: dot(24, 17, 4), c: "yellow" },
+    { d: box(20, 27, 8, 8, 2), c: "green" },
+  ],
+  "base64-converter": [
+    { d: box(5, 5, 18, 18, 4), c: "blue" },
+    { d: dot(34, 14, 9), c: "red" },
+    { d: dot(14, 34, 9), c: "sky" },
+    { d: "M25 25h9a9 9 0 0 1 9 9v9h-9a9 9 0 0 1-9-9z", c: "yellow" },
+  ],
+  "url-encoder": [
+    { d: "M21 15l5-5a8.5 8.5 0 0 1 12 12l-7 7a8.5 8.5 0 0 1-12 0", c: "sky", s: 5.5 },
+    { d: "M27 33l-5 5a8.5 8.5 0 0 1-12-12l7-7a8.5 8.5 0 0 1 12 0", c: "red", s: 5.5 },
+    { d: dot(40, 40, 3.5), c: "lime" },
+  ],
+  "uuid-generator": [
+    { d: "M24 4l17.3 10L24 24 6.7 14z", c: "yellow" },
+    { d: "M6.7 14L24 24v20L6.7 34z", c: "lime" },
+    { d: "M41.3 14L24 24v20l17.3-10z", c: "blue" },
+  ],
+  "word-counter": [
+    { d: "M6 11h26", c: "red", s: 5.5 },
+    { d: "M6 21h36", c: "blue", s: 5.5 },
+    { d: "M6 31h20", c: "green", s: 5.5 },
+    { d: "M34 31h8", c: "yellow", s: 5.5 },
+    { d: "M6 41h30", c: "lime", s: 5.5 },
+  ],
+  "text-cleaner": [
+    { d: "M23 9l16 16-10 10-16-16z", c: "lime" },
+    { d: "M13 19l16 16-5 5H14l-8-8a4 4 0 0 1 0-6z", c: "yellow" },
+    { d: "M30 42h13", c: "sky", s: 4.5 },
+    { d: dot(40, 10, 3), c: "blue" },
+  ],
+  "pdf-merge": [
+    { d: box(5, 5, 23, 28, 4), c: "red" },
+    { d: box(20, 15, 23, 28, 4), c: "blue" },
+    { d: "M26 27h11M26 34h7", c: "yellow", s: 3.2 },
+  ],
+  "image-converter": [
+    { d: box(4, 7, 40, 34, 6), c: "sky" },
+    { d: dot(32, 18, 5), c: "yellow" },
+    { d: "M4 33l11-12a3 3 0 0 1 4.4 0L37 41H10a6 6 0 0 1-6-6z", c: "blue" },
+    { d: "M24 41l9-11a3 3 0 0 1 4.5 0l6.5 7a6 6 0 0 1-6 4z", c: "lime" },
+  ],
+  "password-generator": [
+    { d: "M14 22v-6a10 10 0 0 1 20 0v6", c: "sky", s: 5 },
+    { d: box(7, 20, 34, 23, 6), c: "red" },
+    { d: dot(17, 31.5, 3), c: "yellow" },
+    { d: dot(24, 31.5, 3), c: "#fff" },
+    { d: dot(31, 31.5, 3), c: "yellow" },
+  ],
+  "ocr-extract": [
+    { d: "M6 15V11a5 5 0 0 1 5-5h4M33 6h4a5 5 0 0 1 5 5v4M42 33v4a5 5 0 0 1-5 5h-4M15 42h-4a5 5 0 0 1-5-5v-4", c: "blue", s: 4.5 },
+    { d: "M15 16h18M24 16v18", c: "red", s: 5.5 },
+    { d: "M4 25h40", c: "green", s: 3 },
+  ],
+};
+
+const CATEGORIES: Record<CategoryId, Layer[]> = {
+  developer: [
+    { d: "M16 13L5 24l11 11", c: "blue", s: 5.5 },
+    { d: "M32 13l11 11-11 11", c: "lime", s: 5.5 },
+    { d: "M27.5 8l-7 32", c: "yellow", s: 5 },
+  ],
+  text: [
+    { d: "M8 10h32", c: "red", s: 6 },
+    { d: "M24 12v24", c: "blue", s: 6 },
+    { d: "M14 41h20", c: "green", s: 4.5 },
+  ],
+  data: [
+    { d: box(5, 6, 38, 36, 5), c: "sky" },
+    { d: box(5, 6, 38, 12, 5), c: "blue" },
+    { d: "M22 18v24M5 30h38", c: "lime", s: 3 },
+  ],
+  pdf: [
+    { d: box(9, 4, 30, 40, 5), c: "red" },
+    { d: "M17 16h14M17 24h14M17 32h8", c: "yellow", s: 3.4 },
+  ],
+  images: TOOLS["image-converter"],
+  design: [
+    { d: dot(17, 18, 12), c: "red" },
+    { d: dot(31, 18, 12), c: "sky" },
+    { d: dot(24, 31, 12), c: "yellow" },
+  ],
+  security: [
+    { d: "M24 4l16 6v12c0 11-7 18-16 22-9-4-16-11-16-22V10z", c: "blue" },
+    { d: "M16.5 24l5.5 5.5 10-11", c: "lime", s: 4.5 },
+  ],
+  files: [
+    { d: "M5 12a4 4 0 0 1 4-4h9l5 5h16a4 4 0 0 1 4 4v19a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4z", c: "yellow" },
+    { d: box(5, 20, 38, 21, 4), c: "red" },
+  ],
+  calculate: [
+    { d: box(8, 4, 32, 40, 6), c: "green" },
+    { d: box(14, 10, 20, 8, 2), c: "lime" },
+    { d: `${dot(17, 27, 3)}${dot(31, 27, 3)}${dot(17, 36, 3)}`, c: "#fff" },
+    { d: dot(31, 36, 3), c: "yellow" },
+  ],
+  media: [
+    { d: box(4, 9, 40, 30, 6), c: "blue" },
+    { d: "M20 17l12 7-12 7z", c: "yellow" },
+  ],
+  everyday: [
+    { d: "M17 14v-4a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v4", c: "green", s: 4.5 },
+    { d: box(4, 13, 40, 28, 5), c: "red" },
+    { d: box(20, 23, 8, 8, 2), c: "yellow" },
+  ],
+  ai: [
+    { d: "M17 5v38M31 5v38M5 17h38M5 31h38", c: "sky", s: 4 },
+    { d: box(10, 10, 28, 28, 6), c: "blue" },
+    { d: dot(24, 24, 5.5), c: "lime" },
+  ],
+};
+
+export const layersFor = (category: CategoryId, slug = ""): Layer[] => TOOLS[slug] ?? CATEGORIES[category];

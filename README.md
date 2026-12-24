@@ -1,36 +1,44 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# TotumForge
 
-## Getting Started
+A local-first toolkit built with Next.js, React and TypeScript. Your files stay in the browser: the app's security headers stop pages from sending anything to another site.
 
-First, run the development server:
-
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+```
+pnpm install
+pnpm dev      # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+| Command | What it does |
+| --- | --- |
+| `pnpm build` | Production build |
+| `pnpm test` | Runs every tool's samples and the unit tests (needs Node 22.12 or newer) |
+| `pnpm test:browser` | Tries the built app in Chromium, Firefox and WebKit. Run `pnpm exec playwright install` once first |
+| `pnpm typecheck`, `pnpm lint` | Types, and the rules that keep the layers apart |
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Two parts and a bridge
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```
+src/engine    The tools. No React, no CSS, no page. Runs in a web worker.
+src/bridge    The only link: lists tools, runs them, cancels them.
+src/visual    Everything you see: shell, home, catalogue, tool pages, looks.
+src/app       Routes only.
+```
 
-## Learn More
+The visual layer draws a tool from its declaration, so a new tool needs no interface code. ESLint fails when one part reaches into another.
 
-To learn more about Next.js, take a look at the following resources:
+## Adding a tool
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Create `src/engine/tools/<slug>/` with:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- `tool.ts`: name, category, aliases, inputs and options, written with `defineTool`
+- `run.ts`: exports `run(inputs, options, context)`. Throw `ToolError` with a fix the user can act on
+- `samples.ts`: inputs with the expected output or error. These are the tests
+- `detect.ts` (optional): recognizes text pasted on the home page
+- `sample-files.ts` (optional): files for "Try a sample"
 
-## Deploy on Vercel
+`pnpm dev`, `build` and `test` find the folder by themselves. Search, categories, the menu, the home page and the page at `/tools/<slug>` follow from the declaration.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## What is saved, and what is downloaded
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The look is saved in localStorage. The bench, recent tools, presets and shortcuts are saved in IndexedDB. Favorites from the first version become the bench.
+
+Image to text uses Tesseract.js. `scripts/copy-assets.mjs` copies its files from `node_modules` to `public/vendor` (not in Git), so the app serves them itself. The page asks before it loads them, about 7 MB, once.

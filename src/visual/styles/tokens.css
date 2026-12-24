@@ -1,0 +1,77 @@
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#fff, #081413);
+  --surface: light-dark(#fff, #0f201e);
+  --soft: light-dark(#f3f7f6, #142724);
+  --line: light-dark(#e2e9e8, #233734);
+  --edge: light-dark(#cbd6d4, #35504b);
+  --line-strong: light-dark(#7b8f8c, #6f8783);
+  --text: light-dark(#08211f, #eef6f3);
+  --muted: light-dark(#4e6664, #a3b8b3);
+  --accent: light-dark(#00705c, #7ae6bd);
+  --on-accent: light-dark(#fff, #09090b);
+  --danger: light-dark(#b3261e, #ffa595);
+  --added: light-dark(#166534, #86efac);
+  --code-key: light-dark(#1650ea, #86b1ff);
+  --code-text: light-dark(#00755a, #6fe0b4);
+  --code-value: light-dark(#a84300, #ffb866);
+  --wash: color-mix(in srgb, var(--accent) 9%, var(--surface));
+  --flow: linear-gradient(115deg, #0a9f86, #5fd08a, #d3f05a, #4cc4ff, #1a55ee);
+  --float: 0 1px 2px light-dark(#08211f14, #0000), 0 0 0 1px light-dark(#08211f0a, #d9fff41a), 0 24px 60px -16px light-dark(#08211f4d, #000);
+  --raise:
+    0 1px 2px light-dark(#08211f14, #0000), 0 0 0 1px light-dark(#0000, #d9fff41a), 0 14px 34px -12px light-dark(#08211f38, #000),
+    0 50px 90px -40px light-dark(#08211f59, #000);
+  --font-ui: Hanken, system-ui, sans-serif;
+  --font-code: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --thin: 350;
+  --control: 36px;
+  --gap: 18px;
+  --radius: 7px;
+  --radius-panel: 14px;
+  --nav: 68px;
+  --edge-space: max(32px, 50vw - 620px);
+  --fast: 160ms;
+  --panel: 320ms;
+  --slow: 800ms;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+:root[data-tone="warm"] {
+  --bg: light-dark(#fbf6ec, #14110d);
+  --surface: light-dark(#fffdf8, #1d1914);
+  --soft: light-dark(#f3ecdd, #28231c);
+  --line: light-dark(#e8dfcc, #38312a);
+  --edge: light-dark(#d6cbb4, #4e4539);
+  --line-strong: light-dark(#8b8370, #857b6c);
+  --text: light-dark(#241f17, #f7f2e9);
+  --muted: light-dark(#5e5646, #bbb1a0);
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+:root[data-size="small"] {
+  font-size: 15px;
+}
+:root[data-size="large"] {
+  font-size: 18px;
+}
+:root[data-density="compact"] {
+  --control: 30px;
+  --gap: 14px;
+}
+:root[data-density="comfortable"] {
+  --control: 42px;
+  --gap: 26px;
+}
+@media (pointer: coarse) {
+  :root {
+    --control: 44px;
+  }
+}
+@media (max-width: 760px) {
+  :root {
+    --edge-space: 16px;
+  }
+}

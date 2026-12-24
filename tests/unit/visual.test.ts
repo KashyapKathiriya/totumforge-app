@@ -1,0 +1,102 @@
+import { describe, expect, test } from "vitest";
+import { ACCENTS, cleanPrefs, contrast, DEFAULT_PREFS, inkOn, flowOf, upgradePrefs } from "@/visual/lib/prefs";
+import { cleanLibrary, currentLibrary, DEFAULT_LIBRARY, importOldSettings } from "@/visual/lib/library";
+import { DEFAULT_KEYS, keyProblem, readCombo, showKeys } from "@/visual/lib/keys";
+import { findConversion, isNear, searchTools } from "@/visual/lib/ui";
+import { moveItem } from "@/visual/lib/useDragOrder";
+
+describe("search", () => {
+  const first = (query: string) => searchTools(query)[0]?.slug;
+  test.each([
+    ["json", "json-formatter"],
+    ["compress", "image-converter"],
+    ["uuid", "uuid-generator"],
+    ["pasword", "password-generator"],
+    ["fromatter", "json-formatter"],
+    ["b64", "base64-converter"],
+  ])("%s finds %s first", (query, slug) => expect(first(query)).toBe(slug));
+  test("nonsense finds nothing", () => expect(searchTools("qqqqqq")).toEqual([]));
+  test("one letter off or swapped is near", () => {
+    expect(isNear("password", "pasword")).toBe(true);
+    expect(isNear("format", "fromat")).toBe(true);
+    expect(isNear("format", "fromta")).toBe(false);
+  });
+  test("a conversion picks the format", () => {
+    expect(findConversion("png to jpg")).toMatchObject({ tool: { slug: "image-converter" }, options: { format: "jpeg" } });
+    expect(findConversion("png to cake")).toBeNull();
+  });
+});
+
+describe("shortcuts", () => {
+  const press = (key: string, extra = {}) => readCombo({ key, code: "", ctrlKey: false, metaKey: false, altKey: false, shiftKey: false, ...extra });
+  test("reads what was pressed", () => {
+    expect(press("k", { code: "KeyK", ctrlKey: true })).toBe("mod+k");
+    expect(press("ç", { code: "KeyC", altKey: true })).toBe("alt+c");
+    expect(press("?", { shiftKey: true })).toBe("?");
+    expect(press("G", { shiftKey: true })).toBe("shift+g");
+  });
+  test("refuses keys that cannot work", () => {
+    expect(keyProblem("mod+w", "copy", DEFAULT_KEYS, false)).toContain("browser");
+    expect(keyProblem("alt+3", "copy", DEFAULT_KEYS, false)).toContain("bench");
+    expect(keyProblem("mod+k", "copy", DEFAULT_KEYS, false)).toContain("Open search");
+    expect(keyProblem("g", "copy", DEFAULT_KEYS, false)).toContain("already used");
+    expect(keyProblem("mod+k", "palette", DEFAULT_KEYS, false)).toBeNull();
+  });
+  test("shows keys for the platform", () => {
+    expect(showKeys("mod+k", true)).toBe("⌘ K");
+    expect(showKeys("g h", false)).toBe("G then H");
+  });
+});
+
+describe("saved settings", () => {
+  test("settings from the first look keep how someone works", () => {
+    const old = { version: 1, look: "", theme: "dark", density: "compact", accent: "rose", font: "Inter", radius: 12, wideRail: false };
+    expect(upgradePrefs(old)).toEqual({ ...DEFAULT_PREFS, look: "", theme: "dark", density: "compact" });
+    expect(upgradePrefs({ version: 1, look: "workshop" })).toEqual(DEFAULT_PREFS);
+    expect(upgradePrefs({ version: 2, ...DEFAULT_PREFS, accent: "rose" })).toMatchObject({ accent: "rose" });
+  });
+  test("bad values fall back", () => {
+    expect(cleanPrefs(null)).toEqual({ ...DEFAULT_PREFS, look: "" });
+    expect(cleanPrefs({ radius: 900, accent: "red;}", font: "Comic", theme: 4 })).toMatchObject({
+      radius: 16,
+      accent: "meadow",
+      font: "Hanken",
+      theme: "system",
+    });
+  });
+  test("unknown and repeated tools are dropped", () => {
+    const library = cleanLibrary({
+      bench: [{ slug: "json-formatter", size: "huge" }, { slug: "json-formatter" }, { slug: "gone" }],
+      recent: ["gone", "word-counter"],
+    });
+    expect(library.bench).toEqual(["json-formatter"]);
+    expect(cleanLibrary({ bench: ["pdf-merge", "gone", "pdf-merge"] }).bench).toEqual(["pdf-merge"]);
+    expect(library.recent).toEqual(["word-counter"]);
+  });
+  test("favorites from the first version move to the bench", () => {
+    const old: Record<string, string> = { "totumforge:favorites": '["ocr","json"]', "totumforge:recent": '["pdf"]' };
+    const library = importOldSettings({ getItem: (key) => old[key] ?? null });
+    expect(library.bench).toEqual(["ocr-extract", "json-formatter"]);
+    expect(library.recent).toEqual(["pdf-merge"]);
+    expect(importOldSettings({ getItem: () => null })).toEqual(DEFAULT_LIBRARY);
+    expect(currentLibrary()).toBe(DEFAULT_LIBRARY);
+  });
+});
+
+describe("colors", () => {
+  test.each(Object.entries(ACCENTS))("%s is readable in both themes", (_, { light, dark }) => {
+    expect(contrast(light, "#ffffff")).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(dark, "#0f201e")).toBeGreaterThanOrEqual(4.5);
+    for (const color of [light, dark]) expect(contrast(color, inkOn(color))).toBeGreaterThanOrEqual(4.5);
+  });
+});
+
+test("any color gives five colors for the silk", () => {
+  for (const color of flowOf("#336699")) expect(color).toMatch(/^#[\da-f]{6}$/);
+  expect(new Set(flowOf("#336699")).size).toBe(5);
+});
+
+test("moving an item keeps the rest in order", () => {
+  expect(moveItem([1, 2, 3, 4], 0, 2)).toEqual([2, 3, 1, 4]);
+  expect(moveItem([1, 2, 3, 4], 3, 0)).toEqual([4, 1, 2, 3]);
+});

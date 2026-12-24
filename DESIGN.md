@@ -1,0 +1,211 @@
+---
+name: TotumForge
+description: Local-first browser tools, shown with thin type, flowing silk and real results.
+colors:
+  bg: "#ffffff"
+  surface: "#ffffff"
+  soft: "#f3f7f6"
+  line: "#e2e9e8"
+  edge: "#cbd6d4"
+  line-strong: "#7b8f8c"
+  text: "#08211f"
+  muted: "#4e6664"
+  accent: "#00705c"
+  on-accent: "#ffffff"
+  danger: "#b3261e"
+  added: "#166534"
+  code-key: "#1650ea"
+  code-text: "#00755a"
+  code-value: "#a84300"
+  dark-bg: "#081413"
+  dark-surface: "#0f201e"
+  dark-soft: "#142724"
+  dark-line: "#233734"
+  dark-edge: "#35504b"
+  dark-line-strong: "#6f8783"
+  dark-text: "#eef6f3"
+  dark-muted: "#a3b8b3"
+  dark-accent: "#7ae6bd"
+  dark-on-accent: "#09090b"
+  dark-danger: "#ffa595"
+  dark-added: "#86efac"
+  dark-code-key: "#86b1ff"
+  dark-code-text: "#6fe0b4"
+  dark-code-value: "#ffb866"
+typography:
+  headline:
+    fontFamily: "Hanken Grotesk, system-ui, sans-serif"
+    fontSize: "clamp(2rem, 4.3vw, 3.875rem)"
+    fontWeight: 350
+    lineHeight: 1.1
+    letterSpacing: "-0.03em"
+  section-title:
+    fontFamily: "Hanken Grotesk, system-ui, sans-serif"
+    fontSize: "clamp(1.75rem, 2.7vw, 2.5rem)"
+    fontWeight: 350
+    lineHeight: 1.18
+    letterSpacing: "-0.03em"
+  tool-title:
+    fontFamily: "Hanken Grotesk, system-ui, sans-serif"
+    fontSize: "1.875rem"
+    fontWeight: 350
+    letterSpacing: "-0.03em"
+  body:
+    fontFamily: "Hanken Grotesk, system-ui, sans-serif"
+    fontSize: "0.9375rem"
+    fontWeight: 400
+    lineHeight: 1.5
+rounded:
+  control: "7px"
+  panel: "14px"
+components:
+  button-primary:
+    backgroundColor: "{colors.accent}"
+    textColor: "{colors.on-accent}"
+    rounded: "{rounded.control}"
+    height: "36px"
+  button-primary-dark:
+    backgroundColor: "{colors.dark-accent}"
+    textColor: "{colors.dark-on-accent}"
+    rounded: "{rounded.control}"
+    height: "36px"
+  panel:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.text}"
+    rounded: "{rounded.panel}"
+---
+
+# TotumForge design system
+
+This file is the single source of truth for type, color, spacing and layout. Every design skill follows it. Where a skill's own rules disagree, this file wins. Accessibility and the user's direct instructions outrank it.
+
+This is the look approved from the local mock-up `design/totumforge-silk.html`, called Silk. The code for it lives in `src/visual/styles/`, and the values above are the ones in `tokens.css`.
+
+## Overview
+
+Quiet type and one moving thing. Headlines are large and thin, surfaces are plain, and all the color sits in the silk and the icons. The pictures on the site are real results from the tools. The home screen works at once: the panel under the headline holds the user's own tools, ready to use.
+
+It should feel polished and technical, never childish. It takes Stripe's calm as a direction and copies neither Stripe nor JellyKit.
+
+## Colors
+
+- One choice, the color set, drives the accent and the silk together.
+- The accent marks the primary action, focus and the active item. Nothing else.
+- Light and dark are equal. The `dark-` tokens replace their light counterparts.
+- Text contrast is at least 4.5:1; control borders are at least 3:1.
+- `line` and `edge` are decorative. Inputs use `line-strong`.
+- Color never carries meaning alone. Pair it with an icon, sign or text.
+- `code-key`, `code-text` and `code-value` color code output. `added` and `danger` color a diff.
+
+### Color sets
+
+| Set | Accent, light | Accent, dark | Silk |
+| --- | --- | --- | --- |
+| Meadow (default) | `#00705c` | `#7ae6bd` | `#0a9f86` `#5fd08a` `#d3f05a` `#4cc4ff` `#1a55ee` |
+| Coral | `#c2350f` | `#ff9d7d` | `#e8331c` `#ff7a4a` `#ffd08f` `#ff86a6` `#b3164b` |
+| Ocean | `#1546dd` | `#8fb4ff` | `#0c2fd6` `#2a86ff` `#7ee3ff` `#c9fbef` `#0a7fb5` |
+| Amber | `#9a4a00` | `#f9b13c` | `#d9560b` `#f6a623` `#ffe58f` `#8fd6c4` `#12718a` |
+| Rose | `#be123c` | `#fb8da0` | `#c2184b` `#ff5c8a` `#ffd0da` `#ffb27a` `#e0451f` |
+| Graphite | `#263038` | `#dfe7ea` | `#4b5560` `#98a3ad` `#e6ebee` `#b9c3ca` `#2b333b` |
+
+The user can also pick any one color. The silk is then made from its lighter and darker shades, and Customize warns when contrast is below 4.5:1.
+
+### Warm greys
+
+| Token | Light | Dark |
+| --- | --- | --- |
+| bg | `#fbf6ec` | `#14110d` |
+| surface | `#fffdf8` | `#1d1914` |
+| soft | `#f3ecdd` | `#28231c` |
+| line | `#e8dfcc` | `#38312a` |
+| edge | `#d6cbb4` | `#4e4539` |
+| line-strong | `#8b8370` | `#857b6c` |
+| text | `#241f17` | `#f7f2e9` |
+| muted | `#5e5646` | `#bbb1a0` |
+
+### Looks
+
+| Look | Theme | Colors | Greys | Text | Density | Corners | Font | Options panel |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Silk (default) | System | Meadow | Cool | Regular | Default | 7px | Hanken Grotesk | Right |
+| Terminal | Dark | Meadow | Cool | Small | Compact | 0 | Fira Code | Left |
+| Paper | Light | Coral | Warm | Regular | Comfortable | 14px | Manrope | Right |
+| Ledger | Light | Graphite | Cool | Small | Compact | 3px | Geist | Top |
+
+## Silk
+
+- `components/Silk.tsx` draws it with WebGL. `ribbon` is for the home headline only; `waves` is for page heads and behind results.
+- It belongs to the page, not to controls: never inside a button, an input or a panel that is being worked in.
+- It moves slowly, and holds still on tool pages so nothing moves beside the work.
+- Text over silk needs the silk masked or faded until the text passes contrast.
+- It stops when off screen, draws fewer pixels on slow graphics cards, and becomes a plain gradient without WebGL.
+- Lists of many results use a still gradient in place of WebGL.
+
+## Icons
+
+- Tool and category icons are full color: solid shapes in two or three of red, yellow, green, sky, blue and lime. The shapes and colors are in `lib/shapes.ts`.
+- They sit directly on the surface, with no tile or badge behind them.
+- A tool without its own shapes uses its category's icon, so a new tool needs no artwork.
+- Actions such as copy and close use one-color line icons from lucide.
+- One switch turns the full-color icons off.
+
+## Typography
+
+- Hanken Grotesk for the interface; monospace only for code, data and shortcuts. Geist, Manrope, Roboto, Fira Code and the system font are user choices. The app serves all fonts itself.
+- Headlines have two tones: a short statement in `text`, then the detail in `muted`.
+- Sizes are in rem, so the user's text size setting scales everything.
+- Sentence case. No tracked capitals and no small label above a heading.
+- Tabular numerals wherever numbers are compared or change.
+
+## Layout
+
+- Navigation is a 68px bar at the top: a Tools menu that lists every tool, links to the groups, search, theme and Customize. There is no sidebar.
+- Content is up to 1240px wide. Tool pages use the full width.
+- Home: headline, the bench, one band for each group of tools with real results, then Customize in the page.
+- The bench holds the pinned tools as tabs, and each one works in place. Anything pasted or dropped on the page opens in the tool that fits.
+- Category pages show each tool with its real output for a sample, not a stock picture.
+- Every tool page keeps input, output, options and the action bar in the same places. The options panel sits right, left or top, as the user prefers.
+- Density: compact 30px, default 36px, comfortable 42px control height.
+- Under 760px panes stack and the action bar sticks to the bottom.
+- Works at 320px wide and at 200% zoom.
+
+## Elevation and depth
+
+Working panels and windows with results float on one soft, wide shadow (`--raise`); menus and dialogs use `--float`. Everything else is flat and divided by 1px lines. No glass and no glow.
+
+## Shapes
+
+7px on controls, 14px on panels. When the user changes corners, both follow, and 0 is square. No pills, apart from switches.
+
+## Components
+
+- Reuse what is in `components/controls.tsx` before adding anything.
+- Every tool covers these states: empty, ready, first-use download, running, done, partial, error and unsupported.
+- An empty text tool on the bench shows an example that is clearly marked as one and cannot be copied.
+- Errors say what failed and how to fix it. Input is never cleared by an error.
+- Focus is a 2px accent outline with a 2px offset, shown at once.
+- Touch targets are 44px; pointer targets are at least 24px.
+
+## Motion
+
+- 160ms for hover and press, 320ms for panels, 800ms for a result fading in. All ease out.
+- Motion shows something: which tool is chosen, where a panel came from, that a color changed.
+- Animate opacity and transform. Every animation can be interrupted.
+- Nothing waits for an animation, and content is never hidden until one runs.
+- Reduced motion, and the switch in Customize, stop the silk and all movement.
+
+## Do's and don'ts
+
+- Do let the tool lead: working defaults, focused input, visible result.
+- Do use a real result where a picture is wanted.
+- Don't add illustrated scenes, mascots, invented numbers or marketing copy.
+- Don't use a sidebar with a grid of cards, generic purple gradients or nested cards.
+- Don't add a second moving element beside the silk.
+- Don't add tool stamps or comments from design skills to app source.
+
+## Which skill does what
+
+1. New screen or layout: frontend-design, or Hallmark when named. Hallmark uses its app-screen mode here and deals no theme.
+2. Forms, tables and tool panels: no-slop-ui.
+3. Review and polish: Impeccable.
+4. Motion, last: Emil Kowalski's skills.

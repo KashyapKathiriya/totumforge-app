@@ -1,0 +1,129 @@
+.customize {
+  position: fixed;
+  inset: 0 0 0 auto;
+  z-index: 30;
+  width: min(360px, 100vw);
+  background: var(--surface);
+  box-shadow: var(--float);
+  overflow: auto;
+  padding: 0 20px 32px;
+  transition: transform var(--panel) var(--ease);
+}
+@starting-style {
+  .customize {
+    transform: translateX(100%);
+  }
+}
+.customize > header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--surface);
+  display: flex;
+  align-items: center;
+  height: var(--nav);
+  margin: 0 -8px 0 0;
+}
+.customize > header h2 {
+  flex: 1;
+  font-size: 1.5rem;
+}
+.customize .group {
+  display: grid;
+  gap: 18px;
+  padding: 20px 0;
+  border-bottom: 1px solid var(--line);
+}
+.looks {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.looks button {
+  border: 1px solid var(--edge);
+  padding: 6px;
+  background: var(--surface);
+  border-radius: calc(var(--radius) + 3px);
+  text-align: left;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+.looks button[aria-pressed="true"] {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.looks i {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 60px;
+  padding: 0 10px;
+  border-radius: calc(var(--radius) - 1px);
+  box-shadow: inset 0 0 0 1px var(--line);
+  font-size: 1.25rem;
+  font-style: normal;
+}
+.looks i::after {
+  content: "";
+  width: 44px;
+  height: 28px;
+  background: var(--sample);
+  border-radius: var(--corner);
+}
+.looks span {
+  display: block;
+  padding: 6px 4px 2px;
+}
+.color-sets {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  gap: 8px;
+}
+.color-sets label {
+  position: relative;
+  display: grid;
+  gap: 6px;
+  padding: 6px 6px 8px;
+  border: 1px solid var(--edge);
+  border-radius: calc(var(--radius) + 3px);
+  background: var(--surface);
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition: border-color var(--fast);
+}
+.color-sets label:hover {
+  border-color: var(--line-strong);
+}
+.color-sets label:is(:has(:checked), [data-custom]) {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+  color: var(--accent);
+}
+.color-sets label:has(:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.color-sets input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.color-sets i {
+  display: grid;
+  place-items: center;
+  height: 48px;
+  border-radius: calc(var(--radius) - 1px);
+  background: var(--soft);
+}
+.color-sets span {
+  padding: 0 3px;
+}
+.settings-json {
+  height: 96px;
+  padding: 8px;
+  border: 1px solid var(--line-strong);
+}

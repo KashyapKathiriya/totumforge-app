@@ -1,0 +1,41 @@
+@import "tailwindcss";
+@source not "../../.claude";
+@source not "../engine";
+
+/* The look lives in src/visual/styles. DESIGN.md explains the values. */
+@import "../visual/styles/tokens.css";
+@import "../visual/styles/base.css" layer(components);
+@import "../visual/styles/shell.css" layer(components);
+@import "../visual/styles/home.css" layer(components);
+@import "../visual/styles/catalogue.css" layer(components);
+@import "../visual/styles/tool.css" layer(components);
+@import "../visual/styles/customize.css" layer(components);
+@import "../visual/styles/floating.css" layer(components);
+@import "../visual/styles/responsive.css" layer(components);
+
+/* Lets Tailwind utilities, and components added from shadcn/ui, use the same values. */
+@theme inline {
+  --color-background: var(--bg);
+  --color-foreground: var(--text);
+  --color-card: var(--surface);
+  --color-card-foreground: var(--text);
+  --color-popover: var(--surface);
+  --color-popover-foreground: var(--text);
+  --color-primary: var(--accent);
+  --color-primary-foreground: var(--on-accent);
+  --color-secondary: var(--soft);
+  --color-secondary-foreground: var(--text);
+  --color-muted: var(--soft);
+  --color-muted-foreground: var(--muted);
+  --color-accent: var(--soft);
+  --color-accent-foreground: var(--text);
+  --color-destructive: var(--danger);
+  --color-border: var(--line);
+  --color-input: var(--line-strong);
+  --color-ring: var(--accent);
+  --font-sans: var(--font-ui);
+  --font-mono: var(--font-code);
+  --radius-sm: calc(var(--radius) * 0.5);
+  --radius-md: var(--radius);
+  --radius-lg: var(--radius-panel);
+}

@@ -1,0 +1,42 @@
+import type { Metadata, Viewport } from "next";
+import localFont from "next/font/local";
+import type { ReactNode } from "react";
+import { EARLY_INPUT_SCRIPT } from "@/visual/lib/earlyInputScript";
+import { BOOT_SCRIPT, describeLook, DEFAULT_PREFS } from "@/visual/lib/prefs";
+import { AppShell } from "@/visual/shell/AppShell";
+import "./globals.css";
+
+// Served by the app itself, so no other site sees a visit. Only the default font loads up front.
+const hanken = localFont({ src: "../visual/fonts/hanken-grotesk-latin-wght-normal.woff2", variable: "--font-hanken", weight: "100 900" });
+const geist = localFont({ src: "../visual/fonts/geist-latin-wght-normal.woff2", variable: "--font-geist", weight: "100 900", preload: false });
+const manrope = localFont({ src: "../visual/fonts/manrope-latin-wght-normal.woff2", variable: "--font-manrope", weight: "200 800", preload: false });
+const roboto = localFont({ src: "../visual/fonts/roboto-latin-wght-normal.woff2", variable: "--font-roboto", weight: "100 900", preload: false });
+const firaCode = localFont({
+  src: "../visual/fonts/fira-code-latin-wght-normal.woff2",
+  variable: "--font-fira-code",
+  weight: "300 700",
+  preload: false,
+});
+const fonts = [hanken, geist, manrope, roboto, firaCode].map((font) => font.variable).join(" ");
+
+export const metadata: Metadata = {
+  title: { default: "TotumForge", template: "%s · TotumForge" },
+  description: "Tools for text, images, PDFs and code that run on your own device.",
+};
+export const viewport: Viewport = { colorScheme: "light dark" };
+
+const dataAttributes = Object.fromEntries(Object.entries(describeLook(DEFAULT_PREFS).data).map(([name, value]) => [`data-${name}`, value]));
+
+export default function RootLayout({ children }: { children: ReactNode }) {
+  return (
+    // The script changes these attributes before the page is drawn, so they can differ from the server's.
+    <html lang="en" className={fonts} data-scroll-behavior="smooth" {...dataAttributes} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: `${BOOT_SCRIPT};${EARLY_INPUT_SCRIPT}` }} />
+      </head>
+      <body>
+        <AppShell>{children}</AppShell>
+      </body>
+    </html>
+  );
+}

@@ -1,0 +1,72 @@
+/**
+ * The only link between the tool engine and the interface.
+ * The interface imports from here and from nowhere else in the engine.
+ */
+import type { EngineFile, InputValues, OptionValues, Output, Suggestion, ToolDeclaration } from "@/engine/core/contract";
+import type { Command } from "@/engine/detect";
+import { DECLARATIONS } from "@/engine/registry.generated";
+import { WorkerPool } from "./pool";
+
+export { cleanOptions, defaultOptions, ToolError } from "@/engine/core/contract";
+export { formatBytes } from "@/engine/core/files";
+export type {
+  CategoryId,
+  EngineFile,
+  FileField,
+  FileItem,
+  FileOutput,
+  FilesInput,
+  InputValue,
+  InputValues,
+  Option,
+  OptionValue,
+  OptionValues,
+  Output,
+  Suggestion,
+  TextInput,
+  ToolDeclaration,
+  ToolErrorInfo,
+} from "@/engine/core/contract";
+export type { Command } from "@/engine/detect";
+
+export const tools: readonly ToolDeclaration[] = DECLARATIONS;
+export const getTool = (slug: string) => tools.find((tool) => tool.slug === slug);
+
+let pool: WorkerPool | null = null;
+const engine = () =>
+  (pool ??= new WorkerPool(
+    () => new Worker(new URL("../engine/worker.ts", import.meta.url), { type: "module", name: "tool-engine" }),
+    // Two at least, so a long job never blocks live typing.
+    Math.min(4, Math.max(2, (navigator.hardwareConcurrency || 4) - 1)),
+  ));
+
+export interface RunResult {
+  output: Output;
+  milliseconds: number;
+}
+export interface RunSettings {
+  signal?: AbortSignal;
+  onProgress?: (fraction: number, label?: string) => void;
+}
+
+export const run = (slug: string, inputs: InputValues, options: OptionValues, settings: RunSettings = {}): Promise<RunResult> =>
+  engine().call("run", { slug, inputs, options }, { timeout: getTool(slug)?.timeout, ...settings });
+
+/** Which tools suit this text, best first. */
+export const detect = (text: string): Promise<Suggestion[]> => engine().call("detect", { text });
+
+/** Reads a one-line command such as "b64 hello". */
+export const parseCommand = (line: string): Promise<Command | null> => engine().call("command", { line });
+
+/** Adds the real type of each file, read from its content. */
+export const identify = (files: EngineFile[]): Promise<EngineFile[]> => engine().call("identify", { files });
+
+export const sampleFiles = (slug: string): Promise<EngineFile[]> => engine().call("samples", { slug });
+
+/** Tools that take every one of these files. The files must be identified first. */
+export const toolsForFiles = (files: EngineFile[]): ToolDeclaration[] =>
+  tools.filter((tool) =>
+    tool.inputs.some((input) =>
+      input.kind === "files" ? files.every((file) => input.accept.includes(file.type ?? "")) : input.acceptsFile && files.length === 1,
+    ),
+  );

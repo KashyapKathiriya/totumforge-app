@@ -1,0 +1,210 @@
+"use client";
+import { ArrowRight, Copy, Download, RotateCw } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { formatBytes, tools, type EngineFile, type TextInput } from "@/bridge";
+import { Button, EmptyState, IconButton } from "@/visual/components/controls";
+import { ErrorBox } from "@/visual/components/ErrorBox";
+import { JsonTable, JsonTree, readForms } from "@/visual/components/JsonViews";
+import { OutputView } from "@/visual/components/OutputView";
+import { cn } from "@/visual/lib/cn";
+import { addRecent } from "@/visual/lib/library";
+import { copyText, downloadFile, downloadText, outputText } from "@/visual/lib/output";
+import { prepare, useSession } from "@/visual/lib/sessions";
+import { palette, toast } from "@/visual/lib/ui";
+import { useRun } from "@/visual/lib/useRun";
+import { InlineOptions, OptionsPanel } from "./OptionsPanel";
+import { SplitPanes } from "./Splitter";
+import { TextPane } from "./TextPane";
+import type { ToolBodyProps } from "./ToolPage";
+import { useActiveTool } from "./useActiveTool";
+
+const LIVE_DELAY = 150;
+const MAX_TEXT_FILE = 20 * 1024 * 1024;
+type View = "Text" | "Tree" | "Table";
+
+/** Tools that take text, or nothing, and answer while you type. */
+export function TextTool({ tool, onBench = false }: ToolBodyProps) {
+  const router = useRouter();
+  const [session, change] = useSession(tool.slug);
+  const { result, error, running, start, reset } = useRun(tool.slug);
+  const [view, setView] = useState<View>("Text");
+  const area = useRef<HTMLTextAreaElement>(null);
+
+  const generator = tool.layout === "generator";
+  const inputs = tool.inputs as TextInput[];
+  const { inputs: values, options } = session;
+  const empty = !generator && Object.values(values).every((value) => typeof value === "string" && !value.trim());
+
+  // On the home page an empty tool shows what it does with its sample.
+  const example = onBench && empty;
+  const shown = useMemo(
+    () => (example ? Object.fromEntries((tool.inputs as TextInput[]).map((input) => [input.id, input.sample])) : values),
+    [example, tool, values],
+  );
+
+  const run = useCallback(async () => {
+    if ((await start(shown, options)) && !example) addRecent(tool.slug);
+  }, [start, shown, options, example, tool.slug]);
+
+  useEffect(() => {
+    if (empty && !example) return reset();
+    const timer = setTimeout(run, LIVE_DELAY);
+    return () => clearTimeout(timer);
+  }, [empty, example, run, reset]);
+
+  // Typing can start at once. On touch screens this would open the keyboard, so it waits for a tap.
+  useEffect(() => {
+    if (!onBench && window.matchMedia("(pointer: fine)").matches) area.current?.focus({ preventScroll: true });
+  }, [onBench]);
+
+  const output = empty && !example ? null : (result?.output ?? null);
+  const stale = Boolean(error && output);
+  const text = output && !stale && !example ? outputText(output) : null;
+  const file = output?.kind === "file" && !stale ? output.file : null;
+  const isJson = output?.kind === "text" && output.format === "json";
+  const forms = useMemo(() => (isJson && output.kind === "text" ? readForms(output.value) : null), [isJson, output]);
+  const shownView: View = forms && (view !== "Table" || forms.table) ? view : "Text";
+
+  const setText = (value: string | EngineFile, id = inputs[0]?.id) => id && change(({ inputs }) => ({ inputs: { ...inputs, [id]: value } }));
+  const copy = () => text !== null && copyText(text, "Output copied");
+  const download = () => {
+    if (file) downloadFile(file);
+    else if (text !== null) downloadText(text, `${tool.slug}.${isJson ? "json" : "txt"}`);
+  };
+  const addFiles = (files: EngineFile[], input = inputs[0]) => {
+    const [first] = files;
+    if (!input || !first) return false;
+    if (first.blob.size > MAX_TEXT_FILE && !input.acceptsFile) {
+      toast(`${first.name} is ${formatBytes(first.blob.size)}. This tool reads text files up to ${formatBytes(MAX_TEXT_FILE)}.`);
+      return true;
+    }
+    void first.blob.text().then((content) => {
+      const isText = !content.includes("\0") && !content.includes("\uFFFD");
+      if (isText && first.blob.size <= MAX_TEXT_FILE) setText(content, input.id);
+      else if (input.acceptsFile) setText(first, input.id);
+      else toast(`${first.name} is not a text file.`);
+    });
+    return true;
+  };
+  useActiveTool({
+    slug: tool.slug,
+    run,
+    copy,
+    download,
+    addFiles: inputs.length && !onBench ? addFiles : undefined,
+    setText: inputs.length && !onBench ? setText : undefined,
+  });
+
+  const goTo = (line: number, column: number) => {
+    const field = area.current;
+    if (!field) return;
+    const before = field.value.split("\n").slice(0, line - 1);
+    const at = before.join("\n").length + (line > 1 ? 1 : 0) + column - 1;
+    field.focus();
+    field.setSelectionRange(at, Math.min(field.value.length, at + 1));
+  };
+  const sendTo = () =>
+    palette.set({
+      title: "Send output to",
+      from: tools.filter((t) => t.slug !== tool.slug && t.inputs[0]?.kind === "text"),
+      pick: (target) => {
+        prepare(target.slug, { text: text ?? "" });
+        router.push(`/tools/${target.slug}`);
+      },
+    });
+
+  const status = () => {
+    if (stale) return "Showing the last good result";
+    if (example) return "An example. Paste or type to replace it.";
+    if (!output || !result) return "";
+    const time = result.milliseconds < 1 ? "under 1 ms" : `${Math.round(result.milliseconds)} ms`;
+    return [...output.facts, time].join(" · ");
+  };
+
+  const inlineOptions = <InlineOptions tool={tool} options={options} onChange={(options) => change({ options })} />;
+  return (
+    <div className={onBench ? "frame bare" : "frame"}>
+      <div className="work">
+        <SplitPanes
+          input={
+            generator
+              ? onBench && <div className="pane">{inlineOptions}</div>
+              : inputs.map((input, i) => (
+                  <TextPane
+                    key={input.id}
+                    input={input}
+                    value={values[input.id] as string | EngineFile}
+                    onChange={(value) => setText(value, input.id)}
+                    errorLine={i === 0 ? error?.at?.line : undefined}
+                    onFiles={(files) => addFiles(files, input)}
+                    areaRef={i === 0 ? area : null}
+                    placeholder={onBench ? input.sample : undefined}
+                  />
+                ))
+          }
+          output={
+            <div className="pane">
+              <div className="pane-head">
+                {onBench && !generator ? inlineOptions : <span className="grow">{generator ? "Result" : "Output"}</span>}
+                {forms && !onBench && (
+                  <div className="views" role="group" aria-label="View output as">
+                    {(["Text", "Tree", ...(forms.table ? ["Table"] : [])] as View[]).map((name) => (
+                      <button key={name} type="button" aria-pressed={name === shownView} onClick={() => setView(name)}>
+                        {name}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+              {error && (!empty || example) && <ErrorBox error={error} onGoTo={typeof values[inputs[0]?.id] === "string" ? goTo : undefined} />}
+              <div className={cn("output", stale && "stale")} tabIndex={0} role="region" aria-label="Output" aria-busy={running}>
+                {empty && !example && (
+                  <EmptyState title="Nothing to work on yet">
+                    <p>Paste or type on the input side, or drop a file anywhere.</p>
+                  </EmptyState>
+                )}
+                {output?.kind === "file" && (
+                  <EmptyState title={output.file.name}>
+                    <p>This decodes to a file, not to text. Download it to open it.</p>
+                  </EmptyState>
+                )}
+                {forms && shownView === "Tree" && <JsonTree value={forms.value} />}
+                {forms?.table && shownView === "Table" && <JsonTable {...forms.table} />}
+                {output && output.kind !== "file" && shownView === "Text" && <OutputView output={output} />}
+              </div>
+            </div>
+          }
+        />
+        <div className="action-bar">
+          <span className="status num" role="status">
+            {status()}
+          </span>
+          {generator && (
+            <Button variant="primary" icon={RotateCw} onClick={run}>
+              Generate again
+            </Button>
+          )}
+          {file ? (
+            <Button variant="primary" icon={Download} onClick={download}>
+              Download
+            </Button>
+          ) : (
+            <>
+              <Button variant={generator ? "plain" : "primary"} icon={Copy} disabled={!text} onClick={copy}>
+                Copy
+              </Button>
+              {!tool.sensitive && (
+                <Button icon={ArrowRight} disabled={!text} onClick={sendTo}>
+                  Send to
+                </Button>
+              )}
+              <IconButton variant="plain" icon={Download} label="Download" disabled={!text} onClick={download} />
+            </>
+          )}
+        </div>
+      </div>
+      {!onBench && <OptionsPanel tool={tool} options={options} onChange={(options) => change({ options })} />}
+    </div>
+  );
+}

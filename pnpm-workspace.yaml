@@ -1,0 +1,5 @@
+# Install scripts that are not needed, so pnpm does not ask about them. esbuild's only speeds up
+# its command line, and tesseract.js's shows a donation message.
+ignoredBuiltDependencies:
+  - esbuild
+  - tesseract.js

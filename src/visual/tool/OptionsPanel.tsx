@@ -1,0 +1,144 @@
+"use client";
+import { X } from "lucide-react";
+import { useId, useState } from "react";
+import { cleanOptions, defaultOptions, type Option, type OptionValue, type OptionValues, type ToolDeclaration } from "@/bridge";
+import { Button, IconButton } from "@/visual/components/controls";
+import { OptionControl } from "@/visual/components/OptionControl";
+import { DEFAULT_LIBRARY, deletePreset, library, savePreset } from "@/visual/lib/library";
+import { useStore } from "@/visual/lib/useStore";
+import { toast } from "@/visual/lib/ui";
+
+interface Props {
+  tool: ToolDeclaration;
+  options: OptionValues;
+  onChange: (options: OptionValues) => void;
+}
+
+const same = (a: OptionValues, b: OptionValues) => Object.keys(a).every((key) => a[key] === b[key]);
+
+function Presets({ tool, options, onChange }: Props) {
+  const id = useId();
+  const [naming, setNaming] = useState(false);
+  const { presets } = useStore(library, null) ?? DEFAULT_LIBRARY;
+  const list = presets[tool.slug] ?? [];
+  const current = list.find((preset) => same(preset.options, options));
+
+  if (naming)
+    return (
+      <form
+        className="row"
+        onSubmit={(event) => {
+          event.preventDefault();
+          const name = String(new FormData(event.currentTarget).get("name")).trim();
+          if (!name) return;
+          savePreset(tool.slug, { name, options });
+          setNaming(false);
+          toast(`Saved preset “${name}”`);
+        }}
+        onKeyDown={(event) => {
+          if (event.key !== "Escape") return;
+          event.stopPropagation();
+          setNaming(false);
+        }}
+      >
+        <input className="input" name="name" aria-label="Preset name" placeholder="Preset name" maxLength={40} required autoFocus />
+        <Button type="submit" variant="primary">
+          Save
+        </Button>
+      </form>
+    );
+  return (
+    <div className="field">
+      <div className="field-label">
+        <label htmlFor={id}>Preset</label>
+        <Button variant="ghost" className="inline-action" onClick={() => setNaming(true)}>
+          Save as preset
+        </Button>
+      </div>
+      <div className="row">
+        <select
+          className="input"
+          id={id}
+          value={current?.name ?? ""}
+          onChange={(event) => {
+            const preset = list.find((p) => p.name === event.target.value);
+            if (preset) onChange(cleanOptions(tool, preset.options));
+          }}
+        >
+          <option value="">{list.length ? "Custom" : "No presets yet"}</option>
+          {list.map((preset) => (
+            <option key={preset.name}>{preset.name}</option>
+          ))}
+        </select>
+        {current && (
+          <IconButton
+            icon={X}
+            label={`Delete preset ${current.name}`}
+            onClick={() => {
+              deletePreset(tool.slug, current.name);
+              toast(`Deleted preset “${current.name}”`, () => savePreset(tool.slug, current));
+            }}
+          />
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** Only the common options, in one line. The home page uses this, and the tool's own page has the rest. */
+export function InlineOptions({ tool, options, onChange }: Props) {
+  const common = tool.options.filter(({ when, advanced }) => !advanced && (!when || when.is.includes(options[when.option])));
+  return (
+    <div className="inline-options" role="group" aria-label="Options">
+      {common.map((option) => (
+        <OptionControl
+          key={option.id}
+          option={option}
+          value={options[option.id]}
+          onChange={(value: OptionValue) => onChange({ ...options, [option.id]: value })}
+        />
+      ))}
+    </div>
+  );
+}
+
+/** Built from the tool's declaration. Tools never draw their own options. */
+export function OptionsPanel({ tool, options, onChange }: Props) {
+  if (!tool.options.length) return null;
+  const visible = tool.options.filter(({ when }) => !when || when.is.includes(options[when.option]));
+  const control = (option: Option) => (
+    <OptionControl
+      key={option.id}
+      option={option}
+      value={options[option.id]}
+      onChange={(value: OptionValue) => onChange({ ...options, [option.id]: value })}
+    />
+  );
+  const advanced = visible.filter((option) => option.advanced);
+  return (
+    <aside className="options-panel" aria-label="Options">
+      <div className="panel-head">
+        <h2>Options</h2>
+        <Button
+          variant="ghost"
+          className="inline-action"
+          disabled={same(defaultOptions(tool), options)}
+          onClick={() => {
+            onChange(defaultOptions(tool));
+            toast("Options reset", () => onChange(options));
+          }}
+        >
+          Reset
+        </Button>
+      </div>
+      <Presets tool={tool} options={options} onChange={onChange} />
+      {visible.filter((option) => !option.advanced).map(control)}
+      {advanced.length > 0 && (
+        <details>
+          <summary>More options</summary>
+          <div>{advanced.map(control)}</div>
+        </details>
+      )}
+    </aside>
+  );
+}
