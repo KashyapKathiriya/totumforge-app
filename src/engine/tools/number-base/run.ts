@@ -16,7 +16,7 @@ export const run: RunTool = (inputs, options) => {
   const prefixed = PREFIX[text.slice(0, 2)];
   const base = options.from === "auto" ? (prefixed ?? 10) : Number(options.from);
   if (prefixed === base) text = text.slice(2);
-  if (text.length > LONGEST) throw new ToolError("too_large", `Numbers up to ${LONGEST} digits fit here.`);
+  if (text.length > LONGEST) throw new ToolError("too_large", `Numbers up to ${LONGEST} digits fit here.`, { fix: "Use a shorter number." });
 
   let size = 0n;
   for (const digit of text) {

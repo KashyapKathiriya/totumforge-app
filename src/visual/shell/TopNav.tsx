@@ -15,8 +15,8 @@ import { useStore } from "@/visual/lib/useStore";
 import { Logo } from "./Logo";
 
 const MAX_RECENT = 4;
-/** How many categories the bar itself has room for. */
-const IN_BAR = 4;
+/** The categories with a link in the bar itself. The rest are in the menu. */
+const IN_BAR = ["developer", "text", "pdf", "images"];
 
 function Menu({ onClose }: { onClose: () => void }) {
   const { recent } = useStore(library, null) ?? DEFAULT_LIBRARY;
@@ -94,11 +94,13 @@ export function TopNav() {
           Tools
           <ChevronDown aria-hidden />
         </button>
-        {categories.slice(0, IN_BAR).map(({ id, short }) => (
-          <Link key={id} href={`/category/${id}`}>
-            {short}
-          </Link>
-        ))}
+        {categories
+          .filter(({ id }) => IN_BAR.includes(id))
+          .map(({ id, short }) => (
+            <Link key={id} href={`/category/${id}`}>
+              {short}
+            </Link>
+          ))}
         {open && <Menu onClose={close} />}
       </nav>
       <div className="row">

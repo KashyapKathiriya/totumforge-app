@@ -30,15 +30,15 @@ The site is a tool engine and a visual layer with one bridge between them. READM
 - ESLint enforces the boundaries, and that tools do not import each other.
 - Settings: `src/visual/lib/prefs.ts` (localStorage, applied before the first paint) and `library.ts` (IndexedDB).
 
-Current tools: JSON formatter, Base64 converter, URL encoder, UUID generator, text diff, regex tester, JWT decoder, timestamp converter, word counter, text cleaner, case converter, merge PDF, split PDF, PDF to images, image converter, resize image, remove image metadata, color converter, password generator, hash generator, QR code generator, image to text, line tools, find and replace, extractor, slug generator, list compare, lorem ipsum, HTML entity converter, URL parser, number base converter, unit converter, date calculator and percentage calculator. Nothing is loaded from other sites. The files that Tesseract and PDF.js need while they run are copied to `public/vendor` by `scripts/copy-assets.mjs` and served by the app; Tesseract's only after the user agrees.
+Current tools: JSON formatter, Base64 converter, URL encoder, UUID generator, text diff, regex tester, JWT decoder, timestamp converter, word counter, text cleaner, case converter, merge PDF, split PDF, PDF to images, image converter, resize image, remove image metadata, color converter, password generator, hash generator, QR code generator, image to text, line tools, find and replace, extractor, slug generator, list compare, lorem ipsum, HTML entity converter, URL parser, number base converter, unit converter, date calculator, percentage calculator, JSON diff, escape and unescape, semver tool, Unix permissions, JSON flattener, NDJSON tools, table converter, HMAC generator, random secret, Unicode inspector, data size and transfer time and statistics calculator. Nothing is loaded from other sites. The files that Tesseract and PDF.js need while they run are copied to `public/vendor` by `scripts/copy-assets.mjs` and served by the app; Tesseract's only after the user agrees.
 
 Lists show categories, never every tool at once: the home page, the menu and `/tools` link to one page for each category, and only that page lists its tools. Search, the user's own bench and recent tools are the exceptions. Keep it that way as the catalogue grows.
 
 ## Current status and verification
 
-Phases 0 and 1 of the approved spec are done and phase 2 has started: 34 tools run on the new engine with the approved look. Run `pnpm typecheck`, `pnpm lint`, `pnpm test` and `pnpm test:browser` after changes. The browser tests cover every tool, keyboard use, axe accessibility rules in both themes and three widths.
+Phases 0 and 1 of the approved spec are done and phase 2 has started: 46 tools run on the new engine with the approved look. Run `pnpm typecheck`, `pnpm lint`, `pnpm test` and `pnpm test:browser` after changes. The browser tests cover every tool, keyboard use, axe accessibility rules in both themes and three widths.
 
-Git has substantial uncommitted changes from the project build. The root `app/` files appear deleted because the app moved to `src/app/`; `src/` is untracked in the current Git state. Do not reset or discard these changes. The user's next request should determine what to work on next; avoid assuming a new feature or redesign is already authorized.
+The code is in the private GitHub repository `KashyapKathiriya/totumforge-app`. The user asked for work to be done in the cloud and pushed there. Do not reset or discard uncommitted work on their computer. The user's next request should determine what to work on next; avoid assuming a redesign is authorized.
 
 ## Previously created hosted copy
 

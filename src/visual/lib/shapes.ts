@@ -170,6 +170,65 @@ const TOOLS: Record<string, Layer[]> = {
     { d: dot(35, 35, 8), c: "green" },
     { d: "M38 9L10 39", c: "red", s: 6 },
   ],
+  "json-diff": [
+    { d: box(4, 6, 18, 36, 5), c: "red" },
+    { d: box(26, 6, 18, 36, 5), c: "green" },
+    { d: "M9 24h8M31 24h8M35 20v8", c: "#fff", s: 4 },
+  ],
+  "escape-text": [
+    { d: box(4, 6, 40, 36, 8), c: "blue" },
+    { d: "M15 14l9 20", c: "#fff", s: 5.5 },
+    { d: dot(34, 31, 4), c: "yellow" },
+  ],
+  semver: [
+    { d: box(5, 28, 10, 15, 3), c: "sky" },
+    { d: box(19, 18, 10, 25, 3), c: "blue" },
+    { d: box(33, 6, 10, 37, 3), c: "green" },
+  ],
+  "unix-permissions": [
+    { d: "M16 22v-6a8 8 0 0 1 16 0v6", c: "yellow", s: 5 },
+    { d: box(8, 21, 32, 22, 6), c: "blue" },
+    { d: `${dot(17, 32, 2.5)}${dot(24, 32, 2.5)}${dot(31, 32, 2.5)}`, c: "#fff" },
+  ],
+  "json-flattener": [
+    { d: "M8 10h14M14 20h14M20 30h14", c: "blue", s: 5 },
+    { d: "M8 41h32", c: "lime", s: 6 },
+  ],
+  "ndjson-tools": [
+    { d: box(5, 6, 38, 9, 4), c: "sky" },
+    { d: box(5, 20, 38, 9, 4), c: "green" },
+    { d: box(5, 34, 38, 9, 4), c: "yellow" },
+  ],
+  "table-converter": [
+    { d: box(4, 7, 40, 34, 6), c: "sky" },
+    { d: box(4, 7, 40, 10, 5), c: "blue" },
+    { d: "M5 29h38M18 18v22M31 18v22", c: "#fff", s: 3 },
+  ],
+  "hmac-generator": [
+    { d: dot(16, 24, 12), c: "yellow" },
+    { d: dot(16, 24, 4.5), c: "#fff" },
+    { d: "M27 24h17M37 24v9M44 24v7", c: "red", s: 5 },
+  ],
+  "random-secret": [
+    { d: box(6, 6, 36, 36, 9), c: "red" },
+    { d: `${dot(16, 16, 3.5)}${dot(32, 16, 3.5)}${dot(24, 24, 3.5)}${dot(16, 32, 3.5)}${dot(32, 32, 3.5)}`, c: "#fff" },
+  ],
+  "unicode-inspector": [
+    { d: dot(20, 20, 16), c: "lime" },
+    { d: "M13 27l7-16 7 16M16 22h8", c: "#fff", s: 3.5 },
+    { d: "M32 32l11 11", c: "blue", s: 6 },
+  ],
+  "data-size": [
+    { d: box(5, 8, 38, 13, 5), c: "blue" },
+    { d: box(5, 27, 38, 13, 5), c: "sky" },
+    { d: `${dot(13, 14.5, 3)}${dot(13, 33.5, 3)}`, c: "#fff" },
+    { d: "M23 14.500h13M23 33.500h8", c: "yellow", s: 4 },
+  ],
+  statistics: [
+    { d: "M5 42h38", c: "blue", s: 4 },
+    { d: "M7 37c8 0 9-27 17-27s9 27 17 27", c: "green", s: 5 },
+    { d: "M24 16v20", c: "red", s: 4 },
+  ],
   "case-converter": [
     { d: "M5 38L15.5 9 26 38M9 28.500h13", c: "blue", s: 5.5 },
     { d: "M42.5 24v14", c: "red", s: 5.5 },
