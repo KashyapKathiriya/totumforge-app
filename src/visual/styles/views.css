@@ -232,40 +232,4 @@
 }
 
 /* The still pictures on category and home pages */
-.window.view-still {
-  font-family: var(--font-ui);
-}
-.view-still-big {
-  font-size: 2.75rem;
-  font-weight: var(--thin);
-  letter-spacing: -0.03em;
-}
-.view-still dl {
-  display: grid;
-  gap: 8px;
-  margin-top: 16px;
-}
-.view-still dl div {
-  display: flex;
-  justify-content: space-between;
-  gap: 16px;
-  white-space: pre;
-}
-.view-still dt {
-  color: var(--muted);
-}
 
-.view-still.plain {
-  display: grid;
-  justify-items: center;
-  gap: 16px;
-  padding: 32px 24px;
-  text-align: center;
-}
-.view-still.plain svg {
-  width: 72px;
-  height: 72px;
-}
-.view-still.plain p {
-  color: var(--muted);
-}

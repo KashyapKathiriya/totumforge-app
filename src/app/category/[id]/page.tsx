@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { CategoryPage } from "@/visual/catalogue/CategoryPage";
+import { Catalogue } from "@/visual/catalogue/Catalogue";
 import { categories } from "@/visual/lib/categories";
 
 type Props = PageProps<"/category/[id]">;
@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 async function Category({ params }: Pick<Props, "params">) {
   const category = find((await params).id);
   if (!category) notFound();
-  return <CategoryPage key={category.id} id={category.id} />;
+  return <Catalogue key={category.id} id={category.id} />;
 }
 
 export default function Page({ params }: Props) {

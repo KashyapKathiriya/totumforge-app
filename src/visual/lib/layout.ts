@@ -1,9 +1,8 @@
 import { getTool } from "@/bridge";
-import { jobs } from "./categories";
 
 /** One part of the home page. The order in the list is the reading order, on every screen size. */
 export interface Block {
-  /** A part such as "tabs" or "band-code", or the name of a tool that has its own panel. */
+  /** A part such as "tabs" or "popular", or the name of a tool that has its own panel. */
   id: string;
   /** Width in twelfths of the page. Phones always use the full width. */
   w: number;
@@ -20,8 +19,9 @@ export const HEIGHT_STEP = 40;
 const SECTIONS: Record<string, string> = {
   headline: "Headline",
   tabs: "Tool tabs",
-  ...Object.fromEntries(jobs.map((job) => [`band-${job.id}`, job.name])),
-  yours: "Make it yours",
+  categories: "Categories",
+  popular: "Popular tools",
+  why: "Why TotumForge",
 };
 export const sectionIds = Object.keys(SECTIONS);
 export const blockName = (id: string) => SECTIONS[id] ?? getTool(id)?.name ?? id;
@@ -41,7 +41,9 @@ export function cleanHome(input: unknown): Block[] {
   if (!Array.isArray(input)) return DEFAULT_HOME;
   const seen = new Set<string>();
   return input.flatMap((item): Block[] => {
-    const { id, w, h } = (item && typeof item === "object" ? item : {}) as Record<string, unknown>;
+    const { id: saved, w, h } = (item && typeof item === "object" ? item : {}) as Record<string, unknown>;
+    // Layouts saved before had a band for each kind of job where the categories are now.
+    const id = typeof saved === "string" && saved.startsWith("band-") ? "categories" : saved;
     if (typeof id !== "string" || seen.has(id) || !(Object.hasOwn(SECTIONS, id) || getTool(id))) return [];
     seen.add(id);
     const width = typeof w === "number" && Number.isFinite(w) ? fitWidth(w) : COLUMNS;

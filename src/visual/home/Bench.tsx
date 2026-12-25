@@ -1,7 +1,8 @@
 "use client";
-import { ArrowRight, LayoutList, Pin } from "lucide-react";
+import { ArrowRight, ChevronDown, LayoutList, Pin } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type ClipboardEvent, type KeyboardEvent } from "react";
+import { flushSync } from "react-dom";
 import { detect, getTool, type EngineFile, type Suggestion } from "@/bridge";
 import { Button } from "@/visual/components/controls";
 import { Glyph } from "@/visual/components/Glyph";
@@ -16,6 +17,8 @@ import { FALLBACK, fitting, reveal, takeText, useArrivals } from "./useArrivals"
 
 const MAX_OFFERS = 3;
 const DETECT_DELAY = 250;
+/** The same number as in home.css. */
+const PHONE_TABS = 3;
 
 /** Other tools that suit what is in the open tool. */
 function useOffers(slug: string, files: EngineFile[]) {
@@ -52,6 +55,8 @@ export function Bench({ own }: { own: string[] }) {
   const [chosen, setChosen] = useState<string | null>(null);
   const [message, setMessage] = useState("");
   const [files, setFiles] = useState<EngineFile[]>([]);
+  /** A phone has room for three tabs until the rest are asked for. */
+  const [allTabs, setAllTabs] = useState(false);
   const panel = useRef<HTMLElement>(null);
   const tabs = useRef<HTMLDivElement>(null);
 
@@ -60,6 +65,7 @@ export function Bench({ own }: { own: string[] }) {
   const tool = getTool(slug)!;
   const shown = bench.includes(slug) ? bench : [...bench, slug];
   const { text, offers } = useOffers(slug, files);
+  const folded = shown.filter((id, i) => i >= PHONE_TABS && id !== slug).length;
 
   const open = useCallback((next: string) => {
     setChosen(next);
@@ -105,28 +111,37 @@ export function Bench({ own }: { own: string[] }) {
     if (next === undefined) return;
     event.preventDefault();
     const target = (next + shown.length) % shown.length;
-    open(shown[target]);
+    // A folded tab can only take the focus once it is the open one.
+    flushSync(() => open(shown[target]));
     tabs.current?.querySelectorAll<HTMLElement>("[role=tab]")[target].focus({ preventScroll: true });
   };
 
   return (
     <section className="bench" aria-label="Bench" ref={panel} onPaste={onPaste}>
-      <div className="tabs" role="tablist" aria-label="Tools on your bench" ref={tabs} onKeyDown={onTabKey}>
-        {shown.map((id) => (
-          <button
-            key={id}
-            type="button"
-            role="tab"
-            id={`tab-${id}`}
-            aria-selected={id === slug}
-            aria-controls="bench-tool"
-            tabIndex={id === slug ? 0 : -1}
-            onClick={() => open(id)}
-          >
-            <Glyph tool={id} />
-            {shortName(getTool(id)!)}
+      <div className="tab-bar">
+        <div className="tabs" data-all={allTabs || undefined} role="tablist" aria-label="Tools on your bench" ref={tabs} onKeyDown={onTabKey}>
+          {shown.map((id) => (
+            <button
+              key={id}
+              type="button"
+              role="tab"
+              id={`tab-${id}`}
+              aria-selected={id === slug}
+              aria-controls="bench-tool"
+              tabIndex={id === slug ? 0 : -1}
+              onClick={() => open(id)}
+            >
+              <Glyph tool={id} />
+              {shortName(getTool(id)!)}
+            </button>
+          ))}
+        </div>
+        {(folded > 0 || allTabs) && (
+          <button type="button" className="tabs-more" aria-expanded={allTabs} onClick={() => setAllTabs((all) => !all)}>
+            {allTabs ? "Fewer" : `+${folded}`}
+            <ChevronDown aria-hidden />
           </button>
-        ))}
+        )}
       </div>
       <div className="tool on-bench" data-tool={slug} id="bench-tool" role="tabpanel" aria-labelledby={`tab-${slug}`}>
         {editing ? <ArrangeBench bench={bench} /> : <ToolBody key={slug} tool={tool} onBench />}

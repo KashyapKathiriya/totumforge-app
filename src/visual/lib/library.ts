@@ -23,7 +23,7 @@ export const DEFAULT_LIBRARY: Library = {
   recent: [],
   presets: {},
   keys: DEFAULT_KEYS,
-  listView: "compact",
+  listView: "details",
   splits: {},
 };
 /** A preset's options as they are saved: everything the tool declares, apart from secrets such as passwords. */
@@ -72,7 +72,7 @@ export function cleanLibrary(input: unknown): Library {
         return [action, typeof saved === "string" && saved.length < 40 ? saved : key];
       }),
     ) as Library["keys"],
-    listView: given.listView === "details" ? "details" : "compact",
+    listView: given.listView === "compact" ? "compact" : "details",
     splits: Object.fromEntries(
       Object.entries(isObject(given.splits) ? given.splits : {}).filter(
         (entry): entry is [string, number] => known(entry[0]) && typeof entry[1] === "number" && entry[1] >= MIN_SPLIT && entry[1] <= 100 - MIN_SPLIT,

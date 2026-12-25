@@ -1,0 +1,155 @@
+"use client";
+import { ChevronRight, LayoutGrid, LayoutList, Search } from "lucide-react";
+import Link from "next/link";
+import { useState } from "react";
+import { tools, type CategoryId, type ToolDeclaration } from "@/bridge";
+import { Button, EmptyState, IconButton } from "@/visual/components/controls";
+import { Glyph } from "@/visual/components/Glyph";
+import { categories, getCategory, jobGroups, toolsIn } from "@/visual/lib/categories";
+import { useEarlyInput } from "@/visual/lib/earlyInput";
+import { DEFAULT_LIBRARY, isPinned, library, updateLibrary } from "@/visual/lib/library";
+import { plural } from "@/visual/lib/plural";
+import { searchTools } from "@/visual/lib/ui";
+import { useStore } from "@/visual/lib/useStore";
+import { ToolList } from "./ToolList";
+
+const KINDS: Record<string, { label: string; matches: (tool: ToolDeclaration) => boolean }> = {
+  all: { label: "All", matches: () => true },
+  text: { label: "Takes text", matches: (tool) => tool.inputs.some((input) => input.kind === "text") },
+  files: { label: "Takes files", matches: (tool) => tool.inputs.some((input) => input.kind === "files" || input.acceptsFile) },
+  none: { label: "Generates", matches: (tool) => !tool.inputs.length },
+};
+/** How many tools each category shows on the page of all tools, before anything is filtered. */
+const PREVIEW = 6;
+
+interface Group {
+  id: string;
+  name?: string;
+  list: ToolDeclaration[];
+  /** The category's own page, on the page of all tools. */
+  more?: string;
+}
+
+/** Every tool, or those of one category, with the categories beside them. */
+export function Catalogue({ id }: { id?: CategoryId }) {
+  useEarlyInput();
+  const { bench, listView } = useStore(library, null) ?? DEFAULT_LIBRARY;
+  const [query, setQuery] = useState("");
+  const [kind, setKind] = useState("all");
+  const [onlyPinned, setOnlyPinned] = useState(false);
+  const category = id && getCategory(id);
+  const all = id ? toolsIn(id) : tools;
+  const title = category ? category.name : "All tools";
+
+  const q = query.trim();
+  const filtering = Boolean(q) || kind !== "all" || onlyPinned;
+  const found = searchTools(q, all).filter((tool) => KINDS[kind].matches(tool) && (!onlyPinned || isPinned(tool.slug, bench)));
+  const clear = () => {
+    setQuery("");
+    setKind("all");
+    setOnlyPinned(false);
+  };
+
+  let groups: Group[];
+  if (!id)
+    groups = categories.map((c) => {
+      const list = found.filter((tool) => tool.category === c.id);
+      return { id: c.id, name: c.name, list: filtering ? list : list.slice(0, PREVIEW), more: `All ${toolsIn(c.id).length}` };
+    });
+  else if (!filtering && jobGroups[id]) groups = jobGroups[id]!.map((g) => ({ id: g.id, name: g.name, list: g.tools.flatMap((slug) => all.filter((t) => t.slug === slug)) }));
+  else groups = [{ id: "all", list: found }];
+  groups = groups.filter((group) => group.list.length);
+  const tiles = listView !== "details";
+
+  return (
+    <div className="catalogue">
+      <nav className="crumbs" aria-label="Breadcrumb">
+        <Link href="/">Home</Link>
+        <ChevronRight aria-hidden />
+        <span aria-current="page">{title}</span>
+      </nav>
+      <nav className="category-nav" aria-label="Browse categories">
+        <Link href="/tools" aria-current={id ? undefined : "page"}>
+          <LayoutGrid aria-hidden />
+          All tools
+          <span className="num">{tools.length}</span>
+        </Link>
+        {categories.map((c) => (
+          <Link key={c.id} href={`/category/${c.id}`} aria-current={c.id === id ? "page" : undefined}>
+            <Glyph category={c.id} />
+            {c.short}
+            <span className="num">{toolsIn(c.id).length}</span>
+          </Link>
+        ))}
+      </nav>
+      <div className="catalogue-main">
+        <h1>
+          {id && <Glyph category={id} />}
+          {category ? `${category.name} tools` : "All tools"}
+        </h1>
+        <p className="lead">
+          {category ? `${category.line}. ${plural(all.length, "tool")}.` : `${tools.length} tools in ${categories.length} categories.`}
+        </p>
+        <div className="filters">
+          <div className="filter-box">
+            <Search aria-hidden />
+            <input
+              className="input q"
+              type="search"
+              placeholder={id ? "Filter these tools" : "Find by name or by what it does"}
+              aria-label="Filter tools"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+            />
+          </div>
+          <IconButton
+            icon={tiles ? LayoutList : LayoutGrid}
+            label={tiles ? "Show descriptions" : "Show names only"}
+            onClick={() => updateLibrary((l) => ({ ...l, listView: tiles ? "details" : "compact" }))}
+          />
+          <div className="chips" role="group" aria-label="Kind of input">
+            {Object.entries(KINDS).map(([key, { label }]) => (
+              <button key={key} type="button" className="chip" aria-pressed={kind === key} onClick={() => setKind(key)}>
+                {label}
+              </button>
+            ))}
+            <button type="button" className="chip" aria-pressed={onlyPinned} onClick={() => setOnlyPinned((v) => !v)}>
+              On my bench
+            </button>
+          </div>
+        </div>
+        {!filtering && id && jobGroups[id] && (
+          <nav className="jumps" aria-label="Groups">
+            {groups.map((group) => (
+              <a key={group.id} href={`#${group.id}`}>
+                {group.name} <span className="num">{group.list.length}</span>
+              </a>
+            ))}
+          </nav>
+        )}
+        {groups.map((group) => (
+          <section key={group.id} id={group.id} className="tool-group" aria-label={group.name ?? title}>
+            {group.name && (
+              <header>
+                {!id && <Glyph category={group.id as CategoryId} />}
+                <h2>{group.name}</h2>
+                {group.more && (
+                  <Link href={`/category/${group.id}`} aria-label={`${group.more} in ${group.name}`}>
+                    {group.more}
+                    <ChevronRight aria-hidden />
+                  </Link>
+                )}
+              </header>
+            )}
+            <ToolList tools={group.list} query={q} tiles={tiles} />
+          </section>
+        ))}
+        {!groups.length && (
+          <EmptyState title="No tool matches" actions={<Button onClick={clear}>Clear filters</Button>}>
+            <p>Try a shorter word, or clear the filters.</p>
+          </EmptyState>
+        )}
+      </div>
+    </div>
+  );
+}

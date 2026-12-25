@@ -1,0 +1,75 @@
+"use client";
+import { ArrowRight, Laptop, SlidersHorizontal, WifiOff } from "lucide-react";
+import Link from "next/link";
+import { getTool, tools } from "@/bridge";
+import { ToolList } from "@/visual/catalogue/ToolList";
+import { Glyph } from "@/visual/components/Glyph";
+import { categories, toolsIn } from "@/visual/lib/categories";
+
+export const Categories = () => (
+  <section className="home-section" aria-labelledby="browse-title">
+    <header>
+      <h2 id="browse-title">Browse by category</h2>
+      <Link href="/tools">
+        All {tools.length} tools
+        <ArrowRight aria-hidden />
+      </Link>
+    </header>
+    <ul className="category-tiles">
+      {categories.map(({ id, name, line }) => (
+        <li key={id}>
+          <Link href={`/category/${id}`}>
+            <Glyph category={id} />
+            <span className="tool-text">
+              <b>{name}</b>
+              <span className="tool-description">{line}</span>
+            </span>
+            <span className="count num">{toolsIn(id).length}</span>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  </section>
+);
+
+const POPULAR = [
+  "json-formatter",
+  "word-counter",
+  "pdf-merge",
+  "image-converter",
+  "color-converter",
+  "password-generator",
+  "qr-code-generator",
+  "pdf-compress",
+  "image-compressor",
+  "unit-converter",
+  "text-diff",
+  "video-to-gif",
+];
+export const Popular = () => (
+  <section className="home-section" aria-labelledby="popular-title">
+    <header>
+      <h2 id="popular-title">Popular</h2>
+    </header>
+    <ToolList tools={POPULAR.flatMap((slug) => getTool(slug) ?? [])} />
+  </section>
+);
+
+const REASONS = [
+  { icon: Laptop, title: "Runs on your device", text: "Files are processed in your browser and are not uploaded." },
+  { icon: WifiOff, title: "Works offline", text: "Tools you have opened keep working without a connection." },
+  { icon: SlidersHorizontal, title: "Make it yours", text: "Arrange this page, pick a look and save presets." },
+];
+export const Why = () => (
+  <section className="home-section why" aria-label="Why TotumForge">
+    {REASONS.map(({ icon: Icon, title, text }) => (
+      <div key={title}>
+        <Icon aria-hidden />
+        <div>
+          <h2>{title}</h2>
+          <p>{text}</p>
+        </div>
+      </div>
+    ))}
+  </section>
+);

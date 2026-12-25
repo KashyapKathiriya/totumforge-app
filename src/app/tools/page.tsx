@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { AllTools } from "@/visual/catalogue/AllTools";
+import { Catalogue } from "@/visual/catalogue/Catalogue";
 
 export const metadata: Metadata = { title: "All categories" };
 
 export default function Page() {
-  return <AllTools />;
+  return <Catalogue />;
 }

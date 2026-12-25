@@ -187,6 +187,7 @@ export function TextTool({ tool, onBench = false }: ToolBodyProps) {
                     onSample={i === 0 ? fillSample : undefined}
                     onFiles={(files) => addFiles(files, input)}
                     areaRef={i === 0 ? area : null}
+                    example={example && i === 0 && Boolean(input.sample)}
                     placeholder={onBench ? input.sample : undefined}
                   />
                 ))}

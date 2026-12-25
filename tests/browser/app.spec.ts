@@ -104,14 +104,12 @@ test("on a phone the menu opens a category in place", async ({ page }) => {
 
 test("a category has a page with only its own tools", async ({ page }) => {
   await open(page, "/");
-  // The home page names no tool beyond the tabs and one example for each band.
-  await expect(page.locator(".band a[href^='/tools/']")).toHaveCount(4);
   await page
-    .locator("#words")
+    .getByRole("region", { name: "Browse by category" })
     .getByRole("link", { name: /^Security/ })
     .click();
   await expect(page).toHaveURL(/category\/security$/);
-  await expect(page.locator(".specimen b")).toHaveText([
+  await expect(page.locator(".catalogue .tool-name")).toHaveText([
     "Password generator",
     "Certificate decoder",
     "Encrypt text or file",
@@ -131,18 +129,23 @@ test("a category has a page with only its own tools", async ({ page }) => {
   ]);
 });
 
-test("a band shows a real result for each category", async ({ page }) => {
+test("a long category has headings, and can be filtered", async ({ page }) => {
+  await open(page, "/category/developer");
+  await expect(page.getByRole("navigation", { name: "Groups" }).getByRole("link")).toHaveCount(5);
+  await page.getByRole("button", { name: "Generates" }).click();
+  await expect(page.getByRole("navigation", { name: "Groups" })).toBeHidden();
+  await expect(page.getByRole("link", { name: /^UUID generator/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /^JSON formatter/ })).toBeHidden();
+});
+
+test("a tool can be pinned from a list", async ({ page }) => {
+  await open(page, "/category/security");
+  const pin = page.getByRole("button", { name: "Pin Hash generator" });
+  await expect(pin).toHaveAttribute("aria-pressed", "false");
+  await pin.click();
+  await expect(pin).toHaveAttribute("aria-pressed", "true");
   await open(page, "/");
-  const band = page.locator("#words");
-  await band.scrollIntoViewIfNeeded();
-  for (const [category, name] of [
-    ["Security", "Password generator"],
-    ["Text and writing", "Word counter"],
-  ]) {
-    await band.getByRole("link", { name: new RegExp(`^${category}`) }).focus();
-    await expect(band.locator(".window").first()).toBeVisible();
-    await expect(band.getByRole("link", { name: `Use ${name}` })).toBeVisible();
-  }
+  await expect(page.getByRole("tab", { name: "Hash" })).toBeAttached();
 });
 
 test("search opens tools, runs commands and starts conversions", async ({ page }) => {
@@ -258,7 +261,7 @@ test("tools get their own panels, which move and resize, and stay after a reload
   await json.getByRole("textbox").fill('{"b":2}');
   await expect(json.getByRole("region", { name: "Output" })).toHaveText(/"b": 2/);
 
-  await page.getByRole("button", { name: "Arrange this page" }).click();
+  await page.getByRole("button", { name: "Arrange", exact: true }).click();
   await page.getByRole("button", { name: "Reset layout" }).click();
   await expect(page.locator("[data-block=headline]")).toBeVisible();
   await page.getByRole("button", { name: "Undo" }).click();
@@ -375,21 +378,23 @@ test("files can be dropped and pasted anywhere", async ({ page, browserName }) =
   await expect(page.locator(".drop-overlay")).toBeHidden();
 });
 
-test("the page of categories finds tools", async ({ page }) => {
+test("the page of all tools finds tools", async ({ page }) => {
   await open(page, "/tools");
-  await expect(page.locator(".specimen b")).toHaveText(CATEGORIES);
-  await expect(page.locator(".tool-list a")).toHaveCount(0);
+  const rows = page.locator(".tool-list li");
+  const headings = page.locator(".tool-group h2");
+  await expect(headings).toHaveText(CATEGORIES);
+  await expect(rows).toHaveCount(CATEGORIES.length * 6 - 2);
   await page.getByRole("searchbox").fill("roman");
-  await expect(page.locator(".tool-list a")).toHaveCount(1);
+  await expect(rows).toHaveCount(1);
   await page.getByRole("searchbox").fill("zzzzzz");
   await page.getByRole("button", { name: "Clear filters" }).click();
-  await expect(page.locator(".specimen b")).toHaveText(CATEGORIES);
+  await expect(headings).toHaveText(CATEGORIES);
 });
 
 test("text typed before the app has started is kept", async ({ page }) => {
   await page.goto("/tools", { waitUntil: "commit" });
   await page.getByRole("searchbox").fill("roman");
-  await expect(page.locator(".tool-list a")).toHaveCount(1);
+  await expect(page.locator(".tool-list li")).toHaveCount(1);
   await expect(page.getByRole("searchbox")).toHaveValue("roman");
 });
 
@@ -446,7 +451,7 @@ for (const width of [360, 768, 1280])
         ...(await page.evaluate((path) => {
           const wide = document.documentElement.scrollWidth > innerWidth ? [`${path}: page scrolls sideways`] : [];
           const lost = [...document.querySelectorAll("button, input, select, a")]
-            .filter((element) => element.checkVisibility({ visibilityProperty: true }) && !element.closest(".tabs, .clip, .output, .editor"))
+            .filter((element) => element.checkVisibility({ visibilityProperty: true }) && !element.closest(".tabs, .category-nav, .clip, .output, .editor"))
             .filter((element) => {
               const box = element.getBoundingClientRect();
               return box.width > 0 && (box.right > innerWidth + 1 || box.left < -1);

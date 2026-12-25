@@ -1,50 +1,25 @@
 "use client";
-import { LayoutDashboard, SlidersHorizontal } from "lucide-react";
-import Link from "next/link";
+import { LayoutDashboard } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { getTool } from "@/bridge";
+import { getTool, tools } from "@/bridge";
 import { Button } from "@/visual/components/controls";
-import { ColorSets, LookControl } from "@/visual/components/LookControls";
 import { Silk } from "@/visual/components/Silk";
-import { jobs } from "@/visual/lib/categories";
 import { cn } from "@/visual/lib/cn";
 import { useEarlyInput } from "@/visual/lib/earlyInput";
 import { COLUMNS, isTool, type Block } from "@/visual/lib/layout";
-import { DEFAULT_PREFS, prefs as prefsStore, type Prefs } from "@/visual/lib/prefs";
-import { arranging, customizeOpen, toast } from "@/visual/lib/ui";
+import { DEFAULT_PREFS, prefs as prefsStore } from "@/visual/lib/prefs";
+import { arranging, toast } from "@/visual/lib/ui";
 import { useStore } from "@/visual/lib/useStore";
-import { Logo } from "@/visual/shell/Logo";
 import { ArrangeBar } from "./ArrangeBar";
-import { Band } from "./Band";
 import { Bench } from "./Bench";
 import { BlockFrame } from "./BlockFrame";
+import { Categories, Popular, Why } from "./Sections";
 import { ToolPanel } from "./ToolPanel";
 import { reveal, useArrivals } from "./useArrivals";
 
 /** Height of one grid row in home.css. Blocks side by side span as many as they need, so short ones stack beside tall ones. */
 const ROW = 8;
-
-const Yours = ({ prefs }: { prefs: Prefs }) => (
-  <section className="yours" id="yours" aria-labelledby="yours-title">
-    <h2 id="yours-title">
-      Make it yours. <span>Every change applies to the whole site and stays on this device.</span>
-    </h2>
-    <ColorSets accent={prefs.accent} />
-    <LookControl name="theme" prefs={prefs} />
-    <LookControl name="font" prefs={prefs} />
-    <LookControl name="size" prefs={prefs} />
-    <LookControl name="radius" prefs={prefs} />
-    <div className="row">
-      <Button icon={LayoutDashboard} onClick={() => arranging.set(true)}>
-        Arrange this page
-      </Button>
-      <Button icon={SlidersHorizontal} onClick={() => customizeOpen.set(true)}>
-        All settings
-      </Button>
-    </div>
-  </section>
-);
 
 /** Takes text and files when the page has no tabs. */
 function Receiver({ own }: { own: string[] }) {
@@ -98,14 +73,15 @@ export function Home() {
   const part = (id: string) => {
     if (id === "headline")
       return (
-        <h1>
-          Small jobs, finished fast. <span>Paste, drop or type, and the result is ready before you look for a tool.</span>
-        </h1>
+        <div className="headline">
+          <h1>Small jobs, finished fast.</h1>
+          <p>Paste, drop or type. {tools.length} tools, all in your browser.</p>
+        </div>
       );
     if (id === "tabs") return <Bench own={own} />;
-    if (id === "yours") return <Yours prefs={prefs} />;
-    const band = jobs.findIndex((job) => id === `band-${job.id}`);
-    if (band >= 0) return <Band job={jobs[band]} startAt={30 + band * 23} flip={band % 2 === 1} />;
+    if (id === "categories") return <Categories />;
+    if (id === "popular") return <Popular />;
+    if (id === "why") return <Why />;
     return <ToolPanel tool={getTool(id)!} />;
   };
   return (
@@ -131,18 +107,13 @@ export function Home() {
         ))}
       </div>
       {editing && <ArrangeBar home={home} />}
-      <footer className="site-foot">
-        <Link className="logo" href="/">
-          <Logo />
-          <span>TotumForge</span>
-        </Link>
-        <p>Your files and text stay on this device, unless you send them to a model you connect.</p>
-        {!editing && (
+      {!editing && !has("tabs") && (
+        <div className="arrange-again">
           <Button variant="ghost" icon={LayoutDashboard} onClick={() => arranging.set(true)}>
             Arrange this page
           </Button>
-        )}
-      </footer>
+        </div>
+      )}
     </div>
   );
 }

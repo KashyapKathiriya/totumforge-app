@@ -21,11 +21,13 @@ interface Props {
   onSample?: () => void;
   onFiles: (files: EngineFile[]) => void;
   areaRef: Ref<HTMLTextAreaElement>;
+  /** The box is empty and the result beside it is from the sample. */
+  example?: boolean;
   /** Shown in place of the usual hint. */
   placeholder?: string;
 }
 
-export function TextPane({ input, value, onChange, errorLine, onSample, onFiles, areaRef, placeholder }: Props) {
+export function TextPane({ input, value, onChange, errorLine, onSample, onFiles, areaRef, example, placeholder }: Props) {
   const id = useId();
   const gutter = useRef<HTMLDivElement>(null);
   const text = typeof value === "string" ? value : "";
@@ -35,13 +37,26 @@ export function TextPane({ input, value, onChange, errorLine, onSample, onFiles,
     toast("Input cleared", () => onChange(value));
   };
 
+  const paste = async () => {
+    const pasted = await navigator.clipboard.readText().catch(() => "");
+    if (pasted) return onChange(pasted);
+    document.getElementById(id)?.focus();
+    toast("Press Ctrl+V or Command+V to paste");
+  };
+
   return (
     <div className="pane">
       <div className="pane-head">
         <label className="grow" htmlFor={id}>
           {input.label} <span className="caption num">{text && plural(lines, "line")}</span>
         </label>
-        {onSample && (
+        {example && <span className="badge">Example</span>}
+        {example && (
+          <Button variant="primary" onClick={paste}>
+            Paste your own
+          </Button>
+        )}
+        {onSample && !example && (
           <Button variant="ghost" onClick={onSample}>
             Try a sample
           </Button>

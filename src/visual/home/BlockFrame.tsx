@@ -145,7 +145,7 @@ export function BlockFrame({ block, place, count, editing, rows, landing, onLand
       ref={element}
       className={cn("block", editing && "editing", drag.offset && "dragged")}
       data-block={id}
-      data-kind={id.startsWith("band-") ? "band" : tall ? "panel" : id}
+      data-kind={tall ? "panel" : id}
       data-full={w === COLUMNS || undefined}
       data-landing={landing?.id === id ? (landing.after ? "after" : "before") : undefined}
       style={style}

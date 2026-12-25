@@ -1,3 +1,4 @@
+/* History, pipelines and custom tools */
 .page-head {
   position: relative;
   isolation: isolate;
@@ -22,78 +23,73 @@
   height: 48px;
   stroke-width: 1.4;
 }
-.filters {
-  position: sticky;
-  top: var(--nav);
-  z-index: 2;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  padding: 14px 0;
-  background: var(--bg);
-  border-bottom: 1px solid var(--line);
-}
-.filters .input {
-  width: auto;
-}
-.filters .q {
-  flex: 1 1 220px;
-}
-.filters .switch {
-  min-height: 0;
-  gap: 8px;
-}
-.category-section {
-  display: grid;
-  grid-template-columns: minmax(0, 280px) minmax(0, 1fr);
-  gap: 24px;
-  padding: 24px 0;
-  border-bottom: 1px solid var(--line);
-}
-.category-section h2 {
-  font-size: 1.5rem;
-}
-.category-section h2 a:hover {
-  color: var(--accent);
-}
-.category-section .side {
-  position: sticky;
-  top: calc(var(--nav) + 84px);
-  align-self: start;
-}
+
+/* One row or tile for each tool */
 .tool-list {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 2px 16px;
+  column-gap: 20px;
 }
-.tool-list a {
+.tool-list li {
   display: flex;
   align-items: center;
-  gap: 14px;
-  min-height: calc(var(--control) + 14px);
-  padding: 4px 12px;
+  gap: 4px;
+  border-bottom: 1px solid var(--line);
   border-radius: var(--radius);
-  font-weight: 550;
   transition: background var(--fast);
 }
-.tool-list a:hover {
+.tool-list li:hover {
   background: var(--soft);
 }
-.tool-list.rows {
-  grid-template-columns: minmax(0, 1fr);
-}
-.tool-list .tool-description {
-  display: none;
-}
-.tool-list.rows .tool-description {
-  display: block;
+.tool-list a {
   flex: 1;
-  font-weight: 400;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  padding: 8px;
+}
+.tool-text {
+  flex: 1;
+  display: grid;
+}
+.tool-list b {
+  font-weight: 600;
+  line-height: 1.3;
+}
+.tool-description {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+.tool-list li > .button {
   color: var(--muted);
 }
-.tool-list.rows .tool-name {
-  width: 190px;
-  flex: none;
+.tool-list li > .button.on {
+  color: var(--accent);
+}
+.tool-list li > .button.on svg {
+  fill: currentColor;
+}
+@media (hover: hover) {
+  .tool-list li > .button:not(.on) {
+    opacity: 0;
+  }
+  .tool-list li:hover > .button,
+  .tool-list li > .button:focus-visible {
+    opacity: 1;
+  }
+}
+.tool-list.tiles a {
+  min-height: calc(var(--control) + 14px);
+  padding-block: 4px;
+}
+.tool-list.tiles .tool-description {
+  display: none;
 }
 .tool-list mark,
 .palette mark {
@@ -101,63 +97,233 @@
   color: var(--accent);
   font-weight: 650;
 }
-.filters + .specimens {
-  padding-top: 32px;
-}
-.specimens {
+
+/* All tools, and one category */
+.catalogue {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 40px 24px;
+  grid-template-columns: 200px minmax(0, 1fr);
+  column-gap: 32px;
+  align-content: start;
+  width: 100%;
+  max-width: calc(1240px + 2 * var(--edge-space));
+  margin: 0 auto;
+  padding: 0 var(--edge-space);
 }
-.specimens > :only-child {
+.crumbs {
   grid-column: 1 / -1;
-}
-.specimen {
-  display: flex;
-  flex-direction: column-reverse;
-  justify-content: flex-end;
-  gap: 16px;
-}
-.specimen .specimen-text {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 6px;
+  padding: 12px 0;
   color: var(--muted);
+  font-size: 0.875rem;
 }
-.specimen b {
-  display: block;
-  font-size: 1.125rem;
-  font-weight: 600;
+.crumbs a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+}
+.crumbs a:hover {
   color: var(--text);
-  transition: color var(--fast);
 }
-.specimen:hover b {
+.crumbs svg {
+  width: 13px;
+  height: 13px;
+}
+.category-nav {
+  position: sticky;
+  top: calc(var(--nav) + 16px);
+  align-self: start;
+  display: grid;
+  gap: 2px;
+}
+.category-nav a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  padding: 4px 10px;
+  border-radius: var(--radius);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+.category-nav a:hover {
+  background: var(--soft);
+}
+.category-nav a[aria-current] {
+  background: var(--soft);
+  box-shadow: inset 3px 0 var(--accent);
+  font-weight: 700;
+}
+.category-nav svg {
+  width: 18px;
+  height: 18px;
+}
+.category-nav .num {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+.catalogue h1 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: clamp(1.75rem, 3vw, 2.25rem);
+}
+.catalogue h1 .glyph {
+  width: 32px;
+  height: 32px;
+}
+.lead {
+  color: var(--muted);
+  font-size: 1rem;
+}
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 0 10px;
+}
+.filter-box {
+  position: relative;
+  flex: 1 1 220px;
+}
+.filter-box svg {
+  position: absolute;
+  left: 11px;
+  top: 50%;
+  width: 16px;
+  height: 16px;
+  translate: 0 -50%;
+  color: var(--muted);
+  pointer-events: none;
+}
+.filter-box .input {
+  width: 100%;
+  padding-left: 34px;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.chip {
+  min-height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--edge);
+  border-radius: 999px;
+  background: none;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+.chip[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--soft);
+  font-weight: 700;
+}
+.jumps {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 24px;
+  font-size: 0.875rem;
+  font-weight: 600;
   color: var(--accent);
 }
-.specimen .showcase {
-  min-height: 0;
-  height: 440px;
+.jumps a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 32px;
 }
-/* A still wash instead of moving silk, because a long page can hold many of these. */
-.specimen .showcase::before {
-  content: "";
-  position: absolute;
-  inset: -45%;
-  z-index: -1;
-  background: var(--flow);
-  opacity: 0.5;
-  transition: transform 1200ms var(--ease);
+.jumps .num {
+  color: var(--muted);
+  font-weight: 400;
 }
-.specimen:nth-child(even) .showcase::before {
-  transform: rotate(180deg);
+.tool-group {
+  padding-top: 24px;
+  scroll-margin-top: var(--nav);
 }
-.specimen:hover .showcase::before {
-  transform: rotate(24deg);
+.tool-group > header,
+.home-section > header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
 }
-.specimen:nth-child(even):hover .showcase::before {
-  transform: rotate(204deg);
+.tool-group h2,
+.home-section h2 {
+  font-size: 1.25rem;
+  font-weight: 600;
 }
-.specimen .window.sample {
-  top: 58%;
-  max-height: 34%;
+.tool-group > header a,
+.home-section > header a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 32px;
+  margin-left: auto;
+  color: var(--accent);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.tool-group > header svg,
+.home-section > header svg {
+  width: 16px;
+  height: 16px;
+}
+.catalogue .empty-state {
+  margin-top: 24px;
+}
+
+@media (max-width: 1000px) {
+  .catalogue .tool-list,
+  .tool-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 900px) {
+  .catalogue {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .category-nav {
+    position: static;
+    display: flex;
+    overflow-x: auto;
+    scrollbar-width: none;
+    gap: 6px;
+    margin-bottom: 16px;
+    padding: 3px;
+  }
+  .category-nav a {
+    flex: none;
+    border: 1px solid var(--edge);
+    border-radius: 999px;
+  }
+  .category-nav a[aria-current] {
+    border-color: var(--accent);
+    box-shadow: none;
+  }
+  .category-nav .num {
+    display: none;
+  }
+}
+@media (max-width: 700px) {
+  .catalogue .tool-list,
+  .tool-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .category-nav a,
+  .chip,
+  .jumps a,
+  .filters .input,
+  .filters .button,
+  .tool-list li > .button {
+    min-height: 44px;
+  }
+  .filters .button,
+  .tool-list li > .button {
+    width: 44px;
+  }
 }

@@ -3,31 +3,7 @@
     display: none;
   }
 }
-@media (max-width: 1000px) {
-  .tool-list {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .category-section {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 8px;
-  }
-  .category-section .side {
-    position: static;
-  }
-}
 @container block (max-width: 860px) {
-  .band.band {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .band.band .tell {
-    order: 0;
-  }
-  .yours > .field {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .yours > .field > .caption {
-    grid-column: 1;
-  }
 }
 @container tool (max-width: 860px) {
   .tool.tool .frame:not(.bare),
@@ -147,42 +123,6 @@
   }
   .arrange ol {
     columns: 1;
-  }
-  .showcase,
-  .specimen .showcase {
-    min-height: 0;
-    height: 430px;
-  }
-  .block[data-kind="band"]:not(.editing) .showcase {
-    margin: 0 calc(var(--edge-space) * -1);
-    border-radius: 0;
-  }
-  .window.result:not(:only-child) {
-    right: 6%;
-    top: 6%;
-    width: 82%;
-  }
-  .window.sample {
-    top: 60%;
-    width: 60%;
-    max-height: 32%;
-  }
-  .window.record dl {
-    gap: 12px 24px;
-  }
-  .papers div {
-    width: 160px;
-    height: 226px;
-    margin-left: -80px;
-    padding: 18px;
-    transform: translateX(calc(var(--i) * 88px)) translateY(calc(var(--i) * var(--i) * 18px)) rotate(calc(var(--i) * 6deg));
-  }
-  .specimens,
-  .tool-list {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .tool-list.rows .tool-description {
-    display: none;
   }
   .page-head .silk {
     opacity: 0.4;

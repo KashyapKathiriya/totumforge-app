@@ -353,6 +353,10 @@ main {
   #menu-button > :is(span, svg:last-child) {
     display: none;
   }
+  /* The menu button sits with the other buttons, not alone in the middle. */
+  .topbar nav {
+    justify-self: end;
+  }
 }
 .views {
   display: flex;

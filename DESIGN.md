@@ -164,9 +164,9 @@ The user can also pick any one color. The silk is then made from its lighter and
 - Every drop-down list is `components/Select.tsx` (or `Suggest` where text may also be typed), never the browser's own select. It is a sheet from the bottom on phones.
 - Content is up to 1240px wide. Tool pages use the full width.
 - The home page is a grid of parts that the user arranges: move, resize in twelfths of the width, remove, and give any tool its own panel. The layout below is the default, and a reset always brings it back. Phones show the same order in one column.
-- Home: headline, the bench, one band for each group of categories with a real result, then Customize in the page.
+- Home: headline, the bench, the twelve categories, popular tools, then three reasons to use the site.
 - The bench holds the pinned tools as tabs, and each one works in place. Anything pasted or dropped on the page opens in the tool that fits.
-- Category pages show each tool with its real output for a sample, not a stock picture.
+- Category pages and All tools list the categories beside the tools, with a filter. Each tool is a row with its icon, name, description and pin. A long category (`jobGroups`) has headings.
 - Every tool page keeps input, output, options and the action bar in the same places. The options panel sits right, left or top, as the user prefers.
 - Density: compact 30px, default 36px, comfortable 42px control height.
 - Under 760px panes stack and the action bar sticks to the bottom.
@@ -178,7 +178,7 @@ Working panels and windows with results float on one soft, wide shadow (`--raise
 
 ## Shapes
 
-7px on controls, 14px on panels. When the user changes corners, both follow, and 0 is square. No pills, apart from switches.
+7px on controls, 14px on panels. When the user changes corners, both follow, and 0 is square. No pills, apart from switches, filter chips and badges.
 
 ## Components
 

@@ -42,42 +42,16 @@ export const toolsIn = (id: CategoryId) => tools.filter((tool) => tool.category 
 export const categories = ALL.filter((category) => toolsIn(category.id).length);
 export const getCategory = (id: string) => ALL.find((category) => category.id === id)!;
 
-/** Categories that belong to one kind of job. The home page has a band for each. */
-export interface Job {
-  id: string;
-  name: string;
-  line: string;
-  categories: Category[];
-}
-const JOBS: (Omit<Job, "categories"> & { categories: CategoryId[] })[] = [
-  {
-    id: "code",
-    name: "Code and data",
-    line: "Turn what a machine wrote into something you can read, and back.",
-    categories: ["developer", "data"],
-  },
-  {
-    id: "words",
-    name: "Words and secrets",
-    line: "Count them, tidy them, or make ones nobody can guess.",
-    categories: ["text", "security"],
-  },
-  {
-    id: "files",
-    name: "Files and photos",
-    line: "Join, shrink and read them without sending them anywhere.",
-    categories: ["images", "pdf", "ai", "files", "media"],
-  },
-  {
-    id: "numbers",
-    name: "Numbers and color",
-    line: "Convert, work out and pick, for the small sums of the day.",
-    categories: ["calculate", "design", "everyday"],
-  },
-];
-export const jobs: Job[] = JOBS.map((job) => ({ ...job, categories: categories.filter(({ id }) => job.categories.includes(id)) })).filter(
-  (job) => job.categories.length,
-);
+/** Headings inside a category that has too many tools for one list. */
+export const jobGroups: Partial<Record<CategoryId, { id: string; name: string; tools: string[] }[]>> = {
+  developer: [
+    { id: "json", name: "JSON", tools: "json-formatter json-diff json-path json-schema json-to-types json-ld-builder" },
+    { id: "encode", name: "Encode and decode", tools: "base-encoder base64-converter url-encoder url-parser query-string escape-text html-entities jwt-decoder binary-decoder" },
+    { id: "code", name: "Code and web", tools: "code-formatter code-minifier code-playground code-image html-to-jsx svg-to-component sql-formatter xml-formatter mermaid-editor meta-tags robots-sitemap campaign-link" },
+    { id: "test", name: "Test and inspect", tools: "regex-tester text-diff har-viewer openapi-viewer curl-converter http-reference user-agent keycode-viewer subnet-calculator" },
+    { id: "system", name: "Git, IDs and system", tools: "commit-message git-reference gitignore-builder semver uuid-generator id-generator env-converter cron-helper timestamp-converter unix-permissions" },
+  ].map((group) => ({ ...group, tools: group.tools.split(" ") })),
+};
 
 /** "JSON formatter" is just "JSON" where space is short. */
 export const shortName = (tool: ToolDeclaration) => tool.name.replace(/ (formatter|converter|encoder|generator)$/, "");

@@ -873,18 +873,6 @@ details > div {
   font-family: var(--font-ui);
   color: var(--muted);
 }
-.window .diff {
-  font-size: 0.8125rem;
-}
-.window mark {
-  border-radius: 3px;
-  background: var(--wash);
-  color: inherit;
-  box-shadow: 0 0 0 1px var(--accent);
-}
-.window .diff mark {
-  box-shadow: none;
-}
 
 pre.wrap {
   white-space: pre-wrap;

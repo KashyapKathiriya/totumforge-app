@@ -1,3 +1,4 @@
+import { jobGroups, toolsIn } from "@/visual/lib/categories";
 import { cleanHome, DEFAULT_HOME, LAYOUTS } from "@/visual/lib/layout";
 import { describe, expect, test } from "vitest";
 import { ACCENTS, cleanPrefs, contrast, DEFAULT_PREFS, inkOn, flowOf, upgradePrefs } from "@/visual/lib/prefs";
@@ -125,6 +126,13 @@ describe("home layout", () => {
       { id: "json-formatter", w: 12, h: 280 },
       { id: "headline", w: 4 },
     ]);
+  });
+  test("the old bands become the list of categories", () => {
+    expect(cleanHome([{ id: "band-code" }, { id: "yours" }, { id: "band-words" }])).toEqual([{ id: "categories", w: 12 }]);
+  });
+  test("every developer tool is under a heading, once", () => {
+    const grouped = jobGroups.developer!.flatMap((group) => group.tools);
+    expect([...grouped].sort()).toEqual(toolsIn("developer").map((tool) => tool.slug).sort());
   });
   test("every ready-made layout is valid", () => {
     for (const { make } of Object.values(LAYOUTS)) {
