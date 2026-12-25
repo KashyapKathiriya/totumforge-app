@@ -1,6 +1,18 @@
 :root {
   color-scheme: light dark;
   --bg: light-dark(#fff, #081413);
+  --cat-developer: light-dark(#3b5bb5, #8aa2ee);
+  --cat-text: light-dark(#177e66, #55c3a5);
+  --cat-data: light-dark(#7a55a8, #bd9ae0);
+  --cat-pdf: light-dark(#c2503c, #ee8a75);
+  --cat-images: light-dark(#2b7fb0, #6cb8e0);
+  --cat-design: light-dark(#b0487a, #e394b8);
+  --cat-security: light-dark(#a56f08, #e6b450);
+  --cat-files: light-dark(#7d6a4f, #c3ad8c);
+  --cat-calculate: light-dark(#0f7f8c, #5cc8d4);
+  --cat-media: light-dark(#b85a22, #eea06a);
+  --cat-everyday: light-dark(#567a1f, #a6c96a);
+  --cat-ai: light-dark(#5d5fc7, #a7a9f5);
   --surface: light-dark(#fff, #0f201e);
   --soft: light-dark(#f3f7f6, #142724);
   --line: light-dark(#e2e9e8, #233734);

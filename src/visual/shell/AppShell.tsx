@@ -1,6 +1,5 @@
 "use client";
 import { Suspense, useEffect, type ReactNode } from "react";
-import { GlyphColors } from "@/visual/components/Glyph";
 import { startLibrary } from "@/visual/lib/library";
 import { startPrefs } from "@/visual/lib/prefs";
 import { Customize } from "./Customize";
@@ -20,7 +19,6 @@ export function AppShell({ children }: { children: ReactNode }) {
   useEffect(() => startLibrary(), []);
   return (
     <>
-      <GlyphColors />
       <TopNav />
       <main tabIndex={-1}>{children}</main>
       <Customize />

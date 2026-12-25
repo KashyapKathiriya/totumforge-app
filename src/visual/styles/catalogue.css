@@ -18,8 +18,9 @@
   mask-composite: intersect;
 }
 .page-head .glyph {
-  width: 64px;
-  height: 64px;
+  width: 48px;
+  height: 48px;
+  stroke-width: 1.4;
 }
 .filters {
   position: sticky;
@@ -132,9 +133,6 @@
 }
 .specimen:hover b {
   color: var(--accent);
-}
-.specimen:hover .glyph path {
-  transform: translate(calc(var(--n) * 1.6px), calc(var(--n) * -1.6px));
 }
 .specimen .showcase {
   min-height: 0;

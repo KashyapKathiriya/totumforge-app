@@ -61,10 +61,10 @@ dialog::backdrop {
   width: 26px;
   height: 26px;
 }
-.palette .o[aria-selected="true"] > svg {
+.palette .o[aria-selected="true"] > svg:not(.glyph) {
   color: var(--accent);
 }
-.palette .o > svg.lucide {
+.palette .o > svg.lucide:not(.glyph) {
   color: var(--muted);
   width: 28px;
 }

@@ -83,7 +83,7 @@ This is the look approved from the local mock-up `design/totumforge-silk.html`, 
 
 ## Overview
 
-Quiet type and one moving thing. Headlines are large and thin, surfaces are plain, and all the color sits in the silk and the icons. The pictures on the site are real results from the tools. The home screen works at once: the panel under the headline holds the user's own tools, ready to use.
+Quiet type and one moving thing. Headlines are large and thin, surfaces are plain, and the color sits in the silk and, quietly, in the icons. The pictures on the site are real results from the tools. The home screen works at once: the panel under the headline holds the user's own tools, ready to use.
 
 It should feel polished and technical, never childish. It takes Stripe's calm as a direction and copies neither Stripe nor JellyKit.
 
@@ -143,11 +143,11 @@ The user can also pick any one color. The silk is then made from its lighter and
 
 ## Icons
 
-- Tool and category icons are full color: solid shapes in two or three of red, yellow, green, sky, blue and lime. The shapes and colors are in `lib/shapes.ts`.
-- They sit directly on the surface, with no tile or badge behind them.
-- A tool without its own shapes uses its category's icon, so a new tool needs no artwork.
-- Actions such as copy and close use one-color line icons from lucide.
-- One switch turns the full-color icons off.
+- Tool and category icons are lucide line icons in one muted color per category (`--cat-*` in `styles/tokens.css`). Which tool gets which icon is in `lib/icons.ts`.
+- They sit directly on the surface, with no tile or badge behind them. No gradients, no second color and no hover movement.
+- A tool without its own icon uses its category's icon, so a new tool needs no artwork.
+- Actions such as copy and close use lucide line icons in the text color.
+- One switch turns the category colors off, leaving the icons in the text color.
 
 ## Typography
 
