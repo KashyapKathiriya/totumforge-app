@@ -22,7 +22,7 @@ const ALL: Category[] = [
   { id: "calculate", name: "Convert and calculate", short: "Calculate", line: "Units, dates and sums" },
   { id: "media", name: "Audio and video", short: "Media", line: "Trim, convert and record" },
   { id: "everyday", name: "Everyday and business", short: "Everyday", line: "Small jobs from the week" },
-  { id: "ai", name: "Local AI", short: "Local AI", line: "Models that run on this device" },
+  { id: "ai", name: "AI", short: "AI", line: "Read images, and use a model you connect" },
 ];
 
 /** The tools people reach for most come first. The rest follow in the order of the alphabet. */

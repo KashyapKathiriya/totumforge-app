@@ -1598,6 +1598,24 @@ const TOOLS: Record<string, Layer[]> = {
     { d: box(12, 19, 25, 6, 2), c: "red" },
     { d: box(12, 27, 17, 6, 2), c: "red" },
   ],
+  "model-chat": [
+    { d: box(4, 6, 30, 23, 7), c: "blue" },
+    { d: "M11 14h16M11 21h9", c: "#fff", s: 3.5 },
+    { d: box(18, 22, 26, 19, 7), c: "lime" },
+    { d: "M31 25l1.800 4.700 4.700 1.800-4.700 1.800L31 38l-1.800-4.700-4.700-1.800 4.700-1.800z", c: "#fff" },
+  ],
+  "summarize-text": [
+    { d: box(5, 4, 28, 38, 5), c: "sky" },
+    { d: "M11 12h16M11 19h16M11 26h10", c: "blue", s: 3.5 },
+    { d: box(20, 25, 24, 17, 5), c: "yellow" },
+    { d: "M26 33.500h12", c: "red", s: 3.6 },
+  ],
+  "translate-text": [
+    { d: dot(19, 19, 15), c: "blue" },
+    { d: "M4 19h30M19 4c-8 9-8 21 0 30M19 4c8 9 8 21 0 30", c: "#fff", s: 2.5 },
+    { d: box(23, 25, 21, 18, 5), c: "lime" },
+    { d: "M28 34h10M34 29.500l4.500 4.500-4.500 4.500", c: "#fff", s: 3 },
+  ],
 };
 
 const CATEGORIES: Record<CategoryId, Layer[]> = {

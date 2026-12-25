@@ -41,6 +41,8 @@ Create `src/engine/tools/<slug>/` with:
 
 The look and the home page layout are saved in localStorage. The bench, recent tools, presets and shortcuts are saved in IndexedDB. Favorites from the first version become the bench. Run history, pipelines, custom tools, workspaces, notes, timers and drafts are saved in localStorage, and Customize can export all of it to one file. History never records sensitive tools or input contents.
 
+Chat, summarize and translate send text to a model that you connect, such as Ollama or LM Studio on your computer or a cloud service with your key. It uses the OpenAI format. Nothing is sent until you agree for that address. The pages cannot contact other sites; only `public/model-worker.js` can. A server may need to allow the app's address, for Ollama with `OLLAMA_ORIGINS`. Connections and keys stay in this browser and are not exported.
+
 In a production build a service worker (`public/sw.js`) keeps pages you have opened so they work offline.
 
 Image to text uses Tesseract.js. `scripts/copy-assets.mjs` copies its files from `node_modules` to `public/vendor` (not in Git), so the app serves them itself. The page asks before it loads them, about 7 MB, once. PDF to images uses PDF.js, whose fonts and decoders are copied the same way and only load for a PDF that needs them.

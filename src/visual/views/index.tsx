@@ -76,6 +76,9 @@ const VIEWS: Record<string, ComponentType<ViewProps>> = {
   "world-clock": dynamic(() => import("./world-clock"), { ssr: false, loading }),
   "csv-editor": dynamic(() => import("./csv-editor"), { ssr: false, loading }),
   "chart-maker": dynamic(() => import("./chart-maker"), { ssr: false, loading }),
+  "model-chat": dynamic(() => import("./model-chat"), { ssr: false, loading }),
+  "summarize-text": dynamic(() => import("./summarize-text"), { ssr: false, loading }),
+  "translate-text": dynamic(() => import("./translate-text"), { ssr: false, loading }),
 };
 
 /** The body of a tool that is a screen of its own. */

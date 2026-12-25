@@ -14,7 +14,7 @@ const CATEGORIES = [
   "Convert and calculate",
   "Audio and video",
   "Everyday and business",
-  "Local AI",
+  "AI",
 ];
 const PAGES = [
   "/",

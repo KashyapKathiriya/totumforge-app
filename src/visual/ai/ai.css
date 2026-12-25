@@ -1,0 +1,69 @@
+.ai-link {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+}
+.ai-link h2 {
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+.ai-link.notice {
+  border-color: var(--accent);
+  background: var(--wash);
+}
+.ai-link.notice :is(p, li) {
+  color: var(--text);
+  max-width: 68ch;
+}
+.ai-link.notice ul {
+  display: grid;
+  gap: 6px;
+  padding-left: 18px;
+  list-style: disc;
+}
+.ai-problem {
+  color: var(--danger);
+  overflow-wrap: anywhere;
+}
+.ai-out {
+  min-height: 120px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--soft);
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.ai-log {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.ai-log:empty {
+  display: none;
+}
+.ai-turn {
+  max-width: 85%;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.ai-turn.mine {
+  align-self: end;
+  background: var(--wash);
+}
+.ai-turn b {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+.ai-turn.mine b {
+  color: var(--text);
+}

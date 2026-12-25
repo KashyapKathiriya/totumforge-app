@@ -136,7 +136,7 @@ export function Home() {
           <Logo />
           <span>TotumForge</span>
         </Link>
-        <p>Your files and text stay on this device.</p>
+        <p>Your files and text stay on this device, unless you send them to a model you connect.</p>
         {!editing && (
           <Button variant="ghost" icon={LayoutDashboard} onClick={() => arranging.set(true)}>
             Arrange this page

@@ -19,6 +19,10 @@ const contentSecurityPolicy = [
   "frame-ancestors 'none'",
 ].join("; ");
 
+// The AI tools send text to a model that the user chose. Only this worker may do that, and it can do nothing else:
+// a worker follows the policy it is served with, so the pages keep the strict one above.
+const modelWorkerPolicy = "default-src 'none'; connect-src http: https:";
+
 const nextConfig: NextConfig = {
   // Names each build, so that the service worker knows a new one and drops the old caches.
   env: { NEXT_PUBLIC_BUILD: Date.now().toString(36) },
@@ -33,6 +37,8 @@ const nextConfig: NextConfig = {
         { key: "Referrer-Policy", value: "no-referrer" },
       ],
     },
+    // Later rules win, so this replaces the policy above for one file.
+    { source: "/model-worker.js", headers: [{ key: "Content-Security-Policy", value: modelWorkerPolicy }] },
   ],
   turbopack: {
     rules: {
