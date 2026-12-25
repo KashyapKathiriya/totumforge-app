@@ -1,27 +1,12 @@
 /* History, pipelines and custom tools */
 .page-head {
-  position: relative;
-  isolation: isolate;
-  display: flex;
-  align-items: center;
-  gap: 24px;
-  margin: calc(var(--nav) * -1) calc(var(--edge-space) * -1) 0;
-  padding: calc(var(--nav) + 56px) var(--edge-space) 72px;
+  padding-bottom: 20px;
+}
+.page-head .crumbs {
+  margin: 0;
 }
 .page-head h1 {
-  max-width: 15em;
-  font-size: clamp(1.875rem, 3.6vw, 3.25rem);
-}
-.page-head .silk {
-  left: auto;
-  width: 60%;
-  mask: linear-gradient(90deg, #0000 15%, #000 70%), linear-gradient(#000 55%, #0000);
-  mask-composite: intersect;
-}
-.page-head .glyph {
-  width: 48px;
-  height: 48px;
-  stroke-width: 1.4;
+  font-size: clamp(1.75rem, 3vw, 2.25rem);
 }
 
 /* One row or tile for each tool */

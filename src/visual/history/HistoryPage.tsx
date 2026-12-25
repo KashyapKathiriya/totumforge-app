@@ -6,6 +6,7 @@ import { applies, defaultOptions, formatBytes, getTool } from "@/bridge";
 import { PageHead } from "@/visual/catalogue/PageHead";
 import { Button, EmptyState, IconButton } from "@/visual/components/controls";
 import { Glyph } from "@/visual/components/Glyph";
+import { useEarlyInput } from "@/visual/lib/earlyInput";
 import { history, type HistoryEntry } from "@/visual/lib/history";
 import { prepare } from "@/visual/lib/sessions";
 import { toast } from "@/visual/lib/ui";
@@ -40,13 +41,14 @@ function Row({ entry }: { entry: HistoryEntry }) {
   const inputs = entry.inputs.map((input) => `${input.name}, ${formatBytes(input.size)}`).join("; ");
   const options = summary(entry);
   const when = new Date(entry.at).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+  const time = new Date(entry.at).toLocaleTimeString(undefined, { timeStyle: "short" });
   return (
     <li className="saved-row">
       <Glyph tool={tool.slug} />
       <span className="saved-text">
         <b>{tool.name}</b>
         <span className="caption num">
-          <time dateTime={new Date(entry.at).toISOString()}>{when}</time>
+          <time dateTime={new Date(entry.at).toISOString()}>{time}</time>
           {inputs && ` · ${inputs}`}
         </span>
         {options && <span className="caption clip">{options}</span>}
@@ -59,7 +61,24 @@ function Row({ entry }: { entry: HistoryEntry }) {
   );
 }
 
+const dayOf = (at: number) => {
+  const then = new Date(at).toDateString();
+  if (then === new Date().toDateString()) return "Today";
+  if (then === new Date(Date.now() - 86_400_000).toDateString()) return "Yesterday";
+  return new Date(at).toLocaleDateString(undefined, { dateStyle: "long" });
+};
+/** Newest first, as they are kept, under one heading for each day. */
+const byDay = (entries: HistoryEntry[]) => {
+  const days = new Map<string, HistoryEntry[]>();
+  for (const entry of entries) {
+    const day = dayOf(entry.at);
+    days.set(day, [...(days.get(day) ?? []), entry]);
+  }
+  return [...days];
+};
+
 export function HistoryPage() {
+  useEarlyInput();
   const saved = useStore(history.store, null);
   useEffect(() => history.start(), []);
   const clear = () => {
@@ -68,10 +87,11 @@ export function HistoryPage() {
     toast("History cleared", () => history.update((current) => ({ ...current, entries })));
   };
   return (
-    <div className="page">
-      <PageHead title="History." line="What you ran, never what you put in. Kept on this device." />
-      <div className="filters">
+    <div className="page narrow">
+      <PageHead title="History" line="What you ran, never what you put in. Kept on this device." />
+      <div className="history-bar">
         <label className="switch">
+          Keep history
           <input
             type="checkbox"
             role="switch"
@@ -79,9 +99,7 @@ export function HistoryPage() {
             disabled={!saved}
             onChange={(event) => history.update((current) => ({ ...current, enabled: event.target.checked }))}
           />
-          Keep history
         </label>
-        <span className="grow" />
         <Button icon={Trash2} disabled={!saved?.entries.length} onClick={clear}>
           Clear all
         </Button>
@@ -95,11 +113,16 @@ export function HistoryPage() {
           <p>{saved.enabled ? "Run a tool and it shows up here." : "Turn it on to list what you run."}</p>
         </EmptyState>
       )}
-      <ul className="saved-list" aria-label="History">
-        {saved?.entries.map((entry) => (
-          <Row key={entry.id} entry={entry} />
-        ))}
-      </ul>
+      {byDay(saved?.entries ?? []).map(([day, entries]) => (
+        <section key={day} className="history-day" aria-label={day}>
+          <h2>{day}</h2>
+          <ul>
+            {entries.map((entry) => (
+              <Row key={entry.id} entry={entry} />
+            ))}
+          </ul>
+        </section>
+      ))}
     </div>
   );
 }

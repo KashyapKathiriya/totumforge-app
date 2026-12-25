@@ -223,7 +223,7 @@ export function CustomToolsPage() {
 
   return (
     <div className="page">
-      <PageHead title="Custom tools." line="Write a small JavaScript function, and use it like a tool." />
+      <PageHead title="Custom tools" line="Write a small JavaScript function, and use it like a tool." />
       <div className="pipelines">
         <section aria-labelledby={`${id}-saved`} className="pipeline-saved">
           <h2 id={`${id}-saved`}>Saved</h2>

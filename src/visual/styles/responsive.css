@@ -161,12 +161,6 @@
   .arrange ol {
     columns: 1;
   }
-  .page-head .silk {
-    opacity: 0.4;
-  }
-  .page-head .glyph {
-    display: none;
-  }
   .input,
   .editor textarea,
   .editor .gutter {

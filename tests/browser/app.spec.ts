@@ -31,6 +31,8 @@ const PAGES = [
   "/tools/qr-code-generator",
   "/tools/pdf-split",
   "/custom-tools",
+  "/pipelines",
+  "/history",
   "/settings",
   "/guides",
   "/guides/format-and-check-json",
@@ -348,6 +350,15 @@ test("guides, about and privacy can be read, and the footer leads to them", asyn
   }
 });
 
+test("history lists what was run, by day", async ({ page }) => {
+  await open(page, "/tools/json-formatter");
+  await mainInput(page).fill('{"a":1}');
+  await expect(output(page)).toContainText('"a": 1');
+  await page.waitForTimeout(2500);
+  await open(page, "/history");
+  await expect(page.getByRole("region", { name: "Today" }).getByRole("button", { name: /^Reopen JSON formatter/ })).toBeVisible();
+});
+
 test("shortcuts can be changed", async ({ page }) => {
   await open(page, "/tools");
   await page.keyboard.press("?");
@@ -463,7 +474,8 @@ for (const colorScheme of ["light", "dark"] as const)
     for (const path of PAGES) {
       await open(page, path);
       const sample = page.getByRole("button", { name: "Try a sample" });
-      if (await sample.count()) await sample.click();
+      // A pipeline with no steps has nothing to fill in yet.
+      if ((await sample.count()) && (await sample.isEnabled())) await sample.click();
       await page.waitForTimeout(400);
       await check(path);
     }
@@ -489,7 +501,8 @@ for (const width of [360, 768, 1280])
     for (const path of PAGES) {
       await open(page, path);
       const sample = page.getByRole("button", { name: "Try a sample" });
-      if (await sample.count()) await sample.click();
+      // A pipeline with no steps has nothing to fill in yet.
+      if ((await sample.count()) && (await sample.isEnabled())) await sample.click();
       await page.waitForTimeout(300);
       problems.push(
         ...(await page.evaluate((path) => {

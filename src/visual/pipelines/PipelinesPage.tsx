@@ -9,6 +9,7 @@ import { Glyph } from "@/visual/components/Glyph";
 import { OptionControl } from "@/visual/components/OptionControl";
 import { TextView } from "@/visual/components/OutputView";
 import { newId } from "@/visual/lib/history";
+import { useEarlyInput } from "@/visual/lib/earlyInput";
 import { keepToolsOffline } from "@/visual/lib/offline";
 import { copyText, downloadText, textExtension } from "@/visual/lib/output";
 import { deletePipeline, eligibleTools, pipelines, runPipeline, savePipeline, type Step, type StepResult } from "@/visual/lib/pipelines";
@@ -85,6 +86,7 @@ function StepCard({ step, index, count, result, onOptions, onMove, onRemove }: C
 }
 
 export function PipelinesPage() {
+  useEarlyInput();
   const id = useId();
   const saved = useStore(pipelines.store, null);
   useEffect(() => pipelines.start(), []);
@@ -167,7 +169,7 @@ export function PipelinesPage() {
 
   return (
     <div className="page">
-      <PageHead title="Pipelines." line="Chain text tools, so each one works on what the last one made." />
+      <PageHead title="Pipelines" line="Chain text tools, so each one works on what the last one made." />
       <div className="pipelines">
         <section aria-labelledby={`${id}-saved`} className="pipeline-saved">
           <h2 id={`${id}-saved`}>Saved</h2>

@@ -166,6 +166,7 @@ The user can also pick any one color. The silk is then made from its lighter and
 - The home page is a grid of parts that the user arranges: move, resize in twelfths of the width, remove, and give any tool its own panel. The layout below is the default, and a reset always brings it back. Phones show the same order in one column.
 - Home: headline, the bench, the twelve categories, popular tools, three reasons to use the site, then three guides.
 - Settings is a page with a list of its sections beside it. Guides, About and Privacy are single readable columns. Facts they state, such as the contact address, are in `lib/site.ts`.
+- History, Pipelines and Custom tools open with a breadcrumb and a small title. History is grouped by day.
 - The bench holds the pinned tools as tabs, and each one works in place. Anything pasted or dropped on the page opens in the tool that fits.
 - Category pages and All tools list the categories beside the tools, with a filter. Each tool is a row with its icon, name, description and pin. A long category (`jobGroups`) has headings.
 - Every tool page has a breadcrumb, a compact title with Pin and Share settings, then input, output, options and the action bar in the same places, then how to use it, questions and related tools. The options panel sits right, left or top, as the user prefers, and folds into one line when the page is narrow.

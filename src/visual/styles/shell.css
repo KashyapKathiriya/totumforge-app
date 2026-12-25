@@ -3,7 +3,10 @@ main {
   outline: 0;
 }
 .page {
-  padding: 0 var(--edge-space) 72px;
+  width: 100%;
+  max-width: calc(1240px + 2 * var(--edge-space));
+  margin: 0 auto;
+  padding: 0 var(--edge-space);
 }
 .topbar {
   position: sticky;
