@@ -1,9 +1,11 @@
-# Install scripts that are not needed, so pnpm does not ask about them. esbuild's only speeds up
-# its command line, and tesseract.js's shows a donation message.
-ignoredBuiltDependencies:
-  - esbuild
-  - tesseract.js
+# Install scripts that are not needed, so pnpm does not run them or ask about them. esbuild's only speeds up
+# its command line, tesseract.js's shows a donation message, and
+# exifreader's only makes a smaller custom build when one is configured.
+allowBuilds:
+  esbuild: false
+  tesseract.js: false
+  exifreader: false
 
 # PDF.js only needs this to draw outside a browser. It is a large native file, and the app never uses it.
-ignoredOptionalDependencies:
-  - "@napi-rs/canvas"
+overrides:
+  "@napi-rs/canvas": "-"

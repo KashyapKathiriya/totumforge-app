@@ -53,9 +53,6 @@ async function draw(source: string, theme: string): Promise<Drawing> {
     startOnLoad: false,
     securityLevel: "strict",
     theme: theme as "default",
-    // Plain SVG text, which every viewer can show and which can become a PNG.
-    htmlLabels: false,
-    flowchart: { htmlLabels: false },
     suppressErrorRendering: true,
   });
   const id = `mermaid-drawing-${++turn}`;
