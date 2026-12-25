@@ -1,19 +1,33 @@
 "use client";
-import { Bookmark, CornerDownLeft, Keyboard, House, List, Moon, PaletteIcon, Rows2, Search, SlidersHorizontal, type LucideIcon } from "lucide-react";
+import {
+  Bookmark,
+  CornerDownLeft,
+  Keyboard,
+  House,
+  LayoutDashboard,
+  List,
+  Moon,
+  PaletteIcon,
+  Rows2,
+  Search,
+  SlidersHorizontal,
+  type LucideIcon,
+} from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { getTool, parseCommand, run, tools, type ToolDeclaration } from "@/bridge";
+import { getTool, parseCommand, run, tools, type CategoryId, type ToolDeclaration } from "@/bridge";
 import { EmptyState } from "@/visual/components/controls";
 import { Glyph } from "@/visual/components/Glyph";
-import { getCategory } from "@/visual/lib/categories";
+import { categories, getCategory, toolsIn } from "@/visual/lib/categories";
 import { cn } from "@/visual/lib/cn";
+import { plural } from "@/visual/lib/plural";
 import { showKeys } from "@/visual/lib/keys";
 import { DEFAULT_LIBRARY, library } from "@/visual/lib/library";
 import { copyText, outputText } from "@/visual/lib/output";
 import { LOOKS, setLook, setPref, toggleTheme, type LookName, type Prefs } from "@/visual/lib/prefs";
 import { prepare } from "@/visual/lib/sessions";
 import { useStore } from "@/visual/lib/useStore";
-import { customizeOpen, findConversion, palette, searchTools, shortcutsOpen, type Picker } from "@/visual/lib/ui";
+import { arranging, customizeOpen, findConversion, palette, searchTools, shortcutsOpen, type Picker } from "@/visual/lib/ui";
 import { useIsMac } from "@/visual/lib/useIsMac";
 import { Dialog } from "./Dialog";
 
@@ -23,6 +37,7 @@ interface Item {
   note?: string;
   icon?: LucideIcon;
   tool?: ToolDeclaration;
+  category?: CategoryId;
   /** Shown whole, because it is the answer itself. */
   answer?: boolean;
   run: () => void;
@@ -74,8 +89,17 @@ function PaletteDialog({ picker }: { picker: Picker | null }) {
     });
     const actions: Item[] = [
       { key: "home", label: "Home", icon: House, note: showKeys(keys.home, mac), run: () => router.push("/") },
-      { key: "tools", label: "All tools", icon: List, note: showKeys(keys.tools, mac), run: () => router.push("/tools") },
+      { key: "tools", label: "All categories", icon: List, note: showKeys(keys.tools, mac), run: () => router.push("/tools") },
       { key: "customize", label: "Customize", icon: SlidersHorizontal, note: showKeys(keys.customize, mac), run: () => customizeOpen.set(true) },
+      {
+        key: "arrange",
+        label: "Arrange the home page",
+        icon: LayoutDashboard,
+        run: () => {
+          arranging.set(true);
+          router.push("/");
+        },
+      },
       { key: "theme", label: "Switch light and dark", icon: Moon, note: showKeys(keys.theme, mac), run: toggleTheme },
       { key: "help", label: "Keyboard shortcuts", icon: Keyboard, note: showKeys(keys.help, mac), run: () => shortcutsOpen.set(true) },
       ...(Object.keys(LOOKS) as LookName[]).map((look) => ({
@@ -92,16 +116,30 @@ function PaletteDialog({ picker }: { picker: Picker | null }) {
       })),
     ];
 
+    const places = categories.map(({ id, name }): Item => ({
+      key: `category-${id}`,
+      label: name,
+      note: plural(toolsIn(id).length, "tool"),
+      category: id,
+      run: () => router.push(`/category/${id}`),
+    }));
+
     const q = query.trim().toLowerCase();
     const pinned = bench;
-    if (picker) return [{ name: picker.title, items: searchTools(q, picker.from).map((tool) => forTool(tool)) }];
+    if (picker && q) return [{ name: picker.title, items: searchTools(q, picker.from).map((tool) => forTool(tool)) }];
+    if (picker)
+      return categories.map(({ id, name }) => ({
+        name,
+        items: toolsIn(id)
+          .filter((tool) => picker.from.includes(tool))
+          .map((tool) => forTool(tool, "")),
+      }));
     if (!q) {
       const others = recent.filter((slug) => !pinned.includes(slug)).slice(0, 5);
-      const rest = tools.filter((tool) => !pinned.includes(tool.slug) && !others.includes(tool.slug));
       return [
         { name: "On your bench", items: pinned.map((slug, i) => forTool(getTool(slug)!, i < 9 ? showKeys(`alt+${i + 1}`, mac) : undefined)) },
         { name: "Recent", items: others.map((slug) => forTool(getTool(slug)!)) },
-        { name: "More tools", items: rest.slice(0, 5).map((tool) => forTool(tool)) },
+        { name: "Categories", items: places },
         { name: "Go to and change", items: actions.slice(0, 5) },
       ];
     }
@@ -127,6 +165,7 @@ function PaletteDialog({ picker }: { picker: Picker | null }) {
           : [],
       },
       { name: "Tools", items: searchTools(q, tools, [...pinned, ...recent]).map((tool) => forTool(tool)) },
+      { name: "Categories", items: places.filter((place) => place.label.toLowerCase().includes(q)) },
       {
         name: "Presets",
         items: Object.entries(presets).flatMap(([slug, saved]) => {
@@ -216,7 +255,13 @@ function PaletteDialog({ picker }: { picker: Picker | null }) {
                     onClick={() => choose(item)}
                     onPointerMove={() => at !== index && setSelected(at)}
                   >
-                    {item.tool ? <Glyph tool={item.tool.slug} /> : item.icon && <item.icon aria-hidden />}
+                    {item.tool ? (
+                      <Glyph tool={item.tool.slug} />
+                    ) : item.category ? (
+                      <Glyph category={item.category} />
+                    ) : (
+                      item.icon && <item.icon aria-hidden />
+                    )}
                     <span className={cn(item.answer ? "ans" : "clip")}>{item.label}</span>
                     {item.note && <span className="caption clip">{item.note}</span>}
                   </li>

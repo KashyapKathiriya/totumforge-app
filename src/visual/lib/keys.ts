@@ -18,7 +18,7 @@ export const KEY_LABELS: Record<KeyAction, string> = {
   copy: "Copy output",
   download: "Download output",
   home: "Go home",
-  tools: "All tools",
+  tools: "All categories",
   customize: "Customize",
   theme: "Switch light and dark",
   help: "Show shortcuts",

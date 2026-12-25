@@ -1,3 +1,4 @@
+import { cleanHome, DEFAULT_HOME, LAYOUTS } from "@/visual/lib/layout";
 import { describe, expect, test } from "vitest";
 import { ACCENTS, cleanPrefs, contrast, DEFAULT_PREFS, inkOn, flowOf, upgradePrefs } from "@/visual/lib/prefs";
 import { cleanLibrary, currentLibrary, DEFAULT_LIBRARY, importOldSettings } from "@/visual/lib/library";
@@ -73,6 +74,12 @@ describe("saved settings", () => {
     expect(cleanLibrary({ bench: ["pdf-merge", "gone", "pdf-merge"] }).bench).toEqual(["pdf-merge"]);
     expect(library.recent).toEqual(["word-counter"]);
   });
+  test("the old bench with every tool becomes the short one, unless it was changed", () => {
+    const old = [...DEFAULT_LIBRARY.bench, "url-encoder", "base64-converter", "uuid-generator", "text-cleaner", "ocr-extract"];
+    expect(cleanLibrary({ bench: old }).bench).toEqual(DEFAULT_LIBRARY.bench);
+    expect(cleanLibrary({ bench: old.slice(1) }).bench).toEqual(old.slice(1));
+  });
+
   test("favorites from the first version move to the bench", () => {
     const old: Record<string, string> = { "totumforge:favorites": '["ocr","json"]', "totumforge:recent": '["pdf"]' };
     const library = importOldSettings({ getItem: (key) => old[key] ?? null });
@@ -99,4 +106,38 @@ test("any color gives five colors for the silk", () => {
 test("moving an item keeps the rest in order", () => {
   expect(moveItem([1, 2, 3, 4], 0, 2)).toEqual([2, 3, 1, 4]);
   expect(moveItem([1, 2, 3, 4], 3, 0)).toEqual([4, 1, 2, 3]);
+});
+
+describe("home layout", () => {
+  test("anything saved becomes a usable layout", () => {
+    expect(cleanHome(undefined)).toEqual(DEFAULT_HOME);
+    expect(cleanHome([])).toEqual([]);
+    expect(
+      cleanHome([
+        { id: "json-formatter", w: 99, h: 5 },
+        { id: "json-formatter" },
+        { id: "gone" },
+        null,
+        { id: "headline", w: 1, h: 900 },
+        { id: "toString" },
+      ]),
+    ).toEqual([
+      { id: "json-formatter", w: 12, h: 280 },
+      { id: "headline", w: 4 },
+    ]);
+  });
+  test("every ready-made layout is valid", () => {
+    for (const { make } of Object.values(LAYOUTS)) {
+      const blocks = make(DEFAULT_LIBRARY.bench);
+      expect(cleanHome(blocks)).toEqual(blocks);
+    }
+  });
+  test("text sizes with names become numbers", () => {
+    expect(cleanPrefs({ size: "large" }).size).toBe(112);
+    expect(cleanPrefs({ size: 500 }).size).toBe(150);
+    expect(cleanPrefs({ font: "System" }).codeFont).toBe("System");
+  });
+  test("divider places outside the limits are dropped", () => {
+    expect(cleanLibrary({ splits: { "json-formatter": 30, "pdf-merge": 99, gone: 40 } }).splits).toEqual({ "json-formatter": 30 });
+  });
 });

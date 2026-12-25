@@ -1,0 +1,70 @@
+import { defineTool } from "../../core/contract";
+
+export default defineTool({
+  slug: "hash-generator",
+  ref: "SEC-02",
+  name: "Hash generator",
+  description: "Get the MD5, SHA or BLAKE3 hash of text or a file, and check a download",
+  category: "security",
+  aliases: ["checksum", "md5", "sha256", "sha1", "sha3", "blake3", "crc32", "verify download", "hmac"],
+  layout: "transform",
+  network: "none",
+  inputs: [
+    {
+      id: "text",
+      kind: "text",
+      label: "Text or file",
+      placeholder: "Type text, or drop a file of any size",
+      sample: "The quick brown fox jumps over the lazy dog",
+      format: "wrap",
+      acceptsFile: true,
+      keepFile: true,
+    },
+  ],
+  options: [
+    {
+      id: "algorithm",
+      type: "choice",
+      label: "Kind",
+      default: "all",
+      choices: [
+        { value: "all", label: "All of them" },
+        { value: "sha256", label: "SHA-256" },
+        { value: "sha384", label: "SHA-384" },
+        { value: "sha512", label: "SHA-512" },
+        { value: "sha3-256", label: "SHA3-256" },
+        { value: "sha3-512", label: "SHA3-512" },
+        { value: "blake3", label: "BLAKE3" },
+        { value: "sha1", label: "SHA-1" },
+        { value: "md5", label: "MD5" },
+        { value: "crc32", label: "CRC32" },
+      ],
+    },
+    { id: "expected", type: "text", label: "Compare with", default: "", placeholder: "Paste the published hash", mono: true },
+    {
+      id: "format",
+      type: "choice",
+      label: "Write as",
+      default: "hex",
+      choices: [
+        { value: "hex", label: "Hex" },
+        { value: "base64", label: "Base64" },
+      ],
+    },
+    {
+      id: "key",
+      type: "text",
+      label: "HMAC key",
+      default: "",
+      secret: true,
+      advanced: true,
+      hint: "Signs with this key. BLAKE3 and CRC32 are left out.",
+    },
+  ],
+  commands: [
+    { name: "md5", options: { algorithm: "md5" } },
+    { name: "sha1", options: { algorithm: "sha1" } },
+    { name: "sha256", options: { algorithm: "sha256" } },
+    { name: "hash" },
+  ],
+});

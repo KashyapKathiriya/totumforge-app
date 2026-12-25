@@ -1,6 +1,6 @@
 import { PDFDocument, PDFName } from "@cantoo/pdf-lib";
 import type { Output, Sample } from "../../core/contract";
-import { makePdf } from "./sample-files";
+import { makePdf } from "../../core/sample-pdf";
 
 const read = async (output: Output) => {
   if (output.kind !== "file") throw new Error("Expected a file");

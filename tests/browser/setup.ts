@@ -22,7 +22,7 @@ export const test = base.extend<{ clean: void }>({
 });
 export { expect };
 
-export const output = (page: Page) => page.getByRole("region", { name: "Output", exact: true });
+export const output = (page: Page) => page.getByRole("region", { name: /\boutput$/i });
 export const mainInput = (page: Page) => page.locator("main:visible textarea").first();
 
 /** Opens a page and waits until the saved settings are in, which means that the app is running. */

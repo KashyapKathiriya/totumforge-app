@@ -1,6 +1,6 @@
-import { ToolError, type FileItem, type RunTool } from "../../core/contract";
+import type { FileItem, RunTool } from "../../core/contract";
 import { baseName, extensionFor, formatBytes, safeName } from "../../core/files";
-import { openImage } from "../../core/image";
+import { encodeImage, makeCanvas, openImage } from "../../core/image";
 
 export const run: RunTool = async (inputs, options, { signal }) => {
   const [file] = inputs.files as FileItem[];
@@ -8,9 +8,7 @@ export const run: RunTool = async (inputs, options, { signal }) => {
   signal.throwIfAborted();
 
   const { width, height } = image;
-  const canvas = new OffscreenCanvas(width, height);
-  const context = canvas.getContext("2d");
-  if (!context) throw new ToolError("too_large", `${file.name} is too large for this browser.`, { fix: "Try a smaller image." });
+  const [canvas, context] = makeCanvas(width, height, file.name);
   if (options.format === "jpeg") {
     context.fillStyle = String(options.background);
     context.fillRect(0, 0, width, height);
@@ -18,13 +16,8 @@ export const run: RunTool = async (inputs, options, { signal }) => {
   context.drawImage(image, 0, 0);
   image.close();
 
-  const type = `image/${options.format}`;
-  const blob = await canvas.convertToBlob({ type, quality: Number(options.quality) / 100 });
-  // Browsers fall back to PNG without saying so when they cannot write a format.
-  if (blob.type !== type)
-    throw new ToolError("browser_unsupported", `This browser cannot save ${String(options.format).toUpperCase()} images.`, {
-      fix: "Choose another format, or use Chrome, Edge or Firefox.",
-    });
+  const blob = await encodeImage(canvas, String(options.format), Number(options.quality));
+  const { type } = blob;
 
   const change = Math.round((1 - blob.size / file.blob.size) * 100);
   return {

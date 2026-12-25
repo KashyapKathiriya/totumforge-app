@@ -17,13 +17,15 @@ interface Props {
   onChange: (value: string | EngineFile) => void;
   /** Line to mark in the margin. */
   errorLine?: number;
+  /** Left out on all but one of several boxes, because one press fills them all. */
+  onSample?: () => void;
   onFiles: (files: EngineFile[]) => void;
   areaRef: Ref<HTMLTextAreaElement>;
   /** Shown in place of the usual hint. */
   placeholder?: string;
 }
 
-export function TextPane({ input, value, onChange, errorLine, onFiles, areaRef, placeholder }: Props) {
+export function TextPane({ input, value, onChange, errorLine, onSample, onFiles, areaRef, placeholder }: Props) {
   const id = useId();
   const gutter = useRef<HTMLDivElement>(null);
   const text = typeof value === "string" ? value : "";
@@ -39,15 +41,17 @@ export function TextPane({ input, value, onChange, errorLine, onFiles, areaRef, 
         <label className="grow" htmlFor={id}>
           {input.label} <span className="caption num">{text && plural(lines, "line")}</span>
         </label>
-        <Button variant="ghost" onClick={() => onChange(input.sample)}>
-          Try a sample
-        </Button>
+        {onSample && (
+          <Button variant="ghost" onClick={onSample}>
+            Try a sample
+          </Button>
+        )}
         <IconButton
           icon={Upload}
           label={input.acceptsFile ? "Open a file" : "Open a text file"}
           onClick={() => chooseFiles({ accept: input.acceptsFile ? "" : TEXT_FILES }, onFiles)}
         />
-        <IconButton icon={X} label="Clear" disabled={!value} onClick={clear} />
+        <IconButton icon={X} label={onSample ? "Clear" : `Clear ${input.label.toLowerCase()}`} disabled={!value} onClick={clear} />
       </div>
       {typeof value === "string" ? (
         <div className={cn("editor", input.format === "code" && "code", input.format === "wrap" && "wrapped")}>

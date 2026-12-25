@@ -2,17 +2,19 @@
 import { ArrowRight, Copy, Download, RotateCw } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { formatBytes, tools, type EngineFile, type TextInput } from "@/bridge";
+import { formatBytes, sampleInputs, textInputs, tools, type EngineFile } from "@/bridge";
 import { Button, EmptyState, IconButton } from "@/visual/components/controls";
 import { ErrorBox } from "@/visual/components/ErrorBox";
+import { useFileUrl } from "@/visual/components/FilePicture";
 import { JsonTable, JsonTree, readForms } from "@/visual/components/JsonViews";
 import { OutputView } from "@/visual/components/OutputView";
 import { cn } from "@/visual/lib/cn";
 import { addRecent } from "@/visual/lib/library";
-import { copyText, downloadFile, downloadText, outputText } from "@/visual/lib/output";
+import { copyText, downloadFile, downloadText, outputText, textExtension } from "@/visual/lib/output";
 import { prepare, useSession } from "@/visual/lib/sessions";
 import { palette, toast } from "@/visual/lib/ui";
 import { useRun } from "@/visual/lib/useRun";
+import { InputFields } from "./InputFields";
 import { InlineOptions, OptionsPanel } from "./OptionsPanel";
 import { SplitPanes } from "./Splitter";
 import { TextPane } from "./TextPane";
@@ -23,25 +25,38 @@ const LIVE_DELAY = 150;
 const MAX_TEXT_FILE = 20 * 1024 * 1024;
 type View = "Text" | "Tree" | "Table";
 
+function Picture({ file }: { file: EngineFile }) {
+  const url = useFileUrl(file.blob);
+  return (
+    <div className="picture">
+      {/* eslint-disable-next-line @next/next/no-img-element -- A file in memory, which the image service cannot reach. */}
+      {url && <img src={url} alt={file.name} />}
+    </div>
+  );
+}
+
 /** Tools that take text, or nothing, and answer while you type. */
 export function TextTool({ tool, onBench = false }: ToolBodyProps) {
   const router = useRouter();
   const [session, change] = useSession(tool.slug);
-  const { result, error, running, start, reset } = useRun(tool.slug);
+  const { result, error, running, progress, start, reset } = useRun(tool.slug);
   const [view, setView] = useState<View>("Text");
   const area = useRef<HTMLTextAreaElement>(null);
+  const frame = useRef<HTMLDivElement>(null);
 
   const generator = tool.layout === "generator";
-  const inputs = tool.inputs as TextInput[];
   const { inputs: values, options } = session;
-  const empty = !generator && Object.values(values).every((value) => typeof value === "string" && !value.trim());
+  const inputs = useMemo(() => textInputs(tool, options), [tool, options]);
+  const fields = inputs.filter((input) => input.field);
+  const boxes = inputs.filter((input) => !input.field);
+  /** Where text goes that is pasted or sent here. */
+  const main = boxes[0] ?? inputs[0];
+  const blank = (id: string) => typeof values[id] === "string" && !values[id].trim();
+  const empty = !generator && inputs.every((input) => input.optional || blank(input.id));
 
   // On the home page an empty tool shows what it does with its sample.
   const example = onBench && empty;
-  const shown = useMemo(
-    () => (example ? Object.fromEntries((tool.inputs as TextInput[]).map((input) => [input.id, input.sample])) : values),
-    [example, tool, values],
-  );
+  const shown = useMemo(() => (example ? sampleInputs(tool, options) : values), [example, tool, options, values]);
 
   const run = useCallback(async () => {
     if ((await start(shown, options)) && !example) addRecent(tool.slug);
@@ -55,7 +70,8 @@ export function TextTool({ tool, onBench = false }: ToolBodyProps) {
 
   // Typing can start at once. On touch screens this would open the keyboard, so it waits for a tap.
   useEffect(() => {
-    if (!onBench && window.matchMedia("(pointer: fine)").matches) area.current?.focus({ preventScroll: true });
+    if (!onBench && window.matchMedia("(pointer: fine)").matches)
+      frame.current?.querySelector<HTMLElement>(".inputs :is(textarea, .grow.input)")?.focus({ preventScroll: true });
   }, [onBench]);
 
   const output = empty && !example ? null : (result?.output ?? null);
@@ -66,17 +82,26 @@ export function TextTool({ tool, onBench = false }: ToolBodyProps) {
   const forms = useMemo(() => (isJson && output.kind === "text" ? readForms(output.value) : null), [isJson, output]);
   const shownView: View = forms && (view !== "Table" || forms.table) ? view : "Text";
 
-  const setText = (value: string | EngineFile, id = inputs[0]?.id) => id && change(({ inputs }) => ({ inputs: { ...inputs, [id]: value } }));
+  const setText = (value: string | EngineFile, id = main?.id) => id && change(({ inputs }) => ({ inputs: { ...inputs, [id]: value } }));
   const copy = () => text !== null && copyText(text, "Output copied");
   const download = () => {
     if (file) downloadFile(file);
-    else if (text !== null) downloadText(text, `${tool.slug}.${isJson ? "json" : "txt"}`);
+    else if (text !== null) downloadText(text, `${tool.slug}.${textExtension(output!)}`);
   };
-  const addFiles = (files: EngineFile[], input = inputs[0]) => {
+  const addFiles = (files: EngineFile[], input = main) => {
     const [first] = files;
     if (!input || !first) return false;
+    const picture = inputs.find((input) => input.field === "image");
+    if (picture && first.blob.type.startsWith("image/")) {
+      setText(first, picture.id);
+      return true;
+    }
     if (first.blob.size > MAX_TEXT_FILE && !input.acceptsFile) {
       toast(`${first.name} is ${formatBytes(first.blob.size)}. This tool reads text files up to ${formatBytes(MAX_TEXT_FILE)}.`);
+      return true;
+    }
+    if (input.keepFile) {
+      setText(first, input.id);
       return true;
     }
     void first.blob.text().then((content) => {
@@ -114,7 +139,10 @@ export function TextTool({ tool, onBench = false }: ToolBodyProps) {
       },
     });
 
+  const fillSample = () => change(({ inputs }) => ({ inputs: { ...inputs, ...sampleInputs(tool, options) } }));
+
   const status = () => {
+    if (running && progress && progress.fraction < 1) return `${progress.label ?? "Working"}, ${Math.round(progress.fraction * 100)}%`;
     if (stale) return "Showing the last good result";
     if (example) return "An example. Paste or type to replace it.";
     if (!output || !result) return "";
@@ -124,24 +152,40 @@ export function TextTool({ tool, onBench = false }: ToolBodyProps) {
 
   const inlineOptions = <InlineOptions tool={tool} options={options} onChange={(options) => change({ options })} />;
   return (
-    <div className={onBench ? "frame bare" : "frame"}>
+    <div className={onBench || !tool.options.length ? "frame bare" : "frame"} ref={frame}>
       <div className="work">
         <SplitPanes
+          slug={tool.slug}
           input={
-            generator
-              ? onBench && <div className="pane">{inlineOptions}</div>
-              : inputs.map((input, i) => (
+            generator ? (
+              onBench && <div className="pane">{inlineOptions}</div>
+            ) : (
+              <>
+                {fields.length > 0 && (
+                  <InputFields
+                    inputs={fields}
+                    values={values}
+                    onChange={(next) => change(({ inputs }) => ({ inputs: { ...inputs, ...next } }))}
+                    onSample={boxes.length ? undefined : fillSample}
+                    example={onBench}
+                    swatch={output?.kind === "record" ? output.swatch : undefined}
+                  />
+                )}
+                {boxes.map((input, i) => (
                   <TextPane
                     key={input.id}
                     input={input}
                     value={values[input.id] as string | EngineFile}
                     onChange={(value) => setText(value, input.id)}
                     errorLine={i === 0 ? error?.at?.line : undefined}
+                    onSample={i === 0 ? fillSample : undefined}
                     onFiles={(files) => addFiles(files, input)}
                     areaRef={i === 0 ? area : null}
                     placeholder={onBench ? input.sample : undefined}
                   />
-                ))
+                ))}
+              </>
+            )
           }
           output={
             <div className="pane">
@@ -157,14 +201,21 @@ export function TextTool({ tool, onBench = false }: ToolBodyProps) {
                   </div>
                 )}
               </div>
-              {error && (!empty || example) && <ErrorBox error={error} onGoTo={typeof values[inputs[0]?.id] === "string" ? goTo : undefined} />}
-              <div className={cn("output", stale && "stale")} tabIndex={0} role="region" aria-label="Output" aria-busy={running}>
+              {error && (!empty || example) && <ErrorBox error={error} onGoTo={typeof values[main?.id] === "string" ? goTo : undefined} />}
+              <div
+                className={cn("output", stale && "stale")}
+                tabIndex={0}
+                role="region"
+                aria-label={onBench ? `${tool.name} output` : "Output"}
+                aria-busy={running}
+              >
                 {empty && !example && (
                   <EmptyState title="Nothing to work on yet">
                     <p>Paste or type on the input side, or drop a file anywhere.</p>
                   </EmptyState>
                 )}
-                {output?.kind === "file" && (
+                {output?.kind === "file" && output.file.type?.startsWith("image/") && <Picture file={output.file} />}
+                {output?.kind === "file" && !output.file.type?.startsWith("image/") && (
                   <EmptyState title={output.file.name}>
                     <p>This decodes to a file, not to text. Download it to open it.</p>
                   </EmptyState>

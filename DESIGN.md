@@ -153,15 +153,16 @@ The user can also pick any one color. The silk is then made from its lighter and
 
 - Hanken Grotesk for the interface; monospace only for code, data and shortcuts. Geist, Manrope, Roboto, Fira Code and the system font are user choices. The app serves all fonts itself.
 - Headlines have two tones: a short statement in `text`, then the detail in `muted`.
-- Sizes are in rem, so the user's text size setting scales everything.
+- Sizes are in rem, so the user's text size setting, 80% to 150%, scales everything. The code font is a choice of its own.
 - Sentence case. No tracked capitals and no small label above a heading.
 - Tabular numerals wherever numbers are compared or change.
 
 ## Layout
 
-- Navigation is a 68px bar at the top: a Tools menu that lists every tool, links to the groups, search, theme and Customize. There is no sidebar.
+- Navigation is a 68px bar at the top: a Tools menu that lists the categories and recent tools, links to the first categories, search, theme and Customize. There is no sidebar.
 - Content is up to 1240px wide. Tool pages use the full width.
-- Home: headline, the bench, one band for each group of tools with real results, then Customize in the page.
+- The home page is a grid of parts that the user arranges: move, resize in twelfths of the width, remove, and give any tool its own panel. The layout below is the default, and a reset always brings it back. Phones show the same order in one column.
+- Home: headline, the bench, one band for each group of categories with a real result, then Customize in the page.
 - The bench holds the pinned tools as tabs, and each one works in place. Anything pasted or dropped on the page opens in the tool that fits.
 - Category pages show each tool with its real output for a sample, not a stock picture.
 - Every tool page keeps input, output, options and the action bar in the same places. The options panel sits right, left or top, as the user prefers.

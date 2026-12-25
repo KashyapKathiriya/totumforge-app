@@ -3,3 +3,7 @@
 ignoredBuiltDependencies:
   - esbuild
   - tesseract.js
+
+# PDF.js only needs this to draw outside a browser. It is a large native file, and the app never uses it.
+ignoredOptionalDependencies:
+  - "@napi-rs/canvas"

@@ -8,12 +8,12 @@ import { activeTool, smartInput } from "@/visual/lib/ui";
 export function useOpenFiles() {
   const router = useRouter();
   return useCallback(
-    async (files: EngineFile[]) => {
+    async (files: EngineFile[], at?: string) => {
       if (!files.length || activeTool.get()?.addFiles?.(files)) return;
       const known = await identify(files);
       const [first] = known;
       const isText = known.length === 1 && first.type === "text/plain" && first.blob.size < 2_000_000;
-      smartInput.set(isText ? { text: await first.blob.text(), files: [] } : { text: "", files: known });
+      smartInput.set(isText ? { text: await first.blob.text(), files: [], at } : { text: "", files: known, at });
       router.push("/");
     },
     [router],
@@ -46,7 +46,8 @@ export function useIncoming(): boolean {
       event.preventDefault();
       depth = 0;
       setDragging(false);
-      void openFiles(toEngineFiles(event.dataTransfer!.files));
+      const panel = event.target instanceof Element ? event.target.closest<HTMLElement>("[data-tool]") : null;
+      void openFiles(toEngineFiles(event.dataTransfer!.files), panel?.dataset.tool);
     };
     const onPaste = (event: ClipboardEvent) => {
       if (document.querySelector("dialog[open]")) return;

@@ -13,6 +13,8 @@ export interface Picker {
 /** False when closed. A picker limits the search to one job, such as choosing where to send output. */
 export const palette = createStore<false | true | Picker>(false);
 export const customizeOpen = createStore(false);
+/** True while the user moves and resizes the parts of the home page. */
+export const arranging = createStore(false);
 export const shortcutsOpen = createStore(false);
 
 /* ---------- Toast ---------- */
@@ -28,7 +30,14 @@ export const toast = (text: string, undo?: () => void) => toastMessage.set({ id:
 
 /* ---------- Smart box on the home page ---------- */
 
-export const smartInput = createStore<{ text: string; files: EngineFile[] }>({ text: "", files: [] });
+export interface Incoming {
+  text: string;
+  files: EngineFile[];
+  /** The tool whose panel the files were dropped on. */
+  at?: string;
+}
+export const NOTHING: Incoming = { text: "", files: [] };
+export const smartInput = createStore<Incoming>(NOTHING);
 
 /* ---------- The tool on screen ---------- */
 

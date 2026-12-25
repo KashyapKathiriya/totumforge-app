@@ -2,7 +2,21 @@
 import { Check, Plus } from "lucide-react";
 import { useId, type CSSProperties } from "react";
 import type { Option, OptionValue } from "@/bridge";
-import { ACCENTS, accentColors, contrast, flowOf, FONTS, inkOn, MAX_RADIUS, setPref, type AccentName, type Prefs } from "@/visual/lib/prefs";
+import {
+  ACCENTS,
+  accentColors,
+  CODE_FONTS,
+  contrast,
+  flowOf,
+  FONTS,
+  inkOn,
+  MAX_RADIUS,
+  OPTIONS_WIDTHS,
+  setPref,
+  TEXT_SIZES,
+  type AccentName,
+  type Prefs,
+} from "@/visual/lib/prefs";
 import { useIsDark } from "@/visual/lib/useIsDark";
 import { OptionControl } from "./OptionControl";
 
@@ -31,11 +45,12 @@ const CONTROLS = {
     "Font",
     Object.keys(FONTS).map((name) => [name, name]),
   ),
-  size: choice("size", "Text size", [
-    ["small", "Small"],
-    ["regular", "Regular"],
-    ["large", "Large"],
-  ]),
+  codeFont: choice(
+    "codeFont",
+    "Code font",
+    Object.keys(CODE_FONTS).map((name) => [name, name]),
+  ),
+  size: { type: "range", id: "size", label: "Text size", default: 100, ...TEXT_SIZES, unit: "%" } satisfies Option,
   density: choice("density", "Density", [
     ["compact", "Compact"],
     ["default", "Default"],
@@ -47,11 +62,12 @@ const CONTROLS = {
     ["top", "Top"],
     ["right", "Right"],
   ]),
+  optionsWidth: { type: "range", id: "optionsWidth", label: "Options panel width", default: 288, ...OPTIONS_WIDTHS, unit: "px" } satisfies Option,
   motion: toggle("motion", "Animations"),
 };
 
 export const LookControl = ({ name, prefs }: { name: keyof typeof CONTROLS; prefs: Prefs }) => (
-  <OptionControl option={CONTROLS[name]} value={prefs[name]} onChange={(value: OptionValue) => setPref(name, value as never)} />
+  <OptionControl option={CONTROLS[name]} value={prefs[name] as OptionValue} onChange={(value: OptionValue) => setPref(name, value as never)} />
 );
 
 /** One choice colors the buttons, the focus ring and the silk. */

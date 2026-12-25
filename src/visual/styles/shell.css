@@ -113,9 +113,21 @@ main {
 }
 .tools-menu .columns {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 8px;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 4px 8px;
   padding: 16px 12px;
+}
+.tools-menu .recent {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  padding: 8px 12px;
+  border-top: 1px solid var(--line);
+}
+.tools-menu .recent ul {
+  display: flex;
+  flex-wrap: wrap;
 }
 .tools-menu h2 {
   padding: 8px 12px;

@@ -11,6 +11,7 @@
   --accent: light-dark(#00705c, #7ae6bd);
   --on-accent: light-dark(#fff, #09090b);
   --danger: light-dark(#b3261e, #ffa595);
+  --good: light-dark(#13693f, #7be0ab);
   --added: light-dark(#166534, #86efac);
   --code-key: light-dark(#1650ea, #86b1ff);
   --code-text: light-dark(#00755a, #6fe0b4);
@@ -25,6 +26,7 @@
   --font-code: ui-monospace, "Cascadia Mono", Consolas, monospace;
   --thin: 350;
   --control: 36px;
+  --options-width: 288px;
   --gap: 18px;
   --radius: 7px;
   --radius-panel: 14px;
@@ -50,12 +52,6 @@
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-}
-:root[data-size="small"] {
-  font-size: 15px;
-}
-:root[data-size="large"] {
-  font-size: 18px;
 }
 :root[data-density="compact"] {
   --control: 30px;

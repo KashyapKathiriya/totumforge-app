@@ -1,11 +1,11 @@
-// Copies the text recognition files out of node_modules, so the app serves them itself.
-import { copyFileSync, existsSync, mkdirSync, statSync } from "node:fs";
+// Copies the files that text recognition and PDF drawing load while they run, so the app serves them itself.
+import { copyFileSync, existsSync, mkdirSync, readdirSync, statSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const to = join(root, "public", "vendor", "tesseract");
+const vendor = join(root, "public", "vendor");
 
 const here = createRequire(import.meta.url);
 const folder = (name, require = here) => dirname(require.resolve(`${name}/package.json`));
@@ -15,14 +15,23 @@ const core = folder("tesseract.js-core", createRequire(join(tesseract, "package.
 
 // The browser picks one core, depending on which CPU features it supports.
 const cores = ["tesseract-core-lstm", "tesseract-core-simd-lstm", "tesseract-core-relaxedsimd-lstm"];
+// PDF.js needs these for Asian text, fonts that a file leaves out, and rare picture types.
+const pdfjs = folder("pdfjs-dist");
+const drawing = ["cmaps", "standard_fonts", "wasm", "iccs"].flatMap((part) =>
+  // The script engine in there is only for forms, which are never run.
+  readdirSync(join(pdfjs, part))
+    .filter((name) => !name.startsWith("quickjs"))
+    .map((name) => [join(pdfjs, part, name), `pdfjs/${part}/${name}`]),
+);
 const files = [
-  [join(tesseract, "dist/worker.min.js"), "worker.min.js"],
-  [join(folder("@tesseract.js-data/eng"), "4.0.0_best_int/eng.traineddata.gz"), "lang/eng.traineddata.gz"],
-  ...cores.map((name) => [join(core, `${name}.wasm.js`), `core/${name}.wasm.js`]),
+  [join(tesseract, "dist/worker.min.js"), "tesseract/worker.min.js"],
+  [join(folder("@tesseract.js-data/eng"), "4.0.0_best_int/eng.traineddata.gz"), "tesseract/lang/eng.traineddata.gz"],
+  ...cores.map((name) => [join(core, `${name}.wasm.js`), `tesseract/core/${name}.wasm.js`]),
+  ...drawing,
 ];
 
 for (const [source, target] of files) {
-  const b = join(to, target);
+  const b = join(vendor, target);
   if (existsSync(b) && statSync(source).size === statSync(b).size) continue;
   mkdirSync(dirname(b), { recursive: true });
   copyFileSync(source, b);

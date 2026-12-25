@@ -58,7 +58,7 @@ section.tool {
 .frame {
   height: 100%;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 288px;
+  grid-template-columns: minmax(0, 1fr) var(--options-width);
 }
 .frame.bare {
   grid-template: minmax(0, 1fr) / minmax(0, 1fr) !important;
@@ -109,10 +109,11 @@ section.tool {
 }
 .inputs {
   display: flex;
+  flex-direction: column;
   min-height: 0;
 }
 .inputs > .pane + .pane {
-  border-left: 1px solid var(--line);
+  border-top: 1px solid var(--line);
 }
 .pane {
   flex: 1;
@@ -374,7 +375,7 @@ details > div {
   display: none;
 }
 :root[data-options="left"] .frame {
-  grid-template-columns: 288px minmax(0, 1fr);
+  grid-template-columns: var(--options-width) minmax(0, 1fr);
 }
 :root[data-options="left"] .options-panel {
   order: -1;
@@ -637,7 +638,7 @@ details > div {
 
 /* The same tools in the panel on the home page */
 .on-bench {
-  height: 420px;
+  height: var(--height, 420px);
 }
 .on-bench .editor.code textarea {
   white-space: pre-wrap;
@@ -721,4 +722,166 @@ details > div {
 }
 .inputs .inline-options :is(input[type="range"], .input:not([type="number"])) {
   width: 100%;
+}
+
+/* One-line inputs */
+.inputs > .fields + .pane {
+  border-top: 1px solid var(--line);
+}
+.fields {
+  flex: none;
+  max-height: 100%;
+  overflow: auto;
+}
+.fields:only-child {
+  flex: 1;
+}
+.fields > .pane-head {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: calc(var(--control) + 8px);
+  padding: 0 8px 0 var(--gap);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+.fields .form {
+  display: grid;
+  gap: 14px;
+  padding: 10px var(--gap) 16px;
+}
+.fields .color-input {
+  width: 56px;
+  flex: none;
+}
+
+/* Results that are more than text */
+.output mark {
+  border-radius: 3px;
+  background: var(--wash);
+  color: inherit;
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.records small {
+  display: block;
+  font-size: 0.75rem;
+}
+.records [data-tone="good"] :is(small, code) {
+  color: var(--good);
+  font-weight: 600;
+}
+.records [data-tone="bad"] :is(small, code) {
+  color: var(--danger);
+  font-weight: 600;
+}
+.records code {
+  white-space: pre-wrap;
+}
+.records .swatch-row {
+  display: block;
+  padding: 8px 0 16px;
+}
+.swatch {
+  height: 88px;
+  border-radius: var(--radius);
+  background:
+    linear-gradient(var(--swatch), var(--swatch)),
+    repeating-conic-gradient(#d5d5d5 0 25%, #fff 0 50%) 0 0 / 16px 16px;
+  box-shadow: inset 0 0 0 1px light-dark(#0002, #fff3);
+}
+.picture {
+  height: 100%;
+  min-height: 200px;
+  display: grid;
+  place-items: center;
+}
+.picture img {
+  max-width: 100%;
+  max-height: min(56vh, 520px);
+  border-radius: 4px;
+}
+.on-bench .picture img {
+  max-height: 240px;
+}
+.parts {
+  overflow: auto;
+  padding: 4px var(--gap) 16px;
+  background: var(--soft);
+}
+.parts.stale {
+  opacity: 0.45;
+}
+.parts li {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.8125rem;
+}
+.parts .thumbnail {
+  width: 56px;
+  height: 56px;
+  object-fit: contain;
+  display: grid;
+  place-items: center;
+  border-radius: 4px;
+  background: var(--surface);
+}
+
+/* Comparing two texts */
+.diff {
+  margin: 0;
+  table-layout: fixed;
+  font: inherit;
+}
+.diff td {
+  padding: 0 8px;
+  border: 0;
+  white-space: pre-wrap;
+}
+.diff .n {
+  width: 4.5ch;
+  padding: 0 6px 0 0;
+  text-align: right;
+  color: var(--muted);
+  user-select: none;
+  box-sizing: content-box;
+}
+.diff .gone {
+  background: color-mix(in srgb, var(--danger) 12%, transparent);
+}
+.diff .come {
+  background: color-mix(in srgb, var(--good) 13%, transparent);
+}
+.diff mark {
+  box-shadow: none;
+  border-radius: 2px;
+  color: inherit;
+  background: color-mix(in srgb, var(--danger) 30%, transparent);
+}
+.diff .come mark {
+  background: color-mix(in srgb, var(--good) 34%, transparent);
+}
+.diff .none {
+  background: color-mix(in srgb, var(--text) 4%, transparent);
+}
+.diff .skipped td {
+  padding: 6px 8px;
+  text-align: center;
+  font-family: var(--font-ui);
+  color: var(--muted);
+}
+.window .diff {
+  font-size: 0.8125rem;
+}
+.window mark {
+  border-radius: 3px;
+  background: var(--wash);
+  color: inherit;
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.window .diff mark {
+  box-shadow: none;
 }

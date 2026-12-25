@@ -7,12 +7,12 @@ pnpm install
 pnpm dev      # http://localhost:3000
 ```
 
-| Command | What it does |
-| --- | --- |
-| `pnpm build` | Production build |
-| `pnpm test` | Runs every tool's samples and the unit tests (needs Node 22.12 or newer) |
-| `pnpm test:browser` | Tries the built app in Chromium, Firefox and WebKit. Run `pnpm exec playwright install` once first |
-| `pnpm typecheck`, `pnpm lint` | Types, and the rules that keep the layers apart |
+| Command                       | What it does                                                                                       |
+| ----------------------------- | -------------------------------------------------------------------------------------------------- |
+| `pnpm build`                  | Production build                                                                                   |
+| `pnpm test`                   | Runs every tool's samples and the unit tests (needs Node 22.12 or newer)                           |
+| `pnpm test:browser`           | Tries the built app in Chromium, Firefox and WebKit. Run `pnpm exec playwright install` once first |
+| `pnpm typecheck`, `pnpm lint` | Types, and the rules that keep the layers apart                                                    |
 
 ## Two parts and a bridge
 
@@ -39,6 +39,6 @@ Create `src/engine/tools/<slug>/` with:
 
 ## What is saved, and what is downloaded
 
-The look is saved in localStorage. The bench, recent tools, presets and shortcuts are saved in IndexedDB. Favorites from the first version become the bench.
+The look and the home page layout are saved in localStorage. The bench, recent tools, presets and shortcuts are saved in IndexedDB. Favorites from the first version become the bench.
 
-Image to text uses Tesseract.js. `scripts/copy-assets.mjs` copies its files from `node_modules` to `public/vendor` (not in Git), so the app serves them itself. The page asks before it loads them, about 7 MB, once.
+Image to text uses Tesseract.js. `scripts/copy-assets.mjs` copies its files from `node_modules` to `public/vendor` (not in Git), so the app serves them itself. The page asks before it loads them, about 7 MB, once. PDF to images uses PDF.js, whose fonts and decoders are copied the same way and only load for a PDF that needs them.

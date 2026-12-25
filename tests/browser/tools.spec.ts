@@ -1,9 +1,10 @@
 import { readFile } from "node:fs/promises";
-import { PDFDocument } from "@cantoo/pdf-lib";
+import { PDFDocument, rgb } from "@cantoo/pdf-lib";
 import { DECLARATIONS } from "../../src/engine/registry.generated";
+import type { Page } from "@playwright/test";
 import { expect, mainInput, makeImage, open, output, test } from "./setup";
 
-for (const tool of DECLARATIONS.filter((tool) => tool.inputs[0]?.kind === "text")) {
+for (const tool of DECLARATIONS.filter((tool) => tool.inputs[0]?.kind === "text" && tool.slug !== "qr-code-generator")) {
   test(`${tool.name}: sample, download and clear`, async ({ page }) => {
     await open(page, `/tools/${tool.slug}`);
     await expect(page).toHaveTitle(new RegExp(tool.name));
@@ -15,7 +16,7 @@ for (const tool of DECLARATIONS.filter((tool) => tool.inputs[0]?.kind === "text"
     await page.getByRole("button", { name: "Download", exact: true }).click();
     const file = await waiting;
     expect((await readFile(await file.path())).length).toBeGreaterThan(5);
-    expect(file.suggestedFilename()).toMatch(new RegExp(`^${tool.slug}\\.(txt|json)$`));
+    expect(file.suggestedFilename()).toMatch(new RegExp(`^${tool.slug}\\.(txt|json|patch)$`));
   });
 }
 
@@ -57,7 +58,7 @@ test("Base64 converter: a file goes in and comes back out", async ({ page }) => 
   await page.goto("/tools/base64-converter");
   await mainInput(page).fill(original.toString("base64"));
   await page.getByText("Decode", { exact: true }).click();
-  await expect(output(page)).toContainText("This decodes to a file");
+  await expect(output(page).getByRole("img")).toBeVisible();
   const waiting = page.waitForEvent("download");
   await page.getByRole("button", { name: "Download", exact: true }).click();
   expect(await readFile(await (await waiting).path())).toEqual(original);
@@ -107,7 +108,7 @@ test("Image converter: every format that this browser can write", async ({ page,
     await expect(page.locator(".status")).toContainText(`${good} of ${files.length} done, 1 failed`);
     if (format === "WebP" && browserName === "firefox") {
       // Playwright's Firefox never reports a WebP download, so read the result from the preview instead.
-      const head = await page.getByRole("img", { name: /^Converted/ }).evaluate(async (image: HTMLImageElement) => {
+      const head = await page.getByRole("img", { name: /^New / }).evaluate(async (image: HTMLImageElement) => {
         const blob = await (await fetch(image.src)).blob();
         return [...new Uint8Array(await blob.slice(0, 4).arrayBuffer())];
       });
@@ -135,7 +136,7 @@ test("Image converter: JPEG fills transparent areas", async ({ page }) => {
     .first()
     .fill("#00ff00");
   await page.getByRole("button", { name: "Run", exact: true }).click();
-  const after = page.getByRole("img", { name: "Converted clear.jpg" });
+  const after = page.getByRole("img", { name: "New clear.jpg" });
   await expect(after).toBeVisible();
   const pixel = await after.evaluate((image: HTMLImageElement) => {
     const context = document.createElement("canvas").getContext("2d")!;
@@ -160,4 +161,198 @@ test("Image to text: asks once, then reads the picture", async ({ page }) => {
   expect(vendor).toEqual([]);
   await page.getByRole("button", { name: "Download and continue" }).click();
   await expect(page.getByRole("region", { name: "Result for sign.png" })).toContainText("Measure twice", { timeout: 60_000 });
+});
+
+async function addFiles(page: Page, ...files: { name: string; mimeType: string; buffer: Buffer }[]) {
+  const choosing = page.waitForEvent("filechooser");
+  await page.getByRole("button", { name: /choose files/i }).click();
+  await (await choosing).setFiles(files);
+}
+async function downloaded(page: Page, name: string | RegExp = "Download"): Promise<{ name: string; bytes: Buffer }> {
+  const waiting = page.waitForEvent("download");
+  await page.getByRole("button", { name, exact: typeof name === "string" }).click();
+  const file = await waiting;
+  return { name: file.suggestedFilename(), bytes: await readFile(await file.path()) };
+}
+/** Size and some colors of the picture on the page. */
+const look = (page: Page, name: RegExp, ...points: [number, number][]) =>
+  page.getByRole("img", { name }).evaluate(async (image: HTMLImageElement, points) => {
+    await image.decode();
+    const canvas = document.createElement("canvas");
+    [canvas.width, canvas.height] = [image.naturalWidth, image.naturalHeight];
+    const context = canvas.getContext("2d")!;
+    context.drawImage(image, 0, 0);
+    return { size: [canvas.width, canvas.height], colors: points.map(([x, y]) => [...context.getImageData(x, y, 1, 1).data.subarray(0, 3)]) };
+  }, points);
+
+test("Text diff: split, unified and the patch", async ({ page }) => {
+  await open(page, "/tools/text-diff");
+  await page.getByRole("textbox", { name: "Original" }).fill("port: 3000\nend\n");
+  await page.getByRole("textbox", { name: "Changed" }).fill("port: 4000\nend\n");
+  await expect(output(page).locator("tr").first()).toHaveText(/port: 3000.*port: 4000/);
+  await expect(output(page).locator("mark")).toHaveText(["3000", "4000"]);
+  await page.getByText("Unified", { exact: true }).click();
+  await expect(output(page).locator("tr")).toHaveCount(3);
+  expect((await downloaded(page)).bytes.toString()).toContain("-port: 3000\n+port: 4000");
+});
+
+test("Regex tester: marks matches, and a pattern that never ends is stopped", async ({ page, browserName }) => {
+  await open(page, "/tools/regex-tester");
+  await page.getByRole("textbox", { name: /^Text/ }).fill("ash 12 oak 345");
+  await expect(page.getByRole("status").filter({ hasText: "Type a pattern" })).toBeVisible();
+  await page.getByRole("textbox", { name: "Pattern" }).fill("\\d+");
+  await expect(output(page).locator("mark")).toHaveText(["12", "345"]);
+  await page.getByRole("textbox", { name: /^Text/ }).fill(`${"a".repeat(40)}!`);
+  await page.getByRole("textbox", { name: "Pattern" }).fill("(a+)+$");
+  // WebKit gives up by itself and calls it no match.
+  if (browserName === "webkit") await expect(page.getByRole("status").filter({ hasText: "may have stopped early" })).toBeVisible();
+  else await expect(page.locator(".tool-error")).toContainText("took too long", { timeout: 10_000 });
+  await page.getByRole("textbox", { name: "Pattern" }).fill("!");
+  await expect(output(page).locator("mark")).toHaveText(["!"]);
+});
+
+test("Hash generator: a text file keeps its exact bytes", async ({ page }) => {
+  await open(page, "/tools/hash-generator");
+  const choosing = page.waitForEvent("filechooser");
+  await page.getByRole("button", { name: /open a file/i }).click();
+  await (await choosing).setFiles({ name: "note.txt", mimeType: "text/plain", buffer: Buffer.from([0xef, 0xbb, 0xbf, 0x61]) });
+  await expect(output(page)).toContainText("3fbb7c3a");
+  await page.getByRole("textbox", { name: "Compare with" }).fill("3FBB7C3A");
+  await expect(page.getByRole("status").filter({ hasText: "Matches CRC32" })).toBeVisible();
+});
+
+test("Color converter: typing and the picker", async ({ page }) => {
+  await open(page, "/tools/color-converter");
+  await page.getByRole("textbox", { name: "Color", exact: true }).fill("teal");
+  await expect(output(page)).toContainText("rgb(0 128 128)");
+  await expect(page.getByLabel("Pick a color")).toHaveValue("#008080");
+  await page.getByLabel("Pick a color").fill("#ff0000");
+  await expect(output(page)).toContainText("hsl(0 100% 50%)");
+});
+
+test("Timestamp converter: any time zone", async ({ page }) => {
+  await open(page, "/tools/timestamp-converter");
+  await mainInput(page).fill("1798134600");
+  await page.getByRole("combobox", { name: "Time zone" }).fill("Asia/Kolkata");
+  await expect(output(page)).toContainText("2026-12-24T23:20:00+05:30");
+});
+
+test("QR code generator: a link, Wi-Fi and a picture in the middle", async ({ page }) => {
+  await open(page, "/tools/qr-code-generator");
+  const passed = page.getByRole("status").filter({ hasText: "Test scan passed" });
+  await mainInput(page).fill("https://example.com/");
+  await expect(passed).toBeVisible();
+  await expect(output(page).getByRole("img")).toBeVisible();
+  const svg = await downloaded(page);
+  expect(svg.name).toBe("qr-code.svg");
+  expect(svg.bytes.toString()).toMatch(/^<svg /);
+
+  const logo = (await makeImage(page, "image/png"))!;
+  const choosing = page.waitForEvent("filechooser");
+  await page.getByRole("button", { name: "Choose a picture" }).click();
+  await (await choosing).setFiles({ name: "logo.png", mimeType: "image/png", buffer: logo });
+  await expect(page.getByRole("button", { name: "logo.png" })).toBeVisible();
+  await expect(passed).toBeVisible();
+  await page.getByText("PNG", { exact: true }).click();
+  await expect(page.getByRole("img", { name: "qr-code.png" })).toBeVisible();
+  const { size, colors } = await look(page, /qr-code/, [490, 512], [530, 512], [10, 10]);
+  expect(size).toEqual([1024, 1024]);
+  // The picture is red on its left half and blue on its right.
+  expect(colors[0][0]).toBeGreaterThan(180);
+  expect(colors[1][2]).toBeGreaterThan(180);
+  expect(colors[2]).toEqual([255, 255, 255]);
+
+  await page.getByText("Wi-Fi", { exact: true }).click();
+  await expect(page.getByText("Nothing to work on yet")).toBeVisible();
+  await page.getByRole("button", { name: "Try a sample" }).click();
+  await expect(page.getByRole("textbox", { name: "Network name" })).toHaveValue("Workshop");
+  await expect(passed).toBeVisible();
+});
+
+test("Resize image: longest side, crop and edges", async ({ page }) => {
+  await open(page, "/tools/image-resizer");
+  await addFiles(page, { name: "red-blue.png", mimeType: "image/png", buffer: (await makeImage(page, "image/png"))! });
+  await page.getByRole("spinbutton", { name: "Longest side" }).fill("60");
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("img", { name: "New red-blue-60x40.png" })).toBeVisible();
+  expect((await look(page, /^New/, [5, 5], [55, 5])).colors).toEqual([
+    [221, 51, 51],
+    [51, 102, 204],
+  ]);
+  await page.getByRole("combobox", { name: "Resize by" }).selectOption("pixels");
+  await page.getByRole("spinbutton", { name: "Width" }).fill("40");
+  await page.getByRole("spinbutton", { name: "Height" }).fill("40");
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("img", { name: "New red-blue-40x40.png" })).toBeVisible();
+  await page.getByRole("combobox", { name: "When the shape differs" }).selectOption("pad");
+  await expect.poll(async () => (await look(page, /^New/, [20, 2])).colors[0]).toEqual([255, 255, 255]);
+});
+
+test("Remove image metadata: the sample loses its location", async ({ page }) => {
+  await open(page, "/tools/image-metadata-remover");
+  await page.getByRole("button", { name: "Try a sample" }).click();
+  await expect(page.getByRole("list", { name: "Files" }).getByRole("listitem")).toHaveCount(3, { timeout: 20_000 });
+  await page.getByRole("button", { name: /^Run all/ }).click();
+  await expect(page.getByText("Removed: location, camera details").first()).toBeVisible();
+  await page.getByRole("button", { name: "Remove shelf.jpg" }).click();
+  await page.getByRole("button", { name: "Remove planes.jpg" }).click();
+  const { name, bytes } = await downloaded(page);
+  expect(name).toBe("workbench-clean.jpg");
+  expect(bytes.includes("Exif")).toBe(false);
+  expect(bytes.includes("sample camera")).toBe(false);
+  expect((await look(page, /^New/)).size).toEqual([1800, 1200]);
+});
+
+async function makePdf(pages: number) {
+  const pdf = await PDFDocument.create();
+  for (let i = 0; i < pages; i++) pdf.addPage([200, 100]).drawRectangle({ x: 0, y: 0, width: 100, height: 100, color: rgb(1, 0, 0) });
+  return Buffer.from(await pdf.save());
+}
+
+test("Split PDF: a ZIP, single parts and ranges", async ({ page }) => {
+  await open(page, "/tools/pdf-split");
+  await addFiles(page, { name: "plan.pdf", mimeType: "application/pdf", buffer: await makePdf(3) });
+  const parts = page.getByRole("list", { name: "Results" }).getByRole("listitem");
+  await expect(parts).toHaveCount(3);
+  const one = await downloaded(page, "Download plan 2, page 2.pdf");
+  expect((await PDFDocument.load(one.bytes)).getPageCount()).toBe(1);
+  await page.getByRole("combobox", { name: "Split by" }).selectOption("ranges");
+  await page.getByRole("textbox", { name: "Ranges" }).fill("1, 2-3");
+  await expect(parts).toHaveCount(2);
+  await page.getByRole("button", { name: "Run", exact: true }).click();
+  const zip = await downloaded(page);
+  expect(zip.name).toBe("plan split.zip");
+  expect(zip.bytes.subarray(0, 2).toString()).toBe("PK");
+});
+
+test("PDF to images: draws the pages", async ({ page }) => {
+  await open(page, "/tools/pdf-to-images");
+  await page.getByRole("button", { name: "Try a sample" }).click();
+  await expect(page.getByText("Choose the options, then press Run.")).toBeVisible();
+  await page.getByRole("button", { name: "Run", exact: true }).click();
+  await expect(page.getByRole("list", { name: "Results" }).getByRole("listitem")).toHaveCount(3, { timeout: 20_000 });
+
+  await open(page, "/tools/pdf-to-images");
+  await addFiles(page, { name: "red.pdf", mimeType: "application/pdf", buffer: await makePdf(1) });
+  await page.getByRole("combobox", { name: "Sharpness" }).selectOption("72");
+  await page.getByRole("button", { name: "Run", exact: true }).click();
+  await expect(page.locator(".status")).toContainText("1 of 1 done");
+  const { name, bytes } = await downloaded(page);
+  expect(name).toBe("red 1.png");
+  const pixels = await page.evaluate(
+    async (data) => {
+      const image = await createImageBitmap(new Blob([new Uint8Array(data)], { type: "image/png" }));
+      const canvas = document.createElement("canvas");
+      [canvas.width, canvas.height] = [image.width, image.height];
+      const context = canvas.getContext("2d")!;
+      context.drawImage(image, 0, 0);
+      return [[image.width, image.height], [...context.getImageData(50, 50, 1, 1).data], [...context.getImageData(150, 50, 1, 1).data]];
+    },
+    [...bytes],
+  );
+  expect(pixels).toEqual([
+    [200, 100],
+    [255, 0, 0, 255],
+    [255, 255, 255, 255],
+  ]);
 });

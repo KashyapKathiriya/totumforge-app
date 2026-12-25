@@ -1,7 +1,8 @@
 "use client";
-import { useId, useState } from "react";
+import { useId, useMemo, useState } from "react";
 import type { Option, OptionValue } from "@/bridge";
 import { cn } from "@/visual/lib/cn";
+import { useHydrated } from "@/visual/lib/useHydrated";
 
 interface Props<T extends Option = Option> {
   option: T;
@@ -76,36 +77,42 @@ function Range({ option, value, onChange }: Props<Extract<Option, { type: "range
     if (draft.trim() && Number.isFinite(number)) onChange(Math.min(option.max, Math.max(option.min, number)));
     setDraft(null);
   };
+  const box = (
+    <span className="number-field">
+      <input
+        className="input"
+        type="number"
+        id={option.typed ? id : undefined}
+        aria-label={option.typed ? undefined : `${option.label} value`}
+        min={option.min}
+        max={option.max}
+        value={draft ?? String(value)}
+        onChange={(event) => setDraft(event.target.value)}
+        onBlur={commit}
+        onKeyDown={(event) => event.key === "Enter" && commit()}
+      />
+      {option.unit}
+    </span>
+  );
   return (
     <div className="field">
       <div className="field-label">
         <label htmlFor={id}>{option.label}</label>
-        <span className="number-field">
-          <input
-            className="input"
-            type="number"
-            aria-label={`${option.label} value`}
-            min={option.min}
-            max={option.max}
-            value={draft ?? String(value)}
-            onChange={(event) => setDraft(event.target.value)}
-            onBlur={commit}
-            onKeyDown={(event) => event.key === "Enter" && commit()}
-          />
-          {option.unit}
-        </span>
+        {box}
       </div>
-      <input
-        type="range"
-        id={id}
-        min={option.min}
-        max={option.max}
-        value={Number(value)}
-        onChange={(event) => {
-          setDraft(null);
-          onChange(event.target.valueAsNumber);
-        }}
-      />
+      {!option.typed && (
+        <input
+          type="range"
+          id={id}
+          min={option.min}
+          max={option.max}
+          value={Number(value)}
+          onChange={(event) => {
+            setDraft(null);
+            onChange(event.target.valueAsNumber);
+          }}
+        />
+      )}
       {option.hint && <p className="caption">{option.hint}</p>}
     </div>
   );
@@ -114,6 +121,7 @@ function Range({ option, value, onChange }: Props<Extract<Option, { type: "range
 function Text({ option, value, onChange }: Props<Extract<Option, { type: "text" | "color" }>>) {
   const id = useId();
   const color = option.type === "color";
+  const zones = !color && option.suggest === "time-zones";
   return (
     <div className="field">
       <label className="field-label" htmlFor={id}>
@@ -128,10 +136,25 @@ function Text({ option, value, onChange }: Props<Extract<Option, { type: "text" 
         spellCheck={false}
         autoCapitalize="off"
         autoComplete="off"
+        list={zones ? `${id}-list` : undefined}
         onChange={(event) => onChange(event.target.value)}
       />
+      {zones && <TimeZones id={`${id}-list`} />}
       {option.hint && <p className="caption">{option.hint}</p>}
     </div>
+  );
+}
+
+/** Each browser knows its own list, so it is only made after the page has loaded. */
+function TimeZones({ id }: { id: string }) {
+  const loaded = useHydrated();
+  const zones = useMemo(() => (loaded ? ["UTC", ...Intl.supportedValuesOf("timeZone")] : []), [loaded]);
+  return (
+    <datalist id={id}>
+      {zones.map((zone) => (
+        <option key={zone} value={zone} />
+      ))}
+    </datalist>
   );
 }
 

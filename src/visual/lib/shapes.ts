@@ -79,6 +79,76 @@ const TOOLS: Record<string, Layer[]> = {
     { d: "M15 16h18M24 16v18", c: "red", s: 5.5 },
     { d: "M4 25h40", c: "green", s: 3 },
   ],
+  "text-diff": [
+    { d: box(4, 6, 19, 36, 4), c: "red" },
+    { d: box(25, 6, 19, 36, 4), c: "green" },
+    { d: "M9 24h9", c: "#fff", s: 3.4 },
+    { d: "M30 24h9M34.5 19.500v9", c: "#fff", s: 3.4 },
+  ],
+  "regex-tester": [
+    { d: dot(12, 36, 6), c: "red" },
+    { d: "M31 6v24M20.6 12l20.8 12M41.4 12L20.6 24", c: "blue", s: 5 },
+    { d: "M24 42h18", c: "yellow", s: 4.5 },
+  ],
+  "jwt-decoder": [
+    { d: "M24 4v11", c: "red", s: 6 },
+    { d: "M24 33v11", c: "blue", s: 6 },
+    { d: "M4 24h11M33 24h11", c: "yellow", s: 6 },
+    { d: "M10 10l7.5 7.500M30.5 30.500L38 38", c: "lime", s: 6 },
+    { d: "M38 10l-7.5 7.500M17.5 30.500L10 38", c: "sky", s: 6 },
+  ],
+  "timestamp-converter": [
+    { d: dot(24, 25, 19), c: "sky" },
+    { d: dot(24, 25, 13), c: "#fff" },
+    { d: "M24 17v8l6 4", c: "red", s: 4 },
+    { d: "M18 4h12", c: "yellow", s: 5 },
+  ],
+  "case-converter": [
+    { d: "M5 38L15.5 9 26 38M9 28.500h13", c: "blue", s: 5.5 },
+    { d: "M42.5 24v14", c: "red", s: 5.5 },
+    { d: "M42.5 31a6 6.5 0 1 1-12 0 6 6.5 0 0 1 12 0z", c: "red", s: 5 },
+  ],
+  "color-converter": [
+    { d: dot(24, 24, 19), c: "yellow" },
+    { d: "M24 5a19 19 0 0 1 16.45 28.500L24 24z", c: "red" },
+    { d: "M40.45 33.500a19 19 0 0 1-32.9 0L24 24z", c: "blue" },
+    { d: dot(24, 24, 7), c: "#fff" },
+  ],
+  "hash-generator": [
+    { d: "M18 6l-4 36", c: "blue", s: 5.5 },
+    { d: "M34 6l-4 36", c: "sky", s: 5.5 },
+    { d: "M7 17h36", c: "yellow", s: 5.5 },
+    { d: "M5 31h36", c: "red", s: 5.5 },
+  ],
+  "qr-code-generator": [
+    { d: box(5, 5, 16, 16, 4), c: "blue" },
+    { d: box(27, 5, 16, 16, 4), c: "red" },
+    { d: box(5, 27, 16, 16, 4), c: "green" },
+    { d: `${box(10, 10, 6, 6, 1.5)}${box(32, 10, 6, 6, 1.5)}${box(10, 32, 6, 6, 1.5)}`, c: "#fff" },
+    { d: `${box(27, 27, 7, 7, 1.5)}${box(36, 36, 7, 7, 1.5)}`, c: "yellow" },
+  ],
+  "image-resizer": [
+    { d: box(4, 4, 40, 40, 6), c: "sky" },
+    { d: box(4, 22, 22, 22, 5), c: "yellow" },
+    { d: "M29 19l8-8M29.5 11H37v7.5", c: "#fff", s: 4 },
+  ],
+  "image-metadata-remover": [
+    { d: box(4, 7, 40, 34, 6), c: "lime" },
+    { d: "M24 12a9 9 0 0 1 9 9c0 6.5-9 15-9 15s-9-8.5-9-15a9 9 0 0 1 9-9z", c: "red" },
+    { d: "M9 40L39 8", c: "blue", s: 5 },
+  ],
+  "pdf-split": [
+    { d: "M9 4h30a4 4 0 0 1 4 4v12H5V8a4 4 0 0 1 4-4z", c: "red" },
+    { d: "M5 28h38v12a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4z", c: "blue" },
+    { d: "M5 24h38", c: "yellow", s: 3.5 },
+  ],
+  "pdf-to-images": [
+    { d: box(4, 4, 26, 34, 4), c: "red" },
+    { d: "M10 12h14M10 19h8", c: "#fff", s: 3.2 },
+    { d: box(17, 21, 27, 23, 4), c: "sky" },
+    { d: dot(37, 28, 3), c: "yellow" },
+    { d: "M17 39l7-8a2.5 2.5 0 0 1 3.8 0L39 44H21a4 4 0 0 1-4-4z", c: "blue" },
+  ],
 };
 
 const CATEGORIES: Record<CategoryId, Layer[]> = {

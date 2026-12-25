@@ -6,7 +6,8 @@ import { tools, type ToolDeclaration } from "@/bridge";
 import { Button, EmptyState } from "@/visual/components/controls";
 import { Glyph } from "@/visual/components/Glyph";
 import { PageHead } from "./PageHead";
-import { categories } from "@/visual/lib/categories";
+import { ShowcaseCard } from "./ShowcaseCard";
+import { categories, toolsIn } from "@/visual/lib/categories";
 import { cn } from "@/visual/lib/cn";
 import { DEFAULT_LIBRARY, isPinned, library, updateLibrary } from "@/visual/lib/library";
 import { plural } from "@/visual/lib/plural";
@@ -34,6 +35,7 @@ function Marked({ text, query }: { text: string; query: string }) {
   );
 }
 
+/** One card for each category. Tools only appear here once something is filtered. */
 export function AllTools() {
   useEarlyInput();
   const { bench, listView } = useStore(library, null) ?? DEFAULT_LIBRARY;
@@ -43,6 +45,7 @@ export function AllTools() {
   const details = listView === "details";
 
   const q = query.trim();
+  const filtering = Boolean(q) || input !== "any" || onlyPinned;
   const found = searchTools(q, tools).filter((tool) => INPUTS[input].matches(tool) && (!onlyPinned || isPinned(tool.slug, bench)));
   const clear = () => {
     setQuery("");
@@ -51,12 +54,15 @@ export function AllTools() {
   };
   return (
     <div className="page">
-      <PageHead title="All tools." line={`${tools.length} so far, and each one runs on your own device.`} />
+      <PageHead
+        title="Pick a kind of job."
+        line={`${tools.length} tools in ${categories.length} categories, and each one runs on your own device.`}
+      />
       <div className="filters">
         <input
           className="input q"
           type="search"
-          placeholder="Filter by name or what it does"
+          placeholder="Find a tool by name or what it does"
           aria-label="Filter tools"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
@@ -72,11 +78,27 @@ export function AllTools() {
           <input type="checkbox" role="switch" checked={onlyPinned} onChange={(event) => setOnlyPinned(event.target.checked)} />
           On my bench
         </label>
-        <Button icon={details ? List : LayoutList} onClick={() => updateLibrary((l) => ({ ...l, listView: details ? "compact" : "details" }))}>
-          {details ? "Compact" : "Details"}
-        </Button>
+        {filtering && (
+          <Button icon={details ? List : LayoutList} onClick={() => updateLibrary((l) => ({ ...l, listView: details ? "compact" : "details" }))}>
+            {details ? "Compact" : "Details"}
+          </Button>
+        )}
       </div>
-      {categories.map((category) => {
+      {!filtering && (
+        <div className="specimens">
+          {categories.map(({ id, name, line }) => (
+            <ShowcaseCard
+              key={id}
+              href={`/category/${id}`}
+              icon={<Glyph category={id} />}
+              name={name}
+              line={`${line}. ${plural(toolsIn(id).length, "tool")}.`}
+              tool={toolsIn(id)[0]}
+            />
+          ))}
+        </div>
+      )}
+      {(filtering ? categories : []).map((category) => {
         const list = found.filter((tool) => tool.category === category.id);
         if (!list.length) return null;
         return (
@@ -105,7 +127,7 @@ export function AllTools() {
           </section>
         );
       })}
-      {!found.length && (
+      {filtering && !found.length && (
         <EmptyState title="No tool matches" actions={<Button onClick={clear}>Clear filters</Button>}>
           <p>Try a shorter word, or clear the filters.</p>
         </EmptyState>

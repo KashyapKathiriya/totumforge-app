@@ -7,7 +7,7 @@ export default function NotFound() {
       <p>The address may be wrong, or the tool may not exist yet.</p>
       <div className="row">
         <Link className="button primary" href="/tools">
-          See all tools
+          See all categories
         </Link>
       </div>
     </div>

@@ -1,13 +1,17 @@
 "use client";
 import { ArrowRight } from "lucide-react";
 import { formatBytes, type EngineFile, type ToolDeclaration } from "@/bridge";
+import { cn } from "@/visual/lib/cn";
 import type { Specimen } from "@/visual/lib/useSpecimen";
 import { useFileUrl } from "./FilePicture";
-import { TextView } from "./OutputView";
+import { DiffView } from "./DiffView";
+import { Swatch, TextView } from "./OutputView";
 
 const LINES = 12;
 const FACTS = 3;
 const PAPERS = 3;
+/** Longer values than this do not fit in large letters. */
+const SHORT = 10;
 const start = (text: string) => text.trim().split("\n").slice(0, LINES).join("\n");
 
 function Photo({ file, output }: { file: EngineFile; output?: EngineFile }) {
@@ -15,7 +19,7 @@ function Photo({ file, output }: { file: EngineFile; output?: EngineFile }) {
   return (
     <div className="window photo">
       {/* eslint-disable-next-line @next/next/no-img-element -- A file in memory, which the image service cannot reach. */}
-      {url && <img src={url} alt="" />}
+      {url && <img src={url} alt="" data-drawing={!output && file.type === "image/svg+xml" ? "" : undefined} />}
       {output && (
         <p className="num">
           {formatBytes(file.blob.size)} <ArrowRight aria-hidden /> <b>{formatBytes(output.blob.size)}</b>
@@ -33,6 +37,19 @@ export function SpecimenView({ tool, specimen }: { tool: ToolDeclaration; specim
   const sample = input?.kind === "text" ? start(input.sample) : "";
   const picture = sources[0]?.type?.startsWith("image/") ? sources[0] : undefined;
   if (picture) return <Photo file={picture} output={output?.kind === "file" ? output.file : undefined} />;
+  if (output?.kind === "file" && output.file.type?.startsWith("image/")) return <Photo file={output.file} />;
+  if (output?.kind === "diff")
+    return (
+      <div className="window">
+        <DiffView {...output} view="unified" />
+      </div>
+    );
+  if (output?.kind === "text" && output.marks)
+    return (
+      <div className="window">
+        <TextView value={start(output.value)} marks={output.marks} />
+      </div>
+    );
   if (output?.kind === "text" && sample && !output.value.trim().includes("\n"))
     return (
       <div className="window">
@@ -58,8 +75,8 @@ export function SpecimenView({ tool, specimen }: { tool: ToolDeclaration; specim
     );
   if (output?.kind === "record")
     return (
-      <div className="window record">
-        <p>{sample}</p>
+      <div className={cn("window record", output.rows.slice(0, FACTS).some((row) => row.value.length > SHORT) && "long")}>
+        {output.swatch ? <Swatch color={output.swatch} /> : <p className="clamp">{sample}</p>}
         <dl>
           {output.rows.slice(0, FACTS).map(({ label, value }) => (
             <div key={label}>

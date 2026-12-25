@@ -1,6 +1,17 @@
 import AxeBuilder from "@axe-core/playwright";
+import type { Page } from "@playwright/test";
 import { expect, mainInput, makeImage, open, output, test } from "./setup";
 
+const CATEGORIES = [
+  "Developer",
+  "Text and writing",
+  "PDF and documents",
+  "Images",
+  "Color and design",
+  "Security",
+  "Everyday and business",
+  "Local AI",
+];
 const PAGES = [
   "/",
   "/tools",
@@ -10,6 +21,11 @@ const PAGES = [
   "/tools/pdf-merge",
   "/tools/image-converter",
   "/tools/password-generator",
+  "/tools/text-diff",
+  "/tools/regex-tester",
+  "/tools/color-converter",
+  "/tools/qr-code-generator",
+  "/tools/pdf-split",
 ];
 
 test("the bench shows an example until something is typed", async ({ page }) => {
@@ -52,28 +68,40 @@ test("text pasted on the home page opens in the tool that fits", async ({ page, 
   await expect(output(page)).toContainText("https://example.com/?q=bar clamp");
 });
 
-test("the menu lists the tools and closes with Escape", async ({ page }) => {
+test("the menu lists categories, not tools, and closes with Escape", async ({ page }) => {
   await open(page, "/tools");
   const menu = page.locator("#tools-menu");
   await page.getByRole("button", { name: "Tools", exact: true }).click();
-  await expect(menu.getByRole("link")).toHaveCount(11);
+  await expect(menu.getByRole("link")).toHaveText([...CATEGORIES.map((name) => new RegExp(`^${name}`)), "All categories"]);
   await page.keyboard.press("Escape");
   await expect(menu).toBeHidden();
   await page.getByRole("button", { name: "Tools", exact: true }).click();
-  await menu.getByRole("link", { name: /Merge PDF/ }).click();
-  await expect(page).toHaveURL(/pdf-merge/);
+  await menu.getByRole("link", { name: /^PDF and documents/ }).click();
+  await expect(page).toHaveURL(/category\/pdf$/);
   await expect(menu).toBeHidden();
 });
 
-test("a band shows a real result for each tool", async ({ page }) => {
+test("a category has a page with only its own tools", async ({ page }) => {
+  await open(page, "/");
+  // The home page names no tool beyond the tabs and one example for each band.
+  await expect(page.locator(".band a[href^='/tools/']")).toHaveCount(4);
+  await page
+    .locator("#words")
+    .getByRole("link", { name: /^Security/ })
+    .click();
+  await expect(page).toHaveURL(/category\/security$/);
+  await expect(page.locator(".specimen b")).toHaveText(["Password generator", "Hash generator"]);
+});
+
+test("a band shows a real result for each category", async ({ page }) => {
   await open(page, "/");
   const band = page.locator("#words");
   await band.scrollIntoViewIfNeeded();
-  for (const name of ["Password generator", "Text cleaner", "Word counter"]) {
-    await band
-      .getByRole("button", { name: new RegExp(`^${name} `) })
-      .first()
-      .click();
+  for (const [category, name] of [
+    ["Security", "Password generator"],
+    ["Text and writing", "Word counter"],
+  ]) {
+    await band.getByRole("link", { name: new RegExp(`^${category}`) }).focus();
     await expect(band.locator(".window").first()).toBeVisible();
     await expect(band.getByRole("link", { name: `Use ${name}` })).toBeVisible();
   }
@@ -114,21 +142,121 @@ test("output can be sent to another tool", async ({ page }) => {
 test("the bench can be arranged and is still there after a reload", async ({ page }) => {
   await open(page, "/");
   const tabs = page.getByRole("tab");
-  await expect(tabs).toHaveCount(10);
-  await page.getByRole("button", { name: "Arrange" }).click();
+  await expect(tabs).toHaveCount(5);
+  await page.getByRole("button", { name: "Arrange", exact: true }).click();
   await page.getByRole("button", { name: "Move JSON formatter later" }).click();
-  await page.getByRole("button", { name: "Remove Image to text" }).click();
   await page.getByRole("button", { name: "Remove Word counter" }).click();
   const rows = page.locator(".arrange li");
-  await rows.nth(2).dragTo(rows.first());
-  await expect(rows).toHaveText([/Merge PDF/, /Image converter/, /JSON/, /Password/, /URL/, /Base64/, /UUID/, /Text cleaner/]);
-  await page.getByRole("button", { name: "Add tool" }).click();
+  await rows.nth(3).dragTo(rows.first());
+  await expect(rows).toHaveText([/Password/, /Image converter/, /JSON/, /Merge PDF/]);
+  await page.getByRole("button", { name: "Add a tab" }).click();
   await page.getByRole("option", { name: /Word counter/ }).click();
-  await page.getByRole("button", { name: "Done" }).click();
+  await page.getByRole("button", { name: "Done", exact: true }).click();
   await page.reload();
-  await expect(tabs).toHaveText(["Merge PDF", "Image", "JSON", "Password", "URL", "Base64", "UUID", "Text cleaner", "Word counter"]);
-  await page.keyboard.press("Alt+4");
+  await expect(tabs).toHaveText(["Password", "Image", "JSON", "Merge PDF", "Word counter"]);
+  await page.keyboard.press("Alt+1");
   await expect(page).toHaveURL(/password-generator/);
+});
+
+const layout = (page: Page) =>
+  page
+    .locator("[data-block]")
+    .evaluateAll((blocks) =>
+      blocks.map((block) => `${(block as HTMLElement).dataset.block} ${(block as HTMLElement).style.getPropertyValue("--w")}`),
+    );
+
+test("tools get their own panels, which move and resize, and stay after a reload", async ({ page }) => {
+  test.slow();
+  await open(page, "/");
+  await page.getByRole("button", { name: "Arrange", exact: true }).click();
+  await page.getByRole("button", { name: "Workbench" }).click();
+  await expect.poll(() => layout(page)).toEqual(["json-formatter 7", "image-converter 5", "pdf-merge 5", "word-counter 7", "tabs 12"]);
+
+  // Safari takes no drags while the blocks still glide.
+  await page.waitForTimeout(500);
+  // With the mouse: the third panel goes before the first, then gets narrower and taller.
+  const grip = (await page.locator("[data-block=pdf-merge] .grip").boundingBox())!;
+  const first = (await page.locator("[data-block=json-formatter]").boundingBox())!;
+  await page.mouse.move(grip.x + 30, grip.y + 10);
+  await page.mouse.down();
+  await page.mouse.move(first.x + 60, first.y + 100, { steps: 6 });
+  await page.mouse.up();
+  await expect.poll(async () => (await layout(page))[0]).toBe("pdf-merge 5");
+  const panel = page.locator("[data-block=pdf-merge]");
+  await expect(panel.locator(".on-bench")).toHaveCSS("height", "420px");
+  await page.waitForTimeout(500);
+  const corner = (await panel.locator(".corner").boundingBox())!;
+  await page.mouse.move(corner.x + 10, corner.y + 10);
+  await page.mouse.down();
+  await page.mouse.move(corner.x - 100, corner.y + 90, { steps: 6 });
+  await page.mouse.up();
+  await expect.poll(async () => (await layout(page))[0]).toBe("pdf-merge 4");
+  await expect(panel.locator(".on-bench")).toHaveCSS("height", "500px");
+
+  // With the keyboard.
+  await page.locator("[data-block=word-counter] .grip").focus();
+  await page.keyboard.press("ArrowUp");
+  await expect.poll(async () => (await layout(page))[2]).toBe("word-counter 7");
+  await page.keyboard.press("Shift+ArrowLeft");
+  await expect.poll(async () => (await layout(page))[2]).toBe("word-counter 6");
+  await expect(page.locator("[data-block=word-counter] .grip")).toBeFocused();
+  // Quick presses all count.
+  for (const key of ["ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown"]) await page.keyboard.press(key);
+  for (let i = 0; i < 2; i++) await page.keyboard.press("Shift+ArrowLeft");
+  for (let i = 0; i < 2; i++) await page.keyboard.press("Shift+ArrowRight");
+  await expect.poll(async () => (await layout(page))[2]).toBe("word-counter 6");
+
+  await page.getByRole("button", { name: "Remove Image converter from the page" }).click();
+  await expect(page.getByRole("tab", { name: "Image", exact: true })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("region", { name: "Arrange the page" })).toBeHidden();
+  const kept = ["pdf-merge 4", "json-formatter 7", "word-counter 6", "tabs 12"];
+  await expect.poll(() => layout(page)).toEqual(kept);
+  await page.reload();
+  await expect.poll(() => layout(page)).toEqual(kept);
+
+  // A panel works like the tool itself, and text that fits it goes there.
+  const json = page.getByRole("region", { name: "JSON formatter", exact: true });
+  await json.getByRole("textbox").fill('{"b":2}');
+  await expect(json.getByRole("region", { name: "Output" })).toHaveText(/"b": 2/);
+
+  await page.getByRole("button", { name: "Arrange this page" }).click();
+  await page.getByRole("button", { name: "Reset layout" }).click();
+  await expect(page.locator("[data-block=headline]")).toBeVisible();
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect.poll(() => layout(page)).toEqual(kept);
+});
+
+test("a page without tabs sends pasted text to the right tool", async ({ page, browserName }) => {
+  test.skip(browserName === "firefox");
+  await open(page, "/");
+  await page.getByRole("button", { name: "Arrange", exact: true }).click();
+  await page.getByRole("button", { name: "Only tools" }).click();
+  await page.getByRole("button", { name: "Done", exact: true }).click();
+  await expect(page.locator("[data-block]")).toHaveCount(5);
+  await page.evaluate(() => {
+    const data = new DataTransfer();
+    data.setData("text/plain", "[1,2]");
+    document.body.dispatchEvent(new ClipboardEvent("paste", { bubbles: true, cancelable: true, clipboardData: data }));
+  });
+  const panel = page.getByRole("region", { name: "JSON formatter", exact: true });
+  await expect(panel.getByRole("textbox")).toHaveValue("[1,2]");
+  await expect(panel).toBeInViewport();
+});
+
+test("a phone shows one column and can be arranged by touch buttons", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await open(page, "/");
+  // The example's result makes the panel taller, which moves the buttons below it.
+  await expect(output(page)).toContainText("TF-2041");
+  await page.getByRole("button", { name: "Arrange", exact: true }).click();
+  await page.getByRole("button", { name: "Workbench" }).click();
+  await page.getByRole("button", { name: "Move Image converter earlier" }).click();
+  await expect.poll(async () => (await layout(page))[0]).toBe("image-converter 5");
+  await page.getByRole("button", { name: "Done", exact: true }).click();
+  const widths = await page.locator("[data-block]").evaluateAll((blocks) => [...new Set(blocks.map((block) => block.clientWidth))]);
+  expect(widths).toEqual([358]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
 });
 
 test("customize changes the look, keeps it, and can undo a reset", async ({ page }) => {
@@ -173,6 +301,9 @@ test("presets are saved with a tool", async ({ page }) => {
   await page.getByRole("button", { name: "Save as preset" }).click();
   await page.getByRole("textbox", { name: /preset name/i }).fill("Long");
   await page.keyboard.press("Enter");
+  await expect(page.getByRole("combobox", { name: "Preset" }).getByRole("option", { name: "Long" })).toBeAttached();
+  // Saving finishes just after the page shows the preset.
+  await page.waitForTimeout(500);
   await page.reload();
   await page.getByRole("combobox", { name: "Preset" }).selectOption("Long");
   await expect(page.getByRole("spinbutton", { name: "Length" })).toHaveValue("40");
@@ -206,13 +337,15 @@ test("files can be dropped and pasted anywhere", async ({ page, browserName }) =
   await expect(page.locator(".drop-overlay")).toBeHidden();
 });
 
-test("the list of tools can be filtered", async ({ page }) => {
+test("the page of categories finds tools", async ({ page }) => {
   await open(page, "/tools");
+  await expect(page.locator(".specimen b")).toHaveText(CATEGORIES);
+  await expect(page.locator(".tool-list a")).toHaveCount(0);
   await page.getByRole("searchbox").fill("password");
   await expect(page.locator(".tool-list a")).toHaveCount(1);
   await page.getByRole("searchbox").fill("zzzzzz");
   await page.getByRole("button", { name: "Clear filters" }).click();
-  await expect(page.locator(".tool-list a")).toHaveCount(10);
+  await expect(page.locator(".specimen b")).toHaveText(CATEGORIES);
 });
 
 test("text typed before the app has started is kept", async ({ page }) => {
@@ -252,6 +385,13 @@ for (const colorScheme of ["light", "dark"] as const)
     await page.keyboard.press("Escape");
     await page.getByRole("button", { name: "Keyboard shortcuts" }).click();
     await check("shortcuts");
+    await open(page, "/");
+    await page.getByRole("button", { name: "Arrange", exact: true }).click();
+    await check("arranging the default page");
+    await page.getByRole("button", { name: "Workbench" }).click();
+    await check("arranging panels");
+    await page.getByRole("button", { name: "Done", exact: true }).click();
+    await check("panels");
     expect(problems).toEqual([]);
   });
 

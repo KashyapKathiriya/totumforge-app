@@ -1,15 +1,16 @@
 "use client";
-import { Check, Circle, CircleAlert, Copy, Download, LoaderCircle, Plus, X } from "lucide-react";
+import { Check, Circle, CircleAlert, Copy, Download, FileText, LoaderCircle, Plus, X } from "lucide-react";
 import { useCallback, useEffect, useState, type CSSProperties } from "react";
-import { formatBytes, type FileOutput, type OptionValues } from "@/bridge";
+import { formatBytes, type EngineFile, type FileOutput, type OptionValues } from "@/bridge";
 import { Button, IconButton } from "@/visual/components/controls";
 import { ErrorBox } from "@/visual/components/ErrorBox";
 import { Thumbnail, useFileUrl } from "@/visual/components/FilePicture";
 import { TextView } from "@/visual/components/OutputView";
 import { batchRunning, previewFile, startBatch, stopBatch } from "@/visual/lib/batch";
+import { cn } from "@/visual/lib/cn";
 import { agree, hasAgreed } from "@/visual/lib/consent";
 import { addRecent } from "@/visual/lib/library";
-import { chooseFiles, copyText, downloadFiles, downloadText, outputText } from "@/visual/lib/output";
+import { chooseFiles, copyText, downloadFile, downloadFiles, downloadText, outputText } from "@/visual/lib/output";
 import { plural } from "@/visual/lib/plural";
 import type { FileEntry } from "@/visual/lib/sessions";
 import { toast } from "@/visual/lib/ui";
@@ -34,19 +35,39 @@ const StatusIcon = ({ status }: { status: FileEntry["status"] }) => {
   }
 };
 
+/** The files inside a ZIP, each with its own download. */
+const Parts = ({ parts, stale }: { parts: EngineFile[]; stale: boolean }) => (
+  <ul className={cn("parts", stale && "stale")} aria-label="Results">
+    {parts.map((part) => (
+      <li key={part.name}>
+        <Thumbnail blob={part.blob} type={part.type} />
+        <span>
+          <span className="clip block">{part.name}</span>
+          <span className="caption num">{formatBytes(part.blob.size)}</span>
+        </span>
+        <IconButton icon={Download} label={`Download ${part.name}`} onClick={() => downloadFile(part)} />
+      </li>
+    ))}
+  </ul>
+);
+
+/** The same shape before and after, so one picture can lie over the other. */
+const sameShape = ({ image }: FileOutput) => !image || Math.abs(image.from.width / image.from.height - image.to.width / image.to.height) < 0.02;
+
 /** Before and after in one picture, with a line that can be dragged across. */
 function Compare({ entry, output }: { entry: FileEntry; output?: FileOutput }) {
   const [at, setAt] = useState(50);
   const before = useFileUrl(entry.file.blob);
   const after = useFileUrl(output?.file.blob);
   if (!before) return null;
+  const laid = output && sameShape(output);
   /* eslint-disable @next/next/no-img-element -- These are files in memory, not addresses the image service can reach. */
   return (
     <div className="compare" style={{ "--x": `${at}%` } as CSSProperties}>
-      <img src={before} alt={`Original ${entry.file.name}`} />
-      {after && output && (
+      {output && !laid ? after && <img src={after} alt={`New ${output.file.name}`} /> : <img src={before} alt={`Original ${entry.file.name}`} />}
+      {after && output && laid && (
         <>
-          <img className="after" src={after} alt={`Converted ${output.file.name}`} />
+          <img className="after" src={after} alt={`New ${output.file.name}`} />
           <span className="bar" />
           <span className="tag num" style={{ left: 8 }}>
             Before · {formatBytes(entry.file.blob.size)}
@@ -84,9 +105,18 @@ function Preview({ entry }: { entry: FileEntry }) {
         <TextView value={outputText(output) ?? ""} />
       </div>
     );
+  if (output?.parts) return <Parts parts={output.parts} stale={status === "outdated"} />;
   return (
     <div className="preview">
-      <Compare entry={entry} output={output} />
+      {entry.file.type?.startsWith("image/") ? (
+        <Compare entry={entry} output={output} />
+      ) : (
+        <div className="empty-state">
+          <FileText aria-hidden />
+          <h2>{output?.file.name ?? entry.file.name}</h2>
+          <p>{output ? output.facts.join(" · ") : status === "running" ? "" : "Choose the options, then press Run."}</p>
+        </div>
+      )}
       {status === "running" && progress && (
         <div className="preview-progress">
           <p className="num">
@@ -152,7 +182,7 @@ export function BatchTool({ tool, onBench = false }: ToolBodyProps) {
     }));
 
   // A quick tool shows the selected file's result right away. One with a download waits to be asked.
-  const previewId = tool.asset || busy ? undefined : selected?.id;
+  const previewId = tool.asset || tool.manual || busy ? undefined : selected?.id;
   const preview = useCallback(() => previewId !== undefined && previewFile(tool.slug, previewId), [previewId, tool.slug]);
   useEffect(() => {
     const timer = setTimeout(preview, 150);
@@ -175,7 +205,8 @@ export function BatchTool({ tool, onBench = false }: ToolBodyProps) {
     if (busy) return `${done.length + failed.length} of ${files.length} done`;
     if (!done.length && !failed.length) return `${plural(files.length, "file")} ready`;
     const problems = failed.length ? `, ${failed.length} failed` : "";
-    if (!results.length) return `${done.length} of ${files.length} done${problems}`;
+    const resized = outputs.every((output) => output.kind === "file" && output.image);
+    if (!results.length || !resized) return `${done.length} of ${files.length} done${problems}`;
     const before = done.reduce((sum, entry) => sum + entry.file.blob.size, 0);
     const after = results.reduce((sum, file) => sum + file.blob.size, 0);
     const saved = after < before ? `, ${Math.round(100 - (100 * after) / before)}% smaller` : "";

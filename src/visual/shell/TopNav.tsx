@@ -2,10 +2,10 @@
 import { ArrowRight, ChevronDown, Moon, Search, SlidersHorizontal, Sun } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { getTool, tools, type ToolDeclaration } from "@/bridge";
+import { getTool } from "@/bridge";
 import { Button, IconButton } from "@/visual/components/controls";
 import { Glyph } from "@/visual/components/Glyph";
-import { jobs } from "@/visual/lib/categories";
+import { categories } from "@/visual/lib/categories";
 import { showKeys } from "@/visual/lib/keys";
 import { DEFAULT_LIBRARY, library } from "@/visual/lib/library";
 import { toggleTheme } from "@/visual/lib/prefs";
@@ -14,27 +14,9 @@ import { useIsMac } from "@/visual/lib/useIsMac";
 import { useStore } from "@/visual/lib/useStore";
 import { Logo } from "./Logo";
 
-/** More than this in one job, and the menu points to the full list instead. */
-const MAX_IN_MENU = 6;
-
-const Column = ({ name, list }: { name: string; list: ToolDeclaration[] }) => (
-  <section>
-    <h2>{name}</h2>
-    <ul>
-      {list.slice(0, MAX_IN_MENU).map((tool) => (
-        <li key={tool.slug}>
-          <Link href={`/tools/${tool.slug}`}>
-            <Glyph tool={tool.slug} />
-            <span>
-              <b>{tool.name}</b>
-              <span className="clip">{tool.description}</span>
-            </span>
-          </Link>
-        </li>
-      ))}
-    </ul>
-  </section>
-);
+const MAX_RECENT = 4;
+/** How many categories the bar itself has room for. */
+const IN_BAR = 4;
 
 function Menu({ onClose }: { onClose: () => void }) {
   const { recent } = useStore(library, null) ?? DEFAULT_LIBRARY;
@@ -59,14 +41,36 @@ function Menu({ onClose }: { onClose: () => void }) {
   }, [onClose]);
   return (
     <div className="tools-menu" id="tools-menu">
-      <div className="columns">
-        {jobs.map((job) => (
-          <Column key={job.id} name={job.name} list={job.tools} />
+      <ul className="columns" aria-label="Categories">
+        {categories.map(({ id, name, line }) => (
+          <li key={id}>
+            <Link href={`/category/${id}`}>
+              <Glyph category={id} />
+              <span>
+                <b>{name}</b>
+                <span className="clip">{line}</span>
+              </span>
+            </Link>
+          </li>
         ))}
-        {recent.length > 0 && <Column name="Recent" list={recent.slice(0, 4).map((slug) => getTool(slug)!)} />}
-      </div>
+      </ul>
+      {recent.length > 0 && (
+        <div className="recent">
+          <h2 id="recent-tools">Recent</h2>
+          <ul aria-labelledby="recent-tools">
+            {recent.slice(0, MAX_RECENT).map((slug) => (
+              <li key={slug}>
+                <Link href={`/tools/${slug}`}>
+                  <Glyph tool={slug} />
+                  <b>{getTool(slug)!.name}</b>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       <Link className="all" href="/tools">
-        All {tools.length} tools
+        All categories
         <ArrowRight aria-hidden />
       </Link>
     </div>
@@ -90,9 +94,9 @@ export function TopNav() {
           Tools
           <ChevronDown aria-hidden />
         </button>
-        {jobs.map((job) => (
-          <Link key={job.id} href={`/#${job.id}`}>
-            {job.short}
+        {categories.slice(0, IN_BAR).map(({ id, short }) => (
+          <Link key={id} href={`/category/${id}`}>
+            {short}
           </Link>
         ))}
         {open && <Menu onClose={close} />}

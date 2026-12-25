@@ -14,28 +14,21 @@ export interface Library {
   presets: Record<string, Preset[]>;
   keys: Record<KeyAction, string>;
   listView: "compact" | "details";
+  /** How much of a tool the input takes, in percent, where the user moved the divider. */
+  splits: Record<string, number>;
 }
 
 export const DEFAULT_LIBRARY: Library = {
-  bench: [
-    "json-formatter",
-    "image-converter",
-    "pdf-merge",
-    "word-counter",
-    "password-generator",
-    "url-encoder",
-    "base64-converter",
-    "uuid-generator",
-    "text-cleaner",
-    "ocr-extract",
-  ],
+  bench: ["json-formatter", "image-converter", "pdf-merge", "word-counter", "password-generator"],
   recent: [],
   presets: {},
   keys: DEFAULT_KEYS,
   listView: "compact",
+  splits: {},
 };
 const VERSION = 1;
 const MAX_RECENT = 12;
+export const MIN_SPLIT = 20;
 
 /** Null on the server, and until the saved library arrives. */
 export const library = createStore<Library | null>(null);
@@ -45,6 +38,9 @@ export const currentLibrary = () => library.get() ?? DEFAULT_LIBRARY;
 const strings = (value: unknown) => (Array.isArray(value) ? value.filter((v): v is string => typeof v === "string") : []);
 const isObject = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
 
+/** The bench used to come with every tool. Someone who never changed it gets the short one. */
+const OLD_BENCH = [...DEFAULT_LIBRARY.bench, "url-encoder", "base64-converter", "uuid-generator", "text-cleaner", "ocr-extract"].join();
+
 /** Accepts anything and drops what this version cannot use, such as a tool that no longer exists. */
 export function cleanLibrary(input: unknown): Library {
   const given = isObject(input) ? input : {};
@@ -52,7 +48,7 @@ export function cleanLibrary(input: unknown): Library {
   // The first version saved each tool with a size.
   const bench = Array.isArray(given.bench) ? given.bench.map((item) => (isObject(item) ? item.slug : item)).filter(known) : DEFAULT_LIBRARY.bench;
   return {
-    bench: [...new Set(bench)],
+    bench: bench.join() === OLD_BENCH ? DEFAULT_LIBRARY.bench : [...new Set(bench)],
     recent: [...new Set(strings(given.recent).filter(known))].slice(0, MAX_RECENT),
     presets: Object.fromEntries(
       Object.entries(isObject(given.presets) ? given.presets : {})
@@ -71,6 +67,11 @@ export function cleanLibrary(input: unknown): Library {
       }),
     ) as Library["keys"],
     listView: given.listView === "details" ? "details" : "compact",
+    splits: Object.fromEntries(
+      Object.entries(isObject(given.splits) ? given.splits : {}).filter(
+        (entry): entry is [string, number] => known(entry[0]) && typeof entry[1] === "number" && entry[1] >= MIN_SPLIT && entry[1] <= 100 - MIN_SPLIT,
+      ),
+    ),
   };
 }
 
@@ -194,6 +195,8 @@ export const isPinned = (slug: string, bench = currentLibrary().bench) => bench.
 export const pin = (slug: string, at?: number) =>
   updateLibrary((l) => (isPinned(slug, l.bench) ? l : { ...l, bench: l.bench.toSpliced(at ?? l.bench.length, 0, slug) }));
 export const unpin = (slug: string) => updateLibrary((l) => ({ ...l, bench: l.bench.filter((other) => other !== slug) }));
+
+export const saveSplit = (slug: string, share: number) => updateLibrary((l) => ({ ...l, splits: { ...l.splits, [slug]: share } }));
 
 export const addRecent = (slug: string) => {
   if (currentLibrary().recent[0] === slug) return;

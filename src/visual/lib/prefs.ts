@@ -1,3 +1,4 @@
+import { cleanHome, DEFAULT_HOME, isDefaultHome, type Block } from "./layout";
 import { createStore } from "./store";
 
 /** How the app looks. Small, and needed before the first paint, so it lives in localStorage. */
@@ -20,8 +21,10 @@ export const FONTS = {
   "Fira Code": "var(--font-fira-code), ui-monospace, monospace",
   System: SANS,
 };
-const FIRA = "var(--font-fira-code), ui-monospace, monospace";
-const SYSTEM_CODE = 'ui-monospace, "Cascadia Mono", Consolas, monospace';
+export const CODE_FONTS = {
+  "Fira Code": "var(--font-fira-code), ui-monospace, monospace",
+  System: 'ui-monospace, "Cascadia Mono", Consolas, monospace',
+};
 
 export interface Prefs {
   /** The ready-made look in use, or "" after any part of it is changed. */
@@ -30,11 +33,17 @@ export interface Prefs {
   /** A named set of colors, or one color such as "#336699". */
   accent: AccentName | `#${string}`;
   tone: "cool" | "warm";
-  size: "small" | "regular" | "large";
+  /** Text size in percent. Everything else follows it. */
+  size: number;
   density: "compact" | "default" | "comfortable";
   radius: number;
   font: keyof typeof FONTS;
+  codeFont: keyof typeof CODE_FONTS;
   options: "left" | "top" | "right";
+  /** Width of the options panel, in pixels. */
+  optionsWidth: number;
+  /** What is on the home page, in order, with sizes. */
+  home: Block[];
   /** Icons in several colors. */
   categoryColors: boolean;
   motion: boolean;
@@ -43,19 +52,19 @@ export interface Prefs {
 export const LOOKS = {
   silk: {
     name: "Silk",
-    set: { theme: "system", accent: "meadow", tone: "cool", size: "regular", density: "default", radius: 7, font: "Hanken", options: "right" },
+    set: { theme: "system", accent: "meadow", tone: "cool", size: 100, density: "default", radius: 7, font: "Hanken", options: "right" },
   },
   terminal: {
     name: "Terminal",
-    set: { theme: "dark", accent: "meadow", tone: "cool", size: "small", density: "compact", radius: 0, font: "Fira Code", options: "left" },
+    set: { theme: "dark", accent: "meadow", tone: "cool", size: 94, density: "compact", radius: 0, font: "Fira Code", options: "left" },
   },
   paper: {
     name: "Paper",
-    set: { theme: "light", accent: "coral", tone: "warm", size: "regular", density: "comfortable", radius: 14, font: "Manrope", options: "right" },
+    set: { theme: "light", accent: "coral", tone: "warm", size: 100, density: "comfortable", radius: 14, font: "Manrope", options: "right" },
   },
   ledger: {
     name: "Ledger",
-    set: { theme: "light", accent: "graphite", tone: "cool", size: "small", density: "compact", radius: 3, font: "Geist", options: "top" },
+    set: { theme: "light", accent: "graphite", tone: "cool", size: 94, density: "compact", radius: 3, font: "Geist", options: "top" },
   },
 } satisfies Record<string, { name: string; set: Partial<Prefs> }>;
 export type LookName = "silk" | "terminal" | "paper" | "ledger";
@@ -65,24 +74,34 @@ export const DEFAULT_PREFS: Prefs = {
   theme: "system",
   accent: "meadow",
   tone: "cool",
-  size: "regular",
+  size: 100,
   density: "default",
   radius: 7,
   font: "Hanken",
+  codeFont: "Fira Code",
   options: "right",
+  optionsWidth: 288,
+  home: DEFAULT_HOME,
   categoryColors: true,
   motion: true,
 };
 export const MAX_RADIUS = 16;
+export const TEXT_SIZES = { min: 80, max: 150 };
+export const OPTIONS_WIDTHS = { min: 220, max: 480 };
+/** Text sizes were three names before they became a number. */
+const NAMED_SIZES: Record<string, number> = { small: 94, regular: 100, large: 112 };
 
 const oneOf = <T>(value: unknown, allowed: readonly T[], fallback: T): T => (allowed.includes(value as T) ? (value as T) : fallback);
+const between = (value: unknown, { min, max }: { min: number; max: number }, fallback: number) => {
+  const number = Number(value ?? fallback);
+  return Number.isFinite(number) ? Math.min(max, Math.max(min, Math.round(number))) : fallback;
+};
 const flag = (value: unknown, fallback: boolean) => (typeof value === "boolean" ? value : fallback);
 
 /** Accepts anything, such as an imported file, and returns usable settings. */
 export function cleanPrefs(input: unknown): Prefs {
   const given = (input && typeof input === "object" ? input : {}) as Record<string, unknown>;
   const base = DEFAULT_PREFS;
-  const radius = Number(given.radius ?? base.radius);
   return {
     look: oneOf(given.look, [...(Object.keys(LOOKS) as LookName[]), ""], ""),
     theme: oneOf(given.theme, ["system", "light", "dark"], base.theme),
@@ -90,11 +109,14 @@ export function cleanPrefs(input: unknown): Prefs {
       ? (given.accent as `#${string}`)
       : oneOf(given.accent, Object.keys(ACCENTS) as AccentName[], base.accent),
     tone: oneOf(given.tone, ["cool", "warm"], base.tone),
-    size: oneOf(given.size, ["small", "regular", "large"], base.size),
+    size: between(NAMED_SIZES[String(given.size)] ?? given.size, TEXT_SIZES, base.size),
     density: oneOf(given.density, ["compact", "default", "comfortable"], base.density),
-    radius: Number.isFinite(radius) ? Math.min(MAX_RADIUS, Math.max(0, Math.round(radius))) : base.radius,
+    radius: between(given.radius, { min: 0, max: MAX_RADIUS }, base.radius),
     font: oneOf(given.font, Object.keys(FONTS) as (keyof typeof FONTS)[], base.font),
+    codeFont: oneOf(given.codeFont, Object.keys(CODE_FONTS) as (keyof typeof CODE_FONTS)[], given.font === "System" ? "System" : base.codeFont),
     options: oneOf(given.options, ["left", "top", "right"], base.options),
+    optionsWidth: between(given.optionsWidth, OPTIONS_WIDTHS, base.optionsWidth),
+    home: cleanHome(given.home),
     categoryColors: flag(given.categoryColors, base.categoryColors),
     motion: flag(given.motion, base.motion),
   };
@@ -147,7 +169,7 @@ export function describeLook(prefs: Prefs): Applied {
       tone: prefs.tone,
       density: prefs.density,
       options: prefs.options,
-      size: prefs.size,
+      home: isDefaultHome(prefs.home) ? "default" : "custom",
       cats: prefs.categoryColors ? "on" : "off",
       motion: prefs.motion ? "on" : "off",
     },
@@ -155,7 +177,9 @@ export function describeLook(prefs: Prefs): Applied {
       "--accent": `light-dark(${light}, ${dark})`,
       "--on-accent": `light-dark(${inkOn(light)}, ${inkOn(dark)})`,
       "--font-ui": FONTS[prefs.font],
-      "--font-code": prefs.font === "System" ? SYSTEM_CODE : FIRA,
+      "--font-code": CODE_FONTS[prefs.codeFont],
+      "font-size": `${prefs.size}%`,
+      "--options-width": `${prefs.optionsWidth}px`,
       "--flow": `linear-gradient(115deg, ${flowOf(prefs.accent).join(", ")})`,
       "--radius": `${prefs.radius}px`,
       "--radius-panel": `${prefs.radius * 2}px`,

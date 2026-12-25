@@ -5,8 +5,12 @@ import { toast } from "./ui";
 export function outputText(output: Output): string | null {
   if (output.kind === "text") return output.value;
   if (output.kind === "record") return output.rows.map((row) => `${row.label}: ${row.value}`).join("\n");
+  if (output.kind === "diff") return output.patch;
   return null;
 }
+/** The ending for a download of that text. */
+export const textExtension = (output: Output) =>
+  output.kind === "diff" ? "patch" : output.kind === "text" && output.format === "json" ? "json" : "txt";
 
 export async function copyText(text: string, message = "Copied") {
   try {

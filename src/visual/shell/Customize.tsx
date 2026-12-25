@@ -1,5 +1,6 @@
 "use client";
-import { Copy, Keyboard, Undo2, Upload, X } from "lucide-react";
+import { Copy, Keyboard, LayoutDashboard, Undo2, Upload, X } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Button, IconButton } from "@/visual/components/controls";
 import { ColorSets, LookControl } from "@/visual/components/LookControls";
@@ -18,7 +19,7 @@ import {
   type Prefs,
 } from "@/visual/lib/prefs";
 import { useStore } from "@/visual/lib/useStore";
-import { customizeOpen, shortcutsOpen, toast } from "@/visual/lib/ui";
+import { arranging, customizeOpen, shortcutsOpen, toast } from "@/visual/lib/ui";
 
 const Looks = ({ current }: { current: Prefs["look"] }) => (
   <div className="looks" role="group" aria-label="Looks">
@@ -87,6 +88,7 @@ function LoadSettings({ onDone }: { onDone: () => void }) {
 
 function CustomizePanel() {
   const prefs = useStore(prefsStore, DEFAULT_PREFS);
+  const router = useRouter();
   const [loading, setLoading] = useState(false);
   const closeButton = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -105,6 +107,21 @@ function CustomizePanel() {
         <Looks current={prefs.look} />
       </div>
       <div className="group">
+        <div className="field">
+          <div className="field-label">Home page</div>
+          <Button
+            icon={LayoutDashboard}
+            onClick={() => {
+              customizeOpen.set(false);
+              arranging.set(true);
+              router.push("/");
+            }}
+          >
+            Arrange the page
+          </Button>
+        </div>
+      </div>
+      <div className="group">
         <ColorSets accent={prefs.accent} />
         <LookControl name="theme" prefs={prefs} />
         <LookControl name="tone" prefs={prefs} />
@@ -112,12 +129,14 @@ function CustomizePanel() {
       </div>
       <div className="group">
         <LookControl name="font" prefs={prefs} />
+        <LookControl name="codeFont" prefs={prefs} />
         <LookControl name="size" prefs={prefs} />
         <LookControl name="density" prefs={prefs} />
         <LookControl name="radius" prefs={prefs} />
       </div>
       <div className="group">
         <LookControl name="options" prefs={prefs} />
+        {prefs.options !== "top" && <LookControl name="optionsWidth" prefs={prefs} />}
         <LookControl name="motion" prefs={prefs} />
       </div>
       <div className="group">

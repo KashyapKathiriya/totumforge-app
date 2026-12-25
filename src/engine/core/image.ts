@@ -1,7 +1,7 @@
 import { ToolError, type EngineFile } from "./contract";
 import { sniffFile } from "./files";
 
-const MAX_PIXELS = 100_000_000;
+export const MAX_PIXELS = 100_000_000;
 
 /** Opens an image with the browser's own decoder and gives a clear reason when that fails. */
 export async function openImage(file: EngineFile): Promise<ImageBitmap> {
@@ -36,4 +36,31 @@ export async function openImage(file: EngineFile): Promise<ImageBitmap> {
     throw new ToolError("too_large", `${file.name} is ${size} pixels.`, { fix: "Use an image up to 100 megapixels." });
   }
   return image;
+}
+
+export function makeCanvas(width: number, height: number, name: string): [OffscreenCanvas, OffscreenCanvasRenderingContext2D] {
+  const canvas = new OffscreenCanvas(width, height);
+  const context = canvas.getContext("2d");
+  if (!context) throw new ToolError("too_large", `${name} is too large for this browser.`, { fix: "Choose a smaller size." });
+  return [canvas, context];
+}
+
+/** Saves a picture as PNG, JPEG or WebP. Quality goes from 0 to 100. */
+export async function encodeImage(canvas: OffscreenCanvas, format: string, quality: number): Promise<Blob> {
+  const type = `image/${format}`;
+  let blob: Blob;
+  try {
+    blob = await canvas.convertToBlob({ type, quality: quality / 100 });
+  } catch (error) {
+    throw new ToolError("too_large", "This browser cannot save a picture of this size.", {
+      fix: "Choose a smaller size.",
+      details: error instanceof Error ? error.message : undefined,
+    });
+  }
+  // Browsers fall back to PNG without saying so when they cannot write a format.
+  if (blob.type !== type)
+    throw new ToolError("browser_unsupported", `This browser cannot save ${format.toUpperCase()} images.`, {
+      fix: "Choose another format, or use Chrome, Edge or Firefox.",
+    });
+  return blob;
 }

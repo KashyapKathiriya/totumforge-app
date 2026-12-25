@@ -1,7 +1,7 @@
 "use client";
 import { X } from "lucide-react";
 import { useId, useState } from "react";
-import { cleanOptions, defaultOptions, type Option, type OptionValue, type OptionValues, type ToolDeclaration } from "@/bridge";
+import { applies, cleanOptions, defaultOptions, type Option, type OptionValue, type OptionValues, type ToolDeclaration } from "@/bridge";
 import { Button, IconButton } from "@/visual/components/controls";
 import { OptionControl } from "@/visual/components/OptionControl";
 import { DEFAULT_LIBRARY, deletePreset, library, savePreset } from "@/visual/lib/library";
@@ -87,7 +87,7 @@ function Presets({ tool, options, onChange }: Props) {
 
 /** Only the common options, in one line. The home page uses this, and the tool's own page has the rest. */
 export function InlineOptions({ tool, options, onChange }: Props) {
-  const common = tool.options.filter(({ when, advanced }) => !advanced && (!when || when.is.includes(options[when.option])));
+  const common = tool.options.filter(({ when, advanced }) => !advanced && applies(when, options));
   return (
     <div className="inline-options" role="group" aria-label="Options">
       {common.map((option) => (
@@ -105,7 +105,7 @@ export function InlineOptions({ tool, options, onChange }: Props) {
 /** Built from the tool's declaration. Tools never draw their own options. */
 export function OptionsPanel({ tool, options, onChange }: Props) {
   if (!tool.options.length) return null;
-  const visible = tool.options.filter(({ when }) => !when || when.is.includes(options[when.option]));
+  const visible = tool.options.filter(({ when }) => applies(when, options));
   const control = (option: Option) => (
     <OptionControl
       key={option.id}

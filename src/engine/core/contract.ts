@@ -18,7 +18,11 @@ interface OptionBase {
   /** Shown under "More options". */
   advanced?: boolean;
   /** Only shown while another option has one of these values. */
-  when?: { option: string; is: OptionValue[] };
+  when?: Condition;
+}
+export interface Condition {
+  option: string;
+  is: OptionValue[];
 }
 
 export interface ChoiceOption extends OptionBase {
@@ -36,6 +40,8 @@ export interface RangeOption extends OptionBase {
   min: number;
   max: number;
   unit?: string;
+  /** Only a box for the number, because a slider is useless over a wide range. */
+  typed?: boolean;
 }
 export interface TextOption extends OptionBase {
   type: "text";
@@ -44,6 +50,8 @@ export interface TextOption extends OptionBase {
   mono?: boolean;
   /** Masked on screen and never saved. */
   secret?: boolean;
+  /** A list to pick from while typing. The interface fills it in. */
+  suggest?: "time-zones";
 }
 export interface ColorOption extends OptionBase {
   type: "color";
@@ -69,6 +77,14 @@ export interface TextInput {
   format?: "plain" | "code" | "wrap";
   /** Also takes one file of any type in place of text. */
   acceptsFile?: boolean;
+  /** The tool needs the exact bytes, so a text file is not opened as text. */
+  keepFile?: boolean;
+  /** One line high. "image" is a button that takes a picture in place of text. */
+  field?: "text" | "color" | "datetime-local" | "image";
+  /** The tool can run without it. */
+  optional?: boolean;
+  /** Only shown while an option has one of these values. */
+  when?: Condition;
 }
 
 /** A setting for one file in the list, such as its page range. */
@@ -108,10 +124,37 @@ export interface TextOutput {
   format: TextFormat;
   /** Short facts for the status line. */
   facts: string[];
+  /** Parts of the text to highlight, in order and without overlap. */
+  marks?: { start: number; end: number }[];
 }
 export interface RecordOutput {
   kind: "record";
-  rows: { label: string; value: string }[];
+  rows: RecordRow[];
+  facts: string[];
+  /** A color to show above the rows. */
+  swatch?: string;
+}
+export interface RecordRow {
+  label: string;
+  value: string;
+  /** A short remark beside the label, such as "weak". */
+  note?: string;
+  tone?: "good" | "bad";
+}
+
+export interface DiffSide {
+  /** Line number, from 1. */
+  line: number;
+  parts: { text: string; changed: boolean }[];
+}
+/** One line of a comparison. A skipped row stands for equal lines that are left out. */
+export type DiffRow = { type: "same" | "changed"; left?: DiffSide; right?: DiffSide } | { type: "skipped"; count: number };
+export interface DiffOutput {
+  kind: "diff";
+  rows: DiffRow[];
+  view: "split" | "unified";
+  /** The same changes as a patch file. */
+  patch: string;
   facts: string[];
 }
 export interface FileOutput {
@@ -120,8 +163,10 @@ export interface FileOutput {
   facts: string[];
   /** Pixel sizes, when the file is an image made from another image. */
   image?: { from: { width: number; height: number }; to: { width: number; height: number } };
+  /** What is inside, when the file is a ZIP of several results. */
+  parts?: EngineFile[];
 }
-export type Output = TextOutput | RecordOutput | FileOutput;
+export type Output = TextOutput | RecordOutput | DiffOutput | FileOutput;
 
 /* ---------- Errors ---------- */
 
@@ -172,6 +217,8 @@ export interface ToolDeclaration {
   sensitive?: boolean;
   /** Stop the run after this many milliseconds. */
   timeout?: number;
+  /** Waits for the Run button, because a preview would take as long as the whole job. */
+  manual?: boolean;
   /** One-line commands for the search box, such as "b64 hello". */
   commands?: { name: string; options?: OptionValues; argument?: string }[];
 }
@@ -207,6 +254,16 @@ export const defineTool = <const T extends ToolDeclaration>(tool: T): ToolDeclar
 
 export const defaultOptions = (tool: Pick<ToolDeclaration, "options">): OptionValues =>
   Object.fromEntries(tool.options.map((option) => [option.id, option.default]));
+
+export const applies = (when: Condition | undefined, options: OptionValues) => !when || when.is.includes(options[when.option]);
+
+/** The text inputs in use with these options. */
+export const textInputs = (tool: Pick<ToolDeclaration, "inputs">, options: OptionValues): TextInput[] =>
+  tool.inputs.filter((input) => input.kind === "text").filter((input) => applies(input.when, options));
+
+/** A tool's own example for each of its text inputs. */
+export const sampleInputs = (tool: Pick<ToolDeclaration, "inputs">, options: OptionValues): Record<string, string> =>
+  Object.fromEntries(textInputs(tool, options).map((input) => [input.id, input.sample]));
 
 /** Fills gaps with defaults and drops values that the option does not allow. */
 export function cleanOptions(tool: Pick<ToolDeclaration, "options">, given: OptionValues = {}): OptionValues {

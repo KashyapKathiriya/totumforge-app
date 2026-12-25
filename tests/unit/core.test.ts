@@ -2,6 +2,7 @@ import { describe, expect, test } from "vitest";
 import { sniffBytes, sniffFile } from "@/engine/core/files";
 import { findJsonError, losesPrecision, parseJson } from "@/engine/core/json";
 import { parsePages } from "@/engine/core/ranges";
+import { planSize } from "@/engine/tools/image-resizer/size";
 import { detectText, parseCommand } from "@/engine/detect";
 
 describe("JSON errors", () => {
@@ -50,6 +51,10 @@ test("suggests the right tool first", () => {
   expect(first('{"a": 1,}')).toBe("json-formatter");
   expect(first("TWVhc3VyZSB0d2ljZQ==")).toBe("base64-converter");
   expect(first("https://example.com/a?b=c")).toBe("url-encoder");
+  expect(detectText("https://example.com/a?b=c")[1]?.slug).toBe("qr-code-generator");
+  expect(first("#6b4eff")).toBe("color-converter");
+  expect(first("1798134600")).toBe("timestamp-converter");
+  expect(first("eyJhbGciOiJIUzI1NiJ9.eyJhIjoxfQ.abc")).toBe("jwt-decoder");
   expect(first("ash\noak\nash")).toBe("text-cleaner");
   expect(first("A plain sentence.")).toBe("word-counter");
   expect(detectText("  ")).toEqual([]);
@@ -65,4 +70,35 @@ test("reads one-line commands", () => {
 
 test("an extra comma is named as the problem", () => {
   for (const source of ['{"a":1,,"b":2}', "[1,,2]"]) expect(findJsonError(source).fix).toContain("one comma too many");
+});
+
+describe("image sizes", () => {
+  const photo = { width: 3000, height: 2000 };
+  const options = { by: "pixels", width: 0, height: 0, fit: "cover", enlarge: false };
+  const canvas = (image: typeof photo, more: Record<string, string | number | boolean>) => planSize(image, { ...options, ...more }).canvas;
+
+  test("keep the shape when one side is given", () => {
+    expect(canvas(photo, { by: "longest", longest: 1500 })).toEqual({ width: 1500, height: 1000 });
+    expect(canvas(photo, { width: 300 })).toEqual({ width: 300, height: 200 });
+    expect(canvas(photo, { height: 100 })).toEqual({ width: 150, height: 100 });
+    expect(canvas(photo, { by: "percent", percent: 200 })).toEqual({ width: 6000, height: 4000 });
+  });
+  test("crop the middle to fill a shape", () => {
+    expect(planSize(photo, { ...options, by: "preset", preset: "1080x1080" })).toEqual({
+      canvas: { width: 1080, height: 1080 },
+      from: { x: 500, y: 0, width: 2000, height: 2000 },
+      to: { x: 0, y: 0, width: 1080, height: 1080 },
+    });
+  });
+  test("fit inside, add edges or stretch", () => {
+    expect(canvas(photo, { width: 600, height: 600, fit: "inside" })).toEqual({ width: 600, height: 400 });
+    expect(planSize(photo, { ...options, width: 600, height: 600, fit: "pad" }).to).toEqual({ x: 0, y: 100, width: 600, height: 400 });
+    expect(canvas(photo, { width: 600, height: 600, fit: "stretch" })).toEqual({ width: 600, height: 600 });
+  });
+  test("small images only grow when asked", () => {
+    const icon = { width: 100, height: 50 };
+    expect(canvas(icon, { by: "longest", longest: 800 })).toEqual(icon);
+    expect(canvas(icon, { by: "longest", longest: 800, enlarge: true })).toEqual({ width: 800, height: 400 });
+    expect(canvas(icon, { width: 200, height: 200 })).toEqual({ width: 50, height: 50 });
+  });
 });

@@ -2,27 +2,20 @@
 import { ArrowRight, LayoutList, Pin } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type ClipboardEvent, type KeyboardEvent } from "react";
-import { detect, getTool, toolsForFiles, type EngineFile, type Suggestion } from "@/bridge";
+import { detect, getTool, type EngineFile, type Suggestion } from "@/bridge";
 import { Button } from "@/visual/components/controls";
 import { Glyph } from "@/visual/components/Glyph";
 import { shortName } from "@/visual/lib/categories";
 import { DEFAULT_LIBRARY, isPinned, library, pin } from "@/visual/lib/library";
 import { getSession, prepare, useSession } from "@/visual/lib/sessions";
-import { smartInput } from "@/visual/lib/ui";
+import { arranging } from "@/visual/lib/ui";
 import { useStore } from "@/visual/lib/useStore";
 import { ToolBody } from "@/visual/tool/ToolPage";
 import { ArrangeBench } from "./ArrangeBench";
+import { FALLBACK, fitting, reveal, takeText, useArrivals } from "./useArrivals";
 
-const FALLBACK = "word-counter";
 const MAX_OFFERS = 3;
 const DETECT_DELAY = 250;
-
-/** Tools made for these files come before the ones that take any file at all. */
-const fitting = (files: EngineFile[]) => {
-  const fits = toolsForFiles(files);
-  const made = fits.filter((tool) => tool.inputs[0]?.kind === "files");
-  return [...made, ...fits.filter((tool) => !made.includes(tool))];
-};
 
 /** Other tools that suit what is in the open tool. */
 function useOffers(slug: string, files: EngineFile[]) {
@@ -52,64 +45,38 @@ function useOffers(slug: string, files: EngineFile[]) {
   return { text, offers: [...forText, ...forFiles].filter((offer) => offer.slug !== slug).slice(0, MAX_OFFERS) };
 }
 
-/** The pinned tools, one tab each, ready to use. Text and files that arrive go to the tool that fits them. */
-export function Bench() {
+/** The pinned tools, one tab each, ready to use. Tools in `own` have a panel of their own on the page, so they are not here. */
+export function Bench({ own }: { own: string[] }) {
   const saved = useStore(library, null) ?? DEFAULT_LIBRARY;
-  const incoming = useStore(smartInput, { text: "", files: [] });
+  const editing = useStore(arranging);
   const [chosen, setChosen] = useState<string | null>(null);
-  const [arranging, setArranging] = useState(false);
   const [message, setMessage] = useState("");
   const [files, setFiles] = useState<EngineFile[]>([]);
   const panel = useRef<HTMLElement>(null);
   const tabs = useRef<HTMLDivElement>(null);
 
-  const { bench } = saved;
-  const slug = chosen ?? bench[0] ?? FALLBACK;
+  const bench = saved.bench.filter((id) => !own.includes(id));
+  const slug = (chosen && !own.includes(chosen) ? chosen : bench[0]) ?? FALLBACK;
   const tool = getTool(slug)!;
   const shown = bench.includes(slug) ? bench : [...bench, slug];
   const { text, offers } = useOffers(slug, files);
 
   const open = useCallback((next: string) => {
     setChosen(next);
-    setArranging(false);
     setFiles([]);
     setMessage("");
   }, []);
-  const latest = useRef(slug);
-  useEffect(() => {
-    latest.current = slug;
-  }, [slug]);
-
-  const takeText = useCallback(
-    async (text: string) => {
-      const [best] = await detect(text).catch(() => []);
-      const takesText = getTool(latest.current)?.inputs[0]?.kind === "text";
-      const target = best?.slug ?? (takesText ? latest.current : FALLBACK);
-      prepare(target, { text, options: best?.options });
+  const place = {
+    current: slug,
+    show: (target: string, files: EngineFile[]) => {
+      if (own.includes(target)) return reveal(target);
       open(target);
-    },
-    [open],
-  );
-  const takeFiles = useCallback(
-    (files: EngineFile[]) => {
-      const fits = fitting(files);
-      const target = fits.find((other) => other.slug === latest.current) ?? fits[0];
-      if (!target) return setMessage(`No tool here takes ${files.length === 1 ? "this kind of file" : "all of these files"} yet.`);
-      prepare(target.slug, { files });
-      open(target.slug);
       setFiles(files);
+      panel.current?.scrollIntoView({ block: "nearest" });
     },
-    [open],
-  );
-  // A drop or a paste can happen on any page. It waits in the store until this panel is on screen.
-  useEffect(() => {
-    const { text, files } = incoming;
-    if (!text && !files.length) return;
-    smartInput.set({ text: "", files: [] });
-    const take = async () => (files.length ? takeFiles(files) : takeText(text));
-    void take();
-    panel.current?.scrollIntoView({ block: "nearest" });
-  }, [incoming, takeText, takeFiles]);
+    say: setMessage,
+  };
+  useArrivals(place);
 
   // Pasting over everything in the box means something new, so it may belong in another tool.
   const onPaste = (event: ClipboardEvent) => {
@@ -118,16 +85,14 @@ export function Bench() {
     if (!(area instanceof HTMLTextAreaElement) || !pasted || event.clipboardData.files.length) return;
     if (area.selectionEnd - area.selectionStart < area.value.length) return;
     event.preventDefault();
-    void takeText(pasted);
+    void takeText(pasted, place);
   };
   const accept = (offer: Suggestion) => {
     const given = files.length ? { files } : { text, options: offer.options };
     // The files may already be there from an earlier look.
     const has = getSession(offer.slug).files.some((entry) => files.includes(entry.file));
     if (!has) prepare(offer.slug, given);
-    const kept = files;
-    open(offer.slug);
-    setFiles(kept);
+    place.show(offer.slug, files);
   };
 
   useEffect(() => {
@@ -163,11 +128,11 @@ export function Bench() {
           </button>
         ))}
       </div>
-      <div className="tool on-bench" id="bench-tool" role="tabpanel" aria-labelledby={`tab-${slug}`}>
-        {arranging ? <ArrangeBench bench={bench} onDone={() => setArranging(false)} /> : <ToolBody key={slug} tool={tool} onBench />}
+      <div className="tool on-bench" data-tool={slug} id="bench-tool" role="tabpanel" aria-labelledby={`tab-${slug}`}>
+        {editing ? <ArrangeBench bench={bench} /> : <ToolBody key={slug} tool={tool} onBench />}
       </div>
       <footer>
-        {offers.length > 0 && !arranging ? (
+        {offers.length > 0 && !editing ? (
           <div className="offers" role="group" aria-label="Matching tools">
             {offers.map((offer) => (
               <Button key={offer.slug} onClick={() => accept(offer)}>
@@ -187,8 +152,8 @@ export function Bench() {
             Pin to bench
           </Button>
         )}
-        {!arranging && (
-          <Button variant="ghost" icon={LayoutList} onClick={() => setArranging(true)}>
+        {!editing && (
+          <Button variant="ghost" icon={LayoutList} onClick={() => arranging.set(true)}>
             Arrange
           </Button>
         )}

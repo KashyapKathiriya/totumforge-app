@@ -7,10 +7,13 @@ import type { Command } from "@/engine/detect";
 import { DECLARATIONS } from "@/engine/registry.generated";
 import { WorkerPool } from "./pool";
 
-export { cleanOptions, defaultOptions, ToolError } from "@/engine/core/contract";
+export { applies, cleanOptions, defaultOptions, sampleInputs, textInputs, ToolError } from "@/engine/core/contract";
 export { formatBytes } from "@/engine/core/files";
 export type {
   CategoryId,
+  DiffOutput,
+  DiffRow,
+  DiffSide,
   EngineFile,
   FileField,
   FileItem,
@@ -22,8 +25,10 @@ export type {
   OptionValue,
   OptionValues,
   Output,
+  RecordOutput,
   Suggestion,
   TextInput,
+  TextOutput,
   ToolDeclaration,
   ToolErrorInfo,
 } from "@/engine/core/contract";

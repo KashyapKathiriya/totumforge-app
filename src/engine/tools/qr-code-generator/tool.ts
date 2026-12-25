@@ -1,0 +1,102 @@
+import { defineTool, type TextInput } from "../../core/contract";
+
+const field = (kind: string, id: string, label: string, sample: string, more: Partial<TextInput> = {}): TextInput => ({
+  id,
+  kind: "text",
+  label,
+  placeholder: "",
+  sample,
+  field: "text",
+  when: { option: "kind", is: [kind] },
+  ...more,
+});
+const optional = { optional: true };
+
+export default defineTool({
+  slug: "qr-code-generator",
+  ref: "DAY-01",
+  name: "QR code generator",
+  description: "Make a code for a link, Wi-Fi, a contact or an event, and check that it scans",
+  category: "everyday",
+  aliases: ["qr", "qr code", "wifi qr", "vcard", "barcode", "link to qr"],
+  layout: "transform",
+  network: "none",
+  inputs: [
+    {
+      id: "text",
+      kind: "text",
+      label: "Text or link",
+      placeholder: "Paste a link or type any text",
+      sample: "https://example.com/workshop",
+      format: "wrap",
+      when: { option: "kind", is: ["text"] },
+    },
+    field("wifi", "network", "Network name", "Workshop"),
+    field("wifi", "password", "Password", "measure twice", { ...optional, placeholder: "Leave empty for an open network" }),
+    field("contact", "name", "Name", "Asha Rao"),
+    field("contact", "phone", "Phone", "+91 98765 43210", optional),
+    field("contact", "email", "Email", "asha@example.com", optional),
+    field("contact", "company", "Company", "Example Workshop", optional),
+    field("contact", "website", "Website", "https://example.com", optional),
+    field("event", "title", "Title", "Open workshop"),
+    field("event", "start", "Starts", "2027-01-16T10:00", { field: "datetime-local" }),
+    field("event", "end", "Ends", "2027-01-16T13:00", { ...optional, field: "datetime-local" }),
+    field("event", "place", "Place", "12 Example Road", optional),
+    { id: "logo", kind: "text", label: "Picture in the middle", placeholder: "Choose a picture", sample: "", field: "image", optional: true },
+  ],
+  options: [
+    {
+      id: "kind",
+      type: "choice",
+      label: "Code for",
+      default: "text",
+      choices: [
+        { value: "text", label: "Text" },
+        { value: "wifi", label: "Wi-Fi" },
+        { value: "contact", label: "Contact" },
+        { value: "event", label: "Event" },
+      ],
+    },
+    {
+      id: "format",
+      type: "choice",
+      label: "Save as",
+      default: "svg",
+      choices: [
+        { value: "svg", label: "SVG" },
+        { value: "png", label: "PNG" },
+      ],
+      hint: "SVG stays sharp at any size",
+    },
+    { id: "size", type: "range", label: "Size", default: 1024, min: 128, max: 4096, unit: "px", typed: true },
+    {
+      id: "shape",
+      type: "choice",
+      label: "Shape",
+      default: "squares",
+      choices: [
+        { value: "squares", label: "Squares" },
+        { value: "dots", label: "Dots" },
+      ],
+    },
+    { id: "color", type: "color", label: "Code", default: "#000000" },
+    { id: "background", type: "color", label: "Background", default: "#ffffff" },
+    {
+      id: "repair",
+      type: "choice",
+      label: "Still scans when damaged",
+      default: "M",
+      choices: [
+        { value: "L", label: "7%" },
+        { value: "M", label: "15%" },
+        { value: "Q", label: "25%" },
+        { value: "H", label: "30%" },
+      ],
+      hint: "A picture in the middle always uses 30%",
+      advanced: true,
+    },
+    { id: "margin", type: "range", label: "Empty edge", default: 4, min: 0, max: 10, advanced: true, hint: "Scanners expect 4 squares" },
+    { id: "hidden", type: "switch", label: "The network is hidden", default: false, advanced: true, when: { option: "kind", is: ["wifi"] } },
+  ],
+  commands: [{ name: "qr" }],
+});

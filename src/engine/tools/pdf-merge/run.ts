@@ -1,33 +1,9 @@
 import { PDFDocument, PDFHexString, PDFName, type PDFRef } from "@cantoo/pdf-lib";
 import { ToolError, type FileItem, type RunTool } from "../../core/contract";
-import { baseName, formatBytes, safeName, sniffFile } from "../../core/files";
+import { baseName, formatBytes, safeName } from "../../core/files";
+import { openPdf } from "../../core/pdf";
 import { parsePages } from "../../core/ranges";
 import { count } from "../../core/text";
-
-async function open(file: FileItem, index: number): Promise<PDFDocument> {
-  const password = file.fields?.password || undefined;
-  if ((await sniffFile(file.blob)) !== "application/pdf")
-    throw new ToolError("unsupported_format", `${file.name} is not a PDF.`, { fix: "Remove it from the list.", file: index });
-  try {
-    const pdf = await PDFDocument.load(await file.blob.arrayBuffer(), { password, updateMetadata: false });
-    // The parser accepts almost anything. Counting the pages shows whether there is a document inside.
-    if (!pdf.getPageCount()) throw new Error("The file has no pages.");
-    return pdf;
-  } catch (error) {
-    const details = error instanceof Error ? error.message : String(error);
-    if (/encrypt|password/i.test(details))
-      throw new ToolError("password_required", password ? `That password does not open ${file.name}.` : `${file.name} is locked with a password.`, {
-        fix: "Type its password in the list, then merge again.",
-        file: index,
-        details,
-      });
-    throw new ToolError("invalid_input", `${file.name} is damaged and cannot be read.`, {
-      fix: "Open it in a PDF reader, save a new copy and add that one.",
-      file: index,
-      details,
-    });
-  }
-}
 
 /** Writes a flat outline: one bookmark per source file. */
 function addBookmarks(pdf: PDFDocument, marks: { title: string; page: PDFRef }[]) {
@@ -56,7 +32,7 @@ export const run: RunTool = async (inputs, options, { signal, progress }) => {
   for (const [index, file] of files.entries()) {
     signal.throwIfAborted();
     progress(index / files.length, `Adding ${file.name}`);
-    const source = await open(file, index);
+    const source = await openPdf(file, { password: file.fields?.password, file: index, fix: "Type its password in the list, then merge again." });
     const pages = await merged.copyPages(source, parsePages(file.fields?.pages ?? "", source.getPageCount(), file.name, index));
     for (const page of pages) merged.addPage(page);
     if (pages.length) marks.push({ title: baseName(file.name), page: pages[0].ref });

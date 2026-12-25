@@ -1,17 +1,20 @@
 "use client";
-import { ChevronDown, ChevronUp, Plus, X } from "lucide-react";
+import { ChevronDown, ChevronUp, PanelTop, Plus, X } from "lucide-react";
 import { getTool, tools } from "@/bridge";
 import { Button, IconButton } from "@/visual/components/controls";
 import { Glyph } from "@/visual/components/Glyph";
-import { isPinned, pin, unpin, updateLibrary } from "@/visual/lib/library";
+import { addBlock } from "@/visual/lib/homeLayout";
+import { currentLibrary, isPinned, pin, unpin, updateLibrary } from "@/visual/lib/library";
 import { palette, toast } from "@/visual/lib/ui";
 import { moveItem, useDragOrder } from "@/visual/lib/useDragOrder";
 
-/** Chooses which tools are on the bench, and their order. */
-export function ArrangeBench({ bench, onDone }: { bench: string[]; onDone: () => void }) {
-  const move = (from: number, to: number) => updateLibrary((l) => ({ ...l, bench: moveItem(bench, from, to) }));
+/** Chooses which tools have a tab, and their order. */
+export function ArrangeBench({ bench }: { bench: string[] }) {
+  // Pinned tools with their own panel are not listed here, so the places differ from those in the library.
+  const move = (from: number, to: number) =>
+    updateLibrary((l) => ({ ...l, bench: moveItem(l.bench, l.bench.indexOf(bench[from]), l.bench.indexOf(bench[to])) }));
   const drag = useDragOrder(move);
-  const add = () => palette.set({ title: "Add to bench", from: tools.filter((tool) => !isPinned(tool.slug, bench)), pick: (tool) => pin(tool.slug) });
+  const add = () => palette.set({ title: "Add a tab", from: tools.filter((tool) => !isPinned(tool.slug)), pick: (tool) => pin(tool.slug) });
   return (
     <div className="arrange">
       <ol aria-label="Tools on your bench">
@@ -23,12 +26,14 @@ export function ArrangeBench({ bench, onDone }: { bench: string[]; onDone: () =>
               <span className="name grow clip">{name}</span>
               <IconButton icon={ChevronUp} label={`Move ${name} earlier`} disabled={i === 0} onClick={() => move(i, i - 1)} />
               <IconButton icon={ChevronDown} label={`Move ${name} later`} disabled={i === bench.length - 1} onClick={() => move(i, i + 1)} />
+              <IconButton icon={PanelTop} label={`Give ${name} its own panel`} onClick={() => addBlock(slug)} />
               <IconButton
                 icon={X}
                 label={`Remove ${name}`}
                 onClick={() => {
+                  const at = currentLibrary().bench.indexOf(slug);
                   unpin(slug);
-                  toast(`${name} removed from your bench`, () => pin(slug, i));
+                  toast(`${name} removed from your bench`, () => pin(slug, at));
                 }}
               />
             </li>
@@ -36,11 +41,8 @@ export function ArrangeBench({ bench, onDone }: { bench: string[]; onDone: () =>
         })}
       </ol>
       <div className="row">
-        <Button icon={Plus} onClick={add} disabled={bench.length === tools.length}>
-          Add tool
-        </Button>
-        <Button variant="primary" onClick={onDone}>
-          Done
+        <Button icon={Plus} onClick={add} disabled={tools.every((tool) => isPinned(tool.slug))}>
+          Add a tab
         </Button>
       </div>
     </div>

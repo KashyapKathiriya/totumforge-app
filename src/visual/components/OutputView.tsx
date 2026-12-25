@@ -1,9 +1,10 @@
 "use client";
 import { Copy } from "lucide-react";
-import { useMemo, type ReactNode } from "react";
-import type { Output } from "@/bridge";
+import { useMemo, type CSSProperties, type ReactNode } from "react";
+import type { Output, RecordOutput, TextOutput } from "@/bridge";
 import { IconButton } from "./controls";
 import { copyText } from "@/visual/lib/output";
+import { DiffView } from "./DiffView";
 
 /** Longer text is shown without colors, because each colored piece costs an element. */
 const MAX_COLORED = 60_000;
@@ -29,8 +30,25 @@ function colorJson(source: string): ReactNode[] {
   return parts;
 }
 
-export function TextView({ value, json }: { value: string; json?: boolean }) {
-  const content = useMemo(() => (json && value.length <= MAX_COLORED ? colorJson(value) : value.slice(0, MAX_SHOWN)), [value, json]);
+/** Each highlight costs an element, so only the first ones are drawn. */
+const MAX_MARKS = 3000;
+function highlight(value: string, marks: NonNullable<TextOutput["marks"]>): ReactNode[] {
+  const parts: ReactNode[] = [];
+  let last = 0;
+  for (const { start, end } of marks.slice(0, MAX_MARKS)) {
+    if (end > MAX_SHOWN) break;
+    parts.push(value.slice(last, start), <mark key={start}>{value.slice(start, end)}</mark>);
+    last = end;
+  }
+  parts.push(value.slice(last, MAX_SHOWN));
+  return parts;
+}
+
+export function TextView({ value, json, marks }: { value: string; json?: boolean; marks?: TextOutput["marks"] }) {
+  const content = useMemo(() => {
+    if (marks?.length) return highlight(value, marks);
+    return json && value.length <= MAX_COLORED ? colorJson(value) : value.slice(0, MAX_SHOWN);
+  }, [value, json, marks]);
   return (
     <>
       <pre>{content}</pre>
@@ -39,20 +57,35 @@ export function TextView({ value, json }: { value: string; json?: boolean }) {
   );
 }
 
-const RecordView = ({ rows }: { rows: { label: string; value: string }[] }) => (
+export const Swatch = ({ color }: { color: string }) => <div className="swatch" style={{ "--swatch": color } as CSSProperties} />;
+
+const RecordView = ({ rows, swatch }: RecordOutput) => (
   <ul className="records">
-    {rows.map(({ label, value }) => (
-      <li key={label}>
-        <span>{label}</span>
+    {swatch && (
+      <li className="swatch-row">
+        <Swatch color={swatch} />
+      </li>
+    )}
+    {rows.map(({ label, value, note, tone }, i) => (
+      <li key={`${i}-${label}`} data-tone={tone}>
+        <span>
+          {label}
+          {note && <small>{note}</small>}
+        </span>
         <code className="num">{value}</code>
-        <IconButton icon={Copy} label={`Copy ${label.toLowerCase()}`} onClick={() => copyText(value, `Copied ${value}`)} />
+        <IconButton
+          icon={Copy}
+          label={`Copy ${label.toLowerCase()}`}
+          onClick={() => copyText(value, value.length > 60 ? "Copied" : `Copied ${value}`)}
+        />
       </li>
     ))}
   </ul>
 );
 
 export function OutputView({ output }: { output: Output }) {
-  if (output.kind === "text") return <TextView value={output.value} json={output.format === "json"} />;
-  if (output.kind === "record") return <RecordView rows={output.rows} />;
+  if (output.kind === "text") return <TextView value={output.value} json={output.format === "json"} marks={output.marks} />;
+  if (output.kind === "record") return <RecordView {...output} />;
+  if (output.kind === "diff") return <DiffView {...output} />;
   return null;
 }
