@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import type { ReactNode } from "react";
 import { EARLY_INPUT_SCRIPT } from "@/visual/lib/earlyInputScript";
 import { BOOT_SCRIPT, describeLook, DEFAULT_PREFS } from "@/visual/lib/prefs";
+import { SITE_URL } from "@/visual/lib/site";
 import { AppShell } from "@/visual/shell/AppShell";
 import "./globals.css";
 
@@ -20,6 +21,9 @@ const firaCode = localFont({
 const fonts = [hanken, geist, manrope, roboto, firaCode].map((font) => font.variable).join(" ");
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
+  // Each page names its own address, without the settings or query a shared link may carry.
+  alternates: { canonical: "./" },
   title: { default: "TotumForge", template: "%s · TotumForge" },
   description: "Tools for text, images, PDFs and code that run on your own device.",
 };

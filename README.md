@@ -1,5 +1,7 @@
 # TotumForge
 
+**Live at [totumforge-app.vercel.app](https://totumforge-app.vercel.app).** Every push to `main` redeploys it.
+
 A local-first toolkit built with Next.js, React and TypeScript. Your files stay in the browser: the app's security headers stop pages from sending anything to another site.
 
 ```
