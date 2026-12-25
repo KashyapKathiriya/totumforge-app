@@ -229,6 +229,66 @@ const TOOLS: Record<string, Layer[]> = {
     { d: "M7 37c8 0 9-27 17-27s9 27 17 27", c: "green", s: 5 },
     { d: "M24 16v20", c: "red", s: 4 },
   ],
+  "base-encoder": [
+    { d: box(4, 8, 40, 32, 7), c: "blue" },
+    { d: "M13 17v14M21 17h6v14h-6zM35 17v14", c: "#fff", s: 3.5 },
+  ],
+  "cron-helper": [
+    { d: dot(24, 24, 19), c: "green" },
+    { d: "M24 13v11h10", c: "#fff", s: 4.5 },
+    { d: dot(39, 39, 6), c: "yellow" },
+  ],
+  "jwt-signer": [
+    { d: box(6, 5, 28, 36, 5), c: "sky" },
+    { d: "M13 15h14M13 23h9", c: "#fff", s: 4 },
+    { d: "M20 41l4-11 17-17 7 7-17 17z", c: "red" },
+  ],
+  "key-pair-generator": [
+    { d: dot(14, 16, 10), c: "yellow" },
+    { d: "M21 22l18 18M32 33l5-5", c: "yellow", s: 5 },
+    { d: dot(34, 14, 8), c: "blue" },
+    { d: `${dot(14, 16, 3.5)}${dot(34, 14, 3)}`, c: "#fff" },
+  ],
+  "text-wrap": [
+    { d: "M6 11h36", c: "blue", s: 5 },
+    { d: "M6 24h30a7 7 0 0 1 0 14h-10", c: "green", s: 5 },
+    { d: "M30 32l-6 6 6 6", c: "red", s: 4.5 },
+    { d: "M6 38h8", c: "yellow", s: 5 },
+  ],
+  "text-analyzer": [
+    { d: box(6, 26, 9, 17, 3), c: "yellow" },
+    { d: box(19, 6, 9, 37, 3), c: "blue" },
+    { d: box(32, 17, 9, 26, 3), c: "red" },
+  ],
+  "text-codes": [
+    { d: `${dot(10, 16, 5)}${dot(24, 16, 5)}${dot(38, 16, 5)}`, c: "blue" },
+    { d: "M9 32h12M31 32h8", c: "red", s: 8 },
+  ],
+  "roman-numerals": [
+    { d: box(4, 6, 40, 36, 7), c: "red" },
+    { d: "M13 15v18M20 15l6 18 6-18M37 15v18", c: "#fff", s: 3.5 },
+  ],
+  "ratio-calculator": [
+    { d: box(4, 10, 40, 28, 5), c: "sky" },
+    { d: box(4, 22, 22, 16, 5), c: "blue" },
+    { d: "M31 17h7v7", c: "#fff", s: 4 },
+  ],
+  "prime-factors": [
+    { d: "M24 11L13 33M24 11l11 22", c: "sky", s: 4 },
+    { d: dot(24, 11, 8), c: "blue" },
+    { d: dot(12, 36, 8), c: "green" },
+    { d: dot(36, 36, 8), c: "yellow" },
+  ],
+  "duration-calculator": [
+    { d: "M12 6h24M12 42h24", c: "blue", s: 5 },
+    { d: "M14 8h20L24 24z", c: "yellow" },
+    { d: "M24 24l10 16H14z", c: "red" },
+  ],
+  "random-picker": [
+    { d: box(5, 15, 27, 27, 7), c: "blue" },
+    { d: box(21, 5, 22, 22, 6), c: "lime" },
+    { d: `${dot(13, 23, 3)}${dot(24, 34, 3)}${dot(32, 16, 3)}`, c: "#fff" },
+  ],
   "case-converter": [
     { d: "M5 38L15.5 9 26 38M9 28.500h13", c: "blue", s: 5.5 },
     { d: "M42.5 24v14", c: "red", s: 5.5 },

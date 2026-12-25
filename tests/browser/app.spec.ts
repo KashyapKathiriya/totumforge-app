@@ -92,7 +92,14 @@ test("a category has a page with only its own tools", async ({ page }) => {
     .getByRole("link", { name: /^Security/ })
     .click();
   await expect(page).toHaveURL(/category\/security$/);
-  await expect(page.locator(".specimen b")).toHaveText(["Password generator", "Hash generator", "HMAC generator", "Random secret"]);
+  await expect(page.locator(".specimen b")).toHaveText([
+    "Password generator",
+    "Hash generator",
+    "HMAC generator",
+    "JWT signer",
+    "Key pair generator",
+    "Random secret",
+  ]);
 });
 
 test("a band shows a real result for each category", async ({ page }) => {
