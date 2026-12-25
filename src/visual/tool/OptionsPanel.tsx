@@ -1,5 +1,5 @@
 "use client";
-import { X } from "lucide-react";
+import { ChevronDown, SlidersHorizontal, X } from "lucide-react";
 import { useId, useState } from "react";
 import { applies, cleanOptions, defaultOptions, type Option, type OptionValue, type OptionValues, type ToolDeclaration } from "@/bridge";
 import { Button, IconButton } from "@/visual/components/controls";
@@ -109,8 +109,23 @@ export function InlineOptions({ tool, options, onChange }: Props) {
   );
 }
 
+/** The first settings in a few words, shown where the panel is folded. */
+function summary(options: Option[], values: OptionValues) {
+  return options
+    .flatMap((option) => {
+      const value = values[option.id];
+      if (option.type === "choice") return [`${option.label} ${option.choices.find((c) => c.value === value)?.label ?? value}`];
+      if (option.type === "switch") return value ? [option.label] : [];
+      return option.type === "range" ? [`${option.label} ${value}`] : [];
+    })
+    .slice(0, 3)
+    .join(" · ");
+}
+
 /** Built from the tool's declaration. Tools never draw their own options. */
 export function OptionsPanel({ tool, options, onChange }: Props) {
+  /** Only a narrow screen folds the panel. */
+  const [open, setOpen] = useState(false);
   if (!tool.options.length) return null;
   const visible = tool.options.filter(({ when }) => applies(when, options));
   const control = (option: Option) => (
@@ -123,7 +138,18 @@ export function OptionsPanel({ tool, options, onChange }: Props) {
   );
   const advanced = visible.filter((option) => option.advanced);
   return (
-    <aside className="options-panel" aria-label="Options">
+    <aside className="options-panel" aria-label="Options" data-open={open || undefined}>
+      <button type="button" className="options-fold" aria-expanded={open} onClick={() => setOpen(!open)}>
+        <SlidersHorizontal aria-hidden />
+        <b>Options</b>
+        <span className="clip">
+          {summary(
+            visible.filter((option) => !option.advanced),
+            options,
+          )}
+        </span>
+        <ChevronDown aria-hidden />
+      </button>
       <div className="panel-head">
         <h2>Options</h2>
         <Button

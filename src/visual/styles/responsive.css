@@ -23,6 +23,37 @@
     flex: none;
     max-height: 45%;
   }
+  .tool.tool .options-panel > .options-fold {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    text-align: left;
+  }
+  .options-fold span {
+    flex: 1;
+    color: var(--muted);
+    font-size: 0.8125rem;
+    text-align: right;
+  }
+  .options-fold svg {
+    flex: none;
+    width: 16px;
+    height: 16px;
+  }
+  .options-fold[aria-expanded="true"] svg:last-child {
+    rotate: 180deg;
+  }
+  .tool.tool .options-panel:not([data-open]) {
+    padding-block: 0;
+    > :not(.options-fold) {
+      display: none;
+    }
+  }
   .tool.tool .options-panel .panel-head h2 {
     display: none;
   }
@@ -54,12 +85,18 @@
     border-bottom: 1px solid var(--line);
     max-height: 190px;
   }
-  .tool > header :is(.privacy, .tool-description, .hide-s) {
+  .tool > header :is(.tool-description, .hide-s) {
     display: none;
   }
   .tool > header h1 {
     flex: 1;
     font-size: 1.5rem;
+  }
+  .tool > header .privacy {
+    flex-basis: 100%;
+  }
+  .tool > header .button {
+    min-height: 44px;
   }
   .action-bar {
     flex-wrap: wrap;
@@ -138,9 +175,9 @@
   .hide-s {
     display: none;
   }
-  section.tool {
+  .tool-panel {
     height: auto;
-    min-height: calc(100dvh - var(--nav));
+    min-height: 460px;
   }
   .tool.on-bench {
     height: auto;

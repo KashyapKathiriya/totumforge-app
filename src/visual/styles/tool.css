@@ -2,47 +2,45 @@
   container: tool / inline-size;
 }
 section.tool {
-  height: calc(100dvh - var(--nav));
-  min-height: 460px;
   display: flex;
   flex-direction: column;
-  padding: 0 var(--gap) var(--gap);
+  width: 100%;
+  padding: 0 var(--edge-space);
+}
+.tool > .crumbs {
+  padding-bottom: 8px;
 }
 .tool > header {
-  position: relative;
-  isolation: isolate;
   display: flex;
   align-items: center;
   gap: 10px;
   flex-wrap: wrap;
-  padding: 14px 4px 22px;
-}
-.tool > header .silk {
-  inset: calc(var(--nav) * -1) calc(var(--gap) * -1) 0 auto;
-  width: 62%;
-  height: calc(100% + var(--nav));
-  opacity: 0.55;
-  mask: linear-gradient(90deg, #0000, #0003 45%, #000), linear-gradient(#000 55%, #0000);
-  mask-composite: intersect;
+  padding-bottom: 14px;
 }
 .tool > header h1 {
-  font-size: 1.875rem;
+  font-size: 1.75rem;
+}
+.tool > header > .glyph {
+  width: 30px;
+  height: 30px;
 }
 .tool > header .tool-description {
   flex: 1 1 200px;
   padding-left: 6px;
   color: var(--muted);
 }
-.tool > header :is(.button, .privacy) {
-  background: color-mix(in srgb, var(--surface) 88%, transparent);
-  color: var(--text);
+.tool > header .button.on {
+  color: var(--accent);
 }
+.tool > header .button.on svg {
+  fill: currentColor;
+}
+/* The working area fills the screen under the title, and the rest of the page follows. */
 .tool-panel {
-  flex: 1;
-  min-height: 0;
+  height: clamp(460px, calc(100dvh - var(--nav) - 130px), 900px);
+  border: 1px solid var(--edge);
   border-radius: var(--radius-panel);
   background: var(--surface);
-  box-shadow: var(--raise);
   overflow: hidden;
 }
 .privacy {
@@ -50,10 +48,86 @@ section.tool {
   align-items: center;
   gap: 6px;
   font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--accent);
   white-space: nowrap;
-  height: var(--control);
-  padding: 0 12px;
-  border-radius: var(--radius);
+  margin-right: 6px;
+}
+.privacy svg {
+  width: 15px;
+  height: 15px;
+}
+.options-fold {
+  display: none;
+}
+.action-bar .status svg {
+  display: inline;
+  width: 15px;
+  height: 15px;
+  margin-right: 6px;
+  vertical-align: -2px;
+  color: var(--accent);
+}
+.tool-guide {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 48px;
+  align-items: start;
+  width: 100%;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 40px 0 8px;
+}
+.tool-guide > div {
+  display: grid;
+  gap: 28px;
+}
+.tool-guide h2 {
+  margin-bottom: 8px;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+.tool-guide ol {
+  display: grid;
+  gap: 6px;
+  padding-left: 20px;
+  list-style: decimal;
+}
+.tool-guide details {
+  border-bottom: 1px solid var(--line);
+}
+.tool-guide details > summary {
+  min-height: 44px;
+  padding: 12px 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+.tool-guide details > p {
+  padding-bottom: 12px;
+  color: var(--muted);
+}
+.tool-guide section > header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.tool-guide header a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  color: var(--accent);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.tool-guide .tool-list {
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (max-width: 900px) {
+  .tool-guide {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
 }
 .frame {
   height: 100%;

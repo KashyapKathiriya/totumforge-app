@@ -1,17 +1,21 @@
 "use client";
-import { Download, Laptop, Pin } from "lucide-react";
+import { ChevronRight, Download, Laptop, Pin, Share2 } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useEffect } from "react";
 import { getTool, type ToolDeclaration } from "@/bridge";
 import { ViewTool } from "@/visual/views";
-import { Button, IconButton } from "@/visual/components/controls";
+import { ToolList } from "@/visual/catalogue/ToolList";
+import { Button } from "@/visual/components/controls";
 import { Glyph } from "@/visual/components/Glyph";
-import { Silk } from "@/visual/components/Silk";
-import { getCategory, toolsIn } from "@/visual/lib/categories";
+import { getCategory, jobGroups, toolsIn } from "@/visual/lib/categories";
 import { DEFAULT_LIBRARY, isPinned, library, pin, unpin } from "@/visual/lib/library";
 import { useEarlyInput } from "@/visual/lib/earlyInput";
 import { useStore } from "@/visual/lib/useStore";
-import { palette, toast } from "@/visual/lib/ui";
+import { toast } from "@/visual/lib/ui";
+import { copyText } from "@/visual/lib/output";
+import { prepare, useSession } from "@/visual/lib/sessions";
+import { canShare, readShare, shareQuery } from "@/visual/lib/shareLink";
+import { howTo, questions } from "@/visual/lib/toolGuide";
 import { BatchTool } from "./BatchTool";
 import { JoinTool } from "./JoinTool";
 import { TextTool } from "./TextTool";
@@ -23,11 +27,9 @@ const NETWORK = {
 };
 
 function ToolHeader({ tool }: { tool: ToolDeclaration }) {
-  const router = useRouter();
   const { bench } = useStore(library, null) ?? DEFAULT_LIBRARY;
+  const [session] = useSession(tool.slug);
   const pinned = isPinned(tool.slug, bench);
-  const category = getCategory(tool.category);
-  const related = toolsIn(tool.category).filter((other) => other.slug !== tool.slug);
   const network = NETWORK[tool.network];
 
   const togglePin = () => {
@@ -38,35 +40,76 @@ function ToolHeader({ tool }: { tool: ToolDeclaration }) {
     unpin(tool.slug);
     toast(`${tool.name} removed from your bench`, () => pin(tool.slug, bench.indexOf(tool.slug)));
   };
+  const share = () => {
+    const query = shareQuery(tool, session.options);
+    void copyText(
+      `${location.origin}${location.pathname}${query && `?${query}`}`,
+      query ? "Link to these settings copied" : "Link to this tool copied",
+    );
+  };
   return (
     <header>
-      <Silk kind="waves" startAt={40} still />
       <Glyph tool={tool.slug} />
       <h1>{tool.name}</h1>
-      <p className="tool-description clip">{tool.description}</p>
-      <Link className="button ghost hide-s" href={`/category/${category.id}`}>
-        {category.name}
-      </Link>
+      <p className="tool-description">{tool.description}</p>
       <span className="privacy" data-tip={network.tip}>
         <network.icon aria-hidden />
         <span>{network.label}</span>
       </span>
-      {related.length > 0 && (
-        <Button
-          variant="ghost"
-          onClick={() => palette.set({ title: `More in ${category.name}`, from: related, pick: (other) => router.push(`/tools/${other.slug}`) })}
-        >
-          Related
+      <Button icon={Pin} className={pinned ? "on" : undefined} onClick={togglePin}>
+        {pinned ? "Remove from bench" : "Pin to bench"}
+      </Button>
+      {canShare(tool) && (
+        <Button icon={Share2} onClick={share}>
+          Share settings
         </Button>
       )}
-      <IconButton
-        icon={Pin}
-        label={pinned ? "Remove from bench" : "Pin to bench"}
-        aria-pressed={pinned}
-        className={pinned ? "on" : undefined}
-        onClick={togglePin}
-      />
     </header>
+  );
+}
+
+/** What to do with the tool, common questions and its neighbours. */
+function ToolGuide({ tool }: { tool: ToolDeclaration }) {
+  const category = getCategory(tool.category);
+  const steps = howTo(tool);
+  const near = jobGroups[tool.category]?.find((group) => group.tools.includes(tool.slug))?.tools;
+  const related = toolsIn(tool.category)
+    .filter((other) => other.slug !== tool.slug)
+    .sort((a, b) => Number(near?.includes(b.slug) ?? 0) - Number(near?.includes(a.slug) ?? 0))
+    .slice(0, 5);
+  return (
+    <div className="tool-guide">
+      <div>
+        {steps.length > 0 && (
+          <section aria-labelledby="how-title">
+            <h2 id="how-title">How to use it</h2>
+            <ol>
+              {steps.map((step) => (
+                <li key={step}>{step}</li>
+              ))}
+            </ol>
+          </section>
+        )}
+        <section aria-labelledby="questions-title">
+          <h2 id="questions-title">Questions</h2>
+          {questions(tool).map(([question, answer]) => (
+            <details key={question}>
+              <summary>{question}</summary>
+              <p>{answer}</p>
+            </details>
+          ))}
+        </section>
+      </div>
+      {related.length > 0 && (
+        <section aria-labelledby="related-title">
+          <header>
+            <h2 id="related-title">Related tools</h2>
+            <Link href={`/category/${category.id}`}>All {category.short.toLowerCase()} tools</Link>
+          </header>
+          <ToolList tools={related} />
+        </section>
+      )}
+    </div>
   );
 }
 
@@ -87,12 +130,26 @@ export function ToolBody(props: ToolBodyProps) {
 export function ToolPage({ slug }: { slug: string }) {
   useEarlyInput();
   const tool = getTool(slug)!;
+  const category = getCategory(tool.category);
+  // A link can carry settings, such as the indent to use.
+  useEffect(() => {
+    const options = readShare(tool, window.location.search);
+    if (options) prepare(tool.slug, { options });
+  }, [tool]);
   return (
     <section className="tool" aria-label={tool.name}>
+      <nav className="crumbs" aria-label="Breadcrumb">
+        <Link href="/">Home</Link>
+        <ChevronRight aria-hidden />
+        <Link href={`/category/${category.id}`}>{category.name}</Link>
+        <ChevronRight aria-hidden />
+        <span aria-current="page">{tool.name}</span>
+      </nav>
       <ToolHeader tool={tool} />
       <div className="tool-panel">
         <ToolBody tool={tool} />
       </div>
+      <ToolGuide tool={tool} />
     </section>
   );
 }

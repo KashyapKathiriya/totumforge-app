@@ -1,5 +1,5 @@
 "use client";
-import { ArrowRight, Copy, Download, RotateCw } from "lucide-react";
+import { ArrowRight, CircleCheck, Copy, Download, RotateCw } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { formatBytes, sampleInputs, textInputs, tools, type EngineFile } from "@/bridge";
@@ -236,6 +236,7 @@ export function TextTool({ tool, onBench = false }: ToolBodyProps) {
         />
         <div className="action-bar">
           <span className="status num" role="status">
+            {output && !stale && !example && !running && <CircleCheck aria-hidden />}
             {status()}
           </span>
           {generator && (

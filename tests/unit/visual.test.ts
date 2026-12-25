@@ -1,3 +1,5 @@
+import { defaultOptions, getTool, tools } from "@/bridge";
+import { canShare, readShare, shareQuery } from "@/visual/lib/shareLink";
 import { jobGroups, toolsIn } from "@/visual/lib/categories";
 import { cleanHome, DEFAULT_HOME, LAYOUTS } from "@/visual/lib/layout";
 import { describe, expect, test } from "vitest";
@@ -147,5 +149,19 @@ describe("home layout", () => {
   });
   test("divider places outside the limits are dropped", () => {
     expect(cleanLibrary({ splits: { "json-formatter": 30, "pdf-merge": 99, gone: 40 } }).splits).toEqual({ "json-formatter": 30 });
+  });
+});
+
+describe("settings in a link", () => {
+  const tool = getTool("password-generator")!;
+  test("only what was changed travels, and comes back the same", () => {
+    const query = shareQuery(tool, { ...defaultOptions(tool), length: 40 });
+    expect(query).toBe("length=40");
+    expect(readShare(tool, `?${query}`)).toEqual({ length: 40 });
+  });
+  test("a link cannot bring what the tool does not declare, or reach a tool that uses the network", () => {
+    expect(readShare(tool, "?nothing=1")).toBeNull();
+    expect(readShare(getTool("model-chat")!, "?server=https%3A%2F%2Fexample.com")).toBeNull();
+    for (const each of tools.filter((t) => t.network !== "none")) expect(canShare(each)).toBe(false);
   });
 });

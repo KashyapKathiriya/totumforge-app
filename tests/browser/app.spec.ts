@@ -336,6 +336,23 @@ test("shortcuts can be changed", async ({ page }) => {
   await expect(page).toHaveURL(/\/tools$/);
 });
 
+test("a link carries the settings, and a tool page explains itself", async ({ page }) => {
+  await open(page, "/tools/password-generator?length=40");
+  await expect(page.getByRole("spinbutton", { name: "Length" })).toHaveValue("40");
+  await expect(page.getByRole("heading", { name: "How to use it" })).toBeVisible();
+  await page.getByText("Is my data uploaded?").click();
+  await expect(page.getByText(/^No\. The work happens/)).toBeVisible();
+  await expect(page.getByRole("region", { name: "Related tools" }).getByRole("listitem")).toHaveCount(5);
+});
+
+test("on a phone the options fold into one line", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await open(page, "/tools/json-formatter");
+  await expect(page.getByRole("radio", { name: "Minify" })).toBeHidden();
+  await page.getByRole("button", { name: /^Options/ }).click();
+  await expect(page.getByText("Minify", { exact: true })).toBeVisible();
+});
+
 test("presets are saved with a tool", async ({ page }) => {
   await open(page, "/tools/password-generator");
   await page.getByRole("spinbutton", { name: "Length" }).fill("40");

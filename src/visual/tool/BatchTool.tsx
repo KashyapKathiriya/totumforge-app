@@ -353,7 +353,7 @@ export function BatchTool({ tool, onBench = false }: ToolBodyProps) {
                   )}
                   {results.length > 1 && (
                     <Button icon={FileArchive} onClick={downloadZip}>
-                      ZIP
+                      All as .zip
                     </Button>
                   )}
                 </>
