@@ -13,7 +13,7 @@ export function shareQuery(tool: Shared, options: OptionValues): string {
   return new URLSearchParams(changed.map(([id, value]) => [id, String(value)])).toString();
 }
 
-/** Reads the settings in a link. Anything the tool does not declare is left out. */
+/** Reads the settings after the # of a link, which a browser never sends to the host. Anything the tool does not declare is left out. */
 export function readShare(tool: Shared, search: string): OptionValues | null {
   if (!canShare(tool)) return null;
   const params = new URLSearchParams(search);

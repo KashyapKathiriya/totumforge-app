@@ -3,6 +3,7 @@ import {
   Bookmark,
   CornerDownLeft,
   Keyboard,
+  BookOpen,
   History,
   House,
   LayoutDashboard,
@@ -29,7 +30,7 @@ import { copyText, outputText } from "@/visual/lib/output";
 import { LOOKS, setLook, setPref, toggleTheme, type LookName, type Prefs } from "@/visual/lib/prefs";
 import { prepare } from "@/visual/lib/sessions";
 import { useStore } from "@/visual/lib/useStore";
-import { arranging, customizeOpen, findConversion, palette, searchTools, shortcutsOpen, type Picker } from "@/visual/lib/ui";
+import { arranging, findConversion, palette, searchTools, shortcutsOpen, type Picker } from "@/visual/lib/ui";
 import { useIsMac } from "@/visual/lib/useIsMac";
 import { Dialog } from "./Dialog";
 
@@ -94,7 +95,8 @@ function PaletteDialog({ picker }: { picker: Picker | null }) {
       { key: "tools", label: "All categories", icon: List, note: showKeys(keys.tools, mac), run: () => router.push("/tools") },
       { key: "pipelines", label: "Pipelines", icon: Workflow, run: () => router.push("/pipelines") },
       { key: "history", label: "History", icon: History, run: () => router.push("/history") },
-      { key: "customize", label: "Customize", icon: SlidersHorizontal, note: showKeys(keys.customize, mac), run: () => customizeOpen.set(true) },
+      { key: "settings", label: "Settings", icon: SlidersHorizontal, note: showKeys(keys.customize, mac), run: () => router.push("/settings") },
+      { key: "guides", label: "Guides", icon: BookOpen, run: () => router.push("/guides") },
       {
         key: "arrange",
         label: "Arrange the home page",

@@ -10,6 +10,12 @@ const PRODUCT = [
   ["/custom-tools", "Custom tools"],
   ["/history", "History"],
 ];
+const SITE_PAGES = [
+  ["/about", "About"],
+  ["/guides", "Guides"],
+  ["/privacy", "Privacy"],
+  ["/settings", "Settings"],
+];
 
 export function Footer() {
   const half = Math.ceil(categories.length / 2);
@@ -36,14 +42,19 @@ export function Footer() {
           ))}
         </nav>
       ))}
-      <nav aria-label="Product">
-        <h2>Product</h2>
-        {PRODUCT.map(([href, name]) => (
-          <Link key={href} href={href}>
-            {name}
-          </Link>
-        ))}
-      </nav>
+      {[
+        ["Product", PRODUCT],
+        ["Site", SITE_PAGES],
+      ].map(([title, pages]) => (
+        <nav key={title as string} aria-label={title as string}>
+          <h2>{title as string}</h2>
+          {(pages as string[][]).map(([href, name]) => (
+            <Link key={href} href={href}>
+              {name}
+            </Link>
+          ))}
+        </nav>
+      ))}
     </footer>
   );
 }

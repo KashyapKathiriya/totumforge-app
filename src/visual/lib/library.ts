@@ -83,7 +83,7 @@ export function cleanLibrary(input: unknown): Library {
 
 /* ---------- IndexedDB ---------- */
 
-const DATABASE = "totumforge";
+export const DATABASE = "totumforge";
 const STORE = "library";
 
 const settle = <T>(request: IDBRequest<T>) =>

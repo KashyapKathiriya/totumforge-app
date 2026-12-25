@@ -43,7 +43,7 @@ function ToolHeader({ tool }: { tool: ToolDeclaration }) {
   const share = () => {
     const query = shareQuery(tool, session.options);
     void copyText(
-      `${location.origin}${location.pathname}${query && `?${query}`}`,
+      `${location.origin}${location.pathname}${query && `#${query}`}`,
       query ? "Link to these settings copied" : "Link to this tool copied",
     );
   };
@@ -133,7 +133,7 @@ export function ToolPage({ slug }: { slug: string }) {
   const category = getCategory(tool.category);
   // A link can carry settings, such as the indent to use.
   useEffect(() => {
-    const options = readShare(tool, window.location.search);
+    const options = readShare(tool, window.location.hash.slice(1));
     if (options) prepare(tool.slug, { options });
   }, [tool]);
   return (

@@ -1,0 +1,280 @@
+"use client";
+import { ChevronRight, Copy, Database, Keyboard, LayoutDashboard, Palette, PanelRight, Sparkles, Trash2, Undo2, Upload } from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import { Button } from "@/visual/components/controls";
+import { ColorSets, LookControl } from "@/visual/components/LookControls";
+import { Workspaces } from "@/visual/home/Workspaces";
+import { readBackup, writeBackup } from "@/visual/lib/backup";
+import { useEarlyInput } from "@/visual/lib/earlyInput";
+import { eraseEverything } from "@/visual/lib/erase";
+import { history } from "@/visual/lib/history";
+import { currentLibrary, DEFAULT_LIBRARY, updateLibrary, type Library } from "@/visual/lib/library";
+import { connections, removeConnection } from "@/visual/lib/model";
+import { copyText } from "@/visual/lib/output";
+import { DEFAULT_PREFS, flowOf, FONTS, LOOKS, prefs as prefsStore, savePrefs, setLook, type LookName, type Prefs } from "@/visual/lib/prefs";
+import { arranging, shortcutsOpen, toast } from "@/visual/lib/ui";
+import { useStore } from "@/visual/lib/useStore";
+import { DataSettings } from "@/visual/shell/DataSettings";
+import { Dialog } from "@/visual/shell/Dialog";
+
+const Looks = ({ current }: { current: Prefs["look"] }) => (
+  <div className="looks" role="group" aria-label="Looks">
+    {(Object.keys(LOOKS) as LookName[]).map((name) => {
+      const { set } = LOOKS[name];
+      const [paper, ink] = set.theme === "dark" ? ["#081413", "#eef6f3"] : set.tone === "warm" ? ["#fbf6ec", "#241f17"] : ["#ffffff", "#08211f"];
+      const style = {
+        background: paper,
+        color: ink,
+        fontFamily: FONTS[set.font as keyof typeof FONTS],
+        "--sample": `linear-gradient(115deg, ${flowOf(set.accent as Prefs["accent"]).join(", ")})`,
+        "--corner": `${set.radius}px`,
+      };
+      return (
+        <button key={name} type="button" aria-pressed={current === name} onClick={() => setLook(name)}>
+          <i style={style as CSSProperties}>Aa</i>
+          <span>{LOOKS[name].name}</span>
+        </button>
+      );
+    })}
+  </div>
+);
+
+interface Settings {
+  prefs: Prefs;
+  library: Library;
+}
+const current = (): Settings => ({ prefs: prefsStore.get(), library: currentLibrary() });
+const replace = (next: Settings) => {
+  savePrefs(next.prefs);
+  updateLibrary(() => next.library);
+};
+
+function LoadSettings({ onDone }: { onDone: () => void }) {
+  const [error, setError] = useState("");
+  return (
+    <form
+      className="field"
+      onSubmit={(event) => {
+        event.preventDefault();
+        try {
+          const given = readBackup(String(new FormData(event.currentTarget).get("settings")));
+          if (!given.prefs && !given.library) throw new Error("No settings");
+          const old = current();
+          replace({ prefs: given.prefs ?? old.prefs, library: given.library ?? old.library });
+          toast("Settings loaded", () => replace(old));
+          onDone();
+        } catch {
+          setError("These are not TotumForge settings. Paste the whole text from “Copy settings as JSON”.");
+        }
+      }}
+    >
+      <label className="field-label" htmlFor="settings-json">
+        Paste settings JSON
+      </label>
+      <textarea className="input settings-json" id="settings-json" name="settings" required autoFocus />
+      <p className="caption danger" role="alert">
+        {error}
+      </p>
+      <Button type="submit" variant="primary">
+        Load
+      </Button>
+    </form>
+  );
+}
+
+const SECTIONS = [
+  { id: "look", name: "Appearance", icon: Palette },
+  { id: "home", name: "Home page", icon: LayoutDashboard },
+  { id: "tools", name: "Tool pages", icon: PanelRight },
+  { id: "data", name: "History and data", icon: Database },
+  { id: "ai", name: "AI connections", icon: Sparkles },
+  { id: "keys", name: "Shortcuts", icon: Keyboard },
+];
+const Group = ({ id, children }: { id: string; children: ReactNode }) => (
+  <section className="settings-group" id={id} aria-labelledby={`${id}-title`}>
+    <h2 id={`${id}-title`}>{SECTIONS.find((section) => section.id === id)!.name}</h2>
+    {children}
+  </section>
+);
+
+function HistorySwitch() {
+  const saved = useStore(history.store, null);
+  useEffect(() => history.start(), []);
+  return (
+    <div className="field">
+      <label className="switch">
+        Keep history
+        <input
+          type="checkbox"
+          role="switch"
+          checked={saved?.enabled ?? true}
+          onChange={(event) => history.update((all) => ({ ...all, enabled: event.target.checked }))}
+        />
+      </label>
+      <p className="caption">
+        What you ran, never what you put in. Sensitive tools are never recorded. <Link href="/history">See history</Link>
+      </p>
+    </div>
+  );
+}
+
+function Connections() {
+  const saved = useStore(connections.store, null);
+  useEffect(() => connections.start(), []);
+  return (
+    <>
+      <p className="caption">
+        The AI tools use a model that you connect, on your computer or elsewhere. Add one inside <Link href="/tools/model-chat">Model chat</Link>.
+        Addresses and keys stay in this browser.
+      </p>
+      {saved?.list.length ? (
+        <ul className="connection-list" aria-label="Saved connections">
+          {saved.list.map((connection) => (
+            <li key={connection.id}>
+              <span>
+                <b>{connection.name}</b>
+                <span className="caption clip">{connection.url}</span>
+              </span>
+              <Button aria-label={`Remove ${connection.name}`} onClick={() => removeConnection(connection.id)}>
+                Remove
+              </Button>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="caption">No connections yet.</p>
+      )}
+    </>
+  );
+}
+
+function Erase() {
+  const [asking, setAsking] = useState(false);
+  return (
+    <>
+      <Button icon={Trash2} onClick={() => setAsking(true)}>
+        Erase everything
+      </Button>
+      {asking && (
+        <Dialog className="shortcuts import" aria-label="Erase everything" onClose={() => setAsking(false)}>
+          <header>
+            <h2>Erase everything?</h2>
+          </header>
+          <p className="caption">
+            Settings, history, presets, AI connections and saved work such as notes are removed from this browser. This cannot be undone.
+          </p>
+          <div className="row">
+            <Button autoFocus onClick={() => setAsking(false)}>
+              Cancel
+            </Button>
+            <Button variant="primary" onClick={() => void eraseEverything()}>
+              Erase
+            </Button>
+          </div>
+        </Dialog>
+      )}
+    </>
+  );
+}
+
+export function SettingsPage() {
+  useEarlyInput();
+  const prefs = useStore(prefsStore, DEFAULT_PREFS);
+  const router = useRouter();
+  const [loading, setLoading] = useState(false);
+  return (
+    <div className="catalogue">
+      <nav className="crumbs" aria-label="Breadcrumb">
+        <Link href="/">Home</Link>
+        <ChevronRight aria-hidden />
+        <span aria-current="page">Settings</span>
+      </nav>
+      <nav className="category-nav" aria-label="Settings sections">
+        {SECTIONS.map(({ id, name, icon: Icon }) => (
+          <a key={id} href={`#${id}`}>
+            <Icon aria-hidden />
+            {name}
+          </a>
+        ))}
+      </nav>
+      <div className="catalogue-main settings">
+        <h1>Settings</h1>
+        <p className="lead">Saved on this device. Changes apply at once.</p>
+        <Group id="look">
+          <Looks current={prefs.look} />
+          <ColorSets accent={prefs.accent} />
+          <LookControl name="theme" prefs={prefs} />
+          <LookControl name="tone" prefs={prefs} />
+          <LookControl name="categoryColors" prefs={prefs} />
+          <LookControl name="font" prefs={prefs} />
+          <LookControl name="codeFont" prefs={prefs} />
+          <LookControl name="size" prefs={prefs} />
+          <LookControl name="density" prefs={prefs} />
+          <LookControl name="radius" prefs={prefs} />
+          <LookControl name="motion" prefs={prefs} />
+        </Group>
+        <Group id="home">
+          <div className="row">
+            <Button
+              icon={LayoutDashboard}
+              onClick={() => {
+                arranging.set(true);
+                router.push("/");
+              }}
+            >
+              Arrange the page
+            </Button>
+          </div>
+          <div className="field">
+            <div className="field-label">Workspaces</div>
+            <Workspaces home={prefs.home} />
+          </div>
+        </Group>
+        <Group id="tools">
+          <LookControl name="options" prefs={prefs} />
+          {prefs.options !== "top" && <LookControl name="optionsWidth" prefs={prefs} />}
+        </Group>
+        <Group id="data">
+          <HistorySwitch />
+          <div className="row">
+            <DataSettings />
+          </div>
+          <div className="row">
+            <Button icon={Copy} onClick={() => copyText(writeBackup(current()), "Settings copied")}>
+              Copy settings as JSON
+            </Button>
+            <Button icon={Upload} aria-expanded={loading} onClick={() => setLoading(!loading)}>
+              Load settings
+            </Button>
+          </div>
+          {loading && <LoadSettings onDone={() => setLoading(false)} />}
+          <div className="row">
+            <Button
+              icon={Undo2}
+              onClick={() => {
+                const old = current();
+                replace({ prefs: DEFAULT_PREFS, library: DEFAULT_LIBRARY });
+                toast("Settings are back to defaults", () => replace(old));
+              }}
+            >
+              Reset settings
+            </Button>
+            <Erase />
+          </div>
+        </Group>
+        <Group id="ai">
+          <Connections />
+        </Group>
+        <Group id="keys">
+          <div className="row">
+            <Button icon={Keyboard} onClick={() => shortcutsOpen.set(true)}>
+              Keyboard shortcuts
+            </Button>
+          </div>
+        </Group>
+      </div>
+    </div>
+  );
+}

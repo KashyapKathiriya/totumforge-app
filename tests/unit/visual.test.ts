@@ -1,3 +1,4 @@
+import { GUIDES } from "@/visual/lib/guides";
 import { defaultOptions, getTool, tools } from "@/bridge";
 import { canShare, readShare, shareQuery } from "@/visual/lib/shareLink";
 import { jobGroups, toolsIn } from "@/visual/lib/categories";
@@ -150,6 +151,11 @@ describe("home layout", () => {
   test("divider places outside the limits are dropped", () => {
     expect(cleanLibrary({ splits: { "json-formatter": 30, "pdf-merge": 99, gone: 40 } }).splits).toEqual({ "json-formatter": 30 });
   });
+});
+
+test("every guide is about a tool that exists, under its own address", () => {
+  expect(GUIDES.filter((guide) => !getTool(guide.tool))).toEqual([]);
+  expect(new Set(GUIDES.map((guide) => guide.slug)).size).toBe(GUIDES.length);
 });
 
 describe("settings in a link", () => {

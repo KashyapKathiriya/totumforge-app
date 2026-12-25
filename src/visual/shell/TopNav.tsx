@@ -1,12 +1,12 @@
 "use client";
-import { ChevronDown, Menu as MenuIcon, Moon, Search, SlidersHorizontal, Sun } from "lucide-react";
+import { ChevronDown, Menu as MenuIcon, Moon, Search, Settings, Sun } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
-import { Button, IconButton } from "@/visual/components/controls";
+import { Button } from "@/visual/components/controls";
 import { showKeys } from "@/visual/lib/keys";
 import { DEFAULT_LIBRARY, library } from "@/visual/lib/library";
 import { toggleTheme } from "@/visual/lib/prefs";
-import { customizeOpen, palette } from "@/visual/lib/ui";
+import { palette } from "@/visual/lib/ui";
 import { useIsMac } from "@/visual/lib/useIsMac";
 import { useStore } from "@/visual/lib/useStore";
 import { Jobs } from "./Jobs";
@@ -15,7 +15,6 @@ import { ToolsMenu } from "./ToolsMenu";
 
 export function TopNav() {
   const { keys } = useStore(library, null) ?? DEFAULT_LIBRARY;
-  const customizing = useStore(customizeOpen);
   const mac = useIsMac();
   const [open, setOpen] = useState(false);
   const [close] = useState(() => () => setOpen(false));
@@ -31,6 +30,7 @@ export function TopNav() {
           <span>Tools</span>
           <ChevronDown aria-hidden />
         </button>
+        <Link href="/guides">Guides</Link>
         <Link href="/pipelines">Pipelines</Link>
         {open && <ToolsMenu onClose={close} />}
       </nav>
@@ -51,14 +51,9 @@ export function TopNav() {
           <Moon aria-hidden />
           <Sun aria-hidden />
         </button>
-        <IconButton
-          icon={SlidersHorizontal}
-          label="Customize"
-          id="customize-button"
-          aria-expanded={customizing}
-          aria-controls="customize"
-          onClick={() => customizeOpen.set(!customizing)}
-        />
+        <Link href="/settings" className="button square ghost" aria-label="Settings" data-tip="Settings">
+          <Settings aria-hidden />
+        </Link>
       </div>
     </header>
   );

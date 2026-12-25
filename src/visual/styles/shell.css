@@ -291,7 +291,7 @@ main {
 /* The foot of every page. */
 .site-foot {
   display: grid;
-  grid-template-columns: 1.6fr repeat(3, 1fr);
+  grid-template-columns: 1.6fr repeat(4, 1fr);
   gap: 24px;
   margin-top: 64px;
   padding: 40px var(--edge-space) 48px;

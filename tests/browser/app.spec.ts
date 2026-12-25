@@ -31,6 +31,11 @@ const PAGES = [
   "/tools/qr-code-generator",
   "/tools/pdf-split",
   "/custom-tools",
+  "/settings",
+  "/guides",
+  "/guides/format-and-check-json",
+  "/about",
+  "/privacy",
 ];
 
 test("the bench shows an example until something is typed", async ({ page }) => {
@@ -300,10 +305,9 @@ test("a phone shows one column and can be arranged by touch buttons", async ({ p
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
 });
 
-test("customize changes the look, keeps it, and can undo a reset", async ({ page }) => {
-  await open(page, "/tools/json-formatter");
+test("settings change the look, keep it, and can undo a reset", async ({ page }) => {
+  await open(page, "/settings");
   const root = page.locator("html");
-  await page.getByRole("button", { name: "Customize" }).click();
   await page.getByRole("button", { name: "Terminal" }).click();
   await expect(root).toHaveAttribute("data-theme", "dark");
   await expect(root).toHaveAttribute("data-options", "left");
@@ -312,11 +316,36 @@ test("customize changes the look, keeps it, and can undo a reset", async ({ page
   // Set by the script in the page head, before the app starts.
   await expect(root).toHaveAttribute("data-density", "compact");
   await expect(root).toHaveCSS("--accent", /be123c/);
-  await page.getByRole("button", { name: "Customize" }).click();
-  await page.getByRole("button", { name: "Reset everything" }).click();
+  await page.getByRole("button", { name: "Reset settings" }).click();
   await expect(root).toHaveAttribute("data-theme", "system");
   await page.getByRole("button", { name: "Undo" }).click();
   await expect(root).toHaveAttribute("data-theme", "dark");
+});
+
+test("erasing asks first, then removes what was saved", async ({ page }) => {
+  await open(page, "/settings");
+  await page.getByRole("button", { name: "Terminal" }).click();
+  await page.getByRole("button", { name: "Erase everything" }).click();
+  await page.getByRole("button", { name: "Cancel" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await page.getByRole("button", { name: "Erase everything" }).click();
+  await page.getByRole("button", { name: "Erase", exact: true }).click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "system");
+});
+
+test("guides, about and privacy can be read, and the footer leads to them", async ({ page }) => {
+  await open(page, "/");
+  await page.getByRole("contentinfo").getByRole("link", { name: "Guides" }).click();
+  // The home page shows the same guide, so wait until it has been left.
+  await expect(page.getByRole("heading", { level: 1, name: "Guides" })).toBeVisible();
+  await page.getByRole("link", { name: /^Format and check JSON/ }).click();
+  await page.getByRole("link", { name: "Open tool" }).click();
+  await expect(page).toHaveURL(/tools\/json-formatter$/);
+  for (const name of ["About", "Privacy"]) {
+    await page.getByRole("contentinfo").getByRole("link", { name }).click();
+    await expect(page.getByRole("link", { name: "mesnalysis2011@gmail.com" })).toBeVisible();
+  }
 });
 
 test("shortcuts can be changed", async ({ page }) => {
@@ -337,7 +366,7 @@ test("shortcuts can be changed", async ({ page }) => {
 });
 
 test("a link carries the settings, and a tool page explains itself", async ({ page }) => {
-  await open(page, "/tools/password-generator?length=40");
+  await open(page, "/tools/password-generator#length=40");
   await expect(page.getByRole("spinbutton", { name: "Length" })).toHaveValue("40");
   await expect(page.getByRole("heading", { name: "How to use it" })).toBeVisible();
   await page.getByText("Is my data uploaded?").click();
@@ -438,12 +467,10 @@ for (const colorScheme of ["light", "dark"] as const)
       await page.waitForTimeout(400);
       await check(path);
     }
-    await page.getByRole("button", { name: "Customize" }).click();
-    await check("customize");
     await page.keyboard.press("Control+k");
     await check("search");
     await page.keyboard.press("Escape");
-    await page.getByRole("button", { name: "Keyboard shortcuts" }).click();
+    await page.keyboard.press("?");
     await check("shortcuts");
     await open(page, "/");
     await page.getByRole("button", { name: "Arrange", exact: true }).click();
@@ -480,6 +507,23 @@ for (const width of [360, 768, 1280])
     }
     expect(problems).toEqual([]);
   });
+
+test.describe("the page that is not found", () => {
+  // The browser reports the missing page itself, which is expected here.
+  test.use({ refused: /status of 404/ });
+  for (const colorScheme of ["light", "dark"] as const)
+    test(`passes the accessibility rules and fits a phone, ${colorScheme}`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
+      await page.setViewportSize({ width: 360, height: 800 });
+      await open(page, "/no-such-page");
+      await expect(page.getByRole("heading", { name: "There is no page here" })).toBeVisible();
+      const { violations } = await new AxeBuilder({ page })
+        .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"])
+        .analyze();
+      expect(violations.map(({ id, nodes }) => `${id}: ${nodes.map((node) => node.target.join(" ")).join(" | ")}`)).toEqual([]);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
+    });
+});
 
 test.describe("offline", () => {
   test.use({ serviceWorkers: "allow" });

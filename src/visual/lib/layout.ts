@@ -22,6 +22,7 @@ const SECTIONS: Record<string, string> = {
   categories: "Categories",
   popular: "Popular tools",
   why: "Why TotumForge",
+  guides: "Guides",
 };
 export const sectionIds = Object.keys(SECTIONS);
 export const blockName = (id: string) => SECTIONS[id] ?? getTool(id)?.name ?? id;

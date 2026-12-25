@@ -19,7 +19,7 @@ export const KEY_LABELS: Record<KeyAction, string> = {
   download: "Download output",
   home: "Go home",
   tools: "All categories",
-  customize: "Customize",
+  customize: "Open settings",
   theme: "Switch light and dark",
   help: "Show shortcuts",
 };

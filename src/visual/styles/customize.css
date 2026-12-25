@@ -1,39 +1,4 @@
-.customize {
-  position: fixed;
-  inset: 0 0 0 auto;
-  z-index: 30;
-  width: min(360px, 100vw);
-  background: var(--surface);
-  box-shadow: var(--float);
-  overflow: auto;
-  padding: 0 20px 32px;
-  transition: transform var(--panel) var(--ease);
-}
-@starting-style {
-  .customize {
-    transform: translateX(100%);
-  }
-}
-.customize > header {
-  position: sticky;
-  top: 0;
-  z-index: 1;
-  background: var(--surface);
-  display: flex;
-  align-items: center;
-  height: var(--nav);
-  margin: 0 -8px 0 0;
-}
-.customize > header h2 {
-  flex: 1;
-  font-size: 1.5rem;
-}
-.customize .group {
-  display: grid;
-  gap: 18px;
-  padding: 20px 0;
-  border-bottom: 1px solid var(--line);
-}
+/* Looks and colors, on the Settings page */
 .looks {
   display: grid;
   grid-template-columns: 1fr 1fr;

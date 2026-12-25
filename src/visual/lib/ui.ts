@@ -13,7 +13,6 @@ export interface Picker {
 }
 /** False when closed. A picker limits the search to one job, such as choosing where to send output. */
 export const palette = createStore<false | true | Picker>(false);
-export const customizeOpen = createStore(false);
 /** True while the user moves and resizes the parts of the home page. */
 export const arranging = createStore(false);
 export const shortcutsOpen = createStore(false);

@@ -3,7 +3,7 @@ import { useEffect } from "react";
 import { readCombo, type KeyAction } from "@/visual/lib/keys";
 import { currentLibrary } from "@/visual/lib/library";
 import { toggleTheme } from "@/visual/lib/prefs";
-import { activeTool, customizeOpen, palette, shortcutsOpen } from "@/visual/lib/ui";
+import { activeTool, palette, shortcutsOpen } from "@/visual/lib/ui";
 
 const SEQUENCE_TIME = 900;
 const isTyping = (target: EventTarget | null) =>
@@ -21,7 +21,7 @@ export function useShortcuts() {
       download: () => activeTool.get()?.download?.(),
       home: () => router.push("/"),
       tools: () => router.push("/tools"),
-      customize: () => customizeOpen.set((open) => !open),
+      customize: () => router.push("/settings"),
       theme: toggleTheme,
       help: () => shortcutsOpen.set(true),
     };
@@ -36,7 +36,6 @@ export function useShortcuts() {
         }
         return;
       }
-      if (event.key === "Escape") return customizeOpen.set(false);
       if (isTyping(event.target) && !/mod|alt/.test(combo)) return;
 
       const tile = /^alt\+([1-9])$/.exec(combo);

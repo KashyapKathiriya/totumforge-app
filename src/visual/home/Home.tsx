@@ -14,7 +14,7 @@ import { useStore } from "@/visual/lib/useStore";
 import { ArrangeBar } from "./ArrangeBar";
 import { Bench } from "./Bench";
 import { BlockFrame } from "./BlockFrame";
-import { Categories, Popular, Why } from "./Sections";
+import { Categories, GuideTeasers, Popular, Why } from "./Sections";
 import { ToolPanel } from "./ToolPanel";
 import { reveal, useArrivals } from "./useArrivals";
 
@@ -82,6 +82,7 @@ export function Home() {
     if (id === "categories") return <Categories />;
     if (id === "popular") return <Popular />;
     if (id === "why") return <Why />;
+    if (id === "guides") return <GuideTeasers />;
     return <ToolPanel tool={getTool(id)!} />;
   };
   return (

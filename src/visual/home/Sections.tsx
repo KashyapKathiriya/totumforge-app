@@ -5,6 +5,8 @@ import { getTool, tools } from "@/bridge";
 import { ToolList } from "@/visual/catalogue/ToolList";
 import { Glyph } from "@/visual/components/Glyph";
 import { categories, toolsIn } from "@/visual/lib/categories";
+import { GUIDES } from "@/visual/lib/guides";
+import { GuideCards } from "@/visual/pages/Guides";
 
 export const Categories = () => (
   <section className="home-section" aria-labelledby="browse-title">
@@ -71,5 +73,19 @@ export const Why = () => (
         </div>
       </div>
     ))}
+  </section>
+);
+
+const FEATURED = ["format-and-check-json", "shrink-a-pdf-for-email", "remove-location-from-photos"];
+export const GuideTeasers = () => (
+  <section className="home-section" aria-labelledby="guides-title">
+    <header>
+      <h2 id="guides-title">Guides</h2>
+      <Link href="/guides">
+        All guides
+        <ArrowRight aria-hidden />
+      </Link>
+    </header>
+    <GuideCards guides={GUIDES.filter((guide) => FEATURED.includes(guide.slug))} />
   </section>
 );
