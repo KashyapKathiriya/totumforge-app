@@ -1,3 +1,4 @@
+import { areCustomTools } from "./customTools";
 import { cleanHistory, history, type History } from "./history";
 import { cleanLibrary, currentLibrary, librarySaved, updateLibrary, type Library } from "./library";
 import { cleanPipelines, pipelines, type Pipeline } from "./pipelines";
@@ -22,6 +23,8 @@ const has = (value: unknown, texts: string[], numbers: string[] = []) =>
  * A test fails when a screen saves under a key that is missing here.
  */
 export const SCREEN_DATA: Record<string, { name: string; valid: (value: unknown) => boolean }> = {
+  // Code that arrives this way is only stored. It runs when the user presses Run on the custom tools page.
+  "totumforge.custom-tools": { name: "custom tools", valid: areCustomTools },
   "totumforge.notes": {
     name: "notes",
     valid: (value) => isObject(value) && listOf(value.list, (note) => has(note, ["id", "title", "text"])),

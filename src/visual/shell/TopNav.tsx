@@ -78,6 +78,9 @@ function Menu({ onClose }: { onClose: () => void }) {
         <Link className="all" href="/pipelines">
           Pipelines
         </Link>
+        <Link className="all" href="/custom-tools">
+          Custom tools
+        </Link>
         <Link className="all" href="/history">
           History
         </Link>

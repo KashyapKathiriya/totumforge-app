@@ -73,16 +73,18 @@ export default function MetaTags() {
           </div>
           {error && <ErrorBox error={error} />}
           {output?.kind === "text" && (
-            <ul className="caption" role="status">
-              {output.facts.map((fact) => (
-                <li key={fact}>{fact}</li>
-              ))}
-            </ul>
+            <div role="status">
+              <ul className="caption">
+                {output.facts.map((fact) => (
+                  <li key={fact}>{fact}</li>
+                ))}
+              </ul>
+            </div>
           )}
         </div>
         <div>
           <span className="field-label">Search result</span>
-          <div className="td-stage pad">
+          <div className="td-stage pad" tabIndex={0} role="group" aria-label="Preview">
             <div className="td-result">
               <small>{values.url || "https://example.com"}</small>
               <b className="clip">{values.title}</b>
@@ -90,7 +92,7 @@ export default function MetaTags() {
             </div>
           </div>
           <span className="field-label">Shared link</span>
-          <div className="td-stage pad">
+          <div className="td-stage pad" tabIndex={0} role="group" aria-label="Preview">
             <div className="td-share">
               <div className="picture" style={pictureUrl ? { backgroundImage: `url("${pictureUrl}")` } : undefined}>
                 {!pictureUrl && (values.image ? "The image is on another site, which this page cannot load" : "No image")}

@@ -54,7 +54,7 @@ export default function FolderSize({ onBench }: ViewProps) {
                   {...(box.folder && {
                     role: "button",
                     tabIndex: 0,
-                    "aria-label": `Open folder ${box.name}, ${formatBytes(box.size)}`,
+                    "aria-label": `${box.name} ${formatBytes(box.size)}, open folder`,
                     onClick: enter,
                     onKeyDown: (e: React.KeyboardEvent) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), enter()),
                   })}

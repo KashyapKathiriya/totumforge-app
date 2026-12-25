@@ -5,7 +5,7 @@
 const VERSION = new URL(self.location.href).searchParams.get("v") || "0";
 const PREFIX = "totumforge-";
 const CACHE = PREFIX + VERSION;
-const SHELL = ["/", "/tools", "/pipelines", "/history", "/manifest.webmanifest", "/icon.svg"];
+const SHELL = ["/", "/tools", "/pipelines", "/custom-tools", "/history", "/manifest.webmanifest", "/icon.svg"];
 /** Files under these never change within one build. */
 const FIXED = ["/_next/static/", "/vendor/"];
 

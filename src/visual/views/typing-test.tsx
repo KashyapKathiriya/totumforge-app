@@ -111,7 +111,7 @@ export default function TypingTestView() {
           }}
         />
       )}
-      <p className="day-passage" id={`${id}-passage`}>
+      <p className="day-passage" id={`${id}-passage`} tabIndex={0}>
         {[...target.split("")].map((c, i) => (
           <span
             key={i}

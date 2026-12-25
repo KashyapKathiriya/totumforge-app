@@ -30,6 +30,7 @@ const PAGES = [
   "/tools/color-converter",
   "/tools/qr-code-generator",
   "/tools/pdf-split",
+  "/custom-tools",
 ];
 
 test("the bench shows an example until something is typed", async ({ page }) => {
@@ -76,7 +77,13 @@ test("the menu lists categories, not tools, and closes with Escape", async ({ pa
   await open(page, "/tools");
   const menu = page.locator("#tools-menu");
   await page.getByRole("button", { name: "Tools", exact: true }).click();
-  await expect(menu.getByRole("link")).toHaveText([...CATEGORIES.map((name) => new RegExp(`^${name}`)), "All categories", "Pipelines", "History"]);
+  await expect(menu.getByRole("link")).toHaveText([
+    ...CATEGORIES.map((name) => new RegExp(`^${name}`)),
+    "All categories",
+    "Pipelines",
+    "Custom tools",
+    "History",
+  ]);
   await page.keyboard.press("Escape");
   await expect(menu).toBeHidden();
   await page.getByRole("button", { name: "Tools", exact: true }).click();
@@ -454,5 +461,57 @@ test.describe("offline", () => {
     await page.reload();
     await mainInput(page).fill('{"a":1}');
     await expect(output(page)).toContainText('"a": 1');
+  });
+});
+
+test.describe("custom tools", () => {
+  // The browser reports what the sandbox refuses, which is what this test is after.
+  test.use({ refused: /^(Refused to (connect to|load) |\[JavaScript Error: "Content-Security-Policy).*(icon\.svg|sw\.js)/ });
+
+  test("a custom tool runs only on Run, and its code cannot reach the app or the network", async ({ page }) => {
+    await open(page, "/custom-tools");
+    const code = page.getByRole("textbox", { name: "JavaScript" });
+    const output = page.getByRole("region", { name: "Output text" });
+    const runButton = page.getByRole("button", { name: "Run", exact: true });
+
+    await page.getByRole("textbox", { name: "Text", exact: true }).fill("oak");
+    await runButton.click();
+    await expect(output).toHaveText("OAK");
+
+    await code.fill(`async function run() {
+      const tried = async (what) => { try { await what(); return "reached"; } catch { return "blocked"; } };
+      return {
+        page: typeof document,
+        storage: typeof localStorage,
+        database: await tried(() => new Promise((done, fail) => { const open = indexedDB.open("totumforge"); open.onsuccess = done; open.onerror = fail; })),
+        fetch: await tried(() => fetch("${new URL("/icon.svg", page.url())}")),
+        script: await tried(() => importScripts("${new URL("/sw.js", page.url())}")),
+      };
+    }`);
+    await runButton.click();
+    await expect(output).toContainText('"fetch"');
+    expect(JSON.parse(await output.innerText())).toEqual({
+      page: "undefined",
+      storage: "undefined",
+      database: "blocked",
+      fetch: "blocked",
+      script: "blocked",
+    });
+
+    // A loop that never ends leaves the page usable, and Stop ends it.
+    await code.fill("function run() { for (;;) {} }");
+    await runButton.click();
+    await page.getByRole("button", { name: "Stop" }).click();
+    await expect(page.locator("iframe")).toHaveCount(0);
+
+    // Saved code is not run again by opening it.
+    await code.fill('function run() { return "again"; }');
+    await page.getByRole("textbox", { name: "Tool name" }).fill("Mine");
+    await page.getByRole("button", { name: "Save" }).click();
+    await page.reload();
+    await page.getByRole("button", { name: "Mine", exact: true }).click();
+    await expect(code).toHaveValue('function run() { return "again"; }');
+    await expect(page.getByRole("status").filter({ hasText: "Not run" })).toBeVisible();
+    await expect(page.locator("iframe")).toHaveCount(0);
   });
 });

@@ -244,22 +244,22 @@ export default function DeviceCheckView() {
 
   return (
     <div className="view">
-      <h3>Screen and system</h3>
+      <h2>Screen and system</h2>
       <Facts rows={facts.screen} />
-      <h3>Browser features</h3>
+      <h2>Browser features</h2>
       <Facts rows={facts.features} />
       <div className="row">
         <Button icon={Copy} onClick={copy}>
           Copy report
         </Button>
       </div>
-      <h3>Screen colors</h3>
+      <h2>Screen colors</h2>
       <DeadPixels />
-      <h3>Keyboard</h3>
+      <h2>Keyboard</h2>
       <Keyboard />
-      <h3>Microphone</h3>
+      <h2>Microphone</h2>
       <Microphone />
-      <h3>Camera</h3>
+      <h2>Camera</h2>
       <CameraTest />
     </div>
   );

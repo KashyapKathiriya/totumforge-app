@@ -4,12 +4,17 @@ import { test as base, expect, type Page } from "@playwright/test";
 const HARMLESS = /^Estimating resolution|net::ERR_INTERNET_DISCONNECTED/;
 
 /** Fails a test when the page logs an error or asks another site for anything. */
-export const test = base.extend<{ clean: void }>({
+export const test = base.extend<{ clean: void; refused: RegExp | null }>({
+  /** Errors that a test causes on purpose. */
+  refused: [null, { option: true }],
   clean: [
-    async ({ page }, use) => {
+    async ({ page, refused }, use) => {
       const problems: string[] = [];
       page.on("pageerror", (error) => problems.push(error.message));
-      page.on("console", (message) => message.type() === "error" && !HARMLESS.test(message.text()) && problems.push(message.text()));
+      page.on(
+        "console",
+        (message) => message.type() === "error" && !HARMLESS.test(message.text()) && !refused?.test(message.text()) && problems.push(message.text()),
+      );
       page.on("request", (request) => {
         const url = new URL(request.url());
         if (/^https?:$/.test(url.protocol) && url.hostname !== "localhost") problems.push(`Request to ${url.origin}`);
