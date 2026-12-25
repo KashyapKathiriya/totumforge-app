@@ -44,14 +44,14 @@ function highlight(value: string, marks: NonNullable<TextOutput["marks"]>): Reac
   return parts;
 }
 
-export function TextView({ value, json, marks }: { value: string; json?: boolean; marks?: TextOutput["marks"] }) {
+export function TextView({ value, json, marks, wrap }: { value: string; json?: boolean; marks?: TextOutput["marks"]; wrap?: boolean }) {
   const content = useMemo(() => {
     if (marks?.length) return highlight(value, marks);
     return json && value.length <= MAX_COLORED ? colorJson(value) : value.slice(0, MAX_SHOWN);
   }, [value, json, marks]);
   return (
     <>
-      <pre>{content}</pre>
+      <pre className={wrap ? "wrap" : undefined}>{content}</pre>
       {value.length > MAX_SHOWN && <p className="caption">Only the start is shown here. Copy and download include everything.</p>}
     </>
   );
@@ -84,7 +84,7 @@ const RecordView = ({ rows, swatch }: RecordOutput) => (
 );
 
 export function OutputView({ output }: { output: Output }) {
-  if (output.kind === "text") return <TextView value={output.value} json={output.format === "json"} marks={output.marks} />;
+  if (output.kind === "text") return <TextView value={output.value} json={output.format === "json"} marks={output.marks} wrap={output.wrap} />;
   if (output.kind === "record") return <RecordView {...output} />;
   if (output.kind === "diff") return <DiffView {...output} />;
   return null;

@@ -885,3 +885,8 @@ details > div {
 .window .diff mark {
   box-shadow: none;
 }
+
+pre.wrap {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

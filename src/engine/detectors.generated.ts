@@ -7,8 +7,9 @@ import { detect as detect3 } from "./tools/jwt-decoder/detect";
 import { detect as detect4 } from "./tools/qr-code-generator/detect";
 import { detect as detect5 } from "./tools/text-cleaner/detect";
 import { detect as detect6 } from "./tools/timestamp-converter/detect";
-import { detect as detect7 } from "./tools/url-encoder/detect";
-import { detect as detect8 } from "./tools/word-counter/detect";
+import { detect as detect7 } from "./tools/unit-converter/detect";
+import { detect as detect8 } from "./tools/url-encoder/detect";
+import { detect as detect9 } from "./tools/word-counter/detect";
 
 export const DETECTORS: Record<string, DetectTool> = {
   "base64-converter": detect0,
@@ -18,6 +19,7 @@ export const DETECTORS: Record<string, DetectTool> = {
   "qr-code-generator": detect4,
   "text-cleaner": detect5,
   "timestamp-converter": detect6,
-  "url-encoder": detect7,
-  "word-counter": detect8,
+  "unit-converter": detect7,
+  "url-encoder": detect8,
+  "word-counter": detect9,
 };

@@ -103,6 +103,73 @@ const TOOLS: Record<string, Layer[]> = {
     { d: "M24 17v8l6 4", c: "red", s: 4 },
     { d: "M18 4h12", c: "yellow", s: 5 },
   ],
+  "line-tools": [
+    { d: "M20 12h23", c: "blue", s: 5 },
+    { d: "M20 24h17", c: "green", s: 5 },
+    { d: "M20 36h11", c: "yellow", s: 5 },
+    { d: "M9 8v31M4 34l5 6 5-6", c: "red", s: 4.5 },
+  ],
+  "find-replace": [
+    { d: dot(20, 20, 14), c: "sky" },
+    { d: dot(20, 20, 8), c: "#fff" },
+    { d: "M30 30l12 12", c: "blue", s: 6 },
+    { d: "M16 20h8M21 16l4 4-4 4", c: "red", s: 3.5 },
+  ],
+  extractor: [
+    { d: box(5, 4, 28, 36, 5), c: "sky" },
+    { d: "M11 14h16M11 22h10", c: "#fff", s: 4 },
+    { d: "M21 33h20M34 25l8 8-8 8", c: "red", s: 5 },
+  ],
+  "slug-generator": [
+    { d: box(3, 17, 17, 14, 7), c: "blue" },
+    { d: box(28, 17, 17, 14, 7), c: "green" },
+    { d: "M19 24h10", c: "yellow", s: 5.5 },
+  ],
+  "list-compare": [
+    { d: dot(18, 24, 14), c: "sky" },
+    { d: dot(30, 24, 14), c: "red" },
+    { d: "M24 11.400a14 14 0 0 1 0 25.200a14 14 0 0 1 0-25.200z", c: "yellow" },
+  ],
+  "lorem-ipsum": [
+    { d: box(5, 6, 38, 36, 7), c: "lime" },
+    { d: "M13 16h22M13 24h22M13 32h13", c: "#fff", s: 4.5 },
+  ],
+  "html-entities": [
+    { d: "M15 12L4 24l11 12", c: "blue", s: 5.5 },
+    { d: "M33 12l11 12-11 12", c: "red", s: 5.5 },
+    { d: dot(24, 18, 4), c: "yellow" },
+    { d: dot(24, 31, 4), c: "green" },
+  ],
+  "url-parser": [
+    { d: box(3, 14, 13, 20, 4), c: "blue" },
+    { d: box(19, 14, 12, 20, 4), c: "sky" },
+    { d: box(34, 14, 11, 20, 4), c: "yellow" },
+    { d: "M5 42h38", c: "lime", s: 4 },
+  ],
+  "number-base": [
+    { d: box(4, 8, 18, 32, 6), c: "blue" },
+    { d: "M13 16v16", c: "#fff", s: 5 },
+    { d: box(26, 8, 18, 32, 6), c: "green" },
+    { d: dot(35, 24, 6), c: "#fff" },
+  ],
+  "unit-converter": [
+    { d: "M8 34L34 8l8 8-26 26z", c: "yellow" },
+    { d: "M17 29l4 4M23 23l4 4M29 17l4 4", c: "#fff", s: 3 },
+    { d: "M6 15a10 10 0 0 1 10-10", c: "blue", s: 4.5 },
+    { d: "M42 33a10 10 0 0 1-10 10", c: "red", s: 4.5 },
+  ],
+  "date-calculator": [
+    { d: box(5, 9, 38, 34, 6), c: "sky" },
+    { d: box(5, 9, 38, 11, 5), c: "red" },
+    { d: "M15 4v9M33 4v9", c: "blue", s: 4.5 },
+    { d: `${box(12, 26, 7, 7, 2)}${box(29, 26, 7, 7, 2)}`, c: "#fff" },
+    { d: box(20.5, 33, 7, 7, 2), c: "yellow" },
+  ],
+  "percentage-calculator": [
+    { d: dot(13, 13, 8), c: "blue" },
+    { d: dot(35, 35, 8), c: "green" },
+    { d: "M38 9L10 39", c: "red", s: 6 },
+  ],
   "case-converter": [
     { d: "M5 38L15.5 9 26 38M9 28.500h13", c: "blue", s: 5.5 },
     { d: "M42.5 24v14", c: "red", s: 5.5 },

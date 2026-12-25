@@ -9,6 +9,7 @@ const CATEGORIES = [
   "Images",
   "Color and design",
   "Security",
+  "Convert and calculate",
   "Everyday and business",
   "Local AI",
 ];

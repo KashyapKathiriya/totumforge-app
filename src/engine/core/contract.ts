@@ -122,6 +122,8 @@ export interface TextOutput {
   kind: "text";
   value: string;
   format: TextFormat;
+  /** Running text, so long lines wrap. */
+  wrap?: boolean;
   /** Short facts for the status line. */
   facts: string[];
   /** Parts of the text to highlight, in order and without overlap. */
