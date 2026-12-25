@@ -1,9 +1,10 @@
 "use client";
-import { useEffect, type ReactNode } from "react";
+import { Suspense, useEffect, type ReactNode } from "react";
 import { GlyphColors } from "@/visual/components/Glyph";
 import { startLibrary } from "@/visual/lib/library";
 import { startPrefs } from "@/visual/lib/prefs";
 import { Customize } from "./Customize";
+import { Offline } from "./Offline";
 import { Palette } from "./Palette";
 import { ShortcutsDialog } from "./ShortcutsDialog";
 import { Toast } from "./Toast";
@@ -27,6 +28,10 @@ export function AppShell({ children }: { children: ReactNode }) {
       <ShortcutsDialog />
       <Toast />
       <Tooltip />
+      {/* Reading the address needs a boundary on routes that are not known in advance. */}
+      <Suspense>
+        <Offline />
+      </Suspense>
       {dragging && <div className="drop-overlay">Drop to open</div>}
     </>
   );

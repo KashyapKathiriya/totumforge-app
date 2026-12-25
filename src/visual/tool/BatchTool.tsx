@@ -9,6 +9,7 @@ import { TextView } from "@/visual/components/OutputView";
 import { batchRunning, previewFile, startBatch, stopBatch } from "@/visual/lib/batch";
 import { cn } from "@/visual/lib/cn";
 import { agree, hasAgreed } from "@/visual/lib/consent";
+import { recordRun } from "@/visual/lib/history";
 import { addRecent } from "@/visual/lib/library";
 import { chooseFiles, copyText, downloadFile, downloadFiles, downloadText, outputText } from "@/visual/lib/output";
 import { plural } from "@/visual/lib/plural";
@@ -168,6 +169,7 @@ export function BatchTool({ tool, onBench = false }: ToolBodyProps) {
     if (!entries.length || busy) return;
     if (tool.asset && !hasAgreed(tool.slug)) return setAsking(true);
     addRecent(tool.slug);
+    recordRun(tool, options, { [input.id]: entries.map((entry) => entry.file) });
     void startBatch(
       tool.slug,
       entries.map((entry) => entry.id),

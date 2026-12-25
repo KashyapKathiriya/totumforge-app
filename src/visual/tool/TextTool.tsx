@@ -9,6 +9,7 @@ import { useFileUrl } from "@/visual/components/FilePicture";
 import { JsonTable, JsonTree, readForms } from "@/visual/components/JsonViews";
 import { OutputView } from "@/visual/components/OutputView";
 import { cn } from "@/visual/lib/cn";
+import { recordRun } from "@/visual/lib/history";
 import { addRecent } from "@/visual/lib/library";
 import { copyText, downloadFile, downloadText, outputText, textExtension } from "@/visual/lib/output";
 import { prepare, useSession } from "@/visual/lib/sessions";
@@ -59,8 +60,11 @@ export function TextTool({ tool, onBench = false }: ToolBodyProps) {
   const shown = useMemo(() => (example ? sampleInputs(tool, options) : values), [example, tool, options, values]);
 
   const run = useCallback(async () => {
-    if ((await start(shown, options)) && !example) addRecent(tool.slug);
-  }, [start, shown, options, example, tool.slug]);
+    if ((await start(shown, options)) && !example) {
+      addRecent(tool.slug);
+      recordRun(tool, options, shown);
+    }
+  }, [start, shown, options, example, tool]);
 
   useEffect(() => {
     if (empty && !example) return reset();
@@ -217,7 +221,7 @@ export function TextTool({ tool, onBench = false }: ToolBodyProps) {
                 {output?.kind === "file" && output.file.type?.startsWith("image/") && <Picture file={output.file} />}
                 {output?.kind === "file" && !output.file.type?.startsWith("image/") && (
                   <EmptyState title={output.file.name}>
-                    <p>This decodes to a file, not to text. Download it to open it.</p>
+                    <p>This is a file, not text. Download it to open it.</p>
                   </EmptyState>
                 )}
                 {forms && shownView === "Tree" && <JsonTree value={forms.value} />}

@@ -15,6 +15,8 @@ interface Job {
 interface Slot {
   worker: Worker;
   job: Job | null;
+  /** To be ended once its job is done. */
+  old?: boolean;
 }
 
 /** How long a cancelled run may take to stop by itself before its worker is ended. */
@@ -46,6 +48,17 @@ export class WorkerPool {
       this.queue.push(job);
       this.next();
     }) as Promise<Calls[K]["result"]>;
+  }
+
+  /** Replaces every worker. A busy one finishes its job first. */
+  recycle() {
+    for (const slot of this.slots) slot.old = true;
+    for (const slot of this.slots.filter((s) => !s.job)) this.drop(slot);
+  }
+
+  private drop(slot: Slot) {
+    slot.worker.terminate();
+    this.slots = this.slots.filter((s) => s !== slot);
   }
 
   private next() {
@@ -101,14 +114,14 @@ export class WorkerPool {
   private finish(slot: Slot, settle: () => void) {
     slot.job?.clear();
     slot.job = null;
+    if (slot.old) this.drop(slot);
     settle();
     this.next();
   }
 
   /** Ends the worker itself. The pool opens a new one when it is needed. */
   private end(slot: Slot, error: ToolErrorInfo) {
-    slot.worker.terminate();
-    this.slots = this.slots.filter((s) => s !== slot);
+    this.drop(slot);
     const job = slot.job;
     this.finish(slot, () => job?.reject(toError(error)));
   }

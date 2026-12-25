@@ -1,0 +1,41 @@
+import { defineTool } from "../../core/contract";
+
+export default defineTool({
+  slug: "pdf-protect",
+  ref: "PDF-09",
+  name: "Protect PDF with a password",
+  description: "Lock a PDF with AES-256 and set what readers may do",
+  category: "pdf",
+  aliases: ["password pdf", "encrypt pdf", "lock pdf", "secure pdf", "pdf permissions"],
+  layout: "files",
+  network: "none",
+  sensitive: true,
+  manual: true,
+  inputs: [{ id: "files", kind: "files", label: "PDF files", hint: "PDF files", accept: ["application/pdf"], run: "each" }],
+  options: [
+    { id: "password", type: "text", label: "Password to open", default: "", secret: true },
+    { id: "printing", type: "switch", label: "Allow printing", default: true },
+    { id: "copying", type: "switch", label: "Allow copying text", default: true },
+    { id: "editing", type: "switch", label: "Allow changing pages", default: true },
+    { id: "annotating", type: "switch", label: "Allow comments", default: true },
+    { id: "forms", type: "switch", label: "Allow filling forms", default: true },
+    {
+      id: "owner",
+      type: "text",
+      label: "Owner password",
+      default: "",
+      secret: true,
+      advanced: true,
+      hint: "Lifts the limits. Empty means a random one",
+    },
+    {
+      id: "current",
+      type: "text",
+      label: "Current password",
+      default: "",
+      secret: true,
+      advanced: true,
+      hint: "Only for files that are already locked",
+    },
+  ],
+});

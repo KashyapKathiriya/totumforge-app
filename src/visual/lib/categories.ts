@@ -26,8 +26,16 @@ const ALL: Category[] = [
 ];
 
 /** The tools people reach for most come first. The rest follow in the order of the alphabet. */
-const POPULAR = ["json-formatter", "word-counter", "pdf-merge", "image-converter", "color-converter", "password-generator", "qr-code-generator"];
-const rank = ({ slug }: ToolDeclaration) => POPULAR.indexOf(slug) + 1 || Infinity;
+export const POPULAR = [
+  "json-formatter",
+  "word-counter",
+  "pdf-merge",
+  "image-converter",
+  "color-converter",
+  "password-generator",
+  "qr-code-generator",
+];
+export const rank = ({ slug }: ToolDeclaration) => POPULAR.indexOf(slug) + 1 || Infinity;
 const byUse = (a: ToolDeclaration, b: ToolDeclaration) => (rank(a) === rank(b) ? a.name.localeCompare(b.name) : rank(a) - rank(b));
 export const toolsIn = (id: CategoryId) => tools.filter((tool) => tool.category === id).sort(byUse);
 /** Empty categories stay hidden. */

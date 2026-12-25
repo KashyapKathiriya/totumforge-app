@@ -3,6 +3,7 @@ import { ChevronDown, ChevronUp, Download, ExternalLink, FileText, Plus, X } fro
 import { formatBytes, type FileItem } from "@/bridge";
 import { Button, IconButton } from "@/visual/components/controls";
 import { ErrorBox } from "@/visual/components/ErrorBox";
+import { recordRun } from "@/visual/lib/history";
 import { addRecent } from "@/visual/lib/library";
 import { chooseFiles, downloadFile } from "@/visual/lib/output";
 import { plural } from "@/visual/lib/plural";
@@ -34,7 +35,9 @@ export function JoinTool({ tool, onBench = false }: ToolBodyProps) {
   const run = async () => {
     if (missing) return;
     const items: FileItem[] = files.map((entry) => ({ ...entry.file, fields: entry.fields }));
-    if (await start({ [input.id]: items }, options)) addRecent(tool.slug);
+    if (!(await start({ [input.id]: items }, options))) return;
+    addRecent(tool.slug);
+    recordRun(tool, options, { [input.id]: items });
   };
   const download = () => output && downloadFile(output.file);
   const addFiles = (list: Parameters<typeof add>[0]) => {

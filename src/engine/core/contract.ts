@@ -209,7 +209,8 @@ export interface ToolDeclaration {
   category: CategoryId;
   /** Other words people search for. */
   aliases: string[];
-  layout: "transform" | "generator" | "files";
+  /** "view" is an interactive screen with no input and output. The interface draws it itself. */
+  layout: "transform" | "generator" | "files" | "view";
   inputs: ToolInput[];
   options: Option[];
   /** "none": nothing leaves or arrives. "assets": downloads an engine. "data": sends the input out. */

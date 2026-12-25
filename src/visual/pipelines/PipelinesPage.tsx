@@ -1,0 +1,302 @@
+"use client";
+import { ChevronDown, ChevronUp, Copy, Download, Play, Plus, X } from "lucide-react";
+import { useEffect, useId, useRef, useState } from "react";
+import { applies, cleanOptions, defaultOptions, getTool, run, sampleInputs, textInputs, type OptionValues } from "@/bridge";
+import { PageHead } from "@/visual/catalogue/PageHead";
+import { Button, IconButton } from "@/visual/components/controls";
+import { ErrorBox } from "@/visual/components/ErrorBox";
+import { Glyph } from "@/visual/components/Glyph";
+import { OptionControl } from "@/visual/components/OptionControl";
+import { TextView } from "@/visual/components/OutputView";
+import { newId } from "@/visual/lib/history";
+import { keepToolsOffline } from "@/visual/lib/offline";
+import { copyText, downloadText, textExtension } from "@/visual/lib/output";
+import { deletePipeline, eligibleTools, pipelines, runPipeline, savePipeline, type Step, type StepResult } from "@/visual/lib/pipelines";
+import { plural } from "@/visual/lib/plural";
+import { palette, toast } from "@/visual/lib/ui";
+import { useStore } from "@/visual/lib/useStore";
+
+interface DraftStep extends Step {
+  /** Keeps React's list in order while steps move. */
+  key: string;
+}
+interface Draft {
+  id: string | null;
+  name: string;
+  steps: DraftStep[];
+}
+const EMPTY: Draft = { id: null, name: "", steps: [] };
+const PREVIEW = 2000;
+
+const toDraftSteps = (steps: Step[]): DraftStep[] => steps.map((step) => ({ ...step, key: newId() }));
+
+interface CardProps {
+  step: DraftStep;
+  index: number;
+  count: number;
+  result?: StepResult;
+  onOptions: (options: OptionValues) => void;
+  onMove: (to: number) => void;
+  onRemove: () => void;
+}
+function StepCard({ step, index, count, result, onOptions, onMove, onRemove }: CardProps) {
+  const tool = getTool(step.slug);
+  const name = tool?.name ?? step.slug;
+  const options = tool ? cleanOptions(tool, step.options) : {};
+  const visible = tool?.options.filter((option) => applies(option.when, options)) ?? [];
+  const label = `step ${index + 1}, ${name}`;
+  return (
+    <li className="step">
+      <div className="step-head">
+        <span className="caption num">{index + 1}</span>
+        <Glyph tool={step.slug} />
+        <b className="grow clip">{name}</b>
+        <IconButton icon={ChevronUp} label={`Move ${label} up`} disabled={!index} onClick={() => onMove(index - 1)} />
+        <IconButton icon={ChevronDown} label={`Move ${label} down`} disabled={index === count - 1} onClick={() => onMove(index + 1)} />
+        <IconButton icon={X} label={`Remove ${label}`} onClick={onRemove} />
+      </div>
+      {visible.length > 0 && (
+        <details>
+          <summary aria-label={`Options for ${label}`}>Options</summary>
+          <div className="step-options">
+            {visible.map((option) => (
+              <OptionControl
+                key={option.id}
+                option={option}
+                value={options[option.id]}
+                onChange={(value) => onOptions({ ...options, [option.id]: value })}
+              />
+            ))}
+          </div>
+        </details>
+      )}
+      {result?.status === "failed" && result.error && <ErrorBox error={result.error} />}
+      {result?.status === "skipped" && <p className="caption">Not run, because an earlier step failed.</p>}
+      {result?.output && index < count - 1 && (
+        <details>
+          <summary aria-label={`Output of ${label}`}>Output, {plural(result.output.value.length, "character")}</summary>
+          <pre className="step-preview" tabIndex={0}>
+            {result.output.value.slice(0, PREVIEW)}
+          </pre>
+        </details>
+      )}
+    </li>
+  );
+}
+
+export function PipelinesPage() {
+  const id = useId();
+  const saved = useStore(pipelines.store, null);
+  useEffect(() => pipelines.start(), []);
+  const [draft, setDraft] = useState<Draft>(EMPTY);
+  const [input, setInput] = useState("");
+  const [results, setResults] = useState<StepResult[]>([]);
+  const [running, setRunning] = useState(false);
+  const controller = useRef<AbortController | null>(null);
+  useEffect(() => () => controller.current?.abort(), []);
+
+  const stop = () => {
+    controller.current?.abort();
+    setRunning(false);
+  };
+  /** A result no longer matches after any change. */
+  const reset = () => {
+    stop();
+    setResults([]);
+  };
+  const changeSteps = (change: (steps: DraftStep[]) => DraftStep[]) => {
+    reset();
+    setDraft((current) => ({ ...current, steps: change(current.steps) }));
+  };
+
+  const stored = saved?.find((pipeline) => pipeline.id === draft.id);
+  const open = (next: Draft) => {
+    const before = draft;
+    const unsaved = before.steps.length > 0 && !stored;
+    reset();
+    setDraft(next);
+    if (unsaved) toast("The pipeline you were building was not saved", () => setDraft(before));
+  };
+
+  const start = async () => {
+    reset();
+    const mine = (controller.current = new AbortController());
+    setRunning(true);
+    await runPipeline(
+      draft.steps,
+      input,
+      async (slug, inputs, options) => (await run(slug, inputs, options, { signal: mine.signal })).output,
+      (next) => !mine.signal.aborted && setResults(next),
+    );
+    if (!mine.signal.aborted) setRunning(false);
+  };
+
+  const save = () => {
+    const name = draft.name.trim() || draft.steps.map((step) => getTool(step.slug)?.name ?? step.slug).join(", then ");
+    const next = { id: draft.id ?? newId(), name: name.slice(0, 60), steps: draft.steps };
+    savePipeline(next);
+    setDraft((current) => ({ ...current, id: next.id, name: next.name }));
+    toast(`Saved “${next.name}”`);
+    void keepToolsOffline(next.steps);
+  };
+
+  const addStep = () =>
+    palette.set({
+      title: "Add a step",
+      from: eligibleTools(),
+      pick: (tool) => changeSteps((steps) => [...steps, { key: newId(), slug: tool.slug, options: defaultOptions(tool) }]),
+    });
+
+  const sample = () => {
+    const first = draft.steps[0] && getTool(draft.steps[0].slug);
+    if (!first) return;
+    const options = cleanOptions(first, draft.steps[0].options);
+    const required = textInputs(first, options).find((field) => !field.optional);
+    reset();
+    if (required) setInput(sampleInputs(first, options)[required.id]);
+  };
+
+  const output = results.length === draft.steps.length ? results.at(-1)?.output : undefined;
+  const failed = results.findIndex((result) => result.status === "failed");
+  const status = () => {
+    if (running) return `Running step ${Math.min(results.length + 1, draft.steps.length)} of ${draft.steps.length}`;
+    if (failed >= 0) return `Step ${failed + 1} failed`;
+    if (output) return "Done";
+    return draft.steps.length ? plural(draft.steps.length, "step") : "Add a step to begin";
+  };
+
+  return (
+    <div className="page">
+      <PageHead title="Pipelines." line="Chain text tools, so each one works on what the last one made." />
+      <div className="pipelines">
+        <section aria-labelledby={`${id}-saved`} className="pipeline-saved">
+          <h2 id={`${id}-saved`}>Saved</h2>
+          {saved && !saved.length && <p className="caption">Nothing saved yet. Saved pipelines stay on this device.</p>}
+          <ul>
+            {saved?.map((pipeline) => (
+              <li key={pipeline.id} className="row">
+                <button
+                  type="button"
+                  className="saved-name grow clip"
+                  aria-current={pipeline.id === draft.id || undefined}
+                  onClick={() => open({ id: pipeline.id, name: pipeline.name, steps: toDraftSteps(pipeline.steps) })}
+                >
+                  {pipeline.name}
+                </button>
+                <IconButton
+                  icon={X}
+                  label={`Delete ${pipeline.name}`}
+                  onClick={() => {
+                    deletePipeline(pipeline.id);
+                    if (pipeline.id === draft.id) setDraft((current) => ({ ...current, id: null }));
+                    toast(`Deleted “${pipeline.name}”`, () => savePipeline(pipeline));
+                  }}
+                />
+              </li>
+            ))}
+          </ul>
+          <Button icon={Plus} onClick={() => open(EMPTY)}>
+            New pipeline
+          </Button>
+        </section>
+
+        <div className="pipeline-editor">
+          <form
+            className="row wrap"
+            onSubmit={(event) => {
+              event.preventDefault();
+              save();
+            }}
+          >
+            <input
+              className="input grow pipeline-name"
+              aria-label="Pipeline name"
+              placeholder="Name this pipeline"
+              maxLength={60}
+              value={draft.name}
+              onChange={(event) => setDraft((current) => ({ ...current, name: event.target.value }))}
+            />
+            <Button type="submit" disabled={!draft.steps.length}>
+              Save
+            </Button>
+          </form>
+
+          <div className="field">
+            <div className="field-label">
+              <label htmlFor={`${id}-input`}>Input</label>
+              <Button variant="ghost" disabled={!draft.steps.length} onClick={sample}>
+                Try a sample
+              </Button>
+            </div>
+            <textarea
+              className="input pipeline-text"
+              id={`${id}-input`}
+              placeholder="Paste or type the text for the first step"
+              spellCheck={false}
+              value={input}
+              onChange={(event) => {
+                reset();
+                setInput(event.target.value);
+              }}
+            />
+          </div>
+
+          <ol className="steps" aria-label="Steps">
+            {draft.steps.map((step, i) => (
+              <StepCard
+                key={step.key}
+                step={step}
+                index={i}
+                count={draft.steps.length}
+                result={results[i]}
+                onOptions={(options) => changeSteps((steps) => steps.map((other) => (other.key === step.key ? { ...other, options } : other)))}
+                onMove={(to) => changeSteps((steps) => steps.toSpliced(i, 1).toSpliced(to, 0, step))}
+                onRemove={() => {
+                  const before = draft.steps;
+                  changeSteps((steps) => steps.filter((other) => other.key !== step.key));
+                  toast("Step removed", () => changeSteps(() => before));
+                }}
+              />
+            ))}
+          </ol>
+
+          <div className="row wrap">
+            <Button icon={Plus} onClick={addStep}>
+              Add step
+            </Button>
+            <span className="grow caption num" role="status">
+              {status()}
+            </span>
+            {running ? (
+              <Button onClick={stop}>Cancel</Button>
+            ) : (
+              <Button variant="primary" icon={Play} disabled={!draft.steps.length} onClick={start}>
+                Run
+              </Button>
+            )}
+          </div>
+
+          {output && (
+            <section aria-label="Pipeline output" className="pipeline-output">
+              <div className="row">
+                <h2 className="grow">Output</h2>
+                <Button icon={Copy} onClick={() => copyText(output.value, "Output copied")}>
+                  Copy
+                </Button>
+                <IconButton
+                  variant="plain"
+                  icon={Download}
+                  label="Download"
+                  onClick={() => downloadText(output.value, `pipeline.${textExtension(output)}`)}
+                />
+              </div>
+              <div className="output" tabIndex={0} role="region" aria-label="Output text">
+                <TextView value={output.value} json={output.format === "json"} wrap={output.wrap} />
+              </div>
+            </section>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

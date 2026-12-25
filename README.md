@@ -39,6 +39,8 @@ Create `src/engine/tools/<slug>/` with:
 
 ## What is saved, and what is downloaded
 
-The look and the home page layout are saved in localStorage. The bench, recent tools, presets and shortcuts are saved in IndexedDB. Favorites from the first version become the bench.
+The look and the home page layout are saved in localStorage. The bench, recent tools, presets and shortcuts are saved in IndexedDB. Favorites from the first version become the bench. Run history, pipelines, notes and timers are saved in localStorage. History never records sensitive tools or input contents.
+
+In a production build a service worker (`public/sw.js`) keeps pages you have opened so they work offline.
 
 Image to text uses Tesseract.js. `scripts/copy-assets.mjs` copies its files from `node_modules` to `public/vendor` (not in Git), so the app serves them itself. The page asks before it loads them, about 7 MB, once. PDF to images uses PDF.js, whose fonts and decoders are copied the same way and only load for a PDF that needs them.

@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { detect, getTool, toolsForFiles, type EngineFile } from "@/bridge";
+import { rank } from "@/visual/lib/categories";
 import { prepare } from "@/visual/lib/sessions";
 import { NOTHING, smartInput } from "@/visual/lib/ui";
 import { useStore } from "@/visual/lib/useStore";
@@ -9,7 +10,8 @@ export const FALLBACK = "word-counter";
 /** Tools made for these files come before the ones that take any file at all. */
 export const fitting = (files: EngineFile[]) => {
   const fits = toolsForFiles(files);
-  const made = fits.filter((tool) => tool.inputs[0]?.kind === "files");
+  // Among those, the ones people reach for most come first, so a new tool does not take a drop from them.
+  const made = fits.filter((tool) => tool.inputs[0]?.kind === "files").sort((a, b) => (rank(a) === rank(b) ? 0 : rank(a) - rank(b)));
   return [...made, ...fits.filter((tool) => !made.includes(tool))];
 };
 

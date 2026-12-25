@@ -6,6 +6,7 @@ import type { Specimen } from "@/visual/lib/useSpecimen";
 import { useFileUrl } from "./FilePicture";
 import { DiffView } from "./DiffView";
 import { Swatch, TextView } from "./OutputView";
+import { ViewStill } from "@/visual/views/stills";
 
 const LINES = 12;
 const FACTS = 3;
@@ -31,6 +32,7 @@ function Photo({ file, output }: { file: EngineFile; output?: EngineFile }) {
 
 /** Shows what a tool does, with its own sample and its own result. */
 export function SpecimenView({ tool, specimen }: { tool: ToolDeclaration; specimen: Specimen | null }) {
+  if (tool.layout === "view") return <ViewStill slug={tool.slug} />;
   if (!specimen) return null;
   const { output, sources } = specimen;
   const [input] = tool.inputs;

@@ -3,6 +3,7 @@ import { Download, Laptop, Pin } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { getTool, type ToolDeclaration } from "@/bridge";
+import { ViewTool } from "@/visual/views";
 import { Button, IconButton } from "@/visual/components/controls";
 import { Glyph } from "@/visual/components/Glyph";
 import { Silk } from "@/visual/components/Silk";
@@ -76,6 +77,7 @@ export interface ToolBodyProps {
 }
 /** The declaration decides which layout a tool gets. */
 export function ToolBody(props: ToolBodyProps) {
+  if (props.tool.layout === "view") return <ViewTool {...props} />;
   const input = props.tool.inputs[0];
   const Body = input?.kind !== "files" ? TextTool : input.run === "each" ? BatchTool : JoinTool;
   return <Body {...props} />;

@@ -1,5 +1,6 @@
 import { createStore } from "./store";
 import { tools, type EngineFile, type OptionValues, type ToolDeclaration } from "@/bridge";
+import { POPULAR } from "./categories";
 
 /** Which layers are open, and messages between parts of the page that do not know each other. */
 
@@ -88,7 +89,9 @@ function score(tool: ToolDeclaration, query: string): number {
 export function searchTools(query: string, from: readonly ToolDeclaration[] = tools, favored: string[] = []): ToolDeclaration[] {
   const q = query.trim().toLowerCase();
   if (!q) return [...from];
-  const bonus = (tool: ToolDeclaration) => (favored.includes(tool.slug) ? 3 : 0);
+  // Among equal matches, the tools people reach for most come first.
+  const bonus = (tool: ToolDeclaration) =>
+    (favored.includes(tool.slug) ? 3 : 0) + (POPULAR.includes(tool.slug) ? 0.5 : 0) + (tool.name.toLowerCase().includes(q) ? 0.25 : 0);
   return from
     .map((tool) => ({ tool, score: score(tool, q) }))
     .filter((match) => match.score)
@@ -102,7 +105,8 @@ export function findConversion(query: string): { tool: ToolDeclaration; options:
   if (!match) return null;
   const type = (name: string) => `image/${name === "jpg" ? "jpeg" : name}`;
   const target = match[2] === "jpg" ? "jpeg" : match[2];
-  for (const tool of tools) {
+  // The general converter comes before the ones that only offer the format on the way.
+  for (const tool of [...tools].sort((a, b) => Number(POPULAR.includes(b.slug)) - Number(POPULAR.includes(a.slug)))) {
     const input = tool.inputs[0];
     const format = tool.options.find((option) => option.id === "format");
     if (input?.kind !== "files" || format?.type !== "choice") continue;

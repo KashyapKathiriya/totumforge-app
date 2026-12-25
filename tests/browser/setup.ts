@@ -1,7 +1,7 @@
 import { test as base, expect, type Page } from "@playwright/test";
 
-/** The text recognition engine writes its notes as errors. */
-const HARMLESS = /^Estimating resolution/;
+/** The text recognition engine writes its notes as errors, and the offline test cuts the network itself. */
+const HARMLESS = /^Estimating resolution|net::ERR_INTERNET_DISCONNECTED/;
 
 /** Fails a test when the page logs an error or asks another site for anything. */
 export const test = base.extend<{ clean: void }>({

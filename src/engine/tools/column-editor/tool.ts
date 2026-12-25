@@ -1,0 +1,87 @@
+import { defineTool } from "../../core/contract";
+
+export default defineTool({
+  slug: "column-editor",
+  ref: "TXT-09",
+  name: "Column editor",
+  description: "Cut, move and line up columns of text",
+  category: "text",
+  aliases: ["cut columns", "reorder columns", "align columns", "fixed width", "delimited text", "extract column"],
+  layout: "transform",
+  network: "none",
+  inputs: [
+    {
+      id: "text",
+      kind: "text",
+      label: "Lines",
+      placeholder: "Paste CSV, tab separated or fixed width lines",
+      sample: "part,qty,price\nchisel,2,12.50\nbar clamp,10,8.00\nmallet,1,21.75",
+      format: "code",
+    },
+  ],
+  options: [
+    {
+      id: "split",
+      type: "choice",
+      label: "Split at",
+      default: "auto",
+      choices: [
+        { value: "auto", label: "Find it" },
+        { value: "comma", label: "Comma" },
+        { value: "tab", label: "Tab" },
+        { value: "semicolon", label: "Semicolon" },
+        { value: "pipe", label: "Pipe |" },
+        { value: "space", label: "Spaces" },
+        { value: "fixed", label: "Fixed widths" },
+      ],
+    },
+    {
+      id: "widths",
+      type: "text",
+      label: "Widths",
+      default: "10,10",
+      mono: true,
+      hint: "Characters in each column",
+      when: { option: "split", is: ["fixed"] },
+    },
+    { id: "columns", type: "text", label: "Columns", default: "", mono: true, placeholder: "3,1,4-6", hint: "Empty means all, in order" },
+    {
+      id: "keep",
+      type: "choice",
+      label: "Listed columns are",
+      default: "keep",
+      choices: [
+        { value: "keep", label: "Kept, in this order" },
+        { value: "cut", label: "Removed" },
+      ],
+    },
+    {
+      id: "output",
+      type: "choice",
+      label: "Write as",
+      default: "aligned",
+      choices: [
+        { value: "aligned", label: "Aligned" },
+        { value: "same", label: "As it came" },
+        { value: "comma", label: "Comma" },
+        { value: "tab", label: "Tab" },
+        { value: "semicolon", label: "Semicolon" },
+        { value: "pipe", label: "Pipe |" },
+        { value: "space", label: "One space" },
+      ],
+    },
+    {
+      id: "align",
+      type: "choice",
+      label: "Align",
+      default: "auto",
+      choices: [
+        { value: "auto", label: "Numbers right" },
+        { value: "left", label: "Left" },
+        { value: "center", label: "Center" },
+        { value: "right", label: "Right" },
+      ],
+      when: { option: "output", is: ["aligned"] },
+    },
+  ],
+});

@@ -8,7 +8,7 @@ export default defineConfig({
   fullyParallel: true,
   workers: 2,
   timeout: 45_000,
-  use: { baseURL: "http://localhost:3100", viewport: { width: 1440, height: 900 }, trace: "retain-on-failure" },
+  use: { baseURL: "http://localhost:3100", viewport: { width: 1440, height: 900 }, trace: "retain-on-failure", serviceWorkers: "block" },
   projects: [
     { name: "chromium", use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 }, ...chrome } },
     { name: "firefox", use: { ...devices["Desktop Firefox"], viewport: { width: 1440, height: 900 } } },

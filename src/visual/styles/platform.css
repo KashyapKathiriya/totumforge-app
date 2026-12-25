@@ -1,0 +1,132 @@
+/* History and pipelines. */
+.saved-note {
+  padding: 14px 0 0;
+}
+.saved-list {
+  padding-bottom: 48px;
+}
+.saved-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.saved-text {
+  display: grid;
+  flex: 1 1 180px;
+  overflow-wrap: anywhere;
+}
+.pipelines {
+  display: grid;
+  grid-template-columns: minmax(0, 260px) minmax(0, 1fr);
+  align-items: start;
+  gap: 32px;
+  padding-bottom: 48px;
+}
+.pipelines h2 {
+  font-size: 1.25rem;
+}
+.pipeline-saved,
+.pipeline-editor,
+.pipeline-output {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+.pipeline-saved > .button {
+  justify-self: start;
+}
+.saved-name {
+  min-height: var(--control);
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  text-align: left;
+}
+.saved-name:hover,
+.saved-name[aria-current] {
+  background: var(--soft);
+}
+.saved-name[aria-current] {
+  color: var(--accent);
+  font-weight: 600;
+}
+.input.pipeline-name {
+  width: auto;
+  flex-basis: 180px;
+}
+.input.pipeline-text {
+  height: 140px;
+  padding: 10px;
+  font-family: var(--font-code);
+  resize: vertical;
+}
+.pipeline-text:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.steps {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+.step {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  background: var(--surface);
+}
+.step-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.step summary {
+  min-height: 24px;
+  cursor: pointer;
+  font-size: 0.8125rem;
+}
+.step-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr));
+  align-items: end;
+  gap: 12px 20px;
+  padding-top: 10px;
+}
+.step-preview,
+.pipeline-output .output {
+  max-height: 320px;
+  overflow: auto;
+}
+.step-preview {
+  padding: 10px;
+  border-radius: var(--radius);
+  background: var(--soft);
+  font: 0.8125rem/1.5 var(--font-code);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.pipeline-output .output {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+}
+.tools-menu .ends {
+  display: flex;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--line);
+}
+.tools-menu .ends .all {
+  border: 0;
+}
+@media (max-width: 760px) {
+  .pipelines {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+}

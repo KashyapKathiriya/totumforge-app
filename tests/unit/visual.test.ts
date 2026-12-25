@@ -10,7 +10,7 @@ describe("search", () => {
   const first = (query: string) => searchTools(query)[0]?.slug;
   test.each([
     ["json", "json-formatter"],
-    ["compress", "image-converter"],
+    ["compress", "image-compressor"],
     ["uuid", "uuid-generator"],
     ["pasword", "password-generator"],
     ["fromatter", "json-formatter"],

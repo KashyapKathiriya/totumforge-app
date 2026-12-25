@@ -45,6 +45,9 @@ const engine = () =>
     Math.min(4, Math.max(2, (navigator.hardwareConcurrency || 4) - 1)),
   ));
 
+/** New workers from now on, so that what they load passes through a service worker that just took over. */
+export const restartWorkers = () => pool?.recycle();
+
 export interface RunResult {
   output: Output;
   milliseconds: number;

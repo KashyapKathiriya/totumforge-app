@@ -1,0 +1,68 @@
+import { defineTool } from "../../core/contract";
+
+export default defineTool({
+  slug: "commit-message",
+  ref: "DEV-46",
+  name: "Commit message",
+  description: "Write Conventional Commits and branch names",
+  category: "developer",
+  aliases: ["conventional commits", "git commit", "branch name", "changelog", "commit helper"],
+  layout: "transform",
+  network: "none",
+  inputs: [
+    { id: "summary", kind: "text", field: "text", label: "Summary", placeholder: "What changed", sample: "Add keyboard shortcuts to the editor" },
+    {
+      id: "body",
+      kind: "text",
+      label: "Body",
+      placeholder: "Why it changed (optional)",
+      sample: "People asked for a way to work without the mouse. Every command in the toolbar now has a key, listed under Help.",
+      format: "wrap",
+      optional: true,
+    },
+    {
+      id: "breaking",
+      kind: "text",
+      field: "text",
+      label: "Breaking change",
+      placeholder: "What stops working (optional)",
+      sample: "Ctrl+K now opens the command list instead of search.",
+      optional: true,
+    },
+  ],
+  options: [
+    {
+      id: "type",
+      type: "choice",
+      label: "Type",
+      default: "feat",
+      choices: [
+        { value: "feat", label: "feat: new feature" },
+        { value: "fix", label: "fix: bug fix" },
+        { value: "docs", label: "docs: documentation" },
+        { value: "style", label: "style: formatting" },
+        { value: "refactor", label: "refactor: restructure" },
+        { value: "perf", label: "perf: speed" },
+        { value: "test", label: "test: tests" },
+        { value: "build", label: "build: build or packages" },
+        { value: "ci", label: "ci: pipelines" },
+        { value: "chore", label: "chore: upkeep" },
+        { value: "revert", label: "revert: undo" },
+      ],
+    },
+    { id: "scope", type: "text", label: "Scope", default: "", placeholder: "editor", mono: true },
+    { id: "issue", type: "text", label: "Issue", default: "", placeholder: "#123", mono: true },
+    {
+      id: "link",
+      type: "choice",
+      label: "Issue footer",
+      default: "closes",
+      advanced: true,
+      choices: [
+        { value: "closes", label: "Closes" },
+        { value: "refs", label: "Refs" },
+      ],
+    },
+    { id: "lowercase", type: "switch", label: "Lowercase first letter", default: true, advanced: true },
+  ],
+});

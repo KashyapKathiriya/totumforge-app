@@ -3,6 +3,7 @@ import {
   Bookmark,
   CornerDownLeft,
   Keyboard,
+  History,
   House,
   LayoutDashboard,
   List,
@@ -11,6 +12,7 @@ import {
   Rows2,
   Search,
   SlidersHorizontal,
+  Workflow,
   type LucideIcon,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -90,6 +92,8 @@ function PaletteDialog({ picker }: { picker: Picker | null }) {
     const actions: Item[] = [
       { key: "home", label: "Home", icon: House, note: showKeys(keys.home, mac), run: () => router.push("/") },
       { key: "tools", label: "All categories", icon: List, note: showKeys(keys.tools, mac), run: () => router.push("/tools") },
+      { key: "pipelines", label: "Pipelines", icon: Workflow, run: () => router.push("/pipelines") },
+      { key: "history", label: "History", icon: History, run: () => router.push("/history") },
       { key: "customize", label: "Customize", icon: SlidersHorizontal, note: showKeys(keys.customize, mac), run: () => customizeOpen.set(true) },
       {
         key: "arrange",
@@ -140,7 +144,7 @@ function PaletteDialog({ picker }: { picker: Picker | null }) {
         { name: "On your bench", items: pinned.map((slug, i) => forTool(getTool(slug)!, i < 9 ? showKeys(`alt+${i + 1}`, mac) : undefined)) },
         { name: "Recent", items: others.map((slug) => forTool(getTool(slug)!)) },
         { name: "Categories", items: places },
-        { name: "Go to and change", items: actions.slice(0, 5) },
+        { name: "Go to and change", items: actions.slice(0, 7) },
       ];
     }
     const conversion = findConversion(q);

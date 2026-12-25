@@ -19,6 +19,8 @@ const contentSecurityPolicy = [
 ].join("; ");
 
 const nextConfig: NextConfig = {
+  // Names each build, so that the service worker knows a new one and drops the old caches.
+  env: { NEXT_PUBLIC_BUILD: Date.now().toString(36) },
   cacheComponents: true,
   partialPrefetching: true,
   headers: async () => [

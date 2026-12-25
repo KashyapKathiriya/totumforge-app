@@ -1,0 +1,256 @@
+/* Tools that are screens of their own: src/visual/views */
+.view {
+  height: 100%;
+  overflow: auto;
+  padding: var(--gap);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  container: view / inline-size;
+}
+.view > * {
+  flex: none;
+}
+.view .row.center {
+  justify-content: center;
+}
+.center-text {
+  text-align: center;
+}
+.view .button.primary svg.lucide {
+  transform: none;
+}
+.view-big {
+  font-size: 3rem;
+  font-weight: var(--thin);
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+.view-big.huge {
+  font-size: clamp(4rem, 22cqi, 8rem);
+  text-align: center;
+}
+.view-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px 20px;
+  margin-top: 8px;
+}
+.view-facts dt {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+.view-facts dd {
+  overflow-wrap: anywhere;
+}
+.view-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.8125rem;
+}
+.view-card .view-list {
+  max-height: 160px;
+  overflow: auto;
+}
+.view-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr));
+  gap: 12px;
+}
+.view-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+}
+.view-card[data-done] {
+  border-color: var(--accent);
+  background: var(--wash);
+}
+.view-card[data-done] .caption {
+  color: var(--text);
+}
+.view-card.city[data-day="false"] {
+  background: var(--soft);
+}
+.day-night {
+  font-size: 0.875rem;
+}
+.view-card.city[data-day="true"] .day-night svg {
+  color: var(--code-value);
+}
+.view-card.city[data-day="false"] .day-night svg {
+  color: var(--code-key);
+}
+.view-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 10px;
+}
+.view-form .wide {
+  flex: 1 1 180px;
+}
+.view-form .narrow {
+  flex: 0 1 112px;
+}
+.view-area {
+  width: 100%;
+  min-height: 200px;
+  padding: 10px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  line-height: 1.6;
+}
+.view-area:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
+}
+.view-area.short {
+  min-height: 130px;
+  resize: vertical;
+}
+.keys-catch {
+  height: calc(var(--control) * 2);
+  font-size: 1rem;
+  text-align: center;
+}
+
+/* Editors that fill the panel */
+.view.fill > .md-panes,
+.view.fill > .notes-panel {
+  flex: 1 0 260px;
+}
+.md-panes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: minmax(0, 1fr);
+  gap: var(--gap);
+  min-height: 0;
+}
+.md-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 0;
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+.md-pane .view-area {
+  flex: 1;
+  font-weight: 400;
+}
+.md-preview {
+  flex: 1;
+  min-height: 200px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.md-preview:focus-within {
+  border-color: var(--accent);
+}
+.md-frame {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+@container view (max-width: 620px) {
+  .md-panes {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: repeat(2, minmax(240px, 1fr));
+    flex-basis: auto !important;
+  }
+}
+.notes-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.notes-panel .view-area {
+  flex: 1;
+}
+.view-tabs {
+  display: flex;
+  gap: 2px;
+  overflow-x: auto;
+  padding: 3px;
+}
+.view-tabs .button {
+  flex: none;
+  max-width: 180px;
+}
+.view-tabs .button[aria-selected="true"] {
+  background: var(--wash);
+  color: var(--text);
+}
+
+/* The table grid scrolls sideways by itself, so the page never does. */
+.table-scroll {
+  overflow-x: auto;
+  padding: 3px;
+}
+.table-grid {
+  width: max-content;
+  min-width: 100%;
+  margin: 0;
+}
+.table-grid :is(th, td) {
+  padding: 2px;
+  border: 0;
+  vertical-align: middle;
+}
+.table-grid td .input {
+  min-width: 130px;
+}
+.table-grid thead .input {
+  min-width: 90px;
+}
+.table-grid tr.head .input {
+  font-weight: 600;
+}
+.table-grid tbody th {
+  padding-right: 6px;
+  white-space: nowrap;
+}
+
+.focus {
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+}
+.focus .progress {
+  flex: none;
+}
+
+/* The still pictures on category and home pages */
+.window.view-still {
+  font-family: var(--font-ui);
+}
+.view-still-big {
+  font-size: 2.75rem;
+  font-weight: var(--thin);
+  letter-spacing: -0.03em;
+}
+.view-still dl {
+  display: grid;
+  gap: 8px;
+  margin-top: 16px;
+}
+.view-still dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  white-space: pre;
+}
+.view-still dt {
+  color: var(--muted);
+}

@@ -1,0 +1,91 @@
+import { defineTool, type Option } from "../../core/contract";
+
+const pixels = (id: string, label: string, hint?: string): Option => ({
+  id,
+  type: "range",
+  label,
+  hint,
+  default: 0,
+  min: 0,
+  max: 50_000,
+  unit: "px",
+  typed: true,
+  when: { option: "shape", is: ["pixels"] },
+});
+const SHAPES = ["1:1", "4:3", "3:2", "16:9", "4:5", "9:16", "custom", "circle"];
+
+export default defineTool({
+  slug: "image-cropper",
+  ref: "IMG-06",
+  name: "Crop image",
+  description: "Cut a picture to a shape, a circle or exact pixels",
+  category: "images",
+  aliases: ["crop photo", "cut image", "circle crop", "profile picture", "square crop", "trim photo"],
+  layout: "files",
+  network: "none",
+  inputs: [
+    {
+      id: "files",
+      kind: "files",
+      label: "Images",
+      hint: "PNG, JPEG, WebP, AVIF, BMP, or the first frame of a GIF",
+      accept: ["image/png", "image/jpeg", "image/webp", "image/avif", "image/gif", "image/bmp", "image/heic"],
+      run: "each",
+    },
+  ],
+  options: [
+    {
+      id: "shape",
+      type: "choice",
+      label: "Crop to",
+      default: "1:1",
+      choices: [
+        { value: "1:1", label: "Square" },
+        { value: "4:3", label: "4:3" },
+        { value: "3:2", label: "3:2" },
+        { value: "16:9", label: "16:9" },
+        { value: "4:5", label: "4:5" },
+        { value: "9:16", label: "9:16" },
+        { value: "circle", label: "Circle" },
+        { value: "custom", label: "Other shape" },
+        { value: "pixels", label: "Exact pixels" },
+      ],
+    },
+    { id: "ratio", type: "text", label: "Shape", default: "5:7", when: { option: "shape", is: ["custom"] } },
+    {
+      id: "position",
+      type: "choice",
+      label: "Keep",
+      default: "middle-center",
+      when: { option: "shape", is: SHAPES },
+      choices: [
+        { value: "middle-center", label: "Middle" },
+        { value: "top-center", label: "Top" },
+        { value: "bottom-center", label: "Bottom" },
+        { value: "middle-left", label: "Left" },
+        { value: "middle-right", label: "Right" },
+        { value: "top-left", label: "Top left" },
+        { value: "top-right", label: "Top right" },
+        { value: "bottom-left", label: "Bottom left" },
+        { value: "bottom-right", label: "Bottom right" },
+      ],
+    },
+    { id: "zoom", type: "range", label: "Size of the cut", default: 100, min: 10, max: 100, unit: "%", when: { option: "shape", is: SHAPES } },
+    pixels("x", "Left"),
+    pixels("y", "Top"),
+    pixels("width", "Width", "0 means to the edge"),
+    pixels("height", "Height", "0 means to the edge"),
+    {
+      id: "format",
+      type: "choice",
+      label: "Save as",
+      default: "same",
+      choices: [
+        { value: "same", label: "Same" },
+        { value: "png", label: "PNG" },
+        { value: "jpeg", label: "JPEG" },
+        { value: "webp", label: "WebP" },
+      ],
+    },
+  ],
+});

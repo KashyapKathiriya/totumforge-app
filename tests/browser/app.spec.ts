@@ -10,6 +10,7 @@ const CATEGORIES = [
   "Images",
   "Color and design",
   "Security",
+  "Files",
   "Convert and calculate",
   "Everyday and business",
   "Local AI",
@@ -74,7 +75,7 @@ test("the menu lists categories, not tools, and closes with Escape", async ({ pa
   await open(page, "/tools");
   const menu = page.locator("#tools-menu");
   await page.getByRole("button", { name: "Tools", exact: true }).click();
-  await expect(menu.getByRole("link")).toHaveText([...CATEGORIES.map((name) => new RegExp(`^${name}`)), "All categories"]);
+  await expect(menu.getByRole("link")).toHaveText([...CATEGORIES.map((name) => new RegExp(`^${name}`)), "All categories", "Pipelines", "History"]);
   await page.keyboard.press("Escape");
   await expect(menu).toBeHidden();
   await page.getByRole("button", { name: "Tools", exact: true }).click();
@@ -94,11 +95,18 @@ test("a category has a page with only its own tools", async ({ page }) => {
   await expect(page).toHaveURL(/category\/security$/);
   await expect(page.locator(".specimen b")).toHaveText([
     "Password generator",
+    "Certificate decoder",
+    "Encrypt text or file",
     "Hash generator",
     "HMAC generator",
     "JWT signer",
     "Key pair generator",
+    "One-time codes",
+    "Passphrase generator",
+    "Password hash",
+    "Password strength",
     "Random secret",
+    "Verify checksum",
   ]);
 });
 
@@ -350,7 +358,7 @@ test("the page of categories finds tools", async ({ page }) => {
   await open(page, "/tools");
   await expect(page.locator(".specimen b")).toHaveText(CATEGORIES);
   await expect(page.locator(".tool-list a")).toHaveCount(0);
-  await page.getByRole("searchbox").fill("password");
+  await page.getByRole("searchbox").fill("roman");
   await expect(page.locator(".tool-list a")).toHaveCount(1);
   await page.getByRole("searchbox").fill("zzzzzz");
   await page.getByRole("button", { name: "Clear filters" }).click();
@@ -359,9 +367,9 @@ test("the page of categories finds tools", async ({ page }) => {
 
 test("text typed before the app has started is kept", async ({ page }) => {
   await page.goto("/tools", { waitUntil: "commit" });
-  await page.getByRole("searchbox").fill("password");
+  await page.getByRole("searchbox").fill("roman");
   await expect(page.locator(".tool-list a")).toHaveCount(1);
-  await expect(page.getByRole("searchbox")).toHaveValue("password");
+  await expect(page.getByRole("searchbox")).toHaveValue("roman");
 });
 
 test("an unknown address says so", async ({ page }) => {
@@ -429,3 +437,18 @@ for (const width of [360, 768, 1280])
     }
     expect(problems).toEqual([]);
   });
+
+test.describe("offline", () => {
+  test.use({ serviceWorkers: "allow" });
+  test("a visited tool still opens without a network", async ({ page, context, browserName }) => {
+    test.skip(browserName !== "chromium");
+    await open(page, "/");
+    await page.evaluate(() => navigator.serviceWorker.ready);
+    await open(page, "/tools/json-formatter");
+    await page.waitForTimeout(1500);
+    await context.setOffline(true);
+    await page.reload();
+    await mainInput(page).fill('{"a":1}');
+    await expect(output(page)).toContainText('"a": 1');
+  });
+});

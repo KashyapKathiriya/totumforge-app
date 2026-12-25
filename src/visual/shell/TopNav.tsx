@@ -69,10 +69,18 @@ function Menu({ onClose }: { onClose: () => void }) {
           </ul>
         </div>
       )}
-      <Link className="all" href="/tools">
-        All categories
-        <ArrowRight aria-hidden />
-      </Link>
+      <div className="ends">
+        <Link className="all" href="/tools">
+          All categories
+          <ArrowRight aria-hidden />
+        </Link>
+        <Link className="all" href="/pipelines">
+          Pipelines
+        </Link>
+        <Link className="all" href="/history">
+          History
+        </Link>
+      </div>
     </div>
   );
 }

@@ -11,7 +11,8 @@ export interface Specimen {
 export function useSpecimen(tool: ToolDeclaration, enabled = true): Specimen | null {
   const [shown, setShown] = useState<{ slug: string; specimen: Specimen } | null>(null);
   useEffect(() => {
-    if (!enabled) return;
+    // A screen has no result to show. SpecimenView draws a still picture of it.
+    if (!enabled || tool.layout === "view") return;
     const controller = new AbortController();
     const show = (specimen: Specimen) => !controller.signal.aborted && setShown({ slug: tool.slug, specimen });
     void (async () => {
