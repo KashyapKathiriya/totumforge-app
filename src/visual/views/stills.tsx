@@ -1,3 +1,6 @@
+import { getTool } from "@/bridge";
+import { Glyph } from "@/visual/components/Glyph";
+
 /** Small fixed pictures of the screens, for the places that show other tools' real results. */
 const STILLS: Record<string, { big?: string; rows: [string, string][] }> = {
   "keycode-viewer": {
@@ -53,7 +56,13 @@ const STILLS: Record<string, { big?: string; rows: [string, string][] }> = {
 
 export function ViewStill({ slug }: { slug: string }) {
   const still = STILLS[slug];
-  if (!still) return null;
+  if (!still)
+    return (
+      <div className="window view-still plain">
+        <Glyph tool={slug} />
+        <p>{getTool(slug)?.description}</p>
+      </div>
+    );
   return (
     <div className="window view-still">
       {still.big && <p className="view-still-big num">{still.big}</p>}

@@ -130,3 +130,69 @@
     gap: 20px;
   }
 }
+
+/* Saved layouts, the job queue, naming batch results, import and long tables. */
+.workspaces {
+  flex-wrap: wrap;
+}
+.workspaces .input {
+  width: auto;
+  flex: 1 1 140px;
+  max-width: 260px;
+}
+.jobs li a {
+  flex: 1;
+}
+.jobs li .caption {
+  flex: none;
+  padding: 0;
+}
+.import li {
+  justify-content: flex-start;
+}
+.import .row {
+  flex-wrap: wrap;
+  padding: 12px 24px 16px;
+}
+.name-pattern {
+  display: grid;
+  gap: 4px;
+  padding: 8px var(--gap);
+}
+.table-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+.table-tools .input {
+  width: auto;
+  flex: 0 1 220px;
+  font-family: var(--font-ui);
+}
+th .sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+th .sort svg {
+  width: 14px;
+  height: 14px;
+}
+@media (max-width: 420px) {
+  .jobs-button span {
+    display: none;
+  }
+}
+/* The arrange bar holds one more row than before. */
+body:has(.arrange-bar) .toast {
+  bottom: 200px;
+}

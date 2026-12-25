@@ -1,0 +1,55 @@
+import { defineTool } from "../../core/contract";
+import { IMAGE_FORMATS } from "../../core/formats";
+
+export default defineTool({
+  slug: "image-adjust",
+  ref: "IMG-13",
+  name: "Adjust and filter",
+  description: "Fix light and color, sharpen, blur or add a look",
+  category: "images",
+  aliases: ["photo filters", "brightness", "contrast", "saturation", "sharpen image", "black and white", "sepia"],
+  layout: "files",
+  network: "none",
+  inputs: [
+    {
+      id: "files",
+      kind: "files",
+      label: "Images",
+      hint: "PNG, JPEG, WebP, AVIF, BMP, or the first frame of a GIF",
+      accept: ["image/png", "image/jpeg", "image/webp", "image/avif", "image/gif", "image/bmp", "image/heic"],
+      run: "each",
+    },
+  ],
+  options: [
+    {
+      id: "look",
+      type: "choice",
+      label: "Look",
+      default: "vivid",
+      choices: [
+        { value: "none", label: "None" },
+        { value: "vivid", label: "Vivid" },
+        { value: "warm", label: "Warm" },
+        { value: "cool", label: "Cool" },
+        { value: "mono", label: "Black and white" },
+        { value: "noir", label: "Noir" },
+        { value: "sepia", label: "Sepia" },
+        { value: "faded", label: "Faded" },
+        { value: "dramatic", label: "Dramatic" },
+      ],
+    },
+    { id: "exposure", type: "range", label: "Exposure", default: 0, min: -100, max: 100 },
+    { id: "contrast", type: "range", label: "Contrast", default: 0, min: -100, max: 100 },
+    { id: "saturation", type: "range", label: "Saturation", default: 0, min: -100, max: 100 },
+    { id: "warmth", type: "range", label: "Warmth", default: 0, min: -100, max: 100 },
+    { id: "sharpen", type: "range", label: "Sharpen", default: 0, min: 0, max: 100 },
+    { id: "blur", type: "range", label: "Blur", default: 0, min: 0, max: 100, unit: "px" },
+    { id: "tint", type: "range", label: "Tint, green to magenta", default: 0, min: -100, max: 100, advanced: true },
+    { id: "highlights", type: "range", label: "Highlights", default: 0, min: -100, max: 100, advanced: true },
+    { id: "shadows", type: "range", label: "Shadows", default: 0, min: -100, max: 100, advanced: true },
+    { id: "gray", type: "range", label: "Black and white", default: 0, min: 0, max: 100, advanced: true },
+    { id: "sepia", type: "range", label: "Sepia", default: 0, min: 0, max: 100, advanced: true },
+    { id: "vignette", type: "range", label: "Dark corners", default: 0, min: 0, max: 100, advanced: true },
+    { id: "format", type: "choice", label: "Save as", default: "same", choices: [{ value: "same", label: "Same" }, ...IMAGE_FORMATS] },
+  ],
+});

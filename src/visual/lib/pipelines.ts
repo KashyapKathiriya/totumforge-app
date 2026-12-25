@@ -29,10 +29,12 @@ export interface Pipeline {
 /** A declaration does not say what a tool returns, so the ones that never return text are listed here. */
 const NOT_TEXT = new Set(
   (
-    "ad-metrics color-converter commit-message cron-helper data-size duration-calculator git-reference hash-generator " +
+    "social-counter invoice-maker receipt-maker calendar-file contact-card resume-builder " +
+    "unicode-styles code-image ad-metrics color-converter commit-message cron-helper data-size duration-calculator git-reference hash-generator " +
     "http-reference jwt-decoder number-base password-hash password-strength prime-factors qr-code-generator " +
     "ratio-calculator roman-numerals statistics subnet-calculator symbols text-analyzer timestamp-converter " +
-    "unix-permissions url-parser user-agent word-counter barcode-generator certificate-decoder color-blindness css-units placeholder-image"
+    "unix-permissions url-parser user-agent word-counter barcode-generator certificate-decoder color-blindness css-units placeholder-image social-image" +
+    " font-inspector currency-converter subscription-cost function-plotter markdown-to-pdf"
   ).split(" "),
 );
 

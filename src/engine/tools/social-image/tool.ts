@@ -1,0 +1,83 @@
+import { defineTool } from "../../core/contract";
+
+export default defineTool({
+  slug: "social-image",
+  ref: "IMG-34",
+  name: "Social image maker",
+  description: "Make a titled picture at social media sizes",
+  category: "images",
+  aliases: ["og image", "social card", "thumbnail maker", "banner maker", "story template"],
+  layout: "transform",
+  network: "none",
+  inputs: [
+    { id: "title", kind: "text", label: "Title", placeholder: "The main words", sample: "Sharpening a plane iron", field: "text" },
+    {
+      id: "subtitle",
+      kind: "text",
+      label: "Subtitle",
+      placeholder: "A second line",
+      sample: "Three stones, ten minutes and a steady hand",
+      field: "text",
+      optional: true,
+    },
+    { id: "footer", kind: "text", label: "Footer", placeholder: "A name or address", sample: "example.com", field: "text", optional: true },
+  ],
+  options: [
+    {
+      id: "size",
+      type: "choice",
+      label: "Size",
+      default: "link",
+      choices: [
+        { value: "link", label: "Link preview, 1200 × 630" },
+        { value: "square", label: "Square post, 1080 × 1080" },
+        { value: "portrait", label: "Portrait post, 1080 × 1350" },
+        { value: "story", label: "Story or reel, 1080 × 1920" },
+        { value: "x", label: "X post, 1600 × 900" },
+        { value: "youtube", label: "YouTube thumbnail, 1280 × 720" },
+        { value: "banner", label: "YouTube banner, 2560 × 1440" },
+        { value: "linkedin", label: "LinkedIn cover, 1584 × 396" },
+        { value: "pinterest", label: "Pinterest pin, 1000 × 1500" },
+      ],
+    },
+    {
+      id: "template",
+      type: "choice",
+      label: "Template",
+      default: "bar",
+      choices: [
+        { value: "bar", label: "Side bar" },
+        { value: "center", label: "Centered" },
+        { value: "bottom", label: "Low" },
+        { value: "band", label: "Low with a band" },
+      ],
+    },
+    { id: "background", type: "color", label: "Background", default: "#14213d" },
+    { id: "text", type: "color", label: "Text", default: "#ffffff" },
+    { id: "accent", type: "color", label: "Accent", default: "#fca311" },
+    {
+      id: "font",
+      type: "choice",
+      label: "Font",
+      default: "sans",
+      choices: [
+        { value: "sans", label: "Sans" },
+        { value: "serif", label: "Serif" },
+        { value: "mono", label: "Mono" },
+      ],
+    },
+    { id: "guides", type: "switch", label: "Show the safe area", default: false },
+    {
+      id: "format",
+      type: "choice",
+      label: "Save as",
+      default: "png",
+      choices: [
+        { value: "png", label: "PNG" },
+        { value: "jpeg", label: "JPEG" },
+        { value: "webp", label: "WebP" },
+        { value: "svg", label: "SVG" },
+      ],
+    },
+  ],
+});

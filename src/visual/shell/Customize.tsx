@@ -4,22 +4,14 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Button, IconButton } from "@/visual/components/controls";
 import { ColorSets, LookControl } from "@/visual/components/LookControls";
-import { cleanLibrary, currentLibrary, DEFAULT_LIBRARY, updateLibrary, type Library } from "@/visual/lib/library";
+import { currentLibrary, DEFAULT_LIBRARY, updateLibrary, type Library } from "@/visual/lib/library";
 import { copyText } from "@/visual/lib/output";
-import {
-  cleanPrefs,
-  DEFAULT_PREFS,
-  flowOf,
-  FONTS,
-  LOOKS,
-  prefs as prefsStore,
-  savePrefs,
-  setLook,
-  type LookName,
-  type Prefs,
-} from "@/visual/lib/prefs";
+import { DEFAULT_PREFS, flowOf, FONTS, LOOKS, prefs as prefsStore, savePrefs, setLook, type LookName, type Prefs } from "@/visual/lib/prefs";
 import { useStore } from "@/visual/lib/useStore";
+import { Workspaces } from "@/visual/home/Workspaces";
+import { readBackup, writeBackup } from "@/visual/lib/backup";
 import { arranging, customizeOpen, shortcutsOpen, toast } from "@/visual/lib/ui";
+import { DataSettings } from "./DataSettings";
 
 const Looks = ({ current }: { current: Prefs["look"] }) => (
   <div className="looks" role="group" aria-label="Looks">
@@ -61,10 +53,10 @@ function LoadSettings({ onDone }: { onDone: () => void }) {
       onSubmit={(event) => {
         event.preventDefault();
         try {
-          const given = JSON.parse(String(new FormData(event.currentTarget).get("settings"))) as { app?: string; prefs?: unknown; library?: unknown };
-          if (given?.app !== "totumforge") throw new Error("Not our settings");
+          const given = readBackup(String(new FormData(event.currentTarget).get("settings")));
+          if (!given.prefs && !given.library) throw new Error("No settings");
           const old = current();
-          replace({ prefs: cleanPrefs(given.prefs), library: cleanLibrary(given.library) });
+          replace({ prefs: given.prefs ?? old.prefs, library: given.library ?? old.library });
           toast("Settings loaded", () => replace(old));
           onDone();
         } catch {
@@ -120,6 +112,10 @@ function CustomizePanel() {
             Arrange the page
           </Button>
         </div>
+        <div className="field">
+          <div className="field-label">Workspaces</div>
+          <Workspaces home={prefs.home} />
+        </div>
       </div>
       <div className="group">
         <ColorSets accent={prefs.accent} />
@@ -143,7 +139,7 @@ function CustomizePanel() {
         <Button icon={Keyboard} onClick={() => shortcutsOpen.set(true)}>
           Keyboard shortcuts
         </Button>
-        <Button icon={Copy} onClick={() => copyText(JSON.stringify({ app: "totumforge", version: 1, ...current() }, null, 2), "Settings copied")}>
+        <Button icon={Copy} onClick={() => copyText(writeBackup(current()), "Settings copied")}>
           Copy settings as JSON
         </Button>
         {loading ? (
@@ -153,6 +149,7 @@ function CustomizePanel() {
             Load settings
           </Button>
         )}
+        <DataSettings />
         <Button
           variant="ghost"
           icon={Undo2}

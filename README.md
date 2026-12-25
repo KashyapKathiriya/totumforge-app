@@ -39,7 +39,7 @@ Create `src/engine/tools/<slug>/` with:
 
 ## What is saved, and what is downloaded
 
-The look and the home page layout are saved in localStorage. The bench, recent tools, presets and shortcuts are saved in IndexedDB. Favorites from the first version become the bench. Run history, pipelines, notes and timers are saved in localStorage. History never records sensitive tools or input contents.
+The look and the home page layout are saved in localStorage. The bench, recent tools, presets and shortcuts are saved in IndexedDB. Favorites from the first version become the bench. Run history, pipelines, workspaces, notes, timers and drafts are saved in localStorage, and Customize can export all of it to one file. History never records sensitive tools or input contents.
 
 In a production build a service worker (`public/sw.js`) keeps pages you have opened so they work offline.
 

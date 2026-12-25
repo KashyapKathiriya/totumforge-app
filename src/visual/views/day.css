@@ -1,0 +1,62 @@
+/* Flashcards, typing test, device check and email signature */
+@layer components {
+  .day-frame {
+    display: block;
+    width: 100%;
+    height: 170px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: #fff;
+  }
+  .day-frame.dark {
+    background: #1f1f1f;
+  }
+  .day-card {
+    align-items: center;
+    justify-content: center;
+    min-height: 180px;
+    text-align: center;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .day-passage {
+    font-family: var(--font-code);
+    font-size: 1.125rem;
+    line-height: 1.8;
+    max-height: 9em;
+    overflow: auto;
+    white-space: pre-wrap;
+  }
+  .day-passage .right {
+    color: var(--muted);
+  }
+  .day-passage .wrong {
+    color: var(--danger);
+    background: var(--soft);
+    text-decoration: underline;
+  }
+  .day-passage .next {
+    border-bottom: 2px solid var(--accent);
+  }
+  .day-video {
+    width: 100%;
+    max-width: 420px;
+    border-radius: var(--radius);
+    transform: scaleX(-1);
+  }
+  .day-meter {
+    width: 100%;
+    max-width: 420px;
+  }
+  .day-pixels {
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    cursor: pointer;
+  }
+}

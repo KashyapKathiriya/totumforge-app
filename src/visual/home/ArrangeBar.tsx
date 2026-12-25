@@ -8,6 +8,7 @@ import { blockName, DEFAULT_HOME, isDefaultHome, LAYOUTS, sectionIds, type Block
 import { currentLibrary } from "@/visual/lib/library";
 import { arranging, palette } from "@/visual/lib/ui";
 import { useStore } from "@/visual/lib/useStore";
+import { Workspaces } from "./Workspaces";
 
 /** Stays at the bottom of the window while the page is arranged. */
 export function ArrangeBar({ home }: { home: Block[] }) {
@@ -55,6 +56,7 @@ export function ArrangeBar({ home }: { home: Block[] }) {
           </Button>
         ))}
       </div>
+      <Workspaces home={home} />
       <p className="sr-only" role="status">
         {message}
       </p>

@@ -53,7 +53,9 @@ export function TextTool({ tool, onBench = false }: ToolBodyProps) {
   /** Where text goes that is pasted or sent here. */
   const main = boxes[0] ?? inputs[0];
   const blank = (id: string) => typeof values[id] === "string" && !values[id].trim();
-  const empty = !generator && inputs.every((input) => input.optional || blank(input.id));
+  // With nothing required, the tool is empty only while every input is.
+  const required = inputs.filter((input) => !input.optional);
+  const empty = !generator && (required.length ? required : inputs).every((input) => blank(input.id));
 
   // On the home page an empty tool shows what it does with its sample.
   const example = onBench && empty;
@@ -84,7 +86,7 @@ export function TextTool({ tool, onBench = false }: ToolBodyProps) {
   const file = output?.kind === "file" && !stale ? output.file : null;
   const isJson = output?.kind === "text" && output.format === "json";
   const forms = useMemo(() => (isJson && output.kind === "text" ? readForms(output.value) : null), [isJson, output]);
-  const shownView: View = forms && (view !== "Table" || forms.table) ? view : "Text";
+  const shownView: View = forms && (view === "Table" ? forms.table : view !== "Tree" || forms.tree) ? view : "Text";
 
   const setText = (value: string | EngineFile, id = main?.id) => id && change(({ inputs }) => ({ inputs: { ...inputs, [id]: value } }));
   const copy = () => text !== null && copyText(text, "Output copied");
@@ -197,7 +199,7 @@ export function TextTool({ tool, onBench = false }: ToolBodyProps) {
                 {onBench && !generator ? inlineOptions : <span className="grow">{generator ? "Result" : "Output"}</span>}
                 {forms && !onBench && (
                   <div className="views" role="group" aria-label="View output as">
-                    {(["Text", "Tree", ...(forms.table ? ["Table"] : [])] as View[]).map((name) => (
+                    {(["Text", ...(forms.tree ? ["Tree"] : []), ...(forms.table ? ["Table"] : [])] as View[]).map((name) => (
                       <button key={name} type="button" aria-pressed={name === shownView} onClick={() => setView(name)}>
                         {name}
                       </button>
@@ -225,7 +227,7 @@ export function TextTool({ tool, onBench = false }: ToolBodyProps) {
                   </EmptyState>
                 )}
                 {forms && shownView === "Tree" && <JsonTree value={forms.value} />}
-                {forms?.table && shownView === "Table" && <JsonTable {...forms.table} />}
+                {forms?.table && shownView === "Table" && <JsonTable key={forms.table.name} {...forms.table} />}
                 {output && output.kind !== "file" && shownView === "Text" && <OutputView output={output} />}
               </div>
             </div>

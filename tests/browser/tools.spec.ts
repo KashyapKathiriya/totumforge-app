@@ -4,7 +4,21 @@ import { DECLARATIONS } from "../../src/engine/registry.generated";
 import type { Page } from "@playwright/test";
 import { expect, mainInput, makeImage, open, output, test } from "./setup";
 
-const MAKES_FILE = ["barcode-generator", "color-blindness", "encrypt-file", "placeholder-image"];
+const MAKES_FILE = [
+  "barcode-generator",
+  "calendar-file",
+  "code-image",
+  "color-blindness",
+  "contact-card",
+  "encrypt-file",
+  "function-plotter",
+  "invoice-maker",
+  "markdown-to-pdf",
+  "placeholder-image",
+  "receipt-maker",
+  "resume-builder",
+  "social-image",
+];
 
 for (const tool of DECLARATIONS.filter((tool) => tool.inputs[0]?.kind === "text" && tool.slug !== "qr-code-generator")) {
   test(`${tool.name}: sample, download and clear`, async ({ page }) => {

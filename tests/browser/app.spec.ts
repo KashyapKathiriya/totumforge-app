@@ -12,6 +12,7 @@ const CATEGORIES = [
   "Security",
   "Files",
   "Convert and calculate",
+  "Audio and video",
   "Everyday and business",
   "Local AI",
 ];
@@ -100,12 +101,15 @@ test("a category has a page with only its own tools", async ({ page }) => {
     "Hash generator",
     "HMAC generator",
     "JWT signer",
+    "Key format converter",
     "Key pair generator",
     "One-time codes",
     "Passphrase generator",
     "Password hash",
     "Password strength",
     "Random secret",
+    "Secret scanner",
+    "Security header builder",
     "Verify checksum",
   ]);
 });
@@ -135,7 +139,7 @@ test("search opens tools, runs commands and starts conversions", async ({ page }
   await expect(page).toHaveURL(/image-converter/);
   await expect(page.getByRole("radio", { name: "JPEG" })).toBeChecked();
   await page.keyboard.press("Control+k");
-  await box.fill("clea");
+  await box.fill("text clea");
   await expect(page.getByRole("listbox", { name: "Results" }).getByRole("option").first()).toContainText("Text cleaner");
   await page.keyboard.press("Escape");
   await expect(box).toBeHidden();

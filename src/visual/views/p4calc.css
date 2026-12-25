@@ -1,0 +1,99 @@
+/* Screens for the layout, filter, icon and whiteboard tools. */
+.p4-stage {
+  position: relative;
+  min-height: 280px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  overflow: auto;
+}
+.p4-item {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--wash);
+  font-variant-numeric: tabular-nums;
+}
+.p4-item[aria-pressed="true"] {
+  border-color: var(--accent);
+  outline: 2px solid var(--accent);
+}
+.p4-code {
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.p4-art {
+  position: relative;
+  height: 280px;
+  border-radius: var(--radius-panel);
+  overflow: hidden;
+  background: linear-gradient(135deg, #2b2f77, #e0457b 55%, #ffc15e);
+  isolation: isolate;
+}
+.p4-art img,
+.p4-art svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.p4-over {
+  position: absolute;
+  inset: 20% 22%;
+  display: grid;
+  place-items: center;
+  border-radius: 16px;
+  border: 1px solid #fff8;
+}
+.p4-icons {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(48px, 1fr));
+  gap: 4px;
+  max-height: 340px;
+  overflow: auto;
+  padding: 3px;
+}
+.p4-icons .button {
+  height: 48px;
+}
+.p4-icons .button[aria-pressed="true"] {
+  background: var(--wash);
+  outline: 2px solid var(--accent);
+}
+.p4-preview {
+  display: grid;
+  place-items: center;
+  min-height: 110px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+}
+/* The board stays white in dark mode, because its colors are part of the drawing. */
+.p4-board {
+  display: block;
+  width: 100%;
+  height: auto;
+  flex: none;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  background: #fff;
+  touch-action: none;
+  user-select: none;
+}
+.p4-board:focus-visible {
+  outline: 2px solid var(--accent);
+}
+.p4-num {
+  width: 90px;
+}
+
+input.input.color-input {
+  width: 56px;
+  flex: none;
+}

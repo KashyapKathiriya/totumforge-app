@@ -1,0 +1,96 @@
+import { defineTool } from "../../core/contract";
+
+export default defineTool({
+  slug: "security-headers",
+  ref: "SEC-13",
+  name: "Security header builder",
+  description: "Build CSP and HSTS, or explain pasted headers",
+  category: "security",
+  aliases: ["csp generator", "content security policy", "hsts", "http headers", "nginx headers"],
+  layout: "transform",
+  network: "none",
+  inputs: [
+    {
+      id: "sources",
+      kind: "text",
+      label: "Other sites your pages load from (or self)",
+      placeholder: "https://cdn.example.com",
+      sample: "https://cdn.example.com https://*.example.net",
+      field: "text",
+      when: { option: "mode", is: ["build"] },
+    },
+    {
+      id: "headers",
+      kind: "text",
+      label: "Headers",
+      placeholder: "Paste response headers",
+      sample:
+        "Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'\nStrict-Transport-Security: max-age=86400\nX-Frame-Options: DENY\nServer: nginx/1.25.3",
+      format: "code",
+      when: { option: "mode", is: ["explain"] },
+    },
+  ],
+  options: [
+    {
+      id: "mode",
+      type: "choice",
+      label: "Do",
+      default: "build",
+      choices: [
+        { value: "build", label: "Build" },
+        { value: "explain", label: "Explain" },
+      ],
+    },
+    {
+      id: "format",
+      type: "choice",
+      label: "Write for",
+      default: "plain",
+      when: { option: "mode", is: ["build"] },
+      choices: [
+        { value: "plain", label: "Plain headers" },
+        { value: "nginx", label: "nginx" },
+        { value: "apache", label: "Apache" },
+        { value: "file", label: "_headers file" },
+        { value: "next", label: "Next.js JSON" },
+      ],
+    },
+    {
+      id: "framing",
+      type: "choice",
+      label: "Framing",
+      default: "none",
+      when: { option: "mode", is: ["build"] },
+      choices: [
+        { value: "none", label: "Never" },
+        { value: "self", label: "Own site" },
+      ],
+    },
+    {
+      id: "hsts",
+      type: "choice",
+      label: "HTTPS only for",
+      default: "31536000",
+      when: { option: "mode", is: ["build"] },
+      choices: [
+        { value: "0", label: "Off" },
+        { value: "300", label: "5 minutes (testing)" },
+        { value: "31536000", label: "1 year" },
+        { value: "63072000", label: "2 years" },
+      ],
+    },
+    { id: "subdomains", type: "switch", label: "Include subdomains", default: false, when: { option: "mode", is: ["build"] } },
+    { id: "preload", type: "switch", label: "Preload list", default: false, advanced: true, when: { option: "mode", is: ["build"] } },
+    { id: "inlineStyles", type: "switch", label: "Allow inline styles", default: false, when: { option: "mode", is: ["build"] } },
+    { id: "reportOnly", type: "switch", label: "CSP report only", default: false, advanced: true, when: { option: "mode", is: ["build"] } },
+    {
+      id: "referrer",
+      type: "choice",
+      label: "Referrer",
+      default: "strict-origin-when-cross-origin",
+      advanced: true,
+      when: { option: "mode", is: ["build"] },
+      choices: ["strict-origin-when-cross-origin", "no-referrer", "same-origin", "strict-origin"].map((value) => ({ value, label: value })),
+    },
+  ],
+});

@@ -12,6 +12,7 @@ import { toggleTheme } from "@/visual/lib/prefs";
 import { customizeOpen, palette } from "@/visual/lib/ui";
 import { useIsMac } from "@/visual/lib/useIsMac";
 import { useStore } from "@/visual/lib/useStore";
+import { Jobs } from "./Jobs";
 import { Logo } from "./Logo";
 
 const MAX_RECENT = 4;
@@ -112,6 +113,7 @@ export function TopNav() {
         {open && <Menu onClose={close} />}
       </nav>
       <div className="row">
+        <Jobs />
         <Button className="search-button" icon={Search} onClick={() => palette.set(true)}>
           <span>Search tools</span>
           <kbd aria-hidden>{showKeys(keys.palette, mac)}</kbd>

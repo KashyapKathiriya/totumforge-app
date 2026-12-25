@@ -1,0 +1,83 @@
+import { defineTool } from "../../core/contract";
+
+export default defineTool({
+  slug: "sprite-sheet",
+  ref: "IMG-25",
+  name: "Sprite sheet tool",
+  description: "Pack pictures into one sheet, or cut a sheet up",
+  category: "images",
+  aliases: ["css sprites", "texture atlas", "spritesheet", "unpack sprites"],
+  layout: "files",
+  network: "none",
+  inputs: [
+    {
+      id: "files",
+      kind: "files",
+      label: "Pictures",
+      hint: "Pictures to pack, or one sheet and its JSON map",
+      accept: ["image/png", "image/jpeg", "image/webp", "image/avif", "image/gif", "image/bmp", "text/plain"],
+      run: "together",
+      min: 1,
+    },
+  ],
+  options: [
+    {
+      id: "action",
+      type: "choice",
+      label: "Do",
+      default: "pack",
+      choices: [
+        { value: "pack", label: "Pack" },
+        { value: "unpack", label: "Unpack" },
+      ],
+    },
+    {
+      id: "layout",
+      type: "choice",
+      label: "Arrange",
+      default: "compact",
+      when: { option: "action", is: ["pack"] },
+      choices: [
+        { value: "compact", label: "Compact" },
+        { value: "row", label: "One row" },
+        { value: "column", label: "One column" },
+      ],
+    },
+    { id: "padding", type: "range", label: "Space between", default: 2, min: 0, max: 64, unit: "px", when: { option: "action", is: ["pack"] } },
+    {
+      id: "by",
+      type: "choice",
+      label: "Cut by",
+      default: "auto",
+      hint: "A JSON map in the list is used instead",
+      when: { option: "action", is: ["unpack"] },
+      choices: [
+        { value: "auto", label: "Separate shapes" },
+        { value: "grid", label: "Cell size" },
+      ],
+    },
+    {
+      id: "cellWidth",
+      type: "range",
+      label: "Cell width",
+      default: 64,
+      min: 1,
+      max: 4096,
+      unit: "px",
+      typed: true,
+      when: { option: "by", is: ["grid"] },
+    },
+    {
+      id: "cellHeight",
+      type: "range",
+      label: "Cell height",
+      default: 64,
+      min: 1,
+      max: 4096,
+      unit: "px",
+      typed: true,
+      when: { option: "by", is: ["grid"] },
+    },
+    { id: "gap", type: "range", label: "Space between cells", default: 0, min: 0, max: 64, unit: "px", when: { option: "by", is: ["grid"] } },
+  ],
+});

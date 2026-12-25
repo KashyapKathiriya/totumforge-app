@@ -1,0 +1,73 @@
+import { defineTool } from "../../core/contract";
+
+export default defineTool({
+  slug: "receipt-maker",
+  ref: "DAY-11",
+  name: "Receipt and packing slip",
+  description: "Make a PDF receipt, or a slip to pack a parcel by",
+  category: "everyday",
+  aliases: ["receipt", "packing slip", "delivery note", "till receipt", "proof of payment"],
+  layout: "transform",
+  network: "none",
+  inputs: [
+    { id: "number", kind: "text", label: "Receipt or order number", placeholder: "R-0001", sample: "R-0042", field: "text" },
+    { id: "date", kind: "text", label: "Date", placeholder: "Today", sample: "2027-01-08", field: "text", optional: true },
+    { id: "logo", kind: "text", label: "Logo", placeholder: "Choose a picture", sample: "", field: "image", optional: true },
+    {
+      id: "client",
+      kind: "text",
+      label: "Customer",
+      placeholder: "Name, then address",
+      sample: "Meera Nair\n4 Lake Road\nPune 411001",
+      format: "wrap",
+      optional: true,
+    },
+    {
+      id: "items",
+      kind: "text",
+      label: "Items",
+      placeholder: "Description, quantity, price",
+      sample: "Beeswax polish,2,8.50\nSanding block,1,4.00",
+      format: "code",
+    },
+    { id: "notes", kind: "text", label: "Notes", placeholder: "Thanks or return terms", sample: "Thank you.", format: "wrap", optional: true },
+  ],
+  options: [
+    {
+      id: "kind",
+      type: "choice",
+      label: "Make",
+      default: "receipt",
+      choices: [
+        { value: "receipt", label: "Receipt" },
+        { value: "packing", label: "Packing slip" },
+      ],
+    },
+    { id: "sender", type: "text", label: "Your business", default: "", placeholder: "Name; street; town; email", hint: "Save a preset to keep it" },
+    { id: "currency", type: "text", label: "Currency", default: "USD", when: { option: "kind", is: ["receipt"] } },
+    { id: "tax", type: "text", label: "Tax %", default: "0", when: { option: "kind", is: ["receipt"] } },
+    { id: "taxName", type: "text", label: "Tax is called", default: "Tax", when: { option: "kind", is: ["receipt"] } },
+    {
+      id: "method",
+      type: "choice",
+      label: "Paid by",
+      default: "Cash",
+      choices: ["Cash", "Card", "Bank transfer", "UPI", "Other"].map((value) => ({ value, label: value })),
+      when: { option: "kind", is: ["receipt"] },
+    },
+    {
+      id: "paper",
+      type: "choice",
+      label: "Paper",
+      default: "a4",
+      choices: [
+        { value: "a4", label: "A4" },
+        { value: "letter", label: "Letter" },
+        { value: "a5", label: "A5" },
+        { value: "roll", label: "80 mm roll" },
+      ],
+      hint: "A packing slip on a roll is made on A5",
+    },
+    { id: "color", type: "color", label: "Accent", default: "#1a5f7a" },
+  ],
+});

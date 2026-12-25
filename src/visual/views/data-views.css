@@ -1,0 +1,37 @@
+/* The CSV editor and the chart maker. */
+.csv-grid .table-grid td .input {
+  min-width: 110px;
+}
+.csv-grid .input[aria-invalid="true"] {
+  border-style: dashed;
+}
+.csv-grid thead th {
+  vertical-align: bottom;
+  text-align: left;
+}
+.csv-grid .input.right {
+  text-align: right;
+}
+.chart-sheet {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: #fff;
+  overflow: hidden;
+}
+.chart-sheet svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.chart-series {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  border: 0;
+  font-size: 0.8125rem;
+}
+.chart-series label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}

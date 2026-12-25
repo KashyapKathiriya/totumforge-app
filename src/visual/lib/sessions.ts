@@ -19,6 +19,8 @@ export interface Session {
   inputs: Record<string, string | EngineFile>;
   files: FileEntry[];
   options: OptionValues;
+  /** How downloaded results are named, such as "{name}-{width}". Empty keeps the tool's names. */
+  pattern?: string;
 }
 
 const sessions = createStore<Record<string, Session>>({});
@@ -35,6 +37,9 @@ const blank = (slug: string): Session => {
 // The same blank session every time, so an untouched tool does not render twice.
 const blanks = new Map<string, Session>();
 const blankFor = (slug: string) => blanks.get(slug) ?? (blanks.set(slug, blank(slug)), blanks.get(slug)!);
+
+export const allSessions = () => sessions.get();
+export const useAllSessions = () => useStore(sessions, NONE as Record<string, Session>);
 
 export const getSession = (slug: string) => sessions.get()[slug] ?? blankFor(slug);
 

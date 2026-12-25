@@ -1,0 +1,61 @@
+import { defineTool } from "../../core/contract";
+
+export default defineTool({
+  slug: "invoice-maker",
+  ref: "DAY-10",
+  name: "Invoice maker",
+  description: "Make a PDF invoice with items, tax and your logo",
+  category: "everyday",
+  aliases: ["invoice", "bill", "billing", "invoice generator", "pdf invoice"],
+  layout: "transform",
+  network: "none",
+  inputs: [
+    { id: "number", kind: "text", label: "Invoice number", placeholder: "INV-2027-001", sample: "INV-2027-014", field: "text" },
+    { id: "date", kind: "text", label: "Date", placeholder: "Today", sample: "2027-01-08", field: "text", optional: true },
+    { id: "due", kind: "text", label: "Due date", placeholder: "2027-01-22", sample: "2027-01-22", field: "text", optional: true },
+    { id: "logo", kind: "text", label: "Logo", placeholder: "Choose a picture", sample: "", field: "image", optional: true },
+    {
+      id: "client",
+      kind: "text",
+      label: "Bill to",
+      placeholder: "Name, then address",
+      sample: "Meera Nair\n4 Lake Road\nPune 411001",
+      format: "wrap",
+    },
+    {
+      id: "items",
+      kind: "text",
+      label: "Items",
+      placeholder: "Description, quantity, price, tax %",
+      sample: "Oak wall shelf,2,45.00\nFitting and finishing,3.5,20\nDelivery,1,12",
+      format: "code",
+    },
+    {
+      id: "notes",
+      kind: "text",
+      label: "Notes",
+      placeholder: "Payment details or thanks",
+      sample: "Please pay by bank transfer within 14 days.",
+      format: "wrap",
+      optional: true,
+    },
+  ],
+  options: [
+    { id: "sender", type: "text", label: "Your business", default: "", placeholder: "Name; street; town; email", hint: "Save a preset to keep it" },
+    { id: "currency", type: "text", label: "Currency", default: "USD", placeholder: "USD" },
+    { id: "tax", type: "text", label: "Tax %", default: "0" },
+    { id: "taxName", type: "text", label: "Tax is called", default: "Tax" },
+    { id: "discount", type: "text", label: "Discount %", default: "0" },
+    {
+      id: "paper",
+      type: "choice",
+      label: "Paper",
+      default: "a4",
+      choices: [
+        { value: "a4", label: "A4" },
+        { value: "letter", label: "Letter" },
+      ],
+    },
+    { id: "color", type: "color", label: "Accent", default: "#1a5f7a" },
+  ],
+});

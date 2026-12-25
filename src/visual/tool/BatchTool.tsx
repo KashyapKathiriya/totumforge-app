@@ -1,5 +1,5 @@
 "use client";
-import { Check, Circle, CircleAlert, Copy, Download, FileText, LoaderCircle, Plus, X } from "lucide-react";
+import { Check, Circle, CircleAlert, Copy, Download, FileArchive, FileText, LoaderCircle, Pause, Play, Plus, X } from "lucide-react";
 import { useCallback, useEffect, useState, type CSSProperties } from "react";
 import { formatBytes, type EngineFile, type FileOutput, type OptionValues } from "@/bridge";
 import { Button, IconButton } from "@/visual/components/controls";
@@ -12,9 +12,13 @@ import { agree, hasAgreed } from "@/visual/lib/consent";
 import { recordRun } from "@/visual/lib/history";
 import { addRecent } from "@/visual/lib/library";
 import { chooseFiles, copyText, downloadFile, downloadFiles, downloadText, outputText } from "@/visual/lib/output";
+import { applyPattern, uniqueNames } from "@/visual/lib/names";
 import { plural } from "@/visual/lib/plural";
+import { queue } from "@/visual/lib/queue";
 import type { FileEntry } from "@/visual/lib/sessions";
 import { toast } from "@/visual/lib/ui";
+import { useStore } from "@/visual/lib/useStore";
+import { zipFiles } from "@/visual/lib/zip";
 import { DropArea } from "./DropArea";
 import { InlineOptions, OptionsPanel } from "./OptionsPanel";
 import type { ToolBodyProps } from "./ToolPage";
@@ -136,22 +140,11 @@ export const ProgressBar = ({ fraction }: { fraction: number }) => (
   </span>
 );
 
-/** Two files can end up with the same name, such as a.png and a.jpg both saved as a.webp. */
-function uniqueNames(names: string[]): string[] {
-  const used = new Set<string>();
-  return names.map((name) => {
-    const [, base, extension] = /^(.*?)(\.[^.]*)?$/.exec(name)!;
-    let unique = name;
-    for (let n = 2; used.has(unique.toLowerCase()); n++) unique = `${base}-${n}${extension ?? ""}`;
-    used.add(unique.toLowerCase());
-    return unique;
-  });
-}
-
 /** Tools that turn each file into its own result. */
 export function BatchTool({ tool, onBench = false }: ToolBodyProps) {
   const { session, change, input, add, addSample, clear } = useFiles(tool);
-  const { files, options } = session;
+  const { files, options, pattern = "" } = session;
+  const paused = useStore(queue.paused);
   const Options = onBench ? InlineOptions : OptionsPanel;
   const [selectedId, select] = useState<number | null>(null);
   const [asking, setAsking] = useState(false);
@@ -163,7 +156,12 @@ export function BatchTool({ tool, onBench = false }: ToolBodyProps) {
   const left = files.filter((entry) => entry.status !== "done" && entry.status !== "failed");
   const outputs = done.flatMap((entry) => entry.output ?? []);
   const texts = outputs.flatMap((output) => outputText(output) ?? []);
-  const results = outputs.flatMap((output) => (output.kind === "file" ? output.file : []));
+  const results = done.flatMap(({ file, output }, i) => {
+    if (output?.kind !== "file") return [];
+    const { name } = output.file;
+    const named = pattern && applyPattern(pattern, { from: file.name, result: name, n: i + 1, ...output.image?.to });
+    return [{ ...output.file, name: named || name }];
+  });
 
   const start = (entries: FileEntry[]) => {
     if (!entries.length || busy) return;
@@ -191,10 +189,22 @@ export function BatchTool({ tool, onBench = false }: ToolBodyProps) {
     return () => clearTimeout(timer);
   }, [preview, options]);
 
-  const download = () => {
+  const named = () => {
     const names = uniqueNames(results.map((file) => file.name));
-    void downloadFiles(results.map((file, i) => ({ ...file, name: names[i] })));
+    return results.map((file, i) => ({ ...file, name: names[i] }));
+  };
+  const download = () => {
+    void downloadFiles(named());
     if (texts.length) downloadText(texts.join("\n\n"), `${tool.slug}.txt`);
+  };
+  const downloadZip = async () => {
+    const list = named();
+    if (texts.length) list.push({ name: `${tool.slug}.txt`, blob: new Blob([texts.join("\n\n")]) });
+    try {
+      downloadFile({ name: `${tool.slug}.zip`, blob: await zipFiles(list) });
+    } catch {
+      toast("The ZIP could not be made. Download the files without it.");
+    }
   };
   const copy = () => texts.length && copyText(texts.join("\n\n"), "Text copied");
   const addFiles = (list: Parameters<typeof add>[0]) => {
@@ -204,7 +214,7 @@ export function BatchTool({ tool, onBench = false }: ToolBodyProps) {
   useActiveTool({ slug: tool.slug, run, copy, download, addFiles: onBench ? undefined : addFiles });
 
   const status = () => {
-    if (busy) return `${done.length + failed.length} of ${files.length} done`;
+    if (busy) return `${paused ? "Paused, " : ""}${done.length + failed.length} of ${files.length} done`;
     if (!done.length && !failed.length) return `${plural(files.length, "file")} ready`;
     const problems = failed.length ? `, ${failed.length} failed` : "";
     const resized = outputs.every((output) => output.kind === "file" && output.image);
@@ -290,6 +300,20 @@ export function BatchTool({ tool, onBench = false }: ToolBodyProps) {
                     </Button>
                   </div>
                 )}
+                {results.length > 1 && (
+                  <label className="name-pattern">
+                    <span className="caption">Name results</span>
+                    <input
+                      className="input"
+                      value={pattern}
+                      placeholder="{name}.{ext}"
+                      title="{name}, {ext}, {n}, {width} and {height} are filled in for each file."
+                      maxLength={120}
+                      spellCheck={false}
+                      onChange={(event) => change({ pattern: event.target.value })}
+                    />
+                  </label>
+                )}
               </div>
               {selected && <Preview key={selected.id} entry={selected} />}
             </div>
@@ -298,14 +322,19 @@ export function BatchTool({ tool, onBench = false }: ToolBodyProps) {
                 {status()}
               </span>
               {busy ? (
-                <Button
-                  onClick={() => {
-                    stopBatch(tool.slug);
-                    toast("Stopped. Finished files are kept.");
-                  }}
-                >
-                  Cancel
-                </Button>
+                <>
+                  <Button icon={paused ? Play : Pause} onClick={() => queue.paused.set(!paused)}>
+                    {paused ? "Resume" : "Pause"}
+                  </Button>
+                  <Button
+                    onClick={() => {
+                      stopBatch(tool.slug);
+                      toast("Stopped. Finished files are kept.");
+                    }}
+                  >
+                    Cancel
+                  </Button>
+                </>
               ) : (
                 <>
                   {failed.length > 0 && <Button onClick={() => start(failed)}>Retry failed</Button>}
@@ -320,6 +349,11 @@ export function BatchTool({ tool, onBench = false }: ToolBodyProps) {
                   {results.length > 0 && (
                     <Button variant={left.length ? "plain" : "primary"} icon={Download} onClick={download}>
                       Download{results.length > 1 && ` ${results.length} files`}
+                    </Button>
+                  )}
+                  {results.length > 1 && (
+                    <Button icon={FileArchive} onClick={downloadZip}>
+                      ZIP
                     </Button>
                   )}
                 </>

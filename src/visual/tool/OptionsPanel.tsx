@@ -62,7 +62,8 @@ function Presets({ tool, options, onChange }: Props) {
           value={current?.name ?? ""}
           onChange={(event) => {
             const preset = list.find((p) => p.name === event.target.value);
-            if (preset) onChange(cleanOptions(tool, preset.options));
+            // Secrets are not part of a preset, so what was typed stays.
+            if (preset) onChange(cleanOptions(tool, { ...options, ...preset.options }));
           }}
         >
           <option value="">{list.length ? "Custom" : "No presets yet"}</option>

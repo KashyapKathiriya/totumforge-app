@@ -1,4 +1,4 @@
-import { cleanOptions, getTool, type OptionValues } from "@/bridge";
+import { cleanOptions, getTool, type OptionValues, type ToolDeclaration } from "@/bridge";
 import { createStore } from "./store";
 import { DEFAULT_KEYS, type KeyAction } from "./keys";
 
@@ -26,6 +26,12 @@ export const DEFAULT_LIBRARY: Library = {
   listView: "compact",
   splits: {},
 };
+/** A preset's options as they are saved: everything the tool declares, apart from secrets such as passwords. */
+export function presetOptions(tool: Pick<ToolDeclaration, "options">, given: OptionValues): OptionValues {
+  const secret = new Set(tool.options.filter((option) => option.type === "text" && option.secret).map((option) => option.id));
+  return Object.fromEntries(Object.entries(cleanOptions(tool, given)).filter(([id]) => !secret.has(id)));
+}
+
 const VERSION = 1;
 const MAX_RECENT = 12;
 export const MIN_SPLIT = 20;
@@ -57,7 +63,7 @@ export function cleanLibrary(input: unknown): Library {
           slug,
           (list as unknown[])
             .filter((preset): preset is Preset => isObject(preset) && typeof preset.name === "string" && isObject(preset.options))
-            .map(({ name, options }) => ({ name: name.slice(0, 40), options: cleanOptions(getTool(slug)!, options) })),
+            .map(({ name, options }) => ({ name: name.slice(0, 40), options: presetOptions(getTool(slug)!, options) })),
         ]),
     ),
     keys: Object.fromEntries(
@@ -172,6 +178,8 @@ export function startLibrary(): () => void {
 }
 
 let saving = Promise.resolve();
+/** Resolves once every change so far is on disk, such as before the page reloads. */
+export const librarySaved = () => saving;
 export function updateLibrary(change: (current: Library) => Library) {
   const current = library.get();
   if (!current) return void waiting.push(change);
@@ -202,10 +210,12 @@ export const addRecent = (slug: string) => {
   if (currentLibrary().recent[0] === slug) return;
   updateLibrary((l) => ({ ...l, recent: [slug, ...l.recent.filter((s) => s !== slug)].slice(0, MAX_RECENT) }));
 };
-export const savePreset = (slug: string, preset: Preset) =>
+export const savePreset = (slug: string, { name, options }: Preset) => {
+  const preset = { name, options: presetOptions(getTool(slug)!, options) };
   updateLibrary((l) => ({
     ...l,
-    presets: { ...l.presets, [slug]: [...(l.presets[slug] ?? []).filter((p) => p.name !== preset.name), preset] },
+    presets: { ...l.presets, [slug]: [...(l.presets[slug] ?? []).filter((p) => p.name !== name), preset] },
   }));
+};
 export const deletePreset = (slug: string, name: string) =>
   updateLibrary((l) => ({ ...l, presets: { ...l.presets, [slug]: (l.presets[slug] ?? []).filter((p) => p.name !== name) } }));

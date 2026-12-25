@@ -1,5 +1,6 @@
 import { getTool, run } from "@/bridge";
-import { changeSession, getSession, type FileEntry } from "./sessions";
+import { queue } from "./queue";
+import { allSessions, changeSession, getSession, type FileEntry } from "./sessions";
 import { toErrorInfo } from "./useRun";
 
 /** Runs a tool once per file. It lives outside the page, so a batch goes on while another tool is open. */
@@ -26,24 +27,41 @@ export async function startBatch(slug: string, ids: number[]) {
   const waiting = [...ids];
   for (const id of ids) update(slug, id, { status: "waiting", output: undefined, error: undefined });
 
+  // A tool with a large engine runs one file at a time, so the engine is only loaded once.
+  const most = getTool(slug)!.asset ? 1 : 3;
   const work = async () => {
-    for (let id = waiting.shift(); id !== undefined && !signal.aborted; id = waiting.shift()) {
-      const entry = find(slug, id);
-      if (!entry) continue;
-      const current = id;
-      update(slug, current, { status: "running" });
+    while (waiting.length && !signal.aborted) {
+      const release = await queue.enter(slug, most, signal);
+      if (!release) return;
       try {
-        const { output } = await runEntry(slug, entry, signal, (fraction, label) => {
-          if (!signal.aborted) update(slug, current, { progress: { fraction, label } });
-        });
-        update(slug, current, { status: "done", output, progress: undefined });
-      } catch (error) {
-        if (!signal.aborted) update(slug, current, { status: "failed", error: toErrorInfo(error), progress: undefined });
+        const id = waiting.shift();
+        const entry = id === undefined ? undefined : find(slug, id);
+        if (entry) await runOne(slug, entry, signal);
+      } finally {
+        release();
       }
     }
   };
-  // A tool with a large engine runs one file at a time, so the engine is only loaded once.
-  await Promise.all(Array.from({ length: getTool(slug)!.asset ? 1 : 3 }, work));
+  await Promise.all(Array.from({ length: most }, work));
+  releasePause();
+}
+
+/** A pause belongs to the work that was waiting. With none left, the next batch starts at once. */
+function releasePause() {
+  if (!busyBatches(allSessions()).length) queue.paused.set(false);
+}
+
+async function runOne(slug: string, entry: FileEntry, signal: AbortSignal) {
+  const { id } = entry;
+  update(slug, id, { status: "running" });
+  try {
+    const { output } = await runEntry(slug, entry, signal, (fraction, label) => {
+      if (!signal.aborted) update(slug, id, { progress: { fraction, label } });
+    });
+    if (!signal.aborted) update(slug, id, { status: "done", output, progress: undefined });
+  } catch (error) {
+    if (!signal.aborted) update(slug, id, { status: "failed", error: toErrorInfo(error), progress: undefined });
+  }
 }
 
 /** Stops the batch. Finished files stay available. */
@@ -52,7 +70,16 @@ export function stopBatch(slug: string) {
   changeSession(slug, ({ files }) => ({
     files: files.map((entry) => (isBusy(entry) ? { ...entry, status: "ready", progress: undefined } : entry)),
   }));
+  releasePause();
 }
+
+/** Every tool with files still to do, with how far along it is. */
+export const busyBatches = (sessions: Record<string, { files: FileEntry[] }>) =>
+  Object.entries(sessions).flatMap(([slug, { files }]) => {
+    if (!batchRunning(files)) return [];
+    const done = files.filter((entry) => entry.status === "done" || entry.status === "failed").length;
+    return [{ slug, done, total: done + files.filter(isBusy).length }];
+  });
 
 /** Shows the result for one file before the whole batch runs. */
 export async function previewFile(slug: string, id: number) {
