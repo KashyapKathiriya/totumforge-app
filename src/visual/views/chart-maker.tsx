@@ -11,6 +11,7 @@ import type { EngineFile } from "@/bridge";
 import { drawChart, HEIGHT, mostSeries, WIDTH, type ChartType } from "./chart-svg";
 import { kindsOf, MAX_TEXT, readGrid } from "./csv-grid";
 import "./data-views.css";
+import { Select } from "@/visual/components/Select";
 
 const TYPES: [ChartType, string][] = [
   ["bar", "Bar"],
@@ -121,25 +122,25 @@ export default function ChartMaker() {
       <div className="view-form">
         <label className="field narrow">
           <span className="field-label">Chart</span>
-          <select className="input" value={type} onChange={(event) => set({ type: event.target.value as ChartType, x: null, y: null })}>
+          <Select className="input" value={type} onChange={(event) => set({ type: event.target.value as ChartType, x: null, y: null })}>
             {TYPES.map(([value, label]) => (
               <option key={value} value={value}>
                 {label}
               </option>
             ))}
-          </select>
+          </Select>
         </label>
         {type === "histogram" ? (
           <>
             <label className="field wide">
               <span className="field-label">Numbers</span>
-              <select className="input" value={y[0] ?? ""} onChange={(event) => set({ y: [Number(event.target.value)] })}>
+              <Select className="input" value={y[0] ?? ""} onChange={(event) => set({ y: [Number(event.target.value)] })}>
                 {numbers.map((i) => (
                   <option key={i} value={i}>
                     {table.data?.header[i]}
                   </option>
                 ))}
-              </select>
+              </Select>
             </label>
             <label className="field narrow">
               <span className="field-label">Bins</span>
@@ -157,13 +158,13 @@ export default function ChartMaker() {
         ) : (
           <label className="field wide">
             <span className="field-label">Along the bottom</span>
-            <select className="input" value={x} onChange={(event) => set({ x: Number(event.target.value), y: null })}>
+            <Select className="input" value={x} onChange={(event) => set({ x: Number(event.target.value), y: null })}>
               {table.data?.header.map((name, i) => (
                 <option key={i} value={i}>
                   {name || `Column ${i + 1}`}
                 </option>
               ))}
-            </select>
+            </Select>
           </label>
         )}
         <label className="field wide">

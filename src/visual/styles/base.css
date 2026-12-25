@@ -246,9 +246,6 @@ textarea:focus-visible {
   color: var(--muted);
   opacity: 1;
 }
-select.input {
-  padding-right: 6px;
-}
 .segmented {
   display: flex;
   flex-wrap: wrap;
@@ -380,4 +377,103 @@ input[type="range"] {
 }
 .not-found {
   min-height: 70dvh;
+}
+
+/* Drop-down lists. */
+.select {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  text-align: left;
+  min-width: 0;
+}
+.select > span:first-child {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.select > svg.lucide {
+  flex: none;
+  color: var(--muted);
+}
+.select[data-popup-open] {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--wash);
+}
+.select:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.select-place {
+  z-index: 60;
+}
+.select-list {
+  min-width: var(--anchor-width);
+  max-width: min(360px, 100vw - 24px);
+  max-height: min(360px, var(--available-height));
+  overflow: auto;
+  padding: 6px;
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: var(--float);
+  font-size: 0.875rem;
+  outline: 0;
+  transition:
+    opacity var(--fast) var(--ease),
+    transform var(--fast) var(--ease);
+}
+.select-list[data-starting-style],
+.select-list[data-ending-style] {
+  opacity: 0;
+  transform: translateY(-4px);
+}
+.pick {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 34px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  user-select: none;
+  outline: 0;
+}
+.pick[data-highlighted] {
+  background: var(--wash);
+}
+.pick[data-selected] {
+  font-weight: 600;
+}
+.pick-mark {
+  display: flex;
+  color: var(--accent);
+}
+.pick-group {
+  padding: 8px 10px 4px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+@media (max-width: 700px) {
+  .select-place {
+    position: fixed !important;
+    inset: auto 0 0 !important;
+    transform: none !important;
+  }
+  .select-list {
+    width: 100%;
+    max-width: none;
+    max-height: 60dvh;
+    border-radius: 16px 16px 0 0;
+    padding-bottom: max(12px, env(safe-area-inset-bottom));
+  }
+  .pick {
+    min-height: 44px;
+  }
+}
+.pick-none:not(:empty) {
+  padding: 8px 10px;
+  color: var(--muted);
 }

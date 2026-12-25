@@ -26,6 +26,7 @@ import { useEarlyInput } from "@/visual/lib/earlyInput";
 import { copyText, downloadText } from "@/visual/lib/output";
 import { toast } from "@/visual/lib/ui";
 import { useStore } from "@/visual/lib/useStore";
+import { Select } from "@/visual/components/Select";
 
 /** An id that is empty until the tool is first saved. */
 const NEW: CustomTool = {
@@ -85,7 +86,7 @@ function FieldRow<T extends CustomInput>({ kind, field, onChange, onRemove }: Ro
       </div>
       {option && (
         <div className="row wrap">
-          <select
+          <Select
             className="input"
             aria-label={`Type of ${name}`}
             value={option.type}
@@ -96,7 +97,7 @@ function FieldRow<T extends CustomInput>({ kind, field, onChange, onRemove }: Ro
                 {label}
               </option>
             ))}
-          </select>
+          </Select>
           <input
             className="input grow pipeline-name"
             aria-label={`Default of ${name}`}

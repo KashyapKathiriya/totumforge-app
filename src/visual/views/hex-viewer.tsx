@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Button } from "@/visual/components/controls";
 import type { ViewProps } from ".";
 import { FileBar, Picker, read, Status, useDrops, useJob, type Picked } from "./p4files/kit";
+import { Select } from "@/visual/components/Select";
 
 const ROW = 16;
 const PAGE = ROW * 32;
@@ -107,10 +108,10 @@ export default function HexViewer({ onBench }: ViewProps) {
             </label>
             <label>
               As
-              <select className="input" value={query.as} onChange={(e) => setQuery({ ...query, as: e.target.value })}>
+              <Select className="input" value={query.as} onChange={(e) => setQuery({ ...query, as: e.target.value })}>
                 <option value="text">Text</option>
                 <option value="hex">Hex bytes</option>
-              </select>
+              </Select>
             </label>
             <label className="check">
               <input

@@ -8,6 +8,7 @@ import { useStore } from "@/visual/lib/useStore";
 import { useActiveTool } from "@/visual/tool/useActiveTool";
 import { isRecord, savedStore } from "./saved";
 import { MAX_COLUMNS, MAX_ROWS, readTable, splitCells, square, writeTable, type Align, type Table } from "./table-markdown";
+import { Select } from "@/visual/components/Select";
 
 const START: Table = {
   rows: [
@@ -99,7 +100,7 @@ export default function MarkdownTableEditor() {
               {align.map((side, c) => (
                 <th key={c} scope="col">
                   <div className="row">
-                    <select
+                    <Select
                       className="input"
                       aria-label={`Alignment of column ${c + 1}`}
                       value={side}
@@ -110,7 +111,7 @@ export default function MarkdownTableEditor() {
                           {label}
                         </option>
                       ))}
-                    </select>
+                    </Select>
                     <IconButton
                       icon={X}
                       label={`Delete column ${c + 1}`}

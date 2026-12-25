@@ -3,6 +3,7 @@ import { Suspense, useEffect, type ReactNode } from "react";
 import { startLibrary } from "@/visual/lib/library";
 import { startPrefs } from "@/visual/lib/prefs";
 import { Customize } from "./Customize";
+import { Footer } from "./Footer";
 import { Offline } from "./Offline";
 import { Palette } from "./Palette";
 import { ShortcutsDialog } from "./ShortcutsDialog";
@@ -21,6 +22,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     <>
       <TopNav />
       <main tabIndex={-1}>{children}</main>
+      <Footer />
       <Customize />
       <Palette />
       <ShortcutsDialog />

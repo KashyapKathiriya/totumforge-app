@@ -6,6 +6,7 @@ import { downloadFile } from "@/visual/lib/output";
 import type { ViewProps } from ".";
 import { FileBar, Picker, read, Status, useDrops, useJob, type Picked } from "./p4files/kit";
 import { Pager, PdfPage, placeOf } from "./p4files/page";
+import { Select } from "@/visual/components/Select";
 
 const KINDS = [
   ["highlight", "Highlight"],
@@ -121,7 +122,7 @@ export default function PdfAnnotate({ onBench }: ViewProps) {
               <div className="pf-controls">
                 <label>
                   Tool
-                  <select
+                  <Select
                     className="input"
                     value={kind}
                     onChange={(e) => {
@@ -135,7 +136,7 @@ export default function PdfAnnotate({ onBench }: ViewProps) {
                         {label}
                       </option>
                     ))}
-                  </select>
+                  </Select>
                 </label>
                 <label>
                   Color

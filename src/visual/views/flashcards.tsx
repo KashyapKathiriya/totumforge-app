@@ -10,6 +10,7 @@ import { useNow } from "./clock";
 import { isRecord, newId, savedStore } from "./saved";
 import { dueCards, nextInterval, readCards, review, writeCards, type Card, type Grade } from "./schedule";
 import "./day.css";
+import { Select } from "@/visual/components/Select";
 
 interface Deck {
   id: string;
@@ -138,7 +139,7 @@ export default function FlashcardsView() {
         <label className="field-label" htmlFor={id}>
           Deck
         </label>
-        <select
+        <Select
           className="input grow"
           id={id}
           value={deck.id}
@@ -152,7 +153,7 @@ export default function FlashcardsView() {
               {other.name}
             </option>
           ))}
-        </select>
+        </Select>
         <Button icon={Plus} onClick={() => setAdding(true)}>
           New deck
         </Button>

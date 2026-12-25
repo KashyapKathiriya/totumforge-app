@@ -9,6 +9,7 @@ import { useNow } from "./clock";
 import { isRecord, savedStore } from "./saved";
 import { added, PASSAGES, score, typeable } from "./typing-score";
 import "./day.css";
+import { Select } from "@/visual/components/Select";
 
 const best = savedStore("totumforge.typing", (value) => ({ wpm: isRecord(value) && typeof value.wpm === "number" ? value.wpm : 0 }));
 const clockNow = () => Date.now();
@@ -61,7 +62,7 @@ export default function TypingTestView() {
           <label className="field-label" htmlFor={`${id}-text`}>
             Text
           </label>
-          <select
+          <Select
             className="input"
             id={`${id}-text`}
             value={passage}
@@ -76,13 +77,13 @@ export default function TypingTestView() {
               </option>
             ))}
             <option value={-1}>Your own text</option>
-          </select>
+          </Select>
         </div>
         <div className="field narrow">
           <label className="field-label" htmlFor={`${id}-time`}>
             Time
           </label>
-          <select
+          <Select
             className="input"
             id={`${id}-time`}
             value={seconds}
@@ -96,7 +97,7 @@ export default function TypingTestView() {
             <option value={60}>1 minute</option>
             <option value={120}>2 minutes</option>
             <option value={0}>No limit</option>
-          </select>
+          </Select>
         </div>
       </div>
       {passage < 0 && (

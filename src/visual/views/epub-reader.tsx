@@ -5,6 +5,7 @@ import { Button } from "@/visual/components/controls";
 import { downloadText } from "@/visual/lib/output";
 import type { ViewProps } from ".";
 import { FileBar, Picker, read, Status, useDrops, useJob, type Picked } from "./p4files/kit";
+import { Select } from "@/visual/components/Select";
 
 interface Span {
   text: string;
@@ -137,13 +138,13 @@ export default function EpubReader({ onBench }: ViewProps) {
                 <Button icon={ChevronLeft} disabled={!at} onClick={() => setAt(at - 1)}>
                   Previous
                 </Button>
-                <select className="input grow" aria-label="Chapter" value={at} onChange={(e) => setAt(Number(e.target.value))}>
+                <Select className="input grow" aria-label="Chapter" value={at} onChange={(e) => setAt(Number(e.target.value))}>
                   {book.chapters.map((c, i) => (
                     <option key={i} value={i}>
                       {c.title}
                     </option>
                   ))}
-                </select>
+                </Select>
                 <Button icon={ChevronRight} disabled={at === book.chapters.length - 1} onClick={() => setAt(at + 1)}>
                   Next
                 </Button>

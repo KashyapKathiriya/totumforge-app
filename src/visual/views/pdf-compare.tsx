@@ -8,6 +8,7 @@ import { useFileUrl } from "@/visual/components/FilePicture";
 import { downloadFile, downloadText } from "@/visual/lib/output";
 import type { ViewProps } from ".";
 import { Picker, Status, useJob, type Picked } from "./p4files/kit";
+import { Select } from "@/visual/components/Select";
 
 function Picture({ file }: { file: EngineFile }) {
   const url = useFileUrl(file.blob);
@@ -66,10 +67,10 @@ export default function PdfCompare({ onBench }: ViewProps) {
       <div className="pf-controls">
         <label>
           Compare
-          <select className="input" value={mode} onChange={(e) => compare(first, second, e.target.value)}>
+          <Select className="input" value={mode} onChange={(e) => compare(first, second, e.target.value)}>
             <option value="text">Text</option>
             <option value="pictures">Look of the pages</option>
-          </select>
+          </Select>
         </label>
         <Button onClick={sample}>Try a sample</Button>
       </div>

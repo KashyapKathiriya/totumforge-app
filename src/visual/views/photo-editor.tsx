@@ -47,6 +47,7 @@ import {
   type Pictures,
 } from "./photo-doc";
 import "./photo-editor.css";
+import { Select } from "@/visual/components/Select";
 
 type ToolName = "move" | "brush" | "eraser" | "rect" | "ellipse" | "line" | "text" | "crop";
 const TOOLS: [ToolName, string, LucideIcon][] = [
@@ -538,11 +539,11 @@ export default function PhotoEditor({ onBench }: ViewProps) {
                     onChange={(event) => change(layer.id, { text: event.target.value }, "text")}
                   />
                   {slider("Text size", layer.size, 6, 600, (value) => change(layer.id, { size: value }, "size"))}
-                  <select className="input" aria-label="Font" value={layer.font} onChange={(event) => change(layer.id, { font: event.target.value })}>
+                  <Select className="input" aria-label="Font" value={layer.font} onChange={(event) => change(layer.id, { font: event.target.value })}>
                     {FONTS.map((font) => (
                       <option key={font}>{font}</option>
                     ))}
-                  </select>
+                  </Select>
                 </>
               )}
               {(layer.type === "text" || layer.type === "shape") && (

@@ -10,6 +10,7 @@ import { useActiveTool } from "@/visual/tool/useActiveTool";
 import type { EngineFile } from "@/bridge";
 import { change, fits, leave, MAX_COLUMNS, MAX_ROWS, MAX_TEXT, newGrid, readGrid, redo, search, sortBy, type, undo, writeGrid } from "./csv-grid";
 import "./data-views.css";
+import { Select } from "@/visual/components/Select";
 
 const PAGE = 100;
 const SEPARATORS: [string, string][] = [
@@ -117,7 +118,7 @@ export default function CsvEditor() {
         </label>
         <label className="field narrow">
           <span className="field-label">In column</span>
-          <select
+          <Select
             className="input"
             value={grid.column}
             onChange={(event) => {
@@ -131,7 +132,7 @@ export default function CsvEditor() {
                 {name || `Column ${i + 1}`}
               </option>
             ))}
-          </select>
+          </Select>
         </label>
       </div>
 
@@ -231,13 +232,13 @@ export default function CsvEditor() {
       <div className="row wrap">
         <label className="row">
           <span className="caption">Separator</span>
-          <select className="input" value={delimiter} onChange={(event) => store.set((now) => ({ ...now, delimiter: event.target.value }))}>
+          <Select className="input" value={delimiter} onChange={(event) => store.set((now) => ({ ...now, delimiter: event.target.value }))}>
             {SEPARATORS.map(([value, label]) => (
               <option key={value} value={value}>
                 {label}
               </option>
             ))}
-          </select>
+          </Select>
         </label>
         <Button variant="primary" icon={Download} onClick={download}>
           Download

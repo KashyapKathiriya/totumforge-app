@@ -14,6 +14,7 @@ import { plural } from "@/visual/lib/plural";
 import { useEarlyInput } from "@/visual/lib/earlyInput";
 import { useStore } from "@/visual/lib/useStore";
 import { searchTools } from "@/visual/lib/ui";
+import { Select } from "@/visual/components/Select";
 
 const INPUTS: Record<string, { label: string; matches: (tool: ToolDeclaration) => boolean }> = {
   any: { label: "Any input", matches: () => true },
@@ -67,13 +68,13 @@ export function AllTools() {
           value={query}
           onChange={(event) => setQuery(event.target.value)}
         />
-        <select className="input" aria-label="Input type" value={input} onChange={(event) => setInput(event.target.value)}>
+        <Select className="input" aria-label="Input type" value={input} onChange={(event) => setInput(event.target.value)}>
           {Object.entries(INPUTS).map(([key, { label }]) => (
             <option key={key} value={key}>
               {label}
             </option>
           ))}
-        </select>
+        </Select>
         <label className="switch">
           <input type="checkbox" role="switch" checked={onlyPinned} onChange={(event) => setOnlyPinned(event.target.checked)} />
           On my bench

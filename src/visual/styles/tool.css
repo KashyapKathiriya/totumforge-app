@@ -697,7 +697,7 @@ details > div {
 .inline-options input[type="range"] {
   width: 150px;
 }
-.inline-options :is(select, input:not([type])).input {
+.inline-options :is(.select, input:not([type])).input {
   width: auto;
 }
 .inline-options .caption {

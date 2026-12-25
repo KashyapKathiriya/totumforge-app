@@ -4,6 +4,7 @@ import { useId, useState, type CSSProperties } from "react";
 import { Button } from "@/visual/components/controls";
 import { copyText } from "@/visual/lib/output";
 import "./p4calc.css";
+import { Select } from "@/visual/components/Select";
 
 interface Item {
   grow: number;
@@ -38,13 +39,13 @@ function Pick({ label, value, choices, onChange }: { label: string; value: strin
   return (
     <label className="field">
       <span className="field-label">{label}</span>
-      <select className="input" value={value} onChange={(event) => onChange(event.target.value)}>
+      <Select className="input" value={value} onChange={(event) => onChange(event.target.value)}>
         {choices.map((choice) => (
           <option key={choice} value={choice}>
             {short(choice)}
           </option>
         ))}
-      </select>
+      </Select>
     </label>
   );
 }

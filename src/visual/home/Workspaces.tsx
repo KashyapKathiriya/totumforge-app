@@ -7,6 +7,7 @@ import type { Block } from "@/visual/lib/layout";
 import { toast } from "@/visual/lib/ui";
 import { useStore } from "@/visual/lib/useStore";
 import { MAX_WORKSPACES, sameLayout, withWorkspace, workspaces, type Workspace } from "@/visual/lib/workspaces";
+import { Select } from "@/visual/components/Select";
 
 const NONE: Workspace[] = [];
 
@@ -53,7 +54,7 @@ export function Workspaces({ home }: { home: Block[] }) {
       <label className="sr-only" htmlFor={id}>
         Workspace
       </label>
-      <select
+      <Select
         className="input"
         id={id}
         value={current?.name ?? ""}
@@ -69,7 +70,7 @@ export function Workspaces({ home }: { home: Block[] }) {
         {list.map((workspace) => (
           <option key={workspace.name}>{workspace.name}</option>
         ))}
-      </select>
+      </Select>
       <Button icon={Save} onClick={() => setNaming(true)}>
         Save workspace
       </Button>

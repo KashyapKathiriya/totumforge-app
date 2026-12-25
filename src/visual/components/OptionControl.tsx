@@ -3,6 +3,7 @@ import { useId, useMemo, useState } from "react";
 import type { Option, OptionValue } from "@/bridge";
 import { cn } from "@/visual/lib/cn";
 import { useHydrated } from "@/visual/lib/useHydrated";
+import { Select, Suggest } from "@/visual/components/Select";
 
 interface Props<T extends Option = Option> {
   option: T;
@@ -43,13 +44,13 @@ function Choice({ option, value, onChange }: Props<Extract<Option, { type: "choi
       <label className="field-label" htmlFor={id}>
         {option.label}
       </label>
-      <select className="input" id={id} value={String(value)} aria-describedby={described} onChange={(event) => onChange(event.target.value)}>
+      <Select className="input" id={id} value={String(value)} aria-describedby={described} onChange={(event) => onChange(event.target.value)}>
         {option.choices.map((choice) => (
           <option key={choice.value} value={choice.value}>
             {choice.label}
           </option>
         ))}
-      </select>
+      </Select>
       {hint}
     </div>
   );
@@ -122,6 +123,16 @@ function Text({ option, value, onChange }: Props<Extract<Option, { type: "text" 
   const id = useId();
   const color = option.type === "color";
   const zones = !color && option.suggest === "time-zones";
+  if (zones)
+    return (
+      <div className="field">
+        <label className="field-label" htmlFor={id}>
+          {option.label}
+        </label>
+        <TimeZone id={id} value={String(value)} placeholder={option.type === "text" ? option.placeholder : undefined} onChange={onChange} />
+        {option.hint && <p className="caption">{option.hint}</p>}
+      </div>
+    );
   return (
     <div className="field">
       <label className="field-label" htmlFor={id}>
@@ -136,26 +147,27 @@ function Text({ option, value, onChange }: Props<Extract<Option, { type: "text" 
         spellCheck={false}
         autoCapitalize="off"
         autoComplete="off"
-        list={zones ? `${id}-list` : undefined}
         onChange={(event) => onChange(event.target.value)}
       />
-      {zones && <TimeZones id={`${id}-list`} />}
       {option.hint && <p className="caption">{option.hint}</p>}
     </div>
   );
 }
 
+/** Places that have since been renamed, which some browsers still list the old way. */
+const NEW_NAMES: Record<string, string> = {
+  "Asia/Calcutta": "Asia/Kolkata",
+  "Asia/Katmandu": "Asia/Kathmandu",
+  "Asia/Rangoon": "Asia/Yangon",
+  "Asia/Saigon": "Asia/Ho_Chi_Minh",
+  "Europe/Kiev": "Europe/Kyiv",
+};
+
 /** Each browser knows its own list, so it is only made after the page has loaded. */
-function TimeZones({ id }: { id: string }) {
+function TimeZone(props: { id: string; value: string; placeholder?: string; onChange: (value: string) => void }) {
   const loaded = useHydrated();
-  const zones = useMemo(() => (loaded ? ["UTC", ...Intl.supportedValuesOf("timeZone")] : []), [loaded]);
-  return (
-    <datalist id={id}>
-      {zones.map((zone) => (
-        <option key={zone} value={zone} />
-      ))}
-    </datalist>
-  );
+  const zones = useMemo(() => (loaded ? ["UTC", ...Intl.supportedValuesOf("timeZone").map((zone) => NEW_NAMES[zone] ?? zone)] : []), [loaded]);
+  return <Suggest {...props} className="input" items={zones} spellCheck={false} autoCapitalize="off" />;
 }
 
 /** Draws the right control for an option in a tool's declaration. */

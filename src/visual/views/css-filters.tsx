@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Button } from "@/visual/components/controls";
 import { chooseFiles, copyText } from "@/visual/lib/output";
 import "./p4calc.css";
+import { Select } from "@/visual/components/Select";
 
 /** Name, label, resting value, highest, unit. */
 const FILTERS: [string, string, number, number, string][] = [
@@ -98,11 +99,11 @@ export default function CssFilters() {
   const select = (label: string, value: string, choices: string[], onChange: (value: string) => void) => (
     <label className="field">
       <span className="field-label">{label}</span>
-      <select className="input" value={value} onChange={(event) => onChange(event.target.value)}>
+      <Select className="input" value={value} onChange={(event) => onChange(event.target.value)}>
         {choices.map((choice) => (
           <option key={choice}>{choice}</option>
         ))}
-      </select>
+      </Select>
     </label>
   );
 

@@ -6,6 +6,7 @@ import { Button } from "@/visual/components/controls";
 import { chooseFiles } from "@/visual/lib/output";
 import { toast } from "@/visual/lib/ui";
 import "./textdev.css";
+import { Select as Dropdown } from "@/visual/components/Select";
 
 export interface Engine {
   output: Output | null;
@@ -98,13 +99,13 @@ export function Select({ label, value, onChange, choices }: FieldProps & { choic
       <label className="field-label" htmlFor={id}>
         {label}
       </label>
-      <select className="input" id={id} value={value} onChange={(event) => onChange(event.target.value)}>
+      <Dropdown className="input" id={id} value={value} onChange={(event) => onChange(event.target.value)}>
         {choices.map(([choice, name]) => (
           <option key={choice} value={choice}>
             {name}
           </option>
         ))}
-      </select>
+      </Dropdown>
     </div>
   );
 }

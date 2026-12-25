@@ -7,6 +7,7 @@ import { OptionControl } from "@/visual/components/OptionControl";
 import { DEFAULT_LIBRARY, deletePreset, library, savePreset } from "@/visual/lib/library";
 import { useStore } from "@/visual/lib/useStore";
 import { toast } from "@/visual/lib/ui";
+import { Select } from "@/visual/components/Select";
 
 interface Props {
   tool: ToolDeclaration;
@@ -15,6 +16,9 @@ interface Props {
 }
 
 const same = (a: OptionValues, b: OptionValues) => Object.keys(a).every((key) => a[key] === b[key]);
+
+/** A list entry that is an action. No preset can have this name, because names are trimmed. */
+const SAVE = " save";
 
 function Presets({ tool, options, onChange }: Props) {
   const id = useId();
@@ -56,11 +60,12 @@ function Presets({ tool, options, onChange }: Props) {
         </Button>
       </div>
       <div className="row">
-        <select
+        <Select
           className="input"
           id={id}
           value={current?.name ?? ""}
           onChange={(event) => {
+            if (event.target.value === SAVE) return setNaming(true);
             const preset = list.find((p) => p.name === event.target.value);
             // Secrets are not part of a preset, so what was typed stays.
             if (preset) onChange(cleanOptions(tool, { ...options, ...preset.options }));
@@ -70,7 +75,8 @@ function Presets({ tool, options, onChange }: Props) {
           {list.map((preset) => (
             <option key={preset.name}>{preset.name}</option>
           ))}
-        </select>
+          <option value={SAVE}>Save current settings…</option>
+        </Select>
         {current && (
           <IconButton
             icon={X}

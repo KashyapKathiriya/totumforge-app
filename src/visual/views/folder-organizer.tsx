@@ -5,6 +5,7 @@ import { Button } from "@/visual/components/controls";
 import { downloadFile } from "@/visual/lib/output";
 import type { ViewProps } from ".";
 import { Picker, read, Status, useDrops, useJob, type Picked } from "./p4files/kit";
+import { Select } from "@/visual/components/Select";
 
 const RULES = [
   ["type", "Type"],
@@ -46,13 +47,13 @@ export default function FolderOrganizer({ onBench }: ViewProps) {
       <div className="pf-controls">
         <label>
           Sort by
-          <select className="input" value={rule.by} onChange={(e) => preview(files, { ...rule, by: e.target.value })}>
+          <Select className="input" value={rule.by} onChange={(e) => preview(files, { ...rule, by: e.target.value })}>
             {RULES.map(([value, label]) => (
               <option key={value} value={value}>
                 {label}
               </option>
             ))}
-          </select>
+          </Select>
         </label>
         <label className="check">
           <input type="checkbox" checked={rule.keep} onChange={(e) => preview(files, { ...rule, keep: e.target.checked })} /> Keep existing subfolders

@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
-import { expect, mainInput, makeImage, open, output, test } from "./setup";
+import { choose, expect, mainInput, makeImage, open, output, test } from "./setup";
 
 const CATEGORIES = [
   "Developer",
@@ -73,23 +73,33 @@ test("text pasted on the home page opens in the tool that fits", async ({ page, 
   await expect(output(page)).toContainText("https://example.com/?q=bar clamp");
 });
 
-test("the menu lists categories, not tools, and closes with Escape", async ({ page }) => {
+test("the menu shows one category's tools at a time, and closes with Escape", async ({ page }) => {
   await open(page, "/tools");
   const menu = page.locator("#tools-menu");
   await page.getByRole("button", { name: "Tools", exact: true }).click();
-  await expect(menu.getByRole("link")).toHaveText([
-    ...CATEGORIES.map((name) => new RegExp(`^${name}`)),
-    "All categories",
-    "Pipelines",
-    "Custom tools",
-    "History",
-  ]);
+  await expect(menu.getByRole("navigation", { name: "Categories" }).getByRole("link")).toHaveText(
+    CATEGORIES.map((name) => new RegExp(`^${name}`)),
+  );
+  await expect(menu.getByRole("link", { name: "JSON formatter" })).toBeVisible();
+  await menu.getByRole("link", { name: /^PDF and documents/ }).focus();
+  await expect(menu.getByRole("link", { name: "Merge PDF" })).toBeVisible();
+  await expect(menu.getByRole("link", { name: "JSON formatter" })).toBeHidden();
   await page.keyboard.press("Escape");
   await expect(menu).toBeHidden();
   await page.getByRole("button", { name: "Tools", exact: true }).click();
   await menu.getByRole("link", { name: /^PDF and documents/ }).click();
   await expect(page).toHaveURL(/category\/pdf$/);
   await expect(menu).toBeHidden();
+});
+
+test("on a phone the menu opens a category in place", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await open(page, "/tools");
+  await page.getByRole("button", { name: "Tools", exact: true }).click();
+  const menu = page.locator("#tools-menu");
+  await menu.getByRole("button", { name: /^PDF and documents/ }).click();
+  await menu.getByRole("link", { name: "Merge PDF" }).click();
+  await expect(page).toHaveURL(/tools\/pdf-merge$/);
 });
 
 test("a category has a page with only its own tools", async ({ page }) => {
@@ -329,11 +339,11 @@ test("presets are saved with a tool", async ({ page }) => {
   await page.getByRole("button", { name: "Save as preset" }).click();
   await page.getByRole("textbox", { name: /preset name/i }).fill("Long");
   await page.keyboard.press("Enter");
-  await expect(page.getByRole("combobox", { name: "Preset" }).getByRole("option", { name: "Long" })).toBeAttached();
+  await expect(page.getByRole("combobox", { name: "Preset" })).toHaveText("Long");
   // Saving finishes just after the page shows the preset.
   await page.waitForTimeout(500);
   await page.reload();
-  await page.getByRole("combobox", { name: "Preset" }).selectOption("Long");
+  await choose(page, "Preset", "Long");
   await expect(page.getByRole("spinbutton", { name: "Length" })).toHaveValue("40");
 });
 

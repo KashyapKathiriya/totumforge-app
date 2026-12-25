@@ -159,7 +159,9 @@ The user can also pick any one color. The silk is then made from its lighter and
 
 ## Layout
 
-- Navigation is a 68px bar at the top: a Tools menu that lists the categories and recent tools, links to the first categories, search, theme and Customize. There is no sidebar.
+- Navigation is a 68px bar at the top: logo, Tools, Pipelines, search, theme and Customize. The Tools menu has the categories on the left and one category's tools on the right; on phones it is a full-screen list. There is no sidebar.
+- Every page ends with the footer: the categories and the other pages.
+- Every drop-down list is `components/Select.tsx` (or `Suggest` where text may also be typed), never the browser's own select. It is a sheet from the bottom on phones.
 - Content is up to 1240px wide. Tool pages use the full width.
 - The home page is a grid of parts that the user arranges: move, resize in twelfths of the width, remove, and give any tool its own panel. The layout below is the default, and a reset always brings it back. Phones show the same order in one column.
 - Home: headline, the bench, one band for each group of categories with a real result, then Customize in the page.

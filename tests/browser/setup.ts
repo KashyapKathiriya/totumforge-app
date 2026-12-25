@@ -67,3 +67,9 @@ export async function makeImage(page: Page, type: string, draw: "photo" | "clear
   );
   return bytes && Buffer.from(bytes);
 }
+
+/** Picks from a drop-down list, the way a person does. */
+export async function choose(page: Page, list: string, option: string) {
+  await page.getByRole("combobox", { name: list }).click();
+  await page.getByRole("option", { name: option, exact: true }).click();
+}

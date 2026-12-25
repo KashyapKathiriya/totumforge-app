@@ -9,6 +9,7 @@ import { useActiveTool } from "@/visual/tool/useActiveTool";
 import { isRecord, savedStore } from "./saved";
 import { EXAMPLE, signatureHtml, signatureText, type Signature } from "./signature";
 import "./day.css";
+import { Select } from "@/visual/components/Select";
 
 const FIELDS = [
   ["name", "Name", "text"],
@@ -81,7 +82,7 @@ export default function EmailSignatureView() {
           <label className="field-label" htmlFor={`${id}-template`}>
             Template
           </label>
-          <select
+          <Select
             className="input"
             id={`${id}-template`}
             value={saved.template}
@@ -90,7 +91,7 @@ export default function EmailSignatureView() {
             <option value="bar">Side bar</option>
             <option value="stacked">Stacked</option>
             <option value="line">One line</option>
-          </select>
+          </Select>
         </div>
         <div className="field narrow">
           <label className="field-label" htmlFor={`${id}-color`}>

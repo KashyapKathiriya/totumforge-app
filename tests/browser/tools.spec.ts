@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import { PDFDocument, rgb } from "@cantoo/pdf-lib";
 import { DECLARATIONS } from "../../src/engine/registry.generated";
 import type { Page } from "@playwright/test";
-import { expect, mainInput, makeImage, open, output, test } from "./setup";
+import { choose, expect, mainInput, makeImage, open, output, test } from "./setup";
 
 const MAKES_FILE = [
   "barcode-generator",
@@ -254,7 +254,8 @@ test("Color converter: typing and the picker", async ({ page }) => {
 test("Timestamp converter: any time zone", async ({ page }) => {
   await open(page, "/tools/timestamp-converter");
   await mainInput(page).fill("1798134600");
-  await page.getByRole("combobox", { name: "Time zone" }).fill("Asia/Kolkata");
+  await page.getByRole("combobox", { name: "Time zone" }).fill("kolk");
+  await page.getByRole("option", { name: "Asia/Kolkata" }).click();
   await expect(output(page)).toContainText("2026-12-24T23:20:00+05:30");
 });
 
@@ -300,12 +301,12 @@ test("Resize image: longest side, crop and edges", async ({ page }) => {
     [221, 51, 51],
     [51, 102, 204],
   ]);
-  await page.getByRole("combobox", { name: "Resize by" }).selectOption("pixels");
+  await choose(page, "Resize by", "Width and height");
   await page.getByRole("spinbutton", { name: "Width" }).fill("40");
   await page.getByRole("spinbutton", { name: "Height" }).fill("40");
   await page.keyboard.press("Enter");
   await expect(page.getByRole("img", { name: "New red-blue-40x40.png" })).toBeVisible();
-  await page.getByRole("combobox", { name: "When the shape differs" }).selectOption("pad");
+  await choose(page, "When the shape differs", "Fit and add edges");
   await expect.poll(async () => (await look(page, /^New/, [20, 2])).colors[0]).toEqual([255, 255, 255]);
 });
 
@@ -337,7 +338,7 @@ test("Split PDF: a ZIP, single parts and ranges", async ({ page }) => {
   await expect(parts).toHaveCount(3);
   const one = await downloaded(page, "Download plan 2, page 2.pdf");
   expect((await PDFDocument.load(one.bytes)).getPageCount()).toBe(1);
-  await page.getByRole("combobox", { name: "Split by" }).selectOption("ranges");
+  await choose(page, "Split by", "Page ranges");
   await page.getByRole("textbox", { name: "Ranges" }).fill("1, 2-3");
   await expect(parts).toHaveCount(2);
   await page.getByRole("button", { name: "Run", exact: true }).click();
@@ -355,7 +356,7 @@ test("PDF to images: draws the pages", async ({ page }) => {
 
   await open(page, "/tools/pdf-to-images");
   await addFiles(page, { name: "red.pdf", mimeType: "application/pdf", buffer: await makePdf(1) });
-  await page.getByRole("combobox", { name: "Sharpness" }).selectOption("72");
+  await choose(page, "Sharpness", "Small, 72 DPI");
   await page.getByRole("button", { name: "Run", exact: true }).click();
   await expect(page.locator(".status")).toContainText("1 of 1 done");
   const { name, bytes } = await downloaded(page);
