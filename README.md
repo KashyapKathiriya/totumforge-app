@@ -1,8 +1,32 @@
 # TotumForge
 
-**Live at [totumforge-app.vercel.app](https://totumforge-app.vercel.app).** Every push to `main` redeploys it.
+**274 browser tools that run on your own device.** Format code, merge PDFs, convert images, make passwords and more, without uploading your files.
 
-A local-first toolkit built with Next.js, React and TypeScript. Your files stay in the browser: the app's security headers stop pages from sending anything to another site.
+**[Open the live app →](https://totumforge-app.vercel.app)**
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/home-dark.png">
+  <img src="docs/screenshots/home-light.png" alt="TotumForge home page with the JSON formatter running on an example">
+</picture>
+
+| A tool page | All tools |
+| --- | --- |
+| ![JSON formatter with input, output and options](docs/screenshots/json-dark.png) | ![All 274 tools in 12 categories](docs/screenshots/tools-dark.png) |
+
+## What it does
+
+- **274 tools in 12 categories**: developer, text, data, PDF, images, color, security, files, calculators, media, everyday and AI.
+- **Local first**: tools run in web workers in your browser, and the pages' security headers stop them sending data to another site.
+- **Works offline** for pages you have already opened.
+- **Pipelines, run history and custom tools** to chain and reuse work.
+- **Your layout**: move and resize the home page, pick a look, light or dark.
+- **Optional AI**: chat, summarize and translate with a model you connect, such as Ollama or a cloud service with your own key. Nothing is sent until you agree.
+
+## Built with
+
+Next.js (App Router), React, TypeScript, Tailwind CSS, Web Workers, WebGL, Vitest and Playwright, deployed on Vercel.
+
+## Run it
 
 ```
 pnpm install
@@ -48,3 +72,7 @@ Chat, summarize and translate send text to a model that you connect, such as Oll
 In a production build a service worker (`public/sw.js`) keeps pages you have opened so they work offline.
 
 Image to text uses Tesseract.js. `scripts/copy-assets.mjs` copies its files from `node_modules` to `public/vendor` (not in Git), so the app serves them itself. The page asks before it loads them, about 7 MB, once. PDF to images uses PDF.js, whose fonts and decoders are copied the same way and only load for a PDF that needs them.
+
+## Contact
+
+mesnalysis2011@gmail.com
