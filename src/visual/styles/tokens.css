@@ -1,6 +1,6 @@
 :root {
   color-scheme: light dark;
-  --bg: light-dark(#fff, #081413);
+  --bg: light-dark(#fff, #0e0f12);
   --cat-developer: light-dark(#3b5bb5, #8aa2ee);
   --cat-text: light-dark(#177e66, #55c3a5);
   --cat-data: light-dark(#7a55a8, #bd9ae0);
@@ -13,14 +13,14 @@
   --cat-media: light-dark(#b85a22, #eea06a);
   --cat-everyday: light-dark(#567a1f, #a6c96a);
   --cat-ai: light-dark(#5d5fc7, #a7a9f5);
-  --surface: light-dark(#fff, #0f201e);
-  --soft: light-dark(#f3f7f6, #142724);
-  --line: light-dark(#e2e9e8, #233734);
-  --edge: light-dark(#cbd6d4, #35504b);
-  --line-strong: light-dark(#7b8f8c, #6f8783);
-  --text: light-dark(#08211f, #eef6f3);
-  --muted: light-dark(#4e6664, #a3b8b3);
-  --accent: light-dark(#00705c, #7ae6bd);
+  --surface: light-dark(#fff, #17181c);
+  --soft: light-dark(#f3f7f6, #202227);
+  --line: light-dark(#e2e9e8, #2a2c33);
+  --edge: light-dark(#cbd6d4, #3a3d45);
+  --line-strong: light-dark(#7b8f8c, #757a86);
+  --text: light-dark(#08211f, #f1f2f4);
+  --muted: light-dark(#4e6664, #a9adb7);
+  --accent: light-dark(#00705c, #8fb4ff);
   --on-accent: light-dark(#fff, #09090b);
   --danger: light-dark(#b3261e, #ffa595);
   --good: light-dark(#13693f, #7be0ab);
@@ -29,10 +29,10 @@
   --code-text: light-dark(#00755a, #6fe0b4);
   --code-value: light-dark(#a84300, #ffb866);
   --wash: color-mix(in srgb, var(--accent) 9%, var(--surface));
-  --flow: linear-gradient(115deg, #0a9f86, #5fd08a, #d3f05a, #4cc4ff, #1a55ee);
-  --float: 0 1px 2px light-dark(#08211f14, #0000), 0 0 0 1px light-dark(#08211f0a, #d9fff41a), 0 24px 60px -16px light-dark(#08211f4d, #000);
+  --flow: linear-gradient(115deg, light-dark(#0a9f86, #0c2fd6), light-dark(#5fd08a, #2a86ff), light-dark(#d3f05a, #7ee3ff), light-dark(#4cc4ff, #0a7fb5), #1a55ee);
+  --float: 0 1px 2px light-dark(#08211f14, #0000), 0 0 0 1px light-dark(#08211f0a, #ffffff1a), 0 24px 60px -16px light-dark(#08211f4d, #000);
   --raise:
-    0 1px 2px light-dark(#08211f14, #0000), 0 0 0 1px light-dark(#0000, #d9fff41a), 0 14px 34px -12px light-dark(#08211f38, #000),
+    0 1px 2px light-dark(#08211f14, #0000), 0 0 0 1px light-dark(#0000, #ffffff1a), 0 14px 34px -12px light-dark(#08211f38, #000),
     0 50px 90px -40px light-dark(#08211f59, #000);
   --font-ui: Hanken, system-ui, sans-serif;
   --font-code: ui-monospace, "Cascadia Mono", Consolas, monospace;

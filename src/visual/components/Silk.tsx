@@ -10,7 +10,7 @@ export function Silk({ kind, startAt = 0, still = false }: { kind: SilkKind; sta
   const canvas = useRef<HTMLCanvasElement>(null);
   const { accent, motion } = useStore(prefs, DEFAULT_PREFS);
   const dark = useIsDark();
-  const look = { colors: flowOf(accent), dark, still: still || !motion };
+  const look = { colors: flowOf(accent, dark), dark, still: still || !motion };
   const latest = useRef(look);
   const silk = useRef<ReturnType<typeof startSilk>>(null);
 
@@ -27,7 +27,7 @@ export function Silk({ kind, startAt = 0, still = false }: { kind: SilkKind; sta
     };
   }, [kind, startAt]);
   useEffect(() => {
-    latest.current = { colors: flowOf(accent), dark, still: still || !motion };
+    latest.current = { colors: flowOf(accent, dark), dark, still: still || !motion };
     silk.current?.update();
   }, [accent, dark, still, motion]);
 

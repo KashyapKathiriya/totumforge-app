@@ -76,8 +76,8 @@ export function ColorSets({ accent }: { accent: Prefs["accent"] }) {
   const dark = useIsDark();
   const shown = accentColors(accent)[dark ? "dark" : "light"];
   const custom = !(accent in ACCENTS);
-  const ratio = contrast(shown, dark ? "#0f201e" : "#ffffff");
-  const flow = (name: Prefs["accent"]) => ({ background: `linear-gradient(115deg, ${flowOf(name).join(", ")})` });
+  const ratio = contrast(shown, dark ? "#17181c" : "#ffffff");
+  const flow = (name: Prefs["accent"]) => ({ background: `linear-gradient(115deg, ${flowOf(name, dark).join(", ")})` });
   return (
     <div className="field" role="radiogroup" aria-label="Color">
       <div className="field-label">Color</div>

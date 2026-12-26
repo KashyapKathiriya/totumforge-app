@@ -97,7 +97,7 @@ describe("saved settings", () => {
 describe("colors", () => {
   test.each(Object.entries(ACCENTS))("%s is readable in both themes", (_, { light, dark }) => {
     expect(contrast(light, "#ffffff")).toBeGreaterThanOrEqual(4.5);
-    expect(contrast(dark, "#0f201e")).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(dark, "#17181c")).toBeGreaterThanOrEqual(4.5);
     for (const color of [light, dark]) expect(contrast(color, inkOn(color))).toBeGreaterThanOrEqual(4.5);
   });
 });

@@ -17,15 +17,15 @@ colors:
   code-key: "#1650ea"
   code-text: "#00755a"
   code-value: "#a84300"
-  dark-bg: "#081413"
-  dark-surface: "#0f201e"
-  dark-soft: "#142724"
-  dark-line: "#233734"
-  dark-edge: "#35504b"
-  dark-line-strong: "#6f8783"
-  dark-text: "#eef6f3"
-  dark-muted: "#a3b8b3"
-  dark-accent: "#7ae6bd"
+  dark-bg: "#0e0f12"
+  dark-surface: "#17181c"
+  dark-soft: "#202227"
+  dark-line: "#2a2c33"
+  dark-edge: "#3a3d45"
+  dark-line-strong: "#757a86"
+  dark-text: "#f1f2f4"
+  dark-muted: "#a9adb7"
+  dark-accent: "#8fb4ff"
   dark-on-accent: "#09090b"
   dark-danger: "#ffa595"
   dark-added: "#86efac"
@@ -101,7 +101,7 @@ It should feel polished and technical, never childish. It takes Stripe's calm as
 
 | Set | Accent, light | Accent, dark | Silk |
 | --- | --- | --- | --- |
-| Meadow (default) | `#00705c` | `#7ae6bd` | `#0a9f86` `#5fd08a` `#d3f05a` `#4cc4ff` `#1a55ee` |
+| Meadow (default) | `#00705c` | `#8fb4ff` | light `#0a9f86` `#5fd08a` `#d3f05a` `#4cc4ff` `#1a55ee`, dark `#0c2fd6` `#2a86ff` `#7ee3ff` `#0a7fb5` `#1a55ee` |
 | Coral | `#c2350f` | `#ff9d7d` | `#e8331c` `#ff7a4a` `#ffd08f` `#ff86a6` `#b3164b` |
 | Ocean | `#1546dd` | `#8fb4ff` | `#0c2fd6` `#2a86ff` `#7ee3ff` `#c9fbef` `#0a7fb5` |
 | Amber | `#9a4a00` | `#f9b13c` | `#d9560b` `#f6a623` `#ffe58f` `#8fd6c4` `#12718a` |

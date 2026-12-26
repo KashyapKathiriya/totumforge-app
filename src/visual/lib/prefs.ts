@@ -3,7 +3,13 @@ import { createStore } from "./store";
 
 /** How the app looks. Small, and needed before the first paint, so it lives in localStorage. */
 export const ACCENTS = {
-  meadow: { light: "#00705c", dark: "#7ae6bd", flow: ["#0a9f86", "#5fd08a", "#d3f05a", "#4cc4ff", "#1a55ee"] },
+  meadow: {
+    light: "#00705c",
+    dark: "#8fb4ff",
+    flow: ["#0a9f86", "#5fd08a", "#d3f05a", "#4cc4ff", "#1a55ee"],
+    // Green in daylight, blue at night, so that dark mode carries no green.
+    night: ["#0c2fd6", "#2a86ff", "#7ee3ff", "#0a7fb5", "#1a55ee"],
+  },
   coral: { light: "#c2350f", dark: "#ff9d7d", flow: ["#e8331c", "#ff7a4a", "#ffd08f", "#ff86a6", "#b3164b"] },
   ocean: { light: "#1546dd", dark: "#8fb4ff", flow: ["#0c2fd6", "#2a86ff", "#7ee3ff", "#c9fbef", "#0a7fb5"] },
   amber: { light: "#9a4a00", dark: "#f9b13c", flow: ["#d9560b", "#f6a623", "#ffe58f", "#8fd6c4", "#12718a"] },
@@ -151,8 +157,17 @@ function shade(hex: string, amount: number): string {
   return `#${channel(1)}${channel(3)}${channel(5)}`;
 }
 /** The five colors that flow through the silk. */
-export const flowOf = (accent: Prefs["accent"]): string[] =>
-  accent in ACCENTS ? ACCENTS[accent as AccentName].flow : [-0.15, 0.25, 0.75, 0.45, -0.45].map((amount) => shade(accent, amount));
+export function flowOf(accent: Prefs["accent"], dark = false): string[] {
+  if (!(accent in ACCENTS)) return [-0.15, 0.25, 0.75, 0.45, -0.45].map((amount) => shade(accent, amount));
+  const set: { flow: string[]; night?: string[] } = ACCENTS[accent as AccentName];
+  return (dark && set.night) || set.flow;
+}
+
+/** The same colors for a style sheet, which picks between light and dark itself. */
+const flowStyle = (accent: Prefs["accent"]) => {
+  const night = flowOf(accent, true);
+  return flowOf(accent).map((day, at) => (day === night[at] ? day : `light-dark(${day}, ${night[at]})`));
+};
 
 /* ---------- Applying the look ---------- */
 
@@ -180,7 +195,7 @@ export function describeLook(prefs: Prefs): Applied {
       "--font-code": CODE_FONTS[prefs.codeFont],
       "font-size": `${prefs.size}%`,
       "--options-width": `${prefs.optionsWidth}px`,
-      "--flow": `linear-gradient(115deg, ${flowOf(prefs.accent).join(", ")})`,
+      "--flow": `linear-gradient(115deg, ${flowStyle(prefs.accent).join(", ")})`,
       "--radius": `${prefs.radius}px`,
       "--radius-panel": `${prefs.radius * 2}px`,
     },

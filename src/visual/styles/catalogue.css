@@ -137,7 +137,6 @@
 }
 .category-nav a[aria-current] {
   background: var(--soft);
-  box-shadow: inset 3px 0 var(--accent);
   font-weight: 700;
 }
 .category-nav svg {
@@ -288,7 +287,6 @@
   }
   .category-nav a[aria-current] {
     border-color: var(--accent);
-    box-shadow: none;
   }
   .category-nav .num {
     display: none;

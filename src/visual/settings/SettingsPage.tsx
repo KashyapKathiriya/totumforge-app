@@ -23,12 +23,12 @@ const Looks = ({ current }: { current: Prefs["look"] }) => (
   <div className="looks" role="group" aria-label="Looks">
     {(Object.keys(LOOKS) as LookName[]).map((name) => {
       const { set } = LOOKS[name];
-      const [paper, ink] = set.theme === "dark" ? ["#081413", "#eef6f3"] : set.tone === "warm" ? ["#fbf6ec", "#241f17"] : ["#ffffff", "#08211f"];
+      const [paper, ink] = set.theme === "dark" ? ["#0e0f12", "#f1f2f4"] : set.tone === "warm" ? ["#fbf6ec", "#241f17"] : ["#ffffff", "#08211f"];
       const style = {
         background: paper,
         color: ink,
         fontFamily: FONTS[set.font as keyof typeof FONTS],
-        "--sample": `linear-gradient(115deg, ${flowOf(set.accent as Prefs["accent"]).join(", ")})`,
+        "--sample": `linear-gradient(115deg, ${flowOf(set.accent as Prefs["accent"], set.theme === "dark").join(", ")})`,
         "--corner": `${set.radius}px`,
       };
       return (
