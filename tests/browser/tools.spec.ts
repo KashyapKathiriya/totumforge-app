@@ -378,3 +378,11 @@ test("PDF to images: draws the pages", async ({ page }) => {
     [255, 255, 255, 255],
   ]);
 });
+
+test("Markdown to PDF: writes the rupee sign and Greek with a font the app serves", async ({ page }) => {
+  await open(page, "/tools/markdown-to-pdf");
+  await mainInput(page).fill("# Total ₹1,250\n\nPaid **₹500** in Ω, `₹5` left.\n\n| Item | Price |\n| --- | --- |\n| Chai | ₹20 |");
+  await expect(output(page)).toContainText("This is a file");
+  const { bytes } = await downloaded(page);
+  expect(bytes.toString("latin1")).toContain("DejaVuSans");
+});

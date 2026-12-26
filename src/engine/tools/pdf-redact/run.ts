@@ -148,6 +148,7 @@ export const run: RunTool = async (inputs, options, { signal, progress }) => {
         count(areas.length, "area") + " removed",
         "Every page is now a picture: no text, links, notes or hidden data remain",
         "Checked",
+        ...(terms.length ? ["Words inside pictures or scans are not found, so look through every page"] : []),
         formatBytes(blob.size),
       ],
     };

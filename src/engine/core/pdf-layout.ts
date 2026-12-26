@@ -1,4 +1,4 @@
-/** Sets blocks of text on PDF pages with the built-in fonts. */
+/** Sets blocks of text on PDF pages with the built-in fonts, and DejaVu Sans for letters they lack. */
 import { PDFDocument, PDFName, PDFString, StandardFonts, rgb, type PDFFont, type PDFImage, type PDFPage } from "@cantoo/pdf-lib";
 import { ToolError } from "./contract";
 import type { Block, Span } from "./html-blocks";
@@ -12,11 +12,31 @@ export interface LayoutOptions {
 }
 export interface LayoutResult {
   pdf: PDFDocument;
-  /** Letters the built-in fonts cannot write, each shown as "?". */
+  /** Letters none of the fonts can write, each shown as "?". */
   unknown: Set<string>;
   /** Pictures that are not embedded PNG or JPEG. */
   skippedImages: number;
 }
+
+/**
+ * DejaVu Sans, served by the app itself. It has the rupee and other currency signs, Greek, Cyrillic and many symbols.
+ * Only a browser can fetch it, and only text that needs it does.
+ */
+async function spareFonts(pdf: PDFDocument, signal?: AbortSignal) {
+  if (typeof self !== "object" || !self.location) return null;
+  const fontkit = await import("@cantoo/fontkit");
+  pdf.registerFontkit(fontkit);
+  const load = async (name: string) => {
+    const response = await fetch(`${self.location.origin}/vendor/fonts/${name}.ttf`, { signal }).catch(() => null);
+    if (!response?.ok)
+      throw new ToolError("internal", "The font for these letters could not be loaded.", { fix: "Check the connection and try again." });
+    return pdf.embedFont(await response.arrayBuffer(), { subset: true });
+  };
+  return { normal: await load("DejaVuSans"), bold: await load("DejaVuSans-Bold") };
+}
+
+/** Every piece of text the blocks hold. */
+const textOfBlocks = (blocks: Block[]) => JSON.stringify(blocks, (key, value) => (key === "src" ? undefined : value));
 
 const MOST_PAGES = 2000;
 const GRAY = rgb(0.45, 0.47, 0.5);
@@ -55,9 +75,34 @@ export async function layoutBlocks(blocks: Block[], options: LayoutOptions): Pro
   };
   const known = new Set(fonts.normal.getCharacterSet());
   const unknown = new Set<string>();
+  const spare = [...textOfBlocks(blocks)].some((letter) => letter > "~" && !known.has(letter.codePointAt(0)!))
+    ? await spareFonts(pdf, options.signal)
+    : null;
+  const extra = new Set(spare?.normal.getCharacterSet());
+  /** Text cut where the font has to change. */
+  const parts = (text: string, font: PDFFont) => {
+    const other = [fonts.b, fonts.bi, fonts.codeB].includes(font) ? spare?.bold : spare?.normal;
+    const found: { text: string; font: PDFFont }[] = [];
+    for (const letter of text) {
+      const use = !other || known.has(letter.codePointAt(0)!) ? font : other;
+      const last = found.at(-1);
+      if (last && last.font === use) last.text += letter;
+      else found.push({ text: letter, font: use });
+    }
+    return found;
+  };
+  const measure = (text: string, font: PDFFont, points: number) =>
+    parts(text, font).reduce((sum, part) => sum + part.font.widthOfTextAtSize(part.text, points), 0);
+  const write = (text: string, at: { x: number; y: number; size: number; font: PDFFont; color?: ReturnType<typeof rgb> }) => {
+    let { x } = at;
+    for (const part of parts(text, at.font)) {
+      page.drawText(part.text, { ...at, x, font: part.font });
+      x += part.font.widthOfTextAtSize(part.text, at.size);
+    }
+  };
   const clean = (text: string) =>
     Array.from(text.replace(/\t/g, "    "), (letter) => {
-      if (letter === "\n" || known.has(letter.codePointAt(0)!)) return letter;
+      if (letter === "\n" || known.has(letter.codePointAt(0)!) || extra.has(letter.codePointAt(0)!)) return letter;
       if (/[\u200b-\u200f\ufe0f\u00ad]/.test(letter)) return "";
       if (/\s/.test(letter)) return " ";
       unknown.add(letter);
@@ -90,7 +135,7 @@ export async function layoutBlocks(blocks: Block[], options: LayoutOptions): Pro
     const lines: Piece[][] = [[]];
     let used = 0;
     const push = (text: string, font: PDFFont, span: Span) => {
-      const w = font.widthOfTextAtSize(text, points);
+      const w = measure(text, font, points);
       lines[lines.length - 1].push({ text, font, width: w, span });
       used += w;
     };
@@ -106,14 +151,14 @@ export async function layoutBlocks(blocks: Block[], options: LayoutOptions): Pro
         else if (word[0] === " ") {
           if (used) push(word, font, span);
         } else {
-          const w = font.widthOfTextAtSize(word, points);
+          const w = measure(word, font, points);
           if (used + w > max && used) next();
           if (w <= max) push(word, font, span);
           else {
             // A word longer than the line is cut where it must be.
             let part = "";
             for (const letter of word) {
-              if (part && used + font.widthOfTextAtSize(part + letter, points) > max) {
+              if (part && used + measure(part + letter, font, points) > max) {
                 push(part, font, span);
                 next();
                 part = "";
@@ -148,7 +193,7 @@ export async function layoutBlocks(blocks: Block[], options: LayoutOptions): Pro
     let at = x;
     for (const piece of line) {
       const href = piece.span.href && /^(https?:|mailto:)[^\s]*$/i.test(piece.span.href) ? piece.span.href : "";
-      if (piece.text.trim()) page.drawText(piece.text, { x: at, y: baseline, size: points, font: piece.font, color: href ? LINK : color });
+      if (piece.text.trim()) write(piece.text, { x: at, y: baseline, size: points, font: piece.font, color: href ? LINK : color });
       if (piece.span.strike)
         page.drawLine({
           start: { x: at, y: baseline + points * 0.3 },
@@ -223,7 +268,7 @@ export async function layoutBlocks(blocks: Block[], options: LayoutOptions): Pro
       flow(wrap(block.spans, size[0] - margin - x, fontSize), x, fontSize, INK, (baseline, first) => {
         const marker = clean(block.marker);
         if (first && marker)
-          page.drawText(marker, { x: x - fonts.normal.widthOfTextAtSize(marker, fontSize) - 6, y: baseline, size: fontSize, font: fonts.normal });
+          write(marker, { x: x - measure(marker, fonts.normal, fontSize) - 6, y: baseline, size: fontSize, font: fonts.normal });
       });
       y -= blocks[index + 1]?.type === "item" ? fontSize * 0.2 : gap;
     } else if (block.type === "code") {
@@ -238,7 +283,7 @@ export async function layoutBlocks(blocks: Block[], options: LayoutOptions): Pro
         room(step);
         y -= step;
         page.drawRectangle({ x: margin + indent, y, width: width - indent, height: step + 0.5, color: SOFT });
-        page.drawText(line, { x: margin + indent + 6, y: y + step * 0.28, size: points, font: fonts.code, color: INK });
+        write(line, { x: margin + indent + 6, y: y + step * 0.28, size: points, font: fonts.code, color: INK });
       }
       y -= gap;
     } else if (block.type === "table") {
@@ -255,7 +300,7 @@ export async function layoutBlocks(blocks: Block[], options: LayoutOptions): Pro
               .slice(0, 200)
               .map(
                 (row) =>
-                  (row[c] ?? []).reduce((sum, span) => sum + fonts.normal.widthOfTextAtSize(clean(span.text).replace(/\n/g, " "), points), 0) +
+                  (row[c] ?? []).reduce((sum, span) => sum + measure(clean(span.text).replace(/\n/g, " "), fonts.normal, points), 0) +
                   pad * 2 +
                   2,
               ),

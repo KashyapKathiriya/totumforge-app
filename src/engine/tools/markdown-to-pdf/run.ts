@@ -31,7 +31,7 @@ export const run: RunTool = async (inputs, options, { signal, progress }) => {
     signal,
   });
   if (unknown.size)
-    throw new ToolError("invalid_input", `The built-in PDF fonts cannot write ${[...unknown].slice(0, 8).join(" ")}.`, {
+    throw new ToolError("invalid_input", `The PDF fonts here cannot write ${[...unknown].slice(0, 8).join(" ")}.`, {
       fix: "Remove these letters, or print the page from your browser, which can use any font.",
     });
   const title = blocks.find((block) => block.type === "heading");

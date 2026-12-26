@@ -57,14 +57,17 @@ export function matchRuns(runs: Run[], terms: string[]): { hit: Set<number>; fou
     const [a, b] = [runs[i].transform, runs[j].transform];
     return Math.abs(a[5] - b[5]) > 2 ? b[5] - a[5] : a[4] - b[4];
   });
-  for (const order of [stored, shown]) {
+  // The last way reads "Qu-" at the end of a line and "ill" below it as one word.
+  for (const [order, joined] of [stored, shown].flatMap((order) => [[order, false] as const, [order, true] as const])) {
     let text = "";
     const owner: number[] = [];
-    for (const i of order) {
-      const part = normal(runs[i].str);
+    order.forEach((i, n) => {
+      let part = normal(runs[i].str);
+      const next = runs[order[n + 1]];
+      if (joined && next && Math.abs(next.transform[5] - runs[i].transform[5]) > 2) part = part.replace(/[-\u2010\u2011]$/, "");
       text += part;
-      for (let n = 0; n < part.length; n++) owner.push(i);
-    }
+      for (let at = 0; at < part.length; at++) owner.push(i);
+    });
     for (const term of terms) {
       const wanted = normal(term);
       if (!wanted) continue;

@@ -28,6 +28,8 @@ const samples = async (): Promise<Sample[]> => {
         const runs = [at("Qu", 40, 500), at("ill", 52, 500), at("other", 40, 400)];
         const { hit } = matchRuns(runs, ["Quill"]);
         if ([...hit].sort().join() !== "0,1") throw new Error([...hit].join());
+        // A word broken with a hyphen at the end of a line.
+        if (matchRuns([at("signed by Qu-", 40, 500), at("ill today", 40, 486)], ["Quill"]).hit.size !== 2) throw new Error("Hyphen");
         // Letters stored out of order are found in their order on the page.
         if (matchRuns([at("ill", 52, 500), at("Qu", 40, 500)], ["quill"]).hit.size !== 2) throw new Error("Order");
       },

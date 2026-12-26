@@ -1,4 +1,4 @@
-// Copies the files that text recognition and PDF drawing load while they run, so the app serves them itself.
+// Copies the files that text recognition and PDF drawing and writing load while they run, so the app serves them itself.
 import { copyFileSync, existsSync, mkdirSync, readdirSync, statSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
@@ -28,6 +28,8 @@ const files = [
   [join(folder("@tesseract.js-data/eng"), "4.0.0_best_int/eng.traineddata.gz"), "tesseract/lang/eng.traineddata.gz"],
   ...cores.map((name) => [join(core, `${name}.wasm.js`), `tesseract/core/${name}.wasm.js`]),
   ...drawing,
+  // For letters the fonts built into every PDF reader do not have, such as the rupee sign.
+  ...["DejaVuSans.ttf", "DejaVuSans-Bold.ttf"].map((name) => [join(folder("dejavu-fonts-ttf"), "ttf", name), `fonts/${name}`]),
 ];
 
 for (const [source, target] of files) {
