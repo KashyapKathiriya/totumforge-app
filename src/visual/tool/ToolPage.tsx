@@ -104,7 +104,7 @@ function ToolGuide({ tool }: { tool: ToolDeclaration }) {
         <section aria-labelledby="related-title">
           <header>
             <h2 id="related-title">Related tools</h2>
-            <Link href={`/category/${category.id}`}>All {category.short.toLowerCase()} tools</Link>
+            <Link href={`/category/${category.id}`}>More in {category.name}</Link>
           </header>
           <ToolList tools={related} />
         </section>

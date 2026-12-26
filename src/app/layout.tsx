@@ -26,6 +26,9 @@ export const metadata: Metadata = {
   alternates: { canonical: "./" },
   title: { default: "TotumForge", template: "%s · TotumForge" },
   description: "Tools for text, images, PDFs and code that run on your own device.",
+  // The picture is app/opengraph-image.png.
+  openGraph: { type: "website", siteName: "TotumForge" },
+  twitter: { card: "summary_large_image" },
 };
 export const viewport: Viewport = { colorScheme: "light dark" };
 

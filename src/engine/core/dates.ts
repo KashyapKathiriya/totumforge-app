@@ -110,5 +110,7 @@ const UNITS: [Intl.RelativeTimeFormatUnit, number][] = [
 export function relativeTime(time: number, now = Date.now()): string {
   const seconds = (time - now) / 1000;
   const [unit, size] = UNITS.find(([, size]) => Math.abs(seconds) >= size) ?? UNITS.at(-1)!;
-  return new Intl.RelativeTimeFormat("en", { numeric: "auto" }).format(Math.trunc(seconds / size), unit);
+  const amount = Math.trunc(seconds / size);
+  // "yesterday" and "last month" name calendar days and months, which an elapsed time is not.
+  return new Intl.RelativeTimeFormat("en", { numeric: amount === 0 ? "auto" : "always" }).format(amount, unit);
 }
