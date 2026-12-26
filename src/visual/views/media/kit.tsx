@@ -100,7 +100,7 @@ export type Files = ReturnType<typeof useFiles>;
 export function FileBar({ files, label, note }: { files: Files; label: string; note?: string }) {
   const one = files.files.length === 1 ? files.files[0].file : null;
   return (
-    <div className="media-pick">
+    <div className={files.files.length ? "media-pick" : "media-pick empty"}>
       <Button variant={files.files.length ? "plain" : "primary"} icon={FileUp} onClick={files.choose}>
         {label}
       </Button>

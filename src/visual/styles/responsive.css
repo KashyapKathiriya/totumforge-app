@@ -184,6 +184,10 @@
   .tool-panel > .frame {
     flex: 1;
   }
+  .tool-panel:has(> .view:not(.fill)) {
+    min-height: 0;
+    max-height: none;
+  }
   .tool.tool .options-panel {
     max-height: none;
   }

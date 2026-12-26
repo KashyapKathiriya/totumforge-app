@@ -43,6 +43,18 @@ section.tool {
   background: var(--surface);
   overflow: hidden;
 }
+/* A custom screen is as tall as what it holds, up to the same limit. Screens marked "fill" take all of it. */
+.tool-panel:has(> .view:not(.fill)) {
+  display: flex;
+  flex-direction: column;
+  height: auto;
+  max-height: clamp(460px, calc(100dvh - var(--nav) - 130px), 900px);
+}
+.tool-panel > .view:not(.fill) {
+  flex: 0 1 auto;
+  height: auto;
+  min-height: 200px;
+}
 .privacy {
   display: inline-flex;
   align-items: center;
