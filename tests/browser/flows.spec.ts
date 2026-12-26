@@ -67,3 +67,21 @@ test("pipelines: says when a step will not get what it reads, before running", a
   await expect(page.getByText("This step reads JSON, but step 1 makes CSV.")).toBeVisible();
   await expect(page.getByRole("status").filter({ hasText: "Check step 2 before running" })).toBeVisible();
 });
+
+test("a very long text stays out of the box, and the tool still works on all of it", async ({ page }) => {
+  await open(page, "/tools/line-tools");
+  const lines = 30_000;
+  const choosing = page.waitForEvent("filechooser");
+  await page.getByRole("button", { name: "Open a text file" }).click();
+  await (
+    await choosing
+  ).setFiles({
+    name: "list.txt",
+    mimeType: "text/plain",
+    buffer: Buffer.from(Array.from({ length: lines }, (_, i) => `item ${i}`).join("\n")),
+  });
+  await expect(page.getByRole("group", { name: "Input" })).toContainText("30,000 lines");
+  await expect(page.getByText("30,000 lines · ")).toBeVisible();
+  await page.getByRole("button", { name: "Clear", exact: true }).click();
+  await expect(page.getByRole("textbox", { name: /^Input/ })).toBeEditable();
+});

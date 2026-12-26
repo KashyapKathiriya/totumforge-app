@@ -3,7 +3,9 @@ import { ChevronDown, ChevronUp, Copy, Download, FileDown, FileUp, Play, Plus, T
 import { useEffect, useId, useRef, useState } from "react";
 import { applies, cleanOptions, defaultOptions, getTool, run, sampleInputs, textInputs, type OptionValues } from "@/bridge";
 import { PageHead } from "@/visual/catalogue/PageHead";
+import { BigText } from "@/visual/components/BigText";
 import { Button, IconButton } from "@/visual/components/controls";
+import { bigPaste, tooLongToEdit, tooLongToWrap } from "@/visual/lib/bigText";
 import { ErrorBox } from "@/visual/components/ErrorBox";
 import { Glyph } from "@/visual/components/Glyph";
 import { OptionControl } from "@/visual/components/OptionControl";
@@ -13,7 +15,17 @@ import { useEarlyInput } from "@/visual/lib/earlyInput";
 import { checkFit } from "@/visual/lib/fit";
 import { keepToolsOffline } from "@/visual/lib/offline";
 import { chooseFiles, copyText, downloadFile, downloadText, textExtension } from "@/visual/lib/output";
-import { cleanPipelines, deletePipeline, eligibleTools, pipelines, runPipeline, savePipeline, storedStep, type Step, type StepResult } from "@/visual/lib/pipelines";
+import {
+  cleanPipelines,
+  deletePipeline,
+  eligibleTools,
+  pipelines,
+  runPipeline,
+  savePipeline,
+  storedStep,
+  type Step,
+  type StepResult,
+} from "@/visual/lib/pipelines";
 import { plural } from "@/visual/lib/plural";
 import { readRecipe, TEMPLATES, writeRecipe, type Template } from "@/visual/lib/recipes";
 import { palette, toast } from "@/visual/lib/ui";
@@ -307,17 +319,39 @@ export function PipelinesPage() {
                 Try a sample
               </Button>
             </div>
-            <textarea
-              className="input pipeline-text"
-              id={`${id}-input`}
-              placeholder="Paste or type the text for the first step"
-              spellCheck={false}
-              value={input}
-              onChange={(event) => {
-                reset();
-                setInput(event.target.value);
-              }}
-            />
+            {tooLongToEdit(input) ? (
+              <>
+                <BigText id={`${id}-input`} label="Input" value={input} />
+                <Button
+                  onClick={() => {
+                    reset();
+                    setInput("");
+                  }}
+                >
+                  Clear
+                </Button>
+              </>
+            ) : (
+              <textarea
+                className="input pipeline-text"
+                id={`${id}-input`}
+                placeholder="Paste or type the text for the first step"
+                spellCheck={false}
+                value={input}
+                wrap={tooLongToWrap(input) ? "off" : undefined}
+                onChange={(event) => {
+                  reset();
+                  setInput(event.target.value);
+                }}
+                onPaste={(event) => {
+                  const next = bigPaste(event.currentTarget, event.clipboardData.getData("text"));
+                  if (next === null) return;
+                  event.preventDefault();
+                  reset();
+                  setInput(next);
+                }}
+              />
+            )}
           </div>
 
           {!draft.steps.length && (
@@ -345,7 +379,9 @@ export function PipelinesPage() {
                 count={draft.steps.length}
                 result={results[i]}
                 warning={warnings[i]}
-                onOptions={(options) => changeSteps((steps) => steps.map((other) => (other.key === step.key ? { ...other, options } : other)), step.key)}
+                onOptions={(options) =>
+                  changeSteps((steps) => steps.map((other) => (other.key === step.key ? { ...other, options } : other)), step.key)
+                }
                 onMove={(to) => changeSteps((steps) => steps.toSpliced(i, 1).toSpliced(to, 0, step))}
                 onRemove={() => {
                   const before = draft.steps;
