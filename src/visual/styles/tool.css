@@ -197,6 +197,11 @@ section.tool {
   display: flex;
   flex-direction: column;
   min-height: 0;
+  overflow: auto;
+}
+/* Under several fields a box would shrink to nothing. It keeps room for a few lines, and the side scrolls. */
+.inputs > .pane {
+  min-height: 140px;
 }
 .inputs > .pane + .pane {
   border-top: 1px solid var(--line);

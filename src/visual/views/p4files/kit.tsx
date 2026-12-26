@@ -3,6 +3,7 @@ import { FolderOpen, LoaderCircle, Upload, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, type DragEvent, type ReactNode } from "react";
 import { formatBytes, run, sampleFiles, type EngineFile, type FileItem, type OptionValues, type Output, type ToolErrorInfo } from "@/bridge";
 import { Button } from "@/visual/components/controls";
+import { Announce } from "@/visual/components/Announce";
 import { ErrorBox } from "@/visual/components/ErrorBox";
 import { toErrorInfo } from "@/visual/lib/useRun";
 import { useActiveTool } from "@/visual/tool/useActiveTool";
@@ -48,8 +49,10 @@ export function useJob(slug: string) {
 
 export const Status = ({ job }: { job: ReturnType<typeof useJob> }) => (
   <>
+    {/* Said once at the start and once at the end. The percentage would be read out at every step. */}
+    <Announce busy={Boolean(job.busy)} done={job.error ? "" : "Finished"} />
     {job.busy && (
-      <p className="row caption" role="status">
+      <p className="row caption">
         <LoaderCircle className="spin" aria-hidden /> {job.busy}
         <Button variant="ghost" icon={X} onClick={job.stop}>
           Cancel

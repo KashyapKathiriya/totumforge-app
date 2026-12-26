@@ -7,6 +7,7 @@ import { Offline } from "./Offline";
 import { Palette } from "./Palette";
 import { ShortcutsDialog } from "./ShortcutsDialog";
 import { Toast } from "./Toast";
+import { KeepFocus } from "./KeepFocus";
 import { Tooltip } from "./Tooltip";
 import { TopNav } from "./TopNav";
 import { useIncoming } from "./useIncoming";
@@ -25,6 +26,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <Palette />
       <ShortcutsDialog />
       <Toast />
+      <KeepFocus />
       <Tooltip />
       {/* Reading the address needs a boundary on routes that are not known in advance. */}
       <Suspense>

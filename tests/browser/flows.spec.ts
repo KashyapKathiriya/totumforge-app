@@ -85,3 +85,31 @@ test("a very long text stays out of the box, and the tool still works on all of 
   await page.getByRole("button", { name: "Clear", exact: true }).click();
   await expect(page.getByRole("textbox", { name: /^Input/ })).toBeEditable();
 });
+
+test("focus stays in place when the control that had it goes away", async ({ page }) => {
+  await open(page, "/tools/image-compressor");
+  const press = async (name: string | RegExp) => {
+    await page.getByRole("button", { name }).first().focus();
+    await page.keyboard.press("Enter");
+  };
+  await press("Try a sample");
+  await expect(page.locator(".file-list .file-row").first()).toBeFocused();
+  await press(/^Remove .*\.png/);
+  await expect(page.locator(".file-list .file-row").first()).toBeFocused();
+  await press("Clear");
+  await expect(page.getByRole("button", { name: "Choose files" })).toBeFocused();
+
+  await open(page, "/pipelines");
+  await press(/^Tidy a list/);
+  await press(/^Move step 1.*down/);
+  await expect(page.getByRole("button", { name: /^Move step 2.*up/ })).toBeFocused();
+});
+
+test("text boxes under several fields keep room to type in", async ({ page }) => {
+  await open(page, "/tools/invoice-maker");
+  await page.getByRole("button", { name: "Try a sample" }).first().click();
+  for (const name of [/^Bill to/, /^Items/, /^Notes/]) {
+    const box = await page.getByRole("textbox", { name }).boundingBox();
+    expect(box!.height).toBeGreaterThan(60);
+  }
+});

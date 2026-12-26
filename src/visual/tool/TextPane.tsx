@@ -66,7 +66,8 @@ export function TextPane({ input, value, onChange, errorLine, onSample, onFiles,
         )}
         <IconButton
           icon={Upload}
-          label={input.acceptsFile ? "Open a file" : "Open a text file"}
+          // Where there are several boxes, each button says which one it fills.
+          label={`${input.acceptsFile ? "Open a file" : "Open a text file"}${onSample ? "" : ` for ${input.label.toLowerCase()}`}`}
           onClick={() => chooseFiles({ accept: input.acceptsFile ? "" : TEXT_FILES }, onFiles)}
         />
         <IconButton icon={X} label={onSample ? "Clear" : `Clear ${input.label.toLowerCase()}`} disabled={!value} onClick={clear} />

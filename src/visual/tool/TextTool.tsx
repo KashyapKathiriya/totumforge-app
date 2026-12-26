@@ -166,8 +166,13 @@ export function TextTool({ tool, onBench = false }: ToolBodyProps) {
     if (stale) return "Showing the last good result";
     if (example) return "An example. Paste or type to replace it.";
     if (!output || !result) return "";
+    return output.facts.join(" · ");
+  };
+  // Shown, but not read out: it changes with every letter typed.
+  const took = () => {
+    if (!output || !result || stale || example || running || stopped) return null;
     const time = result.milliseconds < 1 ? "under 1 ms" : `${Math.round(result.milliseconds)} ms`;
-    return [...output.facts, time].join(" · ");
+    return <span aria-hidden>{output.facts.length ? ` · ${time}` : time}</span>;
   };
 
   const inlineOptions = <InlineOptions tool={tool} options={options} onChange={(options) => change({ options })} />;
@@ -252,6 +257,7 @@ export function TextTool({ tool, onBench = false }: ToolBodyProps) {
           <span className="status num" role="status">
             {output && !stale && !example && !running && <CircleCheck aria-hidden />}
             {status()}
+            {took()}
           </span>
           {slow && (
             <Button

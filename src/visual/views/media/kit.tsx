@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type ClipboardEvent, type DragEvent, type 
 import { applies, cleanOptions, defaultOptions, formatBytes, type Option, type OptionValues } from "@/bridge";
 import { Button, IconButton } from "@/visual/components/controls";
 import { OptionControl } from "@/visual/components/OptionControl";
+import { Announce } from "@/visual/components/Announce";
 import { lengthOf, peaks, type Sound, type Span } from "@/visual/lib/media/dsp";
 import { chooseFiles, downloadFile, downloadFiles } from "@/visual/lib/output";
 import { useActiveTool } from "@/visual/tool/useActiveTool";
@@ -191,10 +192,13 @@ function Preview({ result }: { result: Result }) {
 
 /** Progress while working, then the finished files. */
 export function JobPanel({ job }: { job: JobState }) {
+  const made = job.results.length === 1 ? `${job.results[0].name} is ready` : job.results.length ? `${job.results.length} files are ready` : "";
   return (
     <>
+      {/* Said once at the start and once at the end. The percentage would be read out at every step. */}
+      <Announce busy={job.busy} done={job.error ? "" : [made, job.note].filter(Boolean).join(". ") || "Finished"} />
       {job.busy && (
-        <div className="media-busy" role="status">
+        <div className="media-busy">
           <div className="row">
             <span className="caption grow">
               {job.label} {job.progress > 0 && `${Math.min(100, Math.round(job.progress * 100))}%`}
@@ -210,7 +214,7 @@ export function JobPanel({ job }: { job: JobState }) {
       )}
       {job.error && <Problem {...job.error} />}
       {job.note && !job.busy && (
-        <p className="caption media-note" role="status">
+        <p className="caption media-note">
           {job.note}
         </p>
       )}
