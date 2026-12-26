@@ -58,3 +58,12 @@ test("a task shows its tools, and a tool links its guide", async ({ page }) => {
   await page.getByRole("link", { name: "Format and check JSON" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Format and check JSON" })).toBeVisible();
 });
+
+test("pipelines: says when a step will not get what it reads, before running", async ({ page }) => {
+  await open(page, "/pipelines");
+  await page.getByRole("button", { name: /^JSON to a spreadsheet/ }).click();
+  await expect(page.getByText(/This step reads/)).toHaveCount(0);
+  await page.getByRole("button", { name: /^Move step 1, .* down/ }).click();
+  await expect(page.getByText("This step reads JSON, but step 1 makes CSV.")).toBeVisible();
+  await expect(page.getByRole("status").filter({ hasText: "Check step 2 before running" })).toBeVisible();
+});

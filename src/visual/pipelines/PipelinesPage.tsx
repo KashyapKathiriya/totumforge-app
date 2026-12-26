@@ -1,5 +1,5 @@
 "use client";
-import { ChevronDown, ChevronUp, Copy, Download, FileDown, FileUp, Play, Plus, Undo2, X } from "lucide-react";
+import { ChevronDown, ChevronUp, Copy, Download, FileDown, FileUp, Play, Plus, TriangleAlert, Undo2, X } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { applies, cleanOptions, defaultOptions, getTool, run, sampleInputs, textInputs, type OptionValues } from "@/bridge";
 import { PageHead } from "@/visual/catalogue/PageHead";
@@ -10,6 +10,7 @@ import { OptionControl } from "@/visual/components/OptionControl";
 import { TextView } from "@/visual/components/OutputView";
 import { newId } from "@/visual/lib/history";
 import { useEarlyInput } from "@/visual/lib/earlyInput";
+import { checkFit } from "@/visual/lib/fit";
 import { keepToolsOffline } from "@/visual/lib/offline";
 import { chooseFiles, copyText, downloadFile, downloadText, textExtension } from "@/visual/lib/output";
 import { cleanPipelines, deletePipeline, eligibleTools, pipelines, runPipeline, savePipeline, storedStep, type Step, type StepResult } from "@/visual/lib/pipelines";
@@ -43,11 +44,13 @@ interface CardProps {
   index: number;
   count: number;
   result?: StepResult;
+  /** Why this step may not get what it reads. */
+  warning?: string;
   onOptions: (options: OptionValues) => void;
   onMove: (to: number) => void;
   onRemove: () => void;
 }
-function StepCard({ step, index, count, result, onOptions, onMove, onRemove }: CardProps) {
+function StepCard({ step, index, count, result, warning, onOptions, onMove, onRemove }: CardProps) {
   const tool = getTool(step.slug);
   const name = tool?.name ?? step.slug;
   const options = tool ? cleanOptions(tool, step.options) : {};
@@ -63,6 +66,12 @@ function StepCard({ step, index, count, result, onOptions, onMove, onRemove }: C
         <IconButton icon={ChevronDown} label={`Move ${label} down`} disabled={index === count - 1} onClick={() => onMove(index + 1)} />
         <IconButton icon={X} label={`Remove ${label}`} onClick={onRemove} />
       </div>
+      {warning && !result && (
+        <p className="step-warning">
+          <TriangleAlert aria-hidden />
+          {warning}
+        </p>
+      )}
       {visible.length > 0 && (
         <details>
           <summary aria-label={`Options for ${label}`}>Options</summary>
@@ -215,11 +224,16 @@ export function PipelinesPage() {
 
   const output = results.length === draft.steps.length ? results.at(-1)?.output : undefined;
   const failed = results.findIndex((result) => result.status === "failed");
+  const warnings = checkFit(draft.steps, input);
+  const unfit = warnings.flatMap((warning, i) => (warning ? [i + 1] : []));
   const status = () => {
     if (running) return `Running step ${Math.min(results.length + 1, draft.steps.length)} of ${draft.steps.length}`;
     if (failed >= 0) return `Step ${failed + 1} failed`;
     if (output) return "Done";
-    return draft.steps.length ? plural(draft.steps.length, "step") : "Add a step to begin";
+    if (!draft.steps.length) return "Add a step to begin";
+    // Said here as well as on the step, because this line is read out as it changes.
+    const check = unfit.length ? `. Check ${unfit.length > 1 ? "steps" : "step"} ${unfit.join(" and ")} before running` : "";
+    return plural(draft.steps.length, "step") + check;
   };
 
   return (
@@ -330,6 +344,7 @@ export function PipelinesPage() {
                 index={i}
                 count={draft.steps.length}
                 result={results[i]}
+                warning={warnings[i]}
                 onOptions={(options) => changeSteps((steps) => steps.map((other) => (other.key === step.key ? { ...other, options } : other)), step.key)}
                 onMove={(to) => changeSteps((steps) => steps.toSpliced(i, 1).toSpliced(to, 0, step))}
                 onRemove={() => {

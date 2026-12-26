@@ -220,3 +220,17 @@ th .sort svg {
 body:has(.arrange-bar) .toast {
   bottom: 200px;
 }
+
+.step-warning {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 0.8125rem;
+}
+.step-warning svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  margin-top: 1px;
+  color: var(--danger);
+}
