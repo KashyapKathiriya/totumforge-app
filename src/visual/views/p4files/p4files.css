@@ -19,6 +19,12 @@
 .pf-drop .row {
   flex-wrap: wrap;
 }
+@media (max-width: 620px) {
+  /* The file name takes its own line, so the buttons do not crush it. */
+  .pf-bar > .grow {
+    flex-basis: 100%;
+  }
+}
 .pf-bar {
   flex-wrap: wrap;
   border-bottom: 1px solid var(--line);

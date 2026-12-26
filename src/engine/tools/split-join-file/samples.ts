@@ -1,11 +1,11 @@
 import type { EngineFile, Output, Sample } from "../../core/contract";
-import { sampleFiles } from "./sample-files";
+import { wholeFile } from "./sample-files";
 import { run } from "./run";
 
 const context = { signal: new AbortController().signal, progress: () => {} };
 
 const samples = async (): Promise<Sample[]> => {
-  const [whole] = await sampleFiles();
+  const whole = await wholeFile();
   const split = await run({ files: [whole] }, { action: "split", size: 4, unit: "kb" }, context);
   if (split.kind !== "file" || !split.parts) throw new Error("Expected parts");
   const parts: EngineFile[] = split.parts;

@@ -98,7 +98,11 @@ export const run: RunTool = async (inputs) => {
   }
   for (const [key, title] of GROUPS) {
     const group = Object.entries(tags[key] ?? {}).filter(([name]) => !HIDDEN.test(name));
-    for (const [name, tag] of group) rows.push({ label: `${title}: ${name}`, value: short(describe(tag)) });
+    for (const [name, tag] of group) {
+      // Blank fields hold zero bytes, which would show as a row of boxes.
+      const value = describe(tag).replace(/\0/g, "").trim();
+      if (value) rows.push({ label: `${title}: ${name}`, value: short(value) });
+    }
     if (group.length && ["exif", "iptc", "icc"].includes(key)) found.push(title);
   }
   const xmp = readXmp(bytes);

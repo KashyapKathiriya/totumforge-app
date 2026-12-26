@@ -80,7 +80,7 @@ export default function PdfBookmarks({ onBench }: ViewProps) {
           {pages > 0 && (
             <>
               {note && <p className="caption">{note}</p>}
-              <div className="row">
+              <div className="row wrap">
                 <Button icon={Plus} onClick={() => setMarks([...marks, ...withIds([{ title: "New bookmark", page: 1, depth: 0 }])])}>
                   Add
                 </Button>

@@ -83,14 +83,30 @@
   .file-list {
     border: 0;
     border-bottom: 1px solid var(--line);
-    max-height: 320px;
+    max-height: none;
   }
-  /* Two files stay in view however much sits under the list. */
+  /* The files scroll after about three, however much sits under them. */
   .file-list > ul {
-    min-height: 108px;
+    flex: none;
+    max-height: 170px;
   }
   /* Each file takes two rows: its name, then its fields and arrows. */
+  /* Names wrap rather than clip: split parts differ only at the end. */
+  .join-row {
+    column-gap: 8px;
+  }
+  .join-row > svg {
+    display: none;
+  }
   .join-name {
+    flex-basis: 96px;
+    min-width: 0;
+  }
+  .join-name .clip {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .join-row:has(.join-field) .join-name {
     flex-basis: calc(100% - 72px);
   }
   .join-field {

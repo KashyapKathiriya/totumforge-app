@@ -233,3 +233,14 @@
 
 /* The still pictures on category and home pages */
 
+
+/* A heading inside a tool is a label for a part, not a page title. */
+.view h2 {
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+/* A count beside buttons drops to its own line before it is squeezed to a column. */
+.view .row.wrap > .caption.grow {
+  min-width: 140px;
+}
