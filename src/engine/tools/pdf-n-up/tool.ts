@@ -1,5 +1,5 @@
 import { defineTool } from "../../core/contract";
-import { PAPER_CHOICES } from "../../core/pdf-tools";
+import { PAPER_CHOICES } from "../../core/pdf-choices";
 
 export default defineTool({
   slug: "pdf-n-up",

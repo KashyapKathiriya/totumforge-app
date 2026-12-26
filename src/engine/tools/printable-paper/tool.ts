@@ -1,5 +1,5 @@
 import { defineTool, type Option } from "../../core/contract";
-import { PAPER_CHOICES } from "../../core/pdf-tools";
+import { PAPER_CHOICES } from "../../core/pdf-choices";
 
 const only = (...is: string[]): Option["when"] => ({ option: "kind", is });
 

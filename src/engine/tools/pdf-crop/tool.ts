@@ -1,5 +1,5 @@
 import { defineTool, type RangeOption } from "../../core/contract";
-import { PAPER_CHOICES } from "../../core/pdf-tools";
+import { PAPER_CHOICES } from "../../core/pdf-choices";
 
 const side = (id: string, label: string): RangeOption => ({
   id,

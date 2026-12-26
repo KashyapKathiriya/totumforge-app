@@ -1,5 +1,5 @@
 import { defineTool } from "../../core/contract";
-import { PLACE_CHOICES } from "../../core/pdf-tools";
+import { PLACE_CHOICES } from "../../core/pdf-choices";
 
 export default defineTool({
   slug: "pdf-watermark",

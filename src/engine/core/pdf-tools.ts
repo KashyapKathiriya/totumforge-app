@@ -26,25 +26,6 @@ export const PAPER: Record<string, [number, number]> = {
   letter: [612, 792],
   legal: [612, 1008],
 };
-export const PAPER_CHOICES = [
-  { value: "a4", label: "A4" },
-  { value: "letter", label: "Letter" },
-  { value: "legal", label: "Legal" },
-  { value: "a3", label: "A3" },
-  { value: "a5", label: "A5" },
-];
-export const PLACE_CHOICES = [
-  { value: "top-left", label: "Top left" },
-  { value: "top-center", label: "Top middle" },
-  { value: "top-right", label: "Top right" },
-  { value: "middle-left", label: "Middle left" },
-  { value: "center", label: "Middle" },
-  { value: "middle-right", label: "Middle right" },
-  { value: "bottom-left", label: "Bottom left" },
-  { value: "bottom-center", label: "Bottom middle" },
-  { value: "bottom-right", label: "Bottom right" },
-];
-
 /** Where the lower left corner of a box goes. */
 export function place(where: string, width: number, height: number, boxWidth: number, boxHeight: number, margin: number): [number, number] {
   const x = where.endsWith("left") ? margin : where.endsWith("right") ? width - margin - boxWidth : (width - boxWidth) / 2;
