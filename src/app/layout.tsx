@@ -3,7 +3,7 @@ import localFont from "next/font/local";
 import type { ReactNode } from "react";
 import { EARLY_INPUT_SCRIPT } from "@/visual/lib/earlyInputScript";
 import { BOOT_SCRIPT, describeLook, DEFAULT_PREFS } from "@/visual/lib/prefs";
-import { SITE_URL } from "@/visual/lib/site";
+import { SITE_URL, VISITS } from "@/visual/lib/site";
 import { AppShell } from "@/visual/shell/AppShell";
 import "./globals.css";
 
@@ -40,6 +40,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="en" className={fonts} data-scroll-behavior="smooth" {...dataAttributes} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: `${BOOT_SCRIPT};${EARLY_INPUT_SCRIPT}` }} />
+        {/* Served by the app itself. It reads the path without its query or fragment, never what a tool is given. */}
+        {VISITS.on && <script defer src="/wakeline.js" data-site={VISITS.site} data-api={VISITS.collector} />}
       </head>
       <body>
         <AppShell>{children}</AppShell>

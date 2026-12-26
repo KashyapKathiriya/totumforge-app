@@ -67,7 +67,13 @@ Create `src/engine/tools/<slug>/` with:
 
 The look and the home page layout are saved in localStorage. The bench, recent tools, presets and shortcuts are saved in IndexedDB. Favorites from the first version become the bench. Run history, pipelines, custom tools, workspaces, notes, timers and drafts are saved in localStorage, and Customize can export all of it to one file. History never records sensitive tools or input contents.
 
-Chat, summarize and translate send text to a model that you connect, such as Ollama or LM Studio on your computer or a cloud service with your key. It uses the OpenAI format. Nothing is sent until you agree for that address. The pages cannot contact other sites; only `public/model-worker.js` can. A server may need to allow the app's address, for Ollama with `OLLAMA_ORIGINS`. Connections and keys stay in this browser and are not exported.
+Chat, summarize and translate send text to a model that you connect, such as Ollama or LM Studio on your computer or a cloud service with your key. It uses the OpenAI format. Nothing is sent until you agree for that address. The pages cannot contact other sites, apart from the visit counter below when it is on; only `public/model-worker.js` can reach a model. A server may need to allow the app's address, for Ollama with `OLLAMA_ORIGINS`. Connections and keys stay in this browser and are not exported.
+
+## Visit counting
+
+Off unless a build has both `NEXT_PUBLIC_WAKELINE_URL` (the [Wakeline](https://github.com/KashyapKathiriya/wakeline) collector's address) and `NEXT_PUBLIC_WAKELINE_SITE` (this site's id in it). With both, the app serves `public/wakeline.js`, lets pages send to that one address, and the Privacy page says what is counted: page paths without their query or fragment, never what you put into a tool.
+
+## Offline and downloads
 
 In a production build a service worker (`public/sw.js`) keeps pages you have opened so they work offline.
 

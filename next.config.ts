@@ -2,6 +2,10 @@ import type { NextConfig } from "next";
 
 const isDev = process.env.NODE_ENV === "development";
 
+// The one other address a page may send to, and only in a build that counts visits. See VISITS in src/visual/lib/site.ts.
+const { NEXT_PUBLIC_WAKELINE_URL: collector, NEXT_PUBLIC_WAKELINE_SITE: counted } = process.env;
+const visits = collector && counted ? ` ${new URL(collector).origin}` : "";
+
 // The browser refuses to send anything to another site, so files cannot leave the device by accident.
 // "wasm-unsafe-eval" is for text recognition. Only the dev server needs the extra permissions.
 const contentSecurityPolicy = [
@@ -11,7 +15,7 @@ const contentSecurityPolicy = [
   "img-src 'self' blob: data:",
   "media-src 'self' blob:",
   "font-src 'self'",
-  `connect-src 'self' blob: data:${isDev ? " ws:" : ""}`,
+  `connect-src 'self' blob: data:${visits}${isDev ? " ws:" : ""}`,
   "worker-src 'self' blob:",
   "object-src 'none'",
   "base-uri 'self'",

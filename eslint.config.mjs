@@ -60,6 +60,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Copied from node_modules.
     "public/vendor/**",
+    // Built from the Wakeline repository, minified.
+    "public/wakeline.js",
     // Vendored agent skills, not app code.
     ".claude/**",
   ]),
