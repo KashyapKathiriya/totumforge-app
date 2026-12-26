@@ -36,7 +36,8 @@ export function showNumber(raw: string, formatId: number, code: string, from1904
       maximumFractionDigits: decimals,
       useGrouping: formatId === 4 || code.includes(","),
     });
-  return String(Number(value.toPrecision(12)));
+  // Fifteen digits is all Excel keeps, and fewer would change long order or account numbers.
+  return String(Number(value.toPrecision(15)));
 }
 
 export async function readWorkbook(pack: Package, name: string): Promise<{ blocks: Block[]; columns: number; lost: string[] }> {

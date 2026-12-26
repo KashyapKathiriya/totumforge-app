@@ -4,6 +4,8 @@ const graphemes = new Intl.Segmenter("en", { granularity: "grapheme" });
 export const letters = (text: string) => Array.from(graphemes.segment(text), (part) => part.segment);
 
 const URL = /\bhttps?:\/\/[^\s<>"]+[^\s<>".,;:!?)\]']/gi;
+/** X also makes a link of a bare name such as example.com, though not of one in an address. */
+const BARE = /(?<![\w@./-])(?:[a-z\d](?:[a-z\d-]*[a-z\d])?\.)+(?:com|org|net|io|co|dev|app|ai|uk|in|de|edu|gov)(?![\w-]|\.\w)(?:\/[^\s<>"]*[^\s<>".,;:!?)\]'])?/gi;
 const EMOJI = /\p{Extended_Pictographic}|\p{Regional_Indicator}|\u20e3/u;
 /** X counts these ranges as one and everything else as two (twitter-text, version 3). */
 const LIGHT: [number, number][] = [
@@ -16,10 +18,11 @@ const LIGHT: [number, number][] = [
 /** X counts every link as 23, an emoji as 2 and most East Asian letters as 2. */
 export function xLength(text: string): number {
   let total = 0;
-  const rest = text.normalize("NFC").replace(URL, () => {
+  const link = () => {
     total += 23;
     return "";
-  });
+  };
+  const rest = text.normalize("NFC").replace(URL, link).replace(BARE, link);
   for (const letter of letters(rest)) {
     if (EMOJI.test(letter)) total += 2;
     // A line break of two characters counts as one.

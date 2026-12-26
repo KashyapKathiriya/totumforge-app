@@ -90,6 +90,8 @@ class Calculator {
   private spent = 0;
   readonly names = new Map<string, Value>();
   approximate = false;
+  /** Set when a percentage was taken of the amount before it. */
+  shared = false;
 
   constructor(
     private readonly precise: boolean,
@@ -392,13 +394,38 @@ class Calculator {
     this.take();
   }
 
+  /** As on an everyday calculator, 200 + 10% is 220: a lone percentage is a share of what is before it. */
   private expression(): Value {
+    let from = this.at;
     let value = this.term();
+    let percents = this.lonePercent(from);
     while (this.is("+") || this.is("-")) {
       const { text, column } = this.take();
-      value = this.add(value, this.term(), text === "+" ? 1 : -1, column);
+      from = this.at;
+      let next = this.term();
+      // 50% + 50% stays a plain sum.
+      if (!this.lonePercent(from)) percents = false;
+      else if (!percents) {
+        next = this.multiply(value, next, column);
+        this.shared = true;
+      }
+      value = this.add(value, next, text === "+" ? 1 : -1, column);
     }
     return value;
+  }
+
+  /** Whether the term just read is one number, name or bracket followed by %. */
+  private lonePercent(from: number): boolean {
+    let at = this.at - 2;
+    if (this.list[this.at - 1]?.text !== "%" || at < from) return false;
+    if (this.list[at].text === ")") {
+      for (let open = 0; at >= from; at--) {
+        if (this.list[at].text === ")") open++;
+        else if (this.list[at].text === "(" && !--open) break;
+      }
+      if (at === from + 1 && this.list[from].type === "name") at = from;
+    }
+    return at === from;
   }
 
   private term(): Value {
@@ -575,5 +602,6 @@ export const run: RunTool = (inputs, options) => {
   });
   if (!done) return textOutput("", []);
   const facts = [count(done, "result"), precise ? (near ? "≈ marks values that are not exact" : "Exact") : `${digits} significant digits`];
+  if (calculator.shared) facts.push("% after + or − is taken of the number before it");
   return textOutput(results.join("\n").trimEnd(), facts);
 };

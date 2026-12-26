@@ -26,9 +26,10 @@ export function plan(files: { path: string; modified?: number }[], by: string, k
     const parts = path.split("/");
     const name = parts.pop()!;
     const extension = /[^.]\.([^.]+)$/.exec(name)?.[1].toLowerCase() ?? "";
+    // The month and year are the ones on this device's clock, not in UTC.
     const date = modified ? new Date(modified) : null;
-    const year = date && !Number.isNaN(date.getTime()) ? String(date.getUTCFullYear()) : "";
-    const month = year ? `${year}-${String(date!.getUTCMonth() + 1).padStart(2, "0")}` : "";
+    const year = date && !Number.isNaN(date.getTime()) ? String(date.getFullYear()) : "";
+    const month = year ? `${year}-${String(date!.getMonth() + 1).padStart(2, "0")}` : "";
     const kind = KIND_OF.get(extension) ?? "Other";
     const folder =
       by === "extension"

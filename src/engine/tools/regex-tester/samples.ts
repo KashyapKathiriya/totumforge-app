@@ -14,6 +14,7 @@ const includes =
   };
 
 const samples: Sample[] = [
+  { name: "reads Unicode classes without being told", inputs: { text: "né 1", pattern: "\\p{L}+" }, expect: marks([0, 2]) },
   { name: "marks every match", inputs: { text: "a1 b22", pattern: "\\d+" }, expect: marks([1, 2], [4, 6]) },
   { name: "marks only the first", inputs: { text: "a1 b22", pattern: "\\d+" }, options: { global: false }, expect: marks([1, 2]) },
   { name: "reads slashes and flags", inputs: { text: "Tool tool", pattern: "/TOOL/gi" }, expect: marks([0, 4], [5, 9]) },

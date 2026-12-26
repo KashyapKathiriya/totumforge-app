@@ -8,6 +8,10 @@ const gives = (recipe: string, expect: string, options: OptionValues = {}): Samp
 });
 
 const samples: Sample[] = [
+  gives("1 T butter", "14.2 g butter"),
+  gives("1 cup cream cheese", "1 cup cream cheese"),
+  gives("1 cup rice flour, sifted", "158 g rice flour, sifted"),
+  gives("1 cup salted caramel", "1 cup salted caramel"),
   gives("2 cups flour", "250 g flour"),
   gives("1,000 g flour", "8 cups flour", { to: "cups" }),
   gives("1,5 cups milk", "355 ml milk", { to: "ml" }),

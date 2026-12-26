@@ -97,17 +97,61 @@ export function parseJson(source: string): Json {
   }
 }
 
-export function sortKeys(value: Json): Json {
-  if (Array.isArray(value)) return value.map(sortKeys);
-  if (value && typeof value === "object")
-    return Object.fromEntries(
-      Object.keys(value)
-        .sort()
-        .map((key) => [key, sortKeys(value[key])]),
-    );
-  return value;
-}
-
 /** True when a whole number is longer than JavaScript can hold, such as a 19-digit id. */
 export const losesPrecision = (source: string) =>
   (source.replace(/"(?:\\.|[^"\\])*"/g, '""').match(/-?\d{16,}(?![\d.eE])/g) ?? []).some((n) => String(Number(n)) !== n);
+
+/** JSON kept as written, so that key order and every digit survive. */
+export type JsonText = string | { list: JsonText[] } | { map: [string, JsonText][] };
+
+/** Reads text that parseJson has accepted. */
+export function readJsonText(source: string): JsonText {
+  const tokens = source.match(/"(?:\\.|[^"\\])*"|[{}[\]:,]|[^\s{}[\]:,"\uFEFF]+/g) ?? [];
+  let at = 0;
+  const value = (): JsonText => {
+    const token = tokens[at++];
+    if (token === "[") {
+      const list: JsonText[] = [];
+      while (tokens[at] !== "]") {
+        list.push(value());
+        if (tokens[at] === ",") at++;
+      }
+      at++;
+      return { list };
+    }
+    if (token === "{") {
+      const map: [string, JsonText][] = [];
+      while (tokens[at] !== "}") {
+        const key = tokens[at];
+        at += 2;
+        map.push([key, value()]);
+        if (tokens[at] === ",") at++;
+      }
+      at++;
+      return { map };
+    }
+    return token;
+  };
+  return value();
+}
+
+/** Lays it out as JSON.stringify does. */
+export function writeJsonText(node: JsonText, indent: string, sort = false, depth = 0): string {
+  if (typeof node === "string") return node;
+  const inner = (child: JsonText) => writeJsonText(child, indent, sort, depth + 1);
+  let parts: string[];
+  if ("list" in node) parts = node.list.map(inner);
+  else {
+    let entries = node.map;
+    if (sort)
+      entries = entries
+        .map((entry) => [JSON.parse(entry[0]) as string, entry] as const)
+        .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+        .map(([, entry]) => entry);
+    parts = entries.map(([key, child]) => `${key}:${indent ? " " : ""}${inner(child)}`);
+  }
+  const [open, close] = "list" in node ? ["[", "]"] : ["{", "}"];
+  if (!parts.length || !indent) return `${open}${parts.join(",")}${close}`;
+  const pad = indent.repeat(depth + 1);
+  return `${open}\n${pad}${parts.join(`,\n${pad}`)}\n${indent.repeat(depth)}${close}`;
+}

@@ -16,7 +16,10 @@ export const run: RunTool = (inputs, options) => {
   const literal = /^\/(.+)\/([a-z]*)$/s.exec(typed);
   const source = literal?.[1] ?? typed;
   const chosen = Object.entries(FLAGS).flatMap(([id, flag]) => (options[id] ? flag : []));
-  const flags = [...new Set([...chosen, ...(literal?.[2] ?? "")])].filter((flag) => flag !== "y").join("");
+  const asked = [...new Set([...chosen, ...(literal?.[2] ?? "")])].filter((flag) => flag !== "y");
+  // \p{L} means nothing without Unicode mode: it would quietly look for the letters "p{L}".
+  const needsUnicode = /(?<!\\)(\\\\)*\\[pP]\{/.test(source) && !asked.includes("u") && !asked.includes("v");
+  const flags = [...asked, ...(needsUnicode ? ["u"] : [])].join("");
   let pattern: RegExp;
   try {
     pattern = new RegExp(source, flags.includes("v") ? flags.replace("u", "") : flags);

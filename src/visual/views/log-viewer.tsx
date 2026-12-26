@@ -22,7 +22,8 @@ const LEVELS = [
   ["debug", "Debug"],
   ["other", "Other"],
 ];
-const stamp = (time: number) => new Date(time).toISOString().slice(0, 19).replace("T", " ");
+// A syslog line gives no year, so the year 2000 stands in for it and is left out.
+const stamp = (time: number) => new Date(time).toISOString().slice(0, 19).replace("T", " ").replace(/^2000-/, "");
 const START = { search: "", regex: false, levels: "", from: "", to: "", page: 0 };
 
 export default function LogViewer({ onBench }: ViewProps) {

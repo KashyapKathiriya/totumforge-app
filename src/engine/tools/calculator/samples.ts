@@ -9,6 +9,7 @@ const gives = (expressions: string, expect: string, options: OptionValues = {}):
 
 const samples: Sample[] = [
   gives("price = 24.5\nqty = 3 # boxes\n\nprice * qty", "24.5\n3\n\n73.5"),
+  gives("200+10%\n200-10%\n50%+50%\n200+2*10%\n100+(2+3)%+10%", "220\n180\n1\n200.2\n115.5"),
   gives("-2^2\n2^3^2\n2(3+4)\n10 % 3\n50%\n5!", "-4\n512\n14\n1\n0.5\n120"),
   gives("sqrt(16) + log(1000) + round(2.5)\nsin(30)\ncos(90)", "10\n0.5\n0", { angle: "deg" }),
   gives("0.1 + 0.2\n2^100\nncr(52, 5)", "0.3\n1267650600228229401496703205376\n2598960", { mode: "exact" }),

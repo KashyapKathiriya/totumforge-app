@@ -30,6 +30,24 @@ async function headingStyles(pack: Package) {
   return levels;
 }
 
+/** The list a paragraph style puts its paragraphs in, also through the style it is based on. */
+async function styleLists(pack: Package) {
+  const styles = new Map(
+    children(child(await pack.xml("word/styles.xml"), "styles"), "style").map((style) => [style.attrs["w:styleId"], style]),
+  );
+  return (id: string) => {
+    let numId: string | undefined;
+    let ilvl: string | undefined;
+    const seen = new Set<XmlNode>();
+    for (let style = styles.get(id); style && !seen.has(style); style = styles.get(val(child(style, "basedOn")) ?? "")) {
+      seen.add(style);
+      numId ??= val(child(style, "pPr", "numPr", "numId"));
+      ilvl ??= val(child(style, "pPr", "numPr", "ilvl"));
+    }
+    return { numId, ilvl };
+  };
+}
+
 /** Which list levels are numbered. */
 async function listKinds(pack: Package) {
   const root = child(await pack.xml("word/numbering.xml"), "numbering");
@@ -55,6 +73,7 @@ export async function convertDocx(file: EngineFile, images: boolean): Promise<Co
   const rels = await pack.rels(main);
   const headings = await headingStyles(pack);
   const lists = await listKinds(pack);
+  const styleList = await styleLists(pack);
   const dropped = new Map<string, number>();
   const drop = (what: string) => dropped.set(what, (dropped.get(what) ?? 0) + 1);
   const counters = new Map<string, number>();
@@ -142,10 +161,11 @@ export async function convertDocx(file: EngineFile, images: boolean): Promise<Co
     const clean = merge(spans);
     if (!clean.some((span) => span.text.trim())) return after;
     const level = headings.get(val(child(props, "pStyle")) ?? "");
-    const numId = val(child(props, "numPr", "numId"));
+    const styled = styleList(val(child(props, "pStyle")) ?? "");
+    const numId = val(child(props, "numPr", "numId")) ?? styled.numId;
     if (level) return [{ type: "heading", level: Math.min(6, level), spans: clean.map(({ text, href }) => ({ text, href })) }, ...after];
     if (numId && numId !== "0") {
-      const depth = Number(val(child(props, "numPr", "ilvl")) ?? 0);
+      const depth = Number(val(child(props, "numPr", "ilvl")) ?? styled.ilvl ?? 0);
       const kind = lists.get(numId)?.get(String(depth));
       let marker = "•";
       if (kind?.ordered) {

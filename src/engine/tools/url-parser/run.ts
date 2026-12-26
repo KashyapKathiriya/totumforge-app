@@ -15,7 +15,7 @@ export const run: RunTool = (inputs, options) => {
   // "example.com/a" is a link too.
   const text = /^[a-z][a-z\d+.-]*:/i.test(typed) && !/^[\w.-]+:\d/.test(typed) ? typed : `https://${typed}`;
   const url = typed && !/\s/.test(typed) ? URL.parse(text) : null;
-  if (!url || (/^https?:$/.test(url.protocol) && !url.hostname.includes(".") && url.hostname !== "localhost"))
+  if (!url || (/^https?:$/.test(url.protocol) && !/[.[]/.test(url.hostname) && url.hostname !== "localhost"))
     throw new ToolError("invalid_input", "This is not a link.", { fix: "Paste one address, such as https://example.com/page." });
 
   const parameters = [...url.searchParams];

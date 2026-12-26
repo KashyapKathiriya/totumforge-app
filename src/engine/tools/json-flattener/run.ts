@@ -1,13 +1,20 @@
 import { ToolError, type RunTool } from "../../core/contract";
+import { readJsonText, writeJsonText, type JsonText } from "../../core/json";
 import { count, textOutput } from "../../core/text";
 
 type Box = Record<string, unknown>;
 
-function flatten(value: unknown, path: string, separator: string, into: Box) {
-  const entries = typeof value === "object" && value !== null ? Object.entries(value) : [];
+/** Values stay as written, so long numbers and the order of keys survive. */
+function flatten(node: JsonText, path: string, separator: string, into: [string, JsonText][]) {
+  const entries: [string, JsonText][] =
+    typeof node === "string"
+      ? []
+      : "list" in node
+        ? node.list.map((child, i) => [String(i), child])
+        : node.map.map(([key, child]) => [JSON.parse(key) as string, child]);
   // An empty list or object stays as it is, or it would disappear.
-  if (!entries.length) into[path] = value;
-  else for (const [key, inner] of entries) flatten(inner, path ? path + separator + key : key, separator, into);
+  if (!entries.length) into.push([path, node]);
+  else for (const [key, child] of entries) flatten(child, path ? path + separator + key : key, separator, into);
 }
 
 const isPosition = (key: string) => /^(0|[1-9]\d{0,5})$/.test(key);
@@ -50,9 +57,11 @@ export const run: RunTool = (inputs, options) => {
   }
   const separator = String(options.separator);
   if (options.mode === "flatten") {
-    const flat: Box = Object.create(null);
-    flatten(data, "", separator, flat);
-    return textOutput(JSON.stringify(flat, null, 2), [count(Object.keys(flat).length, "key")], "json");
+    const found: [string, JsonText][] = [];
+    flatten(readJsonText(String(inputs.json)), "", separator, found);
+    const flat = new Map(found);
+    const map: [string, JsonText][] = [...flat].map(([path, node]) => [JSON.stringify(path), node]);
+    return textOutput(writeJsonText({ map }, "  "), [count(flat.size, "key")], "json");
   }
   if (typeof data !== "object" || data === null || Array.isArray(data))
     throw new ToolError("invalid_input", "Unflattening needs one object with dotted keys.", { fix: 'Paste an object such as {"a.b": 1}.' });

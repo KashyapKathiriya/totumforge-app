@@ -8,6 +8,12 @@ const samples: Sample[] = [
     options: { indent: "0", sort: true },
     expect: '{"a":0,"b":{"c":2,"d":1}}',
   },
+  {
+    name: "keeps key order and every digit",
+    inputs: { text: '{ "b": 12345678901234567890, "0": 1e400, "a": [{}, []] }' },
+    options: { indent: "0" },
+    expect: '{"b":12345678901234567890,"0":1e400,"a":[{},[]]}',
+  },
   { name: "uses tabs", inputs: { text: "[1]" }, options: { indent: "tab" }, expect: "[\n\t1\n]" },
   { name: "keeps Unicode", inputs: { text: '{"name":"Åsa 🛠"}' }, options: { indent: "0" }, expect: '{"name":"Åsa 🛠"}' },
   { name: "skips a byte order mark", inputs: { text: "\uFEFF[1]" }, options: { indent: "0" }, expect: "[1]" },

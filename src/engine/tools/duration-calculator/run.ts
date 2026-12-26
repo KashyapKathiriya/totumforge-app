@@ -11,13 +11,13 @@ function read(line: string): number {
   const rest = text.replace(/^[+-]\s*/, "");
   const clock = /^(\d+):([0-5]\d)(?::([0-5]\d))?$/.exec(rest);
   if (clock) return sign * (Number(clock[1]) * 3600 + Number(clock[2]) * 60 + Number(clock[3] ?? 0));
-  const unit = /(\d+(?:\.\d+)?)\s*(d(?:ays?)?|h(?:(?:ou)?rs?)?|m(?:in(?:ute)?s?)?|s(?:ec(?:ond)?s?)?)(?![a-z])/g;
+  const unit = /(\d+(?:[.,]\d+)*)\s*(d(?:ays?)?|h(?:(?:ou)?rs?)?|m(?:in(?:ute)?s?)?|s(?:ec(?:ond)?s?)?)(?![a-z])/g;
   const parts = [...rest.matchAll(unit)];
   if (!parts.length || rest.replace(unit, "").replace(/\band\b|[,\s]/g, ""))
     throw new ToolError("invalid_input", `“${line.trim().slice(0, 30)}” is not a length of time.`, {
       fix: "Write 1:45, 2h 30m or -15m, one on each line.",
     });
-  return sign * parts.reduce((total, [, n, u]) => total + Number(n) * SECONDS[u[0]], 0);
+  return sign * parts.reduce((total, [, n, u]) => total + Number(ungroup(n)) * SECONDS[u[0]], 0);
 }
 const two = (n: number) => String(n).padStart(2, "0");
 const number = (n: number) => n.toLocaleString("en", { maximumFractionDigits: 2 });

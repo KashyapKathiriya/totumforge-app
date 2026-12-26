@@ -1,7 +1,7 @@
 import { search } from "jmespath";
 import { query } from "json-p3";
 import { ToolError, type RunTool } from "../../core/contract";
-import { parseJson } from "../../core/json";
+import { losesPrecision, parseJson } from "../../core/json";
 import { count, textOutput } from "../../core/text";
 
 const LONGEST = 2_000_000;
@@ -25,6 +25,7 @@ export const run: RunTool = (inputs, options) => {
   const expression = String((jmes ? inputs.jmespath : inputs.path) ?? "").trim();
   if (!expression) throw new ToolError("invalid_input", `There is no ${language} expression.`, { fix: "Type one in the expression box." });
   const data = parseJson(source);
+  const rounded = losesPrecision(source) ? ["A number is too long to keep exactly"] : [];
 
   if (jmes) {
     let result: unknown;
@@ -34,7 +35,7 @@ export const run: RunTool = (inputs, options) => {
       throw failed(language, error);
     }
     const facts = [result === null ? "No match" : Array.isArray(result) ? count(result.length, "match", "matches") : "1 value"];
-    return textOutput(JSON.stringify(result ?? null, null, 2), facts, "json");
+    return textOutput(JSON.stringify(result ?? null, null, 2), [...facts, ...rounded], "json");
   }
 
   let nodes;
@@ -51,5 +52,5 @@ export const run: RunTool = (inputs, options) => {
       : options.show === "both"
         ? nodes.map((node) => ({ path: node.normalizedPath(), value: node.value }))
         : nodes.map((node) => node.value);
-  return textOutput(JSON.stringify(result, null, 2), [count(nodes.length, "match", "matches")], "json");
+  return textOutput(JSON.stringify(result, null, 2), [count(nodes.length, "match", "matches"), ...rounded], "json");
 };

@@ -4,6 +4,13 @@ import { count, textOutput } from "../../core/text";
 /** Puts "item 9" before "item 10". */
 const order = new Intl.Collator("en", { numeric: true });
 
+/** A list of nothing but numbers is sorted by value, so that -225 comes before -119. */
+function byValue(lines: string[]) {
+  return lines.every((line) => /^\s*[+-]?(\d+(\.\d+)?|\.\d+)\s*$/.test(line))
+    ? (a: string, b: string) => Number(a) - Number(b)
+    : order.compare;
+}
+
 function shuffle(lines: string[]) {
   const random = new Uint32Array(1);
   for (let i = lines.length - 1; i > 0; i--) {
@@ -24,10 +31,10 @@ export const run: RunTool = (inputs, options) => {
 
   switch (options.action) {
     case "sort":
-      lines.sort(order.compare);
+      lines.sort(byValue(lines));
       break;
     case "sortDown":
-      lines.sort((a, b) => order.compare(b, a));
+      lines.sort(byValue(lines)).reverse();
       break;
     case "length":
       lines.sort((a, b) => [...a].length - [...b].length || order.compare(a, b));

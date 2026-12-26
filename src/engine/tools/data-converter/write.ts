@@ -1,6 +1,6 @@
 import Papa from "papaparse";
 import { stringify as tomlText } from "smol-toml";
-import { stringify as yamlText } from "yaml";
+import { Document, visit } from "yaml";
 import type { Format } from "./read";
 import { bad, huge, isRecord, type Losses, type Value } from "./value";
 
@@ -201,12 +201,23 @@ function toIni(value: Value, losses: Losses): string {
   return [...(loose.length ? [loose.join("\n")] : []), ...sections].join("\n\n");
 }
 
+/** Older readers, such as PyYAML, take a bare yes, no, on or off as true or false, so those are quoted. */
+function toYaml(value: Value, indent: number) {
+  const document = new Document(value, { aliasDuplicateObjects: false });
+  visit(document, {
+    Scalar(_, node) {
+      if (typeof node.value === "string" && /^(y|n|yes|no|on|off)$/i.test(node.value)) node.type = "QUOTE_DOUBLE";
+    },
+  });
+  return document.toString({ indent, lineWidth: 0 }).trimEnd();
+}
+
 export function write(value: Value, format: Format, indent: number, losses: Losses): string {
   switch (format) {
     case "json":
       return JSON.stringify(value, null, indent);
     case "yaml":
-      return yamlText(value, { indent: indent || 2, lineWidth: 0, aliasDuplicateObjects: false }).trimEnd();
+      return toYaml(value, indent || 2);
     case "toml":
       return toToml(value, losses);
     case "csv":

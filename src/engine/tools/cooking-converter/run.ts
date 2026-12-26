@@ -4,35 +4,51 @@ import { count, textOutput } from "../../core/text";
 
 /** Grams in one US cup, from common baking tables. Brands and packing differ by about 10%. */
 const INGREDIENTS: [RegExp, number, string][] = [
-  [/bread flour|strong flour/, 120, "bread flour"],
-  [/whole ?wheat|wholemeal/, 113, "whole wheat flour"],
-  [/corn ?starch|cornflour/, 120, "cornstarch"],
-  [/flour/, 125, "all-purpose flour"],
-  [/brown sugar/, 213, "packed brown sugar"],
-  [/(icing|powdered|confectioners'?) sugar/, 120, "icing sugar"],
-  [/sugar/, 200, "granulated sugar"],
-  [/peanut butter/, 258, "peanut butter"],
-  [/butter(?!milk)/, 227, "butter"],
-  [/buttermilk|milk/, 242, "milk"],
-  [/water/, 237, "water"],
-  [/(?<!b)oil\b/, 218, "oil"],
-  [/honey/, 340, "honey"],
-  [/syrup/, 315, "syrup"],
-  [/yog(h)?urt/, 245, "yogurt"],
-  [/cream(?! of)/, 238, "cream"],
-  [/oats?\b/, 90, "rolled oats"],
-  [/rice/, 185, "uncooked rice"],
-  [/cocoa/, 85, "cocoa powder"],
-  [/salt/, 288, "table salt"],
-  [/baking soda|bicarb/, 288, "baking soda"],
-  [/baking powder/, 192, "baking powder"],
-  [/yeast/, 150, "dried yeast"],
-  [/chocolate chips?/, 170, "chocolate chips"],
+  [/\b(bread|strong) flour/, 120, "bread flour"],
+  [/\b(whole[- ]?wheat|wholemeal)( flour)?/, 113, "whole wheat flour"],
+  [/\b(corn ?starch|cornflour)/, 120, "cornstarch"],
+  [/\balmond (flour|meal)/, 96, "almond flour"],
+  [/\brice flour/, 158, "rice flour"],
+  [/\bcoconut flour/, 112, "coconut flour"],
+  // Other named flours weigh differently, so only wheat flour is assumed.
+  [/(?<![a-z] |[a-z]-)\bflour|\b(all[- ]purpose|plain|white|wheat|self[- ]rai?sing|unbleached|sifted|the) flour/, 125, "all-purpose flour"],
+  [/\bbrown sugar/, 213, "packed brown sugar"],
+  [/\b(icing|powdered|confectioners'?) sugar/, 120, "icing sugar"],
+  [/\bsugar/, 200, "granulated sugar"],
+  [/\bpeanut butter/, 258, "peanut butter"],
+  [/(?<!\b(almond|cashew|apple|cocoa|shea|seed|nut|sunflower) )\bbutter/, 227, "butter"],
+  [/\b(buttermilk|milk)/, 242, "milk"],
+  [/\bwater/, 237, "water"],
+  [/\boil/, 218, "oil"],
+  [/\bhoney/, 340, "honey"],
+  [/\bsyrup/, 315, "syrup"],
+  [/\byogh?urt/, 245, "yogurt"],
+  [/(?<!\bice[- ])\bcream/, 238, "cream"],
+  [/\boats?/, 90, "rolled oats"],
+  [/\brice/, 185, "uncooked rice"],
+  [/\bcocoa( powder)?/, 85, "cocoa powder"],
+  [/(?<!\bkosher )\bsalt/, 288, "table salt"],
+  [/\b(baking soda|bicarb(onate( of soda)?)?)/, 288, "baking soda"],
+  [/\bbaking powder/, 192, "baking powder"],
+  [/\byeast/, 150, "dried yeast"],
+  [/\bchocolate chips?/, 170, "chocolate chips"],
 ];
+/** Words that may follow the name of an ingredient without changing what it is. */
+const AFTER = /(\b(for|to|or|plus|at|as|if)\b.*|[,(;].*|\s+(sifted|melted|softened|divided|packed|chopped|chilled|warmed|cooled))$/;
+
+/** Grams in a cup of the food a line names, which is its last words: "cream cheese" is cheese. */
+function weightOfCup(rest: string): number | undefined {
+  const name = rest.toLowerCase().replace(AFTER, "").replace(/^of\s+/, "").trim();
+  if (/\b(milk powder|condensed)\b/.test(name)) return undefined;
+  return INGREDIENTS.find(([pattern]) => new RegExp(`(?:${pattern.source})$`).test(name))?.[1];
+}
 
 const VOLUME: Record<string, number> = { cup: 236.588, tbsp: 14.787, tsp: 4.929, "fl oz": 29.574, ml: 1, l: 1000 };
 const WEIGHT: Record<string, number> = { g: 1, kg: 1000, oz: 28.3495, lb: 453.592 };
 const NAMES: [RegExp, string][] = [
+  // In recipes a capital T is a tablespoon and a small t a teaspoon.
+  [/^T$/, "tbsp"],
+  [/^t$/, "tsp"],
   [/^(cups?|c)$/i, "cup"],
   [/^(tablespoons?|tbsps?|tbs)$/i, "tbsp"],
   [/^(teaspoons?|tsps?)$/i, "tsp"],
@@ -107,7 +123,7 @@ export const run: RunTool = (inputs, options) => {
     let target = unit ?? "";
     let factor = 1;
     if (unit && to !== "same") {
-      const perCup = INGREDIENTS.find(([pattern]) => pattern.test(rest.toLowerCase()))?.[1];
+      const perCup = weightOfCup(rest);
       const millilitres = VOLUME[unit] ? amounts[0] * VOLUME[unit] : perCup ? (amounts[0] * WEIGHT[unit] * VOLUME.cup) / perCup : 0;
       const grams = WEIGHT[unit] ? amounts[0] * WEIGHT[unit] : perCup ? (millilitres * perCup) / VOLUME.cup : 0;
       if (to === "g" && grams) [target, factor] = ["g", grams / amounts[0]];

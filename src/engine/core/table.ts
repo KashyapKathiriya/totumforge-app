@@ -178,7 +178,12 @@ export function columnType(cells: Iterable<string>): ColumnType {
 export const isNumeric = (type: ColumnType) => type === "integer" || type === "number";
 
 /** Hides the tiny errors of binary fractions, such as 0.1 + 0.2. */
-export const tidyNumber = (value: number) => String(Number(value.toPrecision(12)));
+/** Hides the tail that binary arithmetic leaves (0.1 + 0.2), but keeps whole numbers and the cents of large amounts. */
+export const tidyNumber = (value: number) => {
+  if (Number.isSafeInteger(value)) return String(value);
+  const digits = Math.min(15, Math.max(12, Math.trunc(Math.abs(value)).toString().length + 4));
+  return String(Number(value.toPrecision(digits)));
+};
 
 export const naturalOrder = new Intl.Collator("en", { numeric: true, sensitivity: "variant" }).compare;
 

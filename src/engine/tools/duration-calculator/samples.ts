@@ -11,6 +11,7 @@ const gives = (times: string, label: string, value: string, options: OptionValue
 });
 
 const samples: Sample[] = [
+  gives("1,5h", "Total", "1:30"),
   gives("8:15\n7h 50m\n-30m\n6:05", "Total", "21:40"),
   gives("90 min\n1.5 hours", "Decimal hours", "3"),
   gives("1d 2h 3m 4s", "Total", "26:03:04"),
