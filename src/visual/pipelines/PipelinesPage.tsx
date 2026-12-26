@@ -151,7 +151,19 @@ export function PipelinesPage() {
 
   const sample = () => {
     const first = draft.steps[0] && getTool(draft.steps[0].slug);
-    if (!first) return;
+    // With no steps yet, the sample is a small pipeline that can be run at once.
+    if (!first) {
+      const lines = getTool("line-tools")!;
+      const titles = getTool("case-converter")!;
+      changeSteps(() =>
+        toDraftSteps([
+          { slug: lines.slug, options: { ...defaultOptions(lines), action: "unique" } },
+          { slug: titles.slug, options: defaultOptions(titles) },
+        ]),
+      );
+      setInput(sampleInputs(lines, defaultOptions(lines)).text);
+      return;
+    }
     const options = cleanOptions(first, draft.steps[0].options);
     const required = textInputs(first, options).find((field) => !field.optional);
     reset();
@@ -226,7 +238,7 @@ export function PipelinesPage() {
           <div className="field">
             <div className="field-label">
               <label htmlFor={`${id}-input`}>Input</label>
-              <Button variant="ghost" disabled={!draft.steps.length} onClick={sample}>
+              <Button variant="ghost" onClick={sample}>
                 Try a sample
               </Button>
             </div>

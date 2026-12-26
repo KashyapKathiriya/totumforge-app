@@ -57,11 +57,11 @@ function ToolHeader({ tool }: { tool: ToolDeclaration }) {
         <span>{network.label}</span>
       </span>
       <Button icon={Pin} className={pinned ? "on" : undefined} onClick={togglePin}>
-        {pinned ? "Remove from bench" : "Pin to bench"}
+        <span className="label">{pinned ? "Remove from bench" : "Pin to bench"}</span>
       </Button>
       {canShare(tool) && (
         <Button icon={Share2} onClick={share}>
-          Share settings
+          <span className="label">Share settings</span>
         </Button>
       )}
     </header>

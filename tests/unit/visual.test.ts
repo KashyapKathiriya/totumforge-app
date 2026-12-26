@@ -19,6 +19,8 @@ describe("search", () => {
     ["pasword", "password-generator"],
     ["fromatter", "json-formatter"],
     ["b64", "base64-converter"],
+    ["make my photo smaller", "image-compressor"],
+    ["how to join pdf files", "pdf-merge"],
   ])("%s finds %s first", (query, slug) => expect(first(query)).toBe(slug));
   test("nonsense finds nothing", () => expect(searchTools("qqqqqq")).toEqual([]));
   test("one letter off or swapped is near", () => {

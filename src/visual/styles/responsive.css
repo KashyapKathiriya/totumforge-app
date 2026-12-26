@@ -83,20 +83,35 @@
   .file-list {
     border: 0;
     border-bottom: 1px solid var(--line);
-    max-height: 190px;
+    max-height: 232px;
   }
   .tool > header :is(.tool-description, .hide-s) {
     display: none;
   }
   .tool > header h1 {
-    flex: 1;
+    /* Takes the whole row beside the icon, so the title is not squeezed. */
+    flex: 1 1 calc(100% - 56px);
     font-size: 1.5rem;
   }
+  /* The note and two icon buttons share one row, so the tool starts higher. */
   .tool > header .privacy {
-    flex-basis: 100%;
+    /* Leaves exactly the two buttons beside it. */
+    flex: 1 1 calc(100% - 120px);
   }
   .tool > header .button {
+    position: relative;
+    overflow: hidden;
+    width: 44px;
     min-height: 44px;
+    padding: 0;
+  }
+  /* The icon stands alone here, but screen readers still get the name. */
+  .tool > header .button .label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
   .action-bar {
     flex-wrap: wrap;

@@ -68,6 +68,37 @@ export function isNear(a: string, b: string): boolean {
   );
 }
 
+/** Words that say nothing about which tool is wanted. */
+const FILLER = new Set("a an the i my me to of for in on how do can want need make please some this it into from with".split(" "));
+/** Everyday words and the ones tools are named with. Any word in a group stands for the others. */
+const SAME_MEANING = [
+  ["smaller", "shrink", "compress", "reduce"],
+  ["photo", "picture", "image"],
+  ["join", "merge", "combine"],
+  ["cut", "trim", "crop", "shorten"],
+  ["change", "convert", "turn"],
+  ["delete", "remove", "strip", "erase"],
+  ["sound", "audio", "music"],
+  ["movie", "video", "clip"],
+];
+
+/** For a sentence such as "make my photo smaller": every word that matters, or one that means the same. */
+function meaningScore(tool: ToolDeclaration, query: string): number {
+  const wanted = query.split(/\s+/).filter((word) => word && !FILLER.has(word));
+  if (!wanted.length) return 0;
+  const name = tool.name.toLowerCase();
+  const all = [name, ...tool.aliases, tool.description.toLowerCase()].join(" ").split(/[^\p{L}\p{N}]+/u);
+  let points = 0;
+  for (const word of wanted) {
+    const forms = SAME_MEANING.find((group) => group.includes(word)) ?? [word];
+    if (!forms.some((form) => all.some((other) => other.startsWith(form)))) return 0;
+    // A match in the name counts for more than one in the description.
+    points += forms.some((form) => name.includes(form)) ? 2 : 1;
+  }
+  // Scaled so that how well a tool fits outweighs being pinned or popular.
+  return points * 4;
+}
+
 function score(tool: ToolDeclaration, query: string): number {
   const name = tool.name.toLowerCase();
   if (name === query) return 100;
@@ -91,9 +122,11 @@ export function searchTools(query: string, from: readonly ToolDeclaration[] = to
   // Among equal matches, the tools people reach for most come first.
   const bonus = (tool: ToolDeclaration) =>
     (favored.includes(tool.slug) ? 3 : 0) + (POPULAR.includes(tool.slug) ? 0.5 : 0) + (tool.name.toLowerCase().includes(q) ? 0.25 : 0);
-  return from
-    .map((tool) => ({ tool, score: score(tool, q) }))
-    .filter((match) => match.score)
+  const rank = (by: typeof score) => from.map((tool) => ({ tool, score: by(tool, q) })).filter((match) => match.score);
+  let matches = rank(score);
+  // Only when the words as typed find nothing is their meaning tried.
+  if (!matches.length) matches = rank(meaningScore);
+  return matches
     .sort((a, b) => b.score + bonus(b.tool) - a.score - bonus(a.tool))
     .map((match) => match.tool);
 }

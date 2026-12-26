@@ -493,6 +493,14 @@ details > div {
   display: flex;
   flex-direction: column;
 }
+/* The list scrolls by itself, so Add files and Clear stay in sight. */
+.file-list > ul {
+  min-height: 0;
+  overflow: auto;
+}
+.file-list > :not(ul) {
+  flex: none;
+}
 .file-list li .file-row {
   display: grid;
   grid-template-columns: 44px minmax(0, 1fr) 16px;
@@ -590,9 +598,19 @@ details > div {
   pointer-events: none;
 }
 .drop-area {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 8px;
   border: 1px dashed var(--line-strong);
   border-radius: var(--radius-panel);
   padding: 40px;
+}
+/* With nothing open, the whole working area takes a drop. */
+.empty-state:has(> .drop-area) {
+  place-content: stretch;
+  justify-items: stretch;
+  padding: var(--gap);
 }
 .file-list li {
   position: relative;
