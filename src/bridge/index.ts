@@ -9,6 +9,7 @@ import { WorkerPool } from "./pool";
 
 export { applies, cleanOptions, defaultOptions, sampleInputs, textInputs, ToolError } from "@/engine/core/contract";
 export { formatBytes } from "@/engine/core/files";
+export { parsePages } from "@/engine/core/ranges";
 export type {
   CategoryId,
   DiffOutput,

@@ -86,8 +86,8 @@ export const run: RunTool = async (inputs, options, { signal, progress }) => {
   if (!file) throw new ToolError("invalid_input", "There is no file yet.", { fix: "Add a PDF." });
   const { task, pdf } = await readPdf(file, String(options.password), FIX);
   try {
-    if (pdf.numPages > MOST_PAGES) throw new ToolError("too_large", `${file.name} has more than ${MOST_PAGES} pages.`, { fix: "Split it first." });
     if (options.action === "info") return textOutput(JSON.stringify({ pages: pdf.numPages }), [], "json");
+    if (pdf.numPages > MOST_PAGES) throw new ToolError("too_large", `${file.name} has more than ${MOST_PAGES} pages.`, { fix: "Split it first." });
     const terms = String(options.terms)
       .split("\n")
       .map((term) => term.trim())

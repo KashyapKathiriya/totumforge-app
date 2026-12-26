@@ -1003,3 +1003,94 @@ pre.wrap {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+
+/* Pictures of PDF pages: before, after, and to arrange them. */
+.preview.paged {
+  display: block;
+  overflow: auto;
+  padding: var(--gap);
+}
+.pages-note {
+  margin-bottom: 8px;
+}
+.pages-box {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+}
+.pages {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+  gap: 16px 12px;
+  width: 100%;
+}
+.pages li {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 4px;
+}
+.page-face {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 1;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--soft);
+}
+.page-face img,
+.first-page img {
+  max-width: 100%;
+  max-height: 100%;
+  min-height: 0;
+  background: #fff;
+  box-shadow: 0 0 0 1px var(--line);
+  transition: transform 0.15s;
+}
+.page-face img {
+  height: 100%;
+  object-fit: contain;
+  background: none;
+  box-shadow: none;
+}
+.page-blank {
+  width: 60%;
+  height: 84%;
+  background: #fff;
+  box-shadow: 0 0 0 1px var(--line);
+}
+button.page-face:hover {
+  border-color: var(--line-strong);
+}
+.pages li.selected .page-face {
+  border: 2px solid var(--accent);
+  padding: 5px;
+  background: var(--wash);
+}
+.pages li.removed .page-face img {
+  opacity: 0.3;
+}
+.pages li.removed > .caption {
+  text-decoration: line-through;
+}
+.page-actions {
+  display: flex;
+}
+.first-page {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 40px;
+  flex: none;
+}
+.first-page .page-blank {
+  width: 28px;
+  height: 38px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .page-face img {
+    transition: none;
+  }
+}

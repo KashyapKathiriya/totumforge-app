@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState, type CSSProperties } from "react";
 import { formatBytes, type EngineFile, type FileOutput, type OptionValues } from "@/bridge";
 import { Button, IconButton } from "@/visual/components/controls";
 import { ErrorBox } from "@/visual/components/ErrorBox";
+import { PdfPages } from "@/visual/components/PdfPages";
 import { Thumbnail, useFileUrl } from "@/visual/components/FilePicture";
 import { TextView } from "@/visual/components/OutputView";
 import { batchRunning, previewFile, startBatch, stopBatch } from "@/visual/lib/batch";
@@ -21,6 +22,7 @@ import { useStore } from "@/visual/lib/useStore";
 import { zipFiles } from "@/visual/lib/zip";
 import { DropArea } from "./DropArea";
 import { InlineOptions, OptionsPanel } from "./OptionsPanel";
+import { PickPages } from "./pdfPageTools";
 import type { ToolBodyProps } from "./ToolPage";
 import { useActiveTool } from "./useActiveTool";
 import { useFiles } from "./useFiles";
@@ -95,7 +97,17 @@ function Compare({ entry, output }: { entry: FileEntry; output?: FileOutput }) {
   /* eslint-enable @next/next/no-img-element */
 }
 
-function Preview({ entry }: { entry: FileEntry }) {
+function Preview({
+  entry,
+  tool,
+  options,
+  onOptions,
+}: {
+  entry: FileEntry;
+  tool: string;
+  options: OptionValues;
+  onOptions: (options: OptionValues) => void;
+}) {
   const { status, output, error, progress } = entry;
   if (status === "failed" && error)
     return (
@@ -111,6 +123,35 @@ function Preview({ entry }: { entry: FileEntry }) {
       </div>
     );
   if (output?.parts) return <Parts parts={output.parts} stale={status === "outdated"} />;
+  // A PDF shows its pages: the result once there is one, and what went in before that.
+  const result = output?.file.type === "application/pdf" && status === "done" ? output : null;
+  const source = !result && entry.file.type === "application/pdf" && status !== "running" ? entry.file : null;
+  const password = typeof options.password === "string" ? options.password : "";
+  if (result)
+    return (
+      <div className="preview paged" role="region" aria-label="Preview" tabIndex={0}>
+        <p className="caption pages-note">
+          {result.file.name} · {result.facts.join(" · ")}
+        </p>
+        <PdfPages key="result" file={result.file} label={`Pages of ${result.file.name}`} />
+      </div>
+    );
+  if (source)
+    return (
+      <div className="preview paged" role="region" aria-label="Preview" tabIndex={0}>
+        {tool === "pdf-extract-pages" ? (
+          <>
+            <p className="caption pages-note">Click pages to mark them.</p>
+            <PickPages file={source} password={password} options={options} onOptions={onOptions} />
+          </>
+        ) : (
+          <>
+            <p className="caption pages-note">Choose the options, then press Run.</p>
+            <PdfPages file={source} password={password} label={`Pages of ${source.name}`} />
+          </>
+        )}
+      </div>
+    );
   return (
     <div className="preview">
       {entry.file.type?.startsWith("image/") ? (
@@ -315,7 +356,7 @@ export function BatchTool({ tool, onBench = false }: ToolBodyProps) {
                   </label>
                 )}
               </div>
-              {selected && <Preview key={selected.id} entry={selected} />}
+              {selected && <Preview key={selected.id} entry={selected} tool={tool.slug} options={options} onOptions={setOptions} />}
             </div>
             <div className="action-bar">
               <span className="status num" role="status">

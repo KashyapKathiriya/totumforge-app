@@ -1,8 +1,10 @@
 "use client";
 import { ChevronDown, ChevronUp, Download, ExternalLink, FileText, Plus, X } from "lucide-react";
+import { useState } from "react";
 import { formatBytes, type FileItem } from "@/bridge";
 import { Button, IconButton } from "@/visual/components/controls";
 import { ErrorBox } from "@/visual/components/ErrorBox";
+import { FirstPage, PdfPages } from "@/visual/components/PdfPages";
 import { recordRun } from "@/visual/lib/history";
 import { addRecent } from "@/visual/lib/library";
 import { chooseFiles, downloadFile } from "@/visual/lib/output";
@@ -14,6 +16,7 @@ import { useRun } from "@/visual/lib/useRun";
 import { ProgressBar } from "./BatchTool";
 import { DropArea } from "./DropArea";
 import { InlineOptions, OptionsPanel } from "./OptionsPanel";
+import { ArrangePages } from "./pdfPageTools";
 import type { ToolBodyProps } from "./ToolPage";
 import { useActiveTool } from "./useActiveTool";
 import { useFiles } from "./useFiles";
@@ -26,6 +29,9 @@ export function JoinTool({ tool, onBench = false }: ToolBodyProps) {
   const { result, error, running, progress, start, stop, reset } = useRun(tool.slug);
   const missing = Math.max(0, (input.min ?? 1) - files.length);
   const output = result?.output.kind === "file" && !error ? result.output : null;
+  // Files that need a password, so that its box can be there before the first run.
+  const [locked, setLocked] = useState<ReadonlySet<FileEntry["id"]>>(new Set());
+  const markLocked = (id: FileEntry["id"]) => setLocked((known) => (known.has(id) ? known : new Set(known).add(id)));
 
   // A finished file no longer matches after any change, so it goes away.
   const setFiles = (next: FileEntry[]) => {
@@ -75,13 +81,17 @@ export function JoinTool({ tool, onBench = false }: ToolBodyProps) {
                   return (
                     <li key={entry.id} className="join-row" {...drag(i)}>
                       <span className="caption num">{i + 1}</span>
-                      <FileText aria-hidden />
+                      {entry.file.type === "application/pdf" ? (
+                        <FirstPage file={entry.file} password={entry.fields.password} onLocked={() => markLocked(entry.id)} />
+                      ) : (
+                        <FileText aria-hidden />
+                      )}
                       <span className="join-name">
                         <span className="clip block">{entry.file.name}</span>
                         <span className="caption num">{formatBytes(entry.file.blob.size)}</span>
                       </span>
                       {input.fields
-                        ?.filter((field) => !field.onError || entry.fields[field.id] || failed?.code === field.onError)
+                        ?.filter((field) => !field.onError || entry.fields[field.id] || failed?.code === field.onError || (field.id === "password" && locked.has(entry.id)))
                         .map((field) => (
                           <label key={field.id} className="join-field">
                             <span className="caption">{field.label}</span>
@@ -129,6 +139,22 @@ export function JoinTool({ tool, onBench = false }: ToolBodyProps) {
                   );
                 })}
               </ol>
+              {output?.file.type === "application/pdf" ? (
+                <section aria-label="Result">
+                  <p className="caption pages-note">{output.file.name}</p>
+                  <PdfPages file={output.file} label={`Pages of ${output.file.name}`} />
+                </section>
+              ) : (
+                tool.slug === "pdf-organizer" &&
+                files[0] && (
+                  <ArrangePages
+                    file={files[0].file}
+                    password={files[0].fields.password}
+                    options={options}
+                    onOptions={(next) => change({ options: next })}
+                  />
+                )
+              )}
               <div className="row">
                 <Button icon={Plus} disabled={running} onClick={() => chooseFiles({ multiple: true, accept: input.accept.join() }, addFiles)}>
                   Add files
