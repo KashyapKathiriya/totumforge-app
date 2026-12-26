@@ -1,22 +1,16 @@
-# TotumForge — Claude handoff
+# TotumForge: notes for coding agents
 
-## Goal and user preferences
+A local-first collection of browser utilities. Process user files in the browser wherever practical, and disclose any network dependency. README.md has the overview; DESIGN.md records the look, so follow it.
 
-Build a personal, local-first collection of useful browser utilities inspired by https://jellykit.site/. The user is technical and expects a well-designed, functional product, not a generic SaaS landing page or a superficial mockup. A future public release is possible, but the current work is for personal local use.
-
-**Run and develop locally. Do not deploy, publish, create a hosted Site, or move the project to ChatGPT hosting without a new explicit request.** Process user files in the browser wherever practical, and disclose any network dependency. Preserve existing work and uncommitted changes; inspect `git status` before editing.
-
-The approved look is “Silk”, chosen by the user on 24 December 2026: thin two-tone headlines, flowing ribbons of color drawn in WebGL, full-color icons, and real tool results as the pictures, in light and dark. It replaces the earlier “precision workshop” look with its zinc surfaces, amber accent and category rail. DESIGN.md and the mock-up `design/totumforge-silk.html` record it, so follow them.
-
-What the user has said about design: customization means arranging the page itself, so tools can be moved and resized, and fonts and sizes changed; icons in full color, not one color and its shades; beautiful animation; polished, premium and close to the tech and AI industry; light and dark; user customization. Rejected: generic purple, childish or illustrated scenes, and anything that reads as a copy of JellyKit (a sidebar with a grid of cards). They like Stripe's site, as a direction and not as something to copy. Never publish mock-ups; the user opens them locally.
+This repository is public, and every push to `main` redeploys the live site. Keep personal details, local paths and private notes out of it.
 
 ## Project and commands
 
-- Project root: `C:\Users\kashy\Desktop\Programming\TotumForge\totumforge-app`
 - Stack: Next.js App Router, React, TypeScript, Tailwind CSS, plain CSS with tokens, lucide-react, @cantoo/pdf-lib, pdfjs-dist, tesseract.js, hash-wasm, diff, uqr, jsqr, fflate and the parser, formatter and image libraries in `package.json`. See `package.json` and lockfile for installed versions.
-- Package manager: pnpm, chosen by the user. Do not add a `package-lock.json`.
+- Package manager: pnpm. Do not add a `package-lock.json`.
 - Start: `pnpm install` then `pnpm dev`; open `http://localhost:3000`. Build: `pnpm build`.
-- The user explicitly asked to stop a previous server on port 3000. Avoid leaving background servers running unless useful or requested; stop any server you start when finished.
+- Stop any server you start when finished.
+- Inspect `git status` before editing, and preserve uncommitted work.
 - Read `AGENTS.md` and the relevant installed `node_modules/next/dist/docs/` before changing Next.js behavior; the project uses `cacheComponents` and `partialPrefetching`.
 
 ## Architecture
@@ -36,10 +30,4 @@ Lists show categories, never every tool at once: the home page, the menu and `/t
 
 ## Current status and verification
 
-Phases 0 and 1 of the approved spec are done and phase 2 has started: 274 tools run on the new engine with the approved look. There is also a run history (`/history`), pipelines of text tools (`/pipelines`; non-text tools are listed in `NOT_TEXT` in `src/visual/lib/pipelines.ts`, checked by a unit test) and offline use (`public/sw.js`, production builds only). Skipped so far: HEIC, SVG rasterising, image annotation and a PDF viewer. Custom tools (`/custom-tools`) run user code only on Run, in a sandboxed iframe. There is also a batch job queue, workspaces (saved home layouts) and settings export and import (`lib/backup.ts`; screens that save must be listed in `SCREEN_DATA`). Still to build from the spec: the canvas editor layout, the other AI tools and a model manager, video conversion, font converter, SQLite tools, an HTTP client, and the workspace page with linked panes. The AI tools (chat, summarize, translate) use a model that the user connects (`src/visual/lib/model.ts`). The user approved this on 25 December 2026, with a warning before first use. Only `public/model-worker.js` may reach another site: it has its own security policy in `next.config.ts`, so do not loosen the policy of the pages. Run `pnpm typecheck`, `pnpm lint`, `pnpm test` and `pnpm test:browser` after changes. The browser tests cover every tool, keyboard use, axe accessibility rules in both themes and three widths.
-
-The code is in the private GitHub repository `KashyapKathiriya/totumforge-app`. The user asked for work to be done in the cloud and pushed there. Do not reset or discard uncommitted work on their computer. The user's next request should determine what to work on next; avoid assuming a redesign is authorized.
-
-## Previously created hosted copy
-
-An earlier assistant mistakenly created a private ChatGPT-hosted TotumForge Site. The user explicitly requested its removal. As of the last attempt it was still deployed because the available Sites tools exposed no delete or unpublish action. Do not assume it was deleted; if the user asks, use available management controls to investigate or explain the blocker. This hosted copy is separate from the local project and must not become the deployment target for future work.
+Phases 0 and 1 of the approved spec are done and phase 2 has started: 274 tools run on the new engine with the approved look. There is also a run history (`/history`), pipelines of text tools (`/pipelines`; non-text tools are listed in `NOT_TEXT` in `src/visual/lib/pipelines.ts`, checked by a unit test) and offline use (`public/sw.js`, production builds only). Skipped so far: HEIC, SVG rasterising, image annotation and a PDF viewer. Custom tools (`/custom-tools`) run user code only on Run, in a sandboxed iframe. There is also a batch job queue, workspaces (saved home layouts) and settings export and import (`lib/backup.ts`; screens that save must be listed in `SCREEN_DATA`). Still to build from the spec: the canvas editor layout, the other AI tools and a model manager, video conversion, font converter, SQLite tools, an HTTP client, and the workspace page with linked panes. The AI tools (chat, summarize, translate) use a model that the user connects (`src/visual/lib/model.ts`). They warn before first use. Only `public/model-worker.js` may reach another site: it has its own security policy in `next.config.ts`, so do not loosen the policy of the pages. Run `pnpm typecheck`, `pnpm lint`, `pnpm test` and `pnpm test:browser` after changes. The browser tests cover every tool, keyboard use, axe accessibility rules in both themes and three widths.
