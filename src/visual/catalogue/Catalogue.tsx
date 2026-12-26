@@ -9,6 +9,7 @@ import { categories, getCategory, jobGroups, toolsIn } from "@/visual/lib/catego
 import { useEarlyInput } from "@/visual/lib/earlyInput";
 import { DEFAULT_LIBRARY, isPinned, library, updateLibrary } from "@/visual/lib/library";
 import { plural } from "@/visual/lib/plural";
+import { TASKS } from "@/visual/lib/tasks";
 import { searchTools } from "@/visual/lib/ui";
 import { useStore } from "@/visual/lib/useStore";
 import { ToolList } from "./ToolList";
@@ -37,21 +38,26 @@ export function Catalogue({ id }: { id?: CategoryId }) {
   const [query, setQuery] = useState("");
   const [kind, setKind] = useState("all");
   const [onlyPinned, setOnlyPinned] = useState(false);
+  const [taskId, setTaskId] = useState("");
+  const task = TASKS.find((each) => each.id === taskId);
   const category = id && getCategory(id);
   const all = id ? toolsIn(id) : tools;
   const title = category ? category.name : "All tools";
 
   const q = query.trim();
-  const filtering = Boolean(q) || kind !== "all" || onlyPinned;
+  const filtering = Boolean(q) || kind !== "all" || onlyPinned || Boolean(task);
   const found = searchTools(q, all).filter((tool) => KINDS[kind].matches(tool) && (!onlyPinned || isPinned(tool.slug, bench)));
   const clear = () => {
     setQuery("");
     setKind("all");
     setOnlyPinned(false);
+    setTaskId("");
   };
 
   let groups: Group[];
-  if (!id)
+  if (task && !q && kind === "all" && !onlyPinned)
+    groups = [{ id: task.id, name: task.name, list: task.tools.flatMap((slug) => all.filter((tool) => tool.slug === slug)) }];
+  else if (!id)
     groups = categories.map((c) => {
       const list = found.filter((tool) => tool.category === c.id);
       return { id: c.id, name: c.name, list: filtering ? list : list.slice(0, PREVIEW), more: `All ${toolsIn(c.id).length}` };
@@ -99,7 +105,10 @@ export function Catalogue({ id }: { id?: CategoryId }) {
               placeholder={id ? "Filter these tools" : "Find by name or by what it does"}
               aria-label="Filter tools"
               value={query}
-              onChange={(event) => setQuery(event.target.value)}
+              onChange={(event) => {
+                setTaskId("");
+                setQuery(event.target.value);
+              }}
             />
           </div>
           <IconButton
@@ -109,15 +118,42 @@ export function Catalogue({ id }: { id?: CategoryId }) {
           />
           <div className="chips" role="group" aria-label="Kind of input">
             {Object.entries(KINDS).map(([key, { label }]) => (
-              <button key={key} type="button" className="chip" aria-pressed={kind === key} onClick={() => setKind(key)}>
+              <button key={key} type="button" className="chip" aria-pressed={kind === key} onClick={() => {
+                setTaskId("");
+                setKind(key);
+              }}>
                 {label}
               </button>
             ))}
-            <button type="button" className="chip" aria-pressed={onlyPinned} onClick={() => setOnlyPinned((v) => !v)}>
+            <button type="button" className="chip" aria-pressed={onlyPinned} onClick={() => {
+              setTaskId("");
+              setOnlyPinned((v) => !v);
+            }}>
               On my bench
             </button>
           </div>
         </div>
+        {!id && (
+          <div className="tasks" role="group" aria-label="Common tasks">
+            <span className="caption">Or pick a task</span>
+            <div className="chips">
+              {TASKS.map((each) => (
+                <button
+                  key={each.id}
+                  type="button"
+                  className="chip"
+                  aria-pressed={each.id === taskId}
+                  onClick={() => {
+                    clear();
+                    if (each.id !== taskId) setTaskId(each.id);
+                  }}
+                >
+                  {each.name}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
         {!filtering && id && jobGroups[id] && (
           <nav className="jumps" aria-label="Groups">
             {groups.map((group) => (
@@ -131,7 +167,7 @@ export function Catalogue({ id }: { id?: CategoryId }) {
           <section key={group.id} id={group.id} className="tool-group" aria-label={group.name ?? title}>
             {group.name && (
               <header>
-                {!id && <Glyph category={group.id as CategoryId} />}
+                {!id && !task && <Glyph category={group.id as CategoryId} />}
                 <h2>{group.name}</h2>
                 {group.more && (
                   <Link href={`/category/${group.id}`} aria-label={`${group.more} in ${group.name}`}>

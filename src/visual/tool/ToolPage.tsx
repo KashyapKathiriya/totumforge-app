@@ -7,6 +7,7 @@ import { ViewTool } from "@/visual/views";
 import { ToolList } from "@/visual/catalogue/ToolList";
 import { Button } from "@/visual/components/controls";
 import { Glyph } from "@/visual/components/Glyph";
+import { GUIDES } from "@/visual/lib/guides";
 import { getCategory, jobGroups, toolsIn } from "@/visual/lib/categories";
 import { DEFAULT_LIBRARY, isPinned, library, pin, unpin } from "@/visual/lib/library";
 import { useEarlyInput } from "@/visual/lib/earlyInput";
@@ -72,6 +73,7 @@ function ToolHeader({ tool }: { tool: ToolDeclaration }) {
 function ToolGuide({ tool }: { tool: ToolDeclaration }) {
   const category = getCategory(tool.category);
   const steps = howTo(tool);
+  const guides = GUIDES.filter((guide) => guide.tool === tool.slug);
   const near = jobGroups[tool.category]?.find((group) => group.tools.includes(tool.slug))?.tools;
   const related = toolsIn(tool.category)
     .filter((other) => other.slug !== tool.slug)
@@ -80,6 +82,21 @@ function ToolGuide({ tool }: { tool: ToolDeclaration }) {
   return (
     <div className="tool-guide">
       <div>
+        {guides.length > 0 && (
+          <section aria-labelledby="guide-title">
+            <h2 id="guide-title">{guides.length > 1 ? "Guides" : "Guide"}</h2>
+            <ul>
+              {guides.map((guide) => (
+                <li key={guide.slug}>
+                  <Link href={`/guides/${guide.slug}`} className="guide-link">
+                    {guide.title}
+                  </Link>
+                  <p className="caption">{guide.summary}</p>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
         {steps.length > 0 && (
           <section aria-labelledby="how-title">
             <h2 id="how-title">How to use it</h2>

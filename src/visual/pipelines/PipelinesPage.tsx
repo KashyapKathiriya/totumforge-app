@@ -1,5 +1,5 @@
 "use client";
-import { ChevronDown, ChevronUp, Copy, Download, Play, Plus, X } from "lucide-react";
+import { ChevronDown, ChevronUp, Copy, Download, FileDown, FileUp, Play, Plus, Undo2, X } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { applies, cleanOptions, defaultOptions, getTool, run, sampleInputs, textInputs, type OptionValues } from "@/bridge";
 import { PageHead } from "@/visual/catalogue/PageHead";
@@ -11,9 +11,10 @@ import { TextView } from "@/visual/components/OutputView";
 import { newId } from "@/visual/lib/history";
 import { useEarlyInput } from "@/visual/lib/earlyInput";
 import { keepToolsOffline } from "@/visual/lib/offline";
-import { copyText, downloadText, textExtension } from "@/visual/lib/output";
-import { deletePipeline, eligibleTools, pipelines, runPipeline, savePipeline, type Step, type StepResult } from "@/visual/lib/pipelines";
+import { chooseFiles, copyText, downloadFile, downloadText, textExtension } from "@/visual/lib/output";
+import { cleanPipelines, deletePipeline, eligibleTools, pipelines, runPipeline, savePipeline, storedStep, type Step, type StepResult } from "@/visual/lib/pipelines";
 import { plural } from "@/visual/lib/plural";
+import { readRecipe, TEMPLATES, writeRecipe, type Template } from "@/visual/lib/recipes";
 import { palette, toast } from "@/visual/lib/ui";
 import { useStore } from "@/visual/lib/useStore";
 
@@ -28,6 +29,12 @@ interface Draft {
 }
 const EMPTY: Draft = { id: null, name: "", steps: [] };
 const PREVIEW = 2000;
+
+/** A step from a template or a file may leave options out. */
+const withDefaults = ({ slug, options }: Step): Step => {
+  const tool = getTool(slug);
+  return { slug, options: tool ? { ...defaultOptions(tool), ...options } : options };
+};
 
 const toDraftSteps = (steps: Step[]): DraftStep[] => steps.map((step) => ({ ...step, key: newId() }));
 
@@ -106,9 +113,22 @@ export function PipelinesPage() {
     stop();
     setResults([]);
   };
-  const changeSteps = (change: (steps: DraftStep[]) => DraftStep[]) => {
+  const [past, setPast] = useState<DraftStep[][]>([]);
+  /** Typing in one step's options is one thing to undo, not one for each letter. */
+  const lastEdit = useRef("");
+  const changeSteps = (change: (steps: DraftStep[]) => DraftStep[], edit = "") => {
     reset();
+    if (!edit || edit !== lastEdit.current) setPast((all) => [...all.slice(-49), draft.steps]);
+    lastEdit.current = edit;
     setDraft((current) => ({ ...current, steps: change(current.steps) }));
+  };
+  const undo = () => {
+    const before = past.at(-1);
+    if (!before) return;
+    reset();
+    lastEdit.current = "";
+    setPast(past.slice(0, -1));
+    setDraft((current) => ({ ...current, steps: before }));
   };
 
   const stored = saved?.find((pipeline) => pipeline.id === draft.id);
@@ -116,6 +136,7 @@ export function PipelinesPage() {
     const before = draft;
     const unsaved = before.steps.length > 0 && !stored;
     reset();
+    setPast([]);
     setDraft(next);
     if (unsaved) toast("The pipeline you were building was not saved", () => setDraft(before));
   };
@@ -141,6 +162,28 @@ export function PipelinesPage() {
     toast(`Saved “${next.name}”`);
     void keepToolsOffline(next.steps);
   };
+
+  const applyTemplate = (template: Template) => {
+    open({ id: null, name: template.name, steps: toDraftSteps(template.steps.map(withDefaults)) });
+    // Text that is already there is the person's own.
+    if (!input.trim()) setInput(template.sample);
+  };
+
+  const exportFile = () => {
+    const name = draft.name.trim() || "pipeline";
+    const text = writeRecipe(name, draft.steps.map(storedStep));
+    downloadFile({ name: `${name.replace(/[^\p{L}\p{N} _-]+/gu, "")}.pipeline.json`, blob: new Blob([text], { type: "application/json" }) });
+    toast("The file holds the steps and their settings, not your input");
+  };
+
+  const importFile = () =>
+    chooseFiles({ accept: ".json,application/json" }, async ([file]) => {
+      const recipe = file.blob.size > 200_000 ? "That file is too large to be a pipeline." : readRecipe(await file.blob.text());
+      if (typeof recipe === "string") return toast(recipe);
+      // The same cleaning as for saved pipelines, so a file cannot put anything odd in.
+      const [clean] = cleanPipelines([{ id: newId(), name: recipe.name, steps: recipe.steps }]);
+      open({ id: null, name: clean.name, steps: toDraftSteps(clean.steps.map(withDefaults)) });
+    });
 
   const addStep = () =>
     palette.set({
@@ -209,9 +252,14 @@ export function PipelinesPage() {
               </li>
             ))}
           </ul>
-          <Button icon={Plus} onClick={() => open(EMPTY)}>
-            New pipeline
-          </Button>
+          <div className="row wrap">
+            <Button icon={Plus} onClick={() => open(EMPTY)}>
+              New pipeline
+            </Button>
+            <Button variant="ghost" icon={FileUp} onClick={importFile}>
+              Import
+            </Button>
+          </div>
         </section>
 
         <div className="pipeline-editor">
@@ -232,6 +280,9 @@ export function PipelinesPage() {
             />
             <Button type="submit" disabled={!draft.steps.length}>
               Save
+            </Button>
+            <Button variant="ghost" icon={FileDown} disabled={!draft.steps.length} onClick={exportFile}>
+              Export
             </Button>
           </form>
 
@@ -255,6 +306,22 @@ export function PipelinesPage() {
             />
           </div>
 
+          {!draft.steps.length && (
+            <section aria-labelledby={`${id}-templates`} className="pipeline-templates">
+              <h2 id={`${id}-templates`}>Start from a template</h2>
+              <ul>
+                {TEMPLATES.map((template) => (
+                  <li key={template.name}>
+                    <button type="button" onClick={() => applyTemplate(template)}>
+                      <b>{template.name}</b>
+                      <span className="caption">{template.line}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
           <ol className="steps" aria-label="Steps">
             {draft.steps.map((step, i) => (
               <StepCard
@@ -263,7 +330,7 @@ export function PipelinesPage() {
                 index={i}
                 count={draft.steps.length}
                 result={results[i]}
-                onOptions={(options) => changeSteps((steps) => steps.map((other) => (other.key === step.key ? { ...other, options } : other)))}
+                onOptions={(options) => changeSteps((steps) => steps.map((other) => (other.key === step.key ? { ...other, options } : other)), step.key)}
                 onMove={(to) => changeSteps((steps) => steps.toSpliced(i, 1).toSpliced(to, 0, step))}
                 onRemove={() => {
                   const before = draft.steps;
@@ -277,6 +344,9 @@ export function PipelinesPage() {
           <div className="row wrap">
             <Button icon={Plus} onClick={addStep}>
               Add step
+            </Button>
+            <Button variant="ghost" icon={Undo2} disabled={!past.length} onClick={undo}>
+              Undo
             </Button>
             <span className="grow caption num" role="status">
               {status()}

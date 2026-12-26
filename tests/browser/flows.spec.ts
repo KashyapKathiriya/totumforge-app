@@ -1,0 +1,60 @@
+import { readFile } from "node:fs/promises";
+import { expect, open, test } from "./setup";
+
+test("a file tool says how large a file may be before one is chosen", async ({ page }) => {
+  await open(page, "/tools/create-zip");
+  await expect(page.getByText("Up to 5,000 files and 500 MB together.", { exact: true })).toBeVisible();
+  await page.getByText("How large can my files be?").click();
+  await expect(page.getByText(/Very large files also depend/)).toBeVisible();
+});
+
+test("a slow run can be stopped and started again", async ({ page }) => {
+  await open(page, "/tools/password-hash");
+  await page.getByRole("button", { name: "bcrypt", exact: true }).or(page.getByRole("radio", { name: "bcrypt", exact: true })).click();
+  await page.getByRole("spinbutton", { name: "bcrypt cost" }).or(page.getByRole("slider", { name: "bcrypt cost" })).first().fill("15");
+  await page.keyboard.press("Enter");
+  await page.getByRole("textbox", { name: "Password" }).fill("plane");
+  await page.getByRole("button", { name: "Cancel", exact: true }).click();
+  await expect(page.getByText("Stopped. Change the input or run again.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Run again" })).toBeVisible();
+});
+
+test("pipelines: start from a template, undo, export and import", async ({ page }) => {
+  await open(page, "/pipelines");
+  const steps = page.getByRole("list", { name: "Steps" }).locator("> li");
+  await page.getByRole("button", { name: /^Tidy a list/ }).click();
+  await expect(steps).toHaveCount(2);
+  await page.getByRole("button", { name: "Run", exact: true }).click();
+  await expect(page.getByRole("region", { name: "Output text" })).toContainText("ash");
+
+  await page.getByRole("button", { name: /^Remove step 2/ }).click();
+  await expect(steps).toHaveCount(1);
+  await page.getByRole("button", { name: "Undo" }).last().click();
+  await expect(steps).toHaveCount(2);
+
+  const saving = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Export" }).click();
+  const file = await saving;
+  expect(file.suggestedFilename()).toBe("Tidy a list.pipeline.json");
+  const path = await file.path();
+  await page.getByRole("button", { name: "New pipeline" }).click();
+  await expect(steps).toHaveCount(0);
+  const choosing = page.waitForEvent("filechooser");
+  await page.getByRole("button", { name: "Import" }).click();
+  await (await choosing).setFiles({ name: "tidy.pipeline.json", mimeType: "application/json", buffer: await readFile(path) });
+  await expect(steps).toHaveCount(2);
+});
+
+test("a task shows its tools, and a tool links its guide", async ({ page }) => {
+  await open(page, "/tools");
+  await page.getByRole("button", { name: "Debug an API" }).click();
+  const group = page.getByRole("region", { name: "Debug an API" });
+  await expect(group.getByRole("link", { name: /^JWT decoder/ })).toBeVisible();
+  await expect(page.getByRole("region", { name: "PDF" })).toHaveCount(0);
+  await page.getByRole("button", { name: "Debug an API" }).click();
+  await expect(page.getByRole("region", { name: "PDF" })).toHaveCount(1);
+
+  await open(page, "/tools/json-formatter");
+  await page.getByRole("link", { name: "Format and check JSON" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Format and check JSON" })).toBeVisible();
+});

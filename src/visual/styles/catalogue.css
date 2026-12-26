@@ -310,3 +310,36 @@
     width: 44px;
   }
 }
+
+.pipeline-templates ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+.pipeline-templates button {
+  display: grid;
+  gap: 4px;
+  align-content: start;
+  width: 100%;
+  height: 100%;
+  padding: 12px;
+  text-align: left;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.pipeline-templates button:hover {
+  border-color: var(--line-strong);
+  background: var(--soft);
+}
+
+.tasks {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+.guide-link {
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
