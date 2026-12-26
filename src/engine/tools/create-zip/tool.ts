@@ -10,6 +10,7 @@ export default defineTool({
   aliases: ["zip files", "compress files", "make zip", "archive"],
   layout: "files",
   network: "none",
+  limits: "Up to 5,000 files and 500 MB together",
   inputs: [
     {
       id: "files",

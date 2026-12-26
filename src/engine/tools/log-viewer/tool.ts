@@ -9,6 +9,7 @@ export default defineTool({
   aliases: ["log file", "log analyzer", "tail", "server logs", "log filter"],
   layout: "view",
   network: "none",
+  limits: "Files up to 1 GB",
   inputs: [],
   options: [
     { id: "search", type: "text", label: "Search", default: "" },

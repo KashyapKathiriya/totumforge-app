@@ -44,6 +44,7 @@ export function questions(tool: ToolDeclaration): [string, string][] {
     ["Is my data uploaded?", upload],
     ["Does it work offline?", offline],
   ];
+  if (tool.limits) found.push(["How large can my files be?", `${tool.limits}. Very large files also depend on how much memory your device has.`]);
   if (tool.layout !== "view" && tool.options.length)
     found.push(["Can I keep my settings?", "Yes. Save them as a preset under Options. Passwords and other secrets are never saved."]);
   if (tool.sensitive) found.push(["Is it kept in history?", "No. This tool is never recorded in history."]);

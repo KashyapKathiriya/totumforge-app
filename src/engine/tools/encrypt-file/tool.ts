@@ -9,6 +9,7 @@ export default defineTool({
   aliases: ["encrypt file", "decrypt file", "aes", "aes-256-gcm", "lock file"],
   layout: "transform",
   network: "none",
+  limits: "Files up to 200 MB",
   inputs: [
     {
       id: "data",

@@ -9,6 +9,7 @@ export default defineTool({
   aliases: ["split csv", "merge csv", "combine csv", "append files", "csv chunks"],
   layout: "files",
   network: "none",
+  limits: "Up to 50 MB together when merging",
   inputs: [{ id: "files", kind: "files", label: "CSV files", hint: "CSV or TSV files", accept: ["text/plain", ".csv", ".tsv"], run: "together" }],
   options: [
     {

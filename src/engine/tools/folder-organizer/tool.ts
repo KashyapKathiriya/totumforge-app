@@ -9,6 +9,7 @@ export default defineTool({
   aliases: ["organize files", "sort files", "group by date", "group by type", "tidy folder"],
   layout: "view",
   network: "none",
+  limits: "Up to 20,000 files, and 500 MB for a sorted ZIP",
   inputs: [],
   options: [
     {

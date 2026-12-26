@@ -9,6 +9,7 @@ export default defineTool({
   aliases: ["exif viewer", "view metadata", "gps of photo", "xmp", "iptc", "icc profile", "photo info"],
   layout: "files",
   network: "none",
+  limits: "Files up to 100 MB",
   inputs: [
     {
       id: "files",

@@ -10,6 +10,7 @@ export default defineTool({
   aliases: ["photo collage", "photo grid", "combine photos", "montage"],
   layout: "files",
   network: "none",
+  limits: "2 to 36 pictures, each up to 100 megapixels",
   inputs: [
     {
       id: "files",

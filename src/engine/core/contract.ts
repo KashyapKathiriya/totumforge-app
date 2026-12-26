@@ -216,6 +216,8 @@ export interface ToolDeclaration {
   /** "none": nothing leaves or arrives. "assets": downloads an engine. "data": sends the input out. */
   network: "none" | "assets" | "data";
   asset?: { name: string; size: string; from: string };
+  /** The most it takes, in words, shown before a file is chosen. */
+  limits?: string;
   /** Never written to history, addresses or presets. */
   sensitive?: boolean;
   /** Stop the run after this many milliseconds. */

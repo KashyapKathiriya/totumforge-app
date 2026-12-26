@@ -1094,3 +1094,35 @@ button.page-face:hover {
     transition: none;
   }
 }
+
+/* The shape of what is on its way. */
+.bone {
+  border-radius: var(--radius);
+  background: var(--soft);
+  animation: bone 1.2s ease-in-out infinite alternate;
+}
+.bone-crumbs {
+  width: 220px;
+  height: 16px;
+}
+.bone-title {
+  width: min(360px, 100%);
+  height: 36px;
+  margin-block: 16px;
+}
+.bone-panel {
+  height: 420px;
+}
+@keyframes bone {
+  to {
+    opacity: 0.45;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bone {
+    animation: none;
+  }
+}
+.tool-limits {
+  margin-bottom: 8px;
+}

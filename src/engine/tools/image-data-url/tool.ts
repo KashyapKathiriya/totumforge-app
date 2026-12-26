@@ -9,6 +9,7 @@ export default defineTool({
   aliases: ["data uri", "image to base64", "inline image", "css background", "base64 image"],
   layout: "files",
   network: "none",
+  limits: "Files up to 5 MB",
   inputs: [
     {
       id: "files",

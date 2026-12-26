@@ -10,6 +10,7 @@ export default defineTool({
   aliases: ["gzip", "gunzip", "brotli", "deflate", "zlib", "decompress file"],
   layout: "files",
   network: "none",
+  limits: "Files up to 500 MB",
   inputs: [{ id: "files", kind: "files", label: "Files", hint: "Files of any kind", accept: ANY_FILE, run: "each" }],
   options: [
     {

@@ -11,6 +11,7 @@ export default defineTool({
   aliases: ["png to ico", "ico to png", "icon maker", "windows icon", "favicon.ico"],
   layout: "files",
   network: "none",
+  limits: "Files up to 30 MB",
   inputs: [
     {
       id: "files",

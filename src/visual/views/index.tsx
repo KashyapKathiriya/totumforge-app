@@ -9,9 +9,12 @@ export interface ViewProps {
 }
 
 const loading = () => (
-  <p className="view caption" role="status">
-    Loading
-  </p>
+  <div className="view" aria-busy="true">
+    <p className="sr-only" role="status">
+      Loading
+    </p>
+    <div className="bone bone-panel" />
+  </div>
 );
 // Each screen loads when first shown, and only in the browser, because it reads what is saved on this device.
 const VIEWS: Record<string, ComponentType<ViewProps>> = {

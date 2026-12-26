@@ -9,6 +9,7 @@ export default defineTool({
   aliases: ["fix pdf", "corrupted pdf", "recover pdf", "damaged pdf", "broken pdf"],
   layout: "files",
   network: "none",
+  limits: "Files up to 200 MB",
   inputs: [
     {
       id: "files",

@@ -9,6 +9,7 @@ export default defineTool({
   aliases: ["merge images", "combine photos", "stitch", "collage", "side by side"],
   layout: "files",
   network: "none",
+  limits: "Up to 100 pictures",
   inputs: [
     {
       id: "files",

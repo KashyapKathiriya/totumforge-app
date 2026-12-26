@@ -9,6 +9,7 @@ export default defineTool({
   aliases: ["png to webp", "jpg to png", "webp to jpg", "compress image", "photo", "jpeg", "avif to png"],
   layout: "files",
   network: "none",
+  limits: "Pictures up to 100 megapixels",
   inputs: [
     {
       id: "files",

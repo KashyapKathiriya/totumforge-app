@@ -9,6 +9,7 @@ export default defineTool({
   aliases: ["pdf bookmarks", "outline editor", "table of contents", "pdf outline", "pdf toc"],
   layout: "view",
   network: "none",
+  limits: "Up to 1,000 pages and 3,000 bookmarks",
   inputs: [],
   options: [
     { id: "action", type: "text", label: "Step", default: "write" },

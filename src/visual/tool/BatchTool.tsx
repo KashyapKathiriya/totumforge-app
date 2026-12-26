@@ -296,7 +296,7 @@ export function BatchTool({ tool, onBench = false }: ToolBodyProps) {
     <div className="frame">
       <div className="work">
         {!files.length ? (
-          <DropArea input={input} onFiles={add} onSample={addSample} />
+          <DropArea input={input} limits={tool.limits} onFiles={add} onSample={addSample} />
         ) : (
           <>
             <div className="stage">

@@ -9,6 +9,7 @@ export default defineTool({
   aliases: ["pdf diff", "diff pdf", "pdf differences", "compare documents"],
   layout: "view",
   network: "none",
+  limits: "Up to 60,000 lines of text, or 100 pages compared as pictures",
   inputs: [],
   options: [
     {

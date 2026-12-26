@@ -10,6 +10,7 @@ export default defineTool({
   aliases: ["unzip", "untar", "gunzip", "open zip", "tar.gz", "decompress"],
   layout: "files",
   network: "none",
+  limits: "Archives up to 500 MB, unpacking to at most 500 MB and 5,000 files",
   inputs: [{ id: "files", kind: "files", label: "Archives", hint: "ZIP, TAR, TAR.GZ or GZ", accept: ANY_FILE, run: "each" }],
   options: [
     {

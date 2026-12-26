@@ -9,6 +9,7 @@ export default defineTool({
   aliases: ["extract text from pdf", "pdf to txt", "copy pdf text", "read pdf"],
   layout: "files",
   network: "none",
+  limits: "Up to 2,000 pages at a time",
   inputs: [{ id: "files", kind: "files", label: "PDF files", hint: "PDF files", accept: ["application/pdf"], run: "each" }],
   options: [
     {

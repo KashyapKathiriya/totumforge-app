@@ -10,6 +10,7 @@ export default defineTool({
   aliases: ["rename files", "batch rename", "number files", "renamer"],
   layout: "files",
   network: "none",
+  limits: "Up to 2,000 files and 500 MB together",
   manual: true,
   inputs: [{ id: "files", kind: "files", label: "Files", hint: "Files of any kind, in order", accept: ANY_FILE, run: "together" }],
   options: [

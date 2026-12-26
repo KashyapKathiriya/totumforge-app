@@ -9,6 +9,7 @@ export default defineTool({
   aliases: ["har", "network log", "waterfall", "sanitize har", "devtools export"],
   layout: "view",
   network: "none",
+  limits: "Logs up to 50 MB and 10,000 requests",
   inputs: [],
   options: [],
 });

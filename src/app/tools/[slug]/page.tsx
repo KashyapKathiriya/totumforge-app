@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { getTool, tools } from "@/bridge";
+import { ToolSkeleton } from "@/visual/tool/Skeleton";
 import { ToolPage } from "@/visual/tool/ToolPage";
 
 type Props = PageProps<"/tools/[slug]">;
@@ -22,7 +23,7 @@ async function Tool({ params }: Pick<Props, "params">) {
 
 export default function Page({ params }: Props) {
   return (
-    <Suspense>
+    <Suspense fallback={<ToolSkeleton />}>
       <Tool params={params} />
     </Suspense>
   );

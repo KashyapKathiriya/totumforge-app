@@ -10,6 +10,7 @@ export default defineTool({
   aliases: ["resize photo", "scale image", "crop to size", "thumbnail", "make image smaller", "instagram size"],
   layout: "files",
   network: "none",
+  limits: "Pictures up to 100 megapixels",
   inputs: [
     {
       id: "files",

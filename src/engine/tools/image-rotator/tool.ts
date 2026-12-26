@@ -9,6 +9,7 @@ export default defineTool({
   aliases: ["rotate photo", "flip image", "mirror", "straighten", "auto orient", "turn picture"],
   layout: "files",
   network: "none",
+  limits: "Pictures up to 100 megapixels",
   inputs: [
     {
       id: "files",

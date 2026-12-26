@@ -10,6 +10,7 @@ export default defineTool({
   aliases: ["ttf", "otf", "woff", "font metadata", "glyphs", "variable font", "opentype"],
   layout: "transform",
   network: "none",
+  limits: "Fonts up to 30 MB",
   inputs: [
     {
       id: "font",

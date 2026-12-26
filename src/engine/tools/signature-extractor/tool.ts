@@ -9,6 +9,7 @@ export default defineTool({
   aliases: ["signature transparent", "extract signature", "sign png", "remove paper background", "signature svg"],
   layout: "files",
   network: "none",
+  limits: "Pictures up to 16 megapixels",
   inputs: [
     {
       id: "files",

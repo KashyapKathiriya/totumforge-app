@@ -7,16 +7,18 @@ import { chooseFiles } from "@/visual/lib/output";
 
 interface Props {
   input: FilesInput;
+  limits?: string;
   onFiles: (files: EngineFile[]) => void;
   onSample: () => Promise<void>;
 }
-export function DropArea({ input, onFiles, onSample }: Props) {
+export function DropArea({ input, limits, onFiles, onSample }: Props) {
   const [waiting, setWaiting] = useState(false);
   return (
     <div className="empty-state">
       <div className="drop-area">
         <h2>Drop {input.label === "PDF files" ? input.label : input.label.toLowerCase()} here</h2>
         <p>{input.hint}. You can also paste.</p>
+        {limits && <p className="caption">{limits}.</p>}
         <div className="row">
           <Button variant="primary" onClick={() => chooseFiles({ multiple: true, accept: input.accept.join() }, onFiles)}>
             Choose files

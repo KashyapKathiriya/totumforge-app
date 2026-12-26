@@ -9,6 +9,7 @@ export default defineTool({
   aliases: ["cut into grid", "tile image", "carousel", "instagram grid", "slice screenshot"],
   layout: "files",
   network: "none",
+  limits: "Up to 200 pieces from a picture of at most 100 megapixels",
   inputs: [
     {
       id: "files",

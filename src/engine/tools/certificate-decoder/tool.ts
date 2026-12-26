@@ -9,6 +9,7 @@ export default defineTool({
   aliases: ["x509", "ssl certificate", "tls certificate", "csr decoder", "pem", "fingerprint"],
   layout: "transform",
   network: "none",
+  limits: "Files up to 1 MB",
   inputs: [
     {
       id: "certificate",

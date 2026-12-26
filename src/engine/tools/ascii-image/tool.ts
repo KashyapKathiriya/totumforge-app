@@ -9,6 +9,7 @@ export default defineTool({
   aliases: ["ascii art", "image to text art", "ansi art"],
   layout: "files",
   network: "none",
+  limits: "Pictures up to 100 megapixels",
   inputs: [
     {
       id: "files",

@@ -9,6 +9,7 @@ export default defineTool({
   aliases: ["protobuf decoder", "msgpack", "messagepack", "decode raw", "grpc", "binary to json"],
   layout: "transform",
   network: "none",
+  limits: "Up to 2 MB of data",
   inputs: [
     {
       id: "data",

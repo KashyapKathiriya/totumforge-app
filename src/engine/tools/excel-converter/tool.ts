@@ -9,6 +9,7 @@ export default defineTool({
   aliases: ["xlsx to csv", "csv to xlsx", "excel to json", "spreadsheet", "open excel"],
   layout: "files",
   network: "none",
+  limits: "Workbooks up to 30 MB and a million cells",
   inputs: [
     {
       id: "files",

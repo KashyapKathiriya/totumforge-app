@@ -9,6 +9,7 @@ export default defineTool({
   aliases: ["redaction", "black out pdf", "remove text from pdf", "hide information", "censor pdf"],
   layout: "view",
   network: "none",
+  limits: "Up to 300 pages",
   inputs: [],
   options: [
     { id: "action", type: "text", label: "Step", default: "redact" },

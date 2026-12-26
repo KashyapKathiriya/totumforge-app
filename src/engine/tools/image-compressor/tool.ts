@@ -9,6 +9,7 @@ export default defineTool({
   aliases: ["compress image", "compress jpeg", "reduce file size", "under 100 kb", "optimize photo", "smaller image"],
   layout: "files",
   network: "none",
+  limits: "Pictures up to 100 megapixels",
   inputs: [
     {
       id: "files",

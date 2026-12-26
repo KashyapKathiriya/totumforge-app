@@ -9,6 +9,7 @@ export default defineTool({
   aliases: ["duplicate files", "dedupe files", "same files", "duplicate finder"],
   layout: "view",
   network: "none",
+  limits: "Up to 20,000 files and 4 GB read",
   inputs: [],
   options: [],
 });

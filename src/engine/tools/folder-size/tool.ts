@@ -9,6 +9,7 @@ export default defineTool({
   aliases: ["disk usage", "treemap", "largest files", "folder analyzer", "space used"],
   layout: "view",
   network: "none",
+  limits: "Up to 100,000 files",
   inputs: [],
   options: [],
 });

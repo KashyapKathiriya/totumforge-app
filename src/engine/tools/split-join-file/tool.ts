@@ -10,6 +10,7 @@ export default defineTool({
   aliases: ["file splitter", "file joiner", "split file", "join parts", "merge parts"],
   layout: "files",
   network: "none",
+  limits: "Up to 500 MB, in at most 999 parts",
   inputs: [
     { id: "files", kind: "files", label: "Files", hint: "One file to split, or its numbered parts to join", accept: ANY_FILE, run: "together" },
   ],

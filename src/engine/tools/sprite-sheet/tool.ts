@@ -9,6 +9,7 @@ export default defineTool({
   aliases: ["css sprites", "texture atlas", "spritesheet", "unpack sprites"],
   layout: "files",
   network: "none",
+  limits: "Up to 500 pictures",
   inputs: [
     {
       id: "files",

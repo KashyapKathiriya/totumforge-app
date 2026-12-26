@@ -23,6 +23,7 @@ export default defineTool({
   aliases: ["crop photo", "cut image", "circle crop", "profile picture", "square crop", "trim photo"],
   layout: "files",
   network: "none",
+  limits: "Pictures up to 100 megapixels",
   inputs: [
     {
       id: "files",

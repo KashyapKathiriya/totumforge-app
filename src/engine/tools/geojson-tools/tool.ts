@@ -9,6 +9,7 @@ export default defineTool({
   aliases: ["geojson", "gpx to geojson", "kml to geojson", "geojson viewer", "gpx viewer"],
   layout: "view",
   network: "none",
+  limits: "Files up to 30 MB and 500,000 points",
   inputs: [],
   options: [
     {

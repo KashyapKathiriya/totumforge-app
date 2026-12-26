@@ -9,6 +9,7 @@ export default defineTool({
   aliases: ["excel to pdf", "xlsx to pdf", "powerpoint to pdf", "pptx to pdf", "slides to pdf"],
   layout: "files",
   network: "none",
+  limits: "Up to 60,000 filled cells or 500 slides",
   manual: true,
   inputs: [
     { id: "files", kind: "files", label: "Office files", hint: "Excel .xlsx or PowerPoint .pptx files", accept: ["application/zip"], run: "each" },

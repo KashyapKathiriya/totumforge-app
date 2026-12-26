@@ -17,6 +17,7 @@ export default defineTool({
   aliases: ["utf-8", "utf-16", "charset", "line endings", "crlf to lf", "convert encoding"],
   layout: "files",
   network: "none",
+  limits: "Files up to 50 MB",
   inputs: [
     {
       id: "files",

@@ -9,6 +9,7 @@ export default defineTool({
   aliases: ["image diff", "pixel difference", "visual diff", "compare photos", "spot the difference"],
   layout: "files",
   network: "none",
+  limits: "Pictures up to 25 megapixels",
   inputs: [
     {
       id: "files",

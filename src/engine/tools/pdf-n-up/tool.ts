@@ -10,6 +10,7 @@ export default defineTool({
   aliases: ["pages per sheet", "2 up", "4 up", "booklet", "imposition", "handout"],
   layout: "files",
   network: "none",
+  limits: "Up to 2,000 pages at a time",
   inputs: [{ id: "files", kind: "files", label: "PDF files", hint: "PDF files", accept: ["application/pdf"], run: "each" }],
   options: [
     {

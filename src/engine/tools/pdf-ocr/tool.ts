@@ -9,6 +9,7 @@ export default defineTool({
   aliases: ["searchable pdf", "scan to text", "ocr pdf", "recognize text", "tesseract"],
   layout: "files",
   network: "assets",
+  limits: "Up to 200 pages at a time",
   asset: { name: "English text recognition", size: "about 7 MB", from: "this app’s own files" },
   manual: true,
   inputs: [{ id: "files", kind: "files", label: "PDF files", hint: "Scanned PDF files with English text", accept: ["application/pdf"], run: "each" }],

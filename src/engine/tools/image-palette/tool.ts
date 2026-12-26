@@ -9,6 +9,7 @@ export default defineTool({
   aliases: ["colors from photo", "extract colors", "dominant color", "color picker image"],
   layout: "files",
   network: "none",
+  limits: "Pictures up to 100 megapixels",
   inputs: [
     {
       id: "files",

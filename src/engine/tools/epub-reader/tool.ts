@@ -9,6 +9,7 @@ export default defineTool({
   aliases: ["epub", "ebook reader", "epub to text", "epub to markdown", "epub metadata"],
   layout: "view",
   network: "none",
+  limits: "Books up to 20 million characters",
   inputs: [],
   options: [],
 });

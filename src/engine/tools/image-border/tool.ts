@@ -12,6 +12,7 @@ export default defineTool({
   aliases: ["add frame", "add padding", "rounded corners", "drop shadow", "screenshot background", "white border"],
   layout: "files",
   network: "none",
+  limits: "Pictures up to 100 megapixels",
   inputs: [
     {
       id: "files",

@@ -70,7 +70,7 @@ export function JoinTool({ tool, onBench = false }: ToolBodyProps) {
     <div className="frame">
       <div className="work">
         {!files.length ? (
-          <DropArea input={input} onFiles={addFiles} onSample={addSample} />
+          <DropArea input={input} limits={tool.limits} onFiles={addFiles} onSample={addSample} />
         ) : (
           <>
             <div className="join">

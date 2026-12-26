@@ -10,6 +10,7 @@ export default defineTool({
   aliases: ["jpg to pdf", "png to pdf", "photo to pdf", "picture to pdf", "scan to pdf"],
   layout: "files",
   network: "none",
+  limits: "Up to 300 MB of pictures together",
   inputs: [
     {
       id: "files",

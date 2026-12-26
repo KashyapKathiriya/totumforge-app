@@ -9,6 +9,7 @@ export default defineTool({
   aliases: ["edit gif", "gif to frames", "reverse gif", "gif speed", "resize gif"],
   layout: "files",
   network: "none",
+  limits: "Files up to 100 MB",
   inputs: [{ id: "files", kind: "files", label: "GIF", hint: "Animated GIF files", accept: ["image/gif"], run: "each" }],
   options: [
     {

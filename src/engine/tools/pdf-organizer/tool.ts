@@ -9,6 +9,7 @@ export default defineTool({
   aliases: ["reorder pdf", "rotate pdf", "delete pdf pages", "rearrange pages", "insert pages"],
   layout: "files",
   network: "none",
+  limits: "Up to 5,000 pages in a result",
   inputs: [
     {
       id: "files",

@@ -9,6 +9,7 @@ export default defineTool({
   aliases: ["svgo", "minify svg", "compress svg", "clean svg", "svg cleaner"],
   layout: "files",
   network: "none",
+  limits: "Files up to 10 MB",
   inputs: [{ id: "files", kind: "files", label: "SVG files", hint: "SVG drawings", accept: ["image/svg+xml", "text/plain"], run: "each" }],
   options: [
     {

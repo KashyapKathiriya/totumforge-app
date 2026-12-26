@@ -9,6 +9,7 @@ export default defineTool({
   aliases: ["folder diff", "directory compare", "sync check", "compare directories"],
   layout: "view",
   network: "none",
+  limits: "Up to 20,000 files and 6 GB",
   inputs: [],
   options: [{ id: "split", type: "range", label: "Files in the first folder", default: 0, min: 0, max: 20000, typed: true }],
 });

@@ -146,6 +146,8 @@ export function ToolPage({ slug }: { slug: string }) {
         <span aria-current="page">{tool.name}</span>
       </nav>
       <ToolHeader tool={tool} />
+      {/* A tool with a screen of its own draws its own place for files, so the limit is said above it. */}
+      {tool.layout === "view" && tool.limits && <p className="caption tool-limits">{tool.limits}.</p>}
       <div className="tool-panel">
         <ToolBody tool={tool} />
       </div>

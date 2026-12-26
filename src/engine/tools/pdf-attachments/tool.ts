@@ -9,6 +9,7 @@ export default defineTool({
   aliases: ["embedded files", "extract attachments", "pdf portfolio", "factur-x"],
   layout: "files",
   network: "none",
+  limits: "Up to 500 MB of attachments",
   inputs: [{ id: "files", kind: "files", label: "PDF files", hint: "PDF files", accept: ["application/pdf"], run: "each" }],
   options: [
     {

@@ -9,6 +9,7 @@ export default defineTool({
   aliases: ["base64", "b64", "atob", "btoa", "data url", "data uri"],
   layout: "transform",
   network: "none",
+  limits: "Files up to 50 MB",
   inputs: [
     {
       id: "text",

@@ -9,6 +9,7 @@ export default defineTool({
   aliases: ["favicon", "app icon", "apple touch icon", "web manifest", "png to ico", "pwa icons"],
   layout: "files",
   network: "none",
+  limits: "Pictures up to 100 megapixels",
   inputs: [
     {
       id: "files",

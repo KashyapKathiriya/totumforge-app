@@ -40,7 +40,10 @@ function Picture({ file }: { file: EngineFile }) {
 export function TextTool({ tool, onBench = false }: ToolBodyProps) {
   const router = useRouter();
   const [session, change] = useSession(tool.slug);
-  const { result, error, running, progress, start, reset } = useRun(tool.slug);
+  const { result, error, running, progress, start, stop, reset } = useRun(tool.slug);
+  // A run that takes a while can be stopped. Most finish before the button would show.
+  const [slow, setSlow] = useState(false);
+  const [stopped, setStopped] = useState(false);
   const [view, setView] = useState<View>("Text");
   const area = useRef<HTMLTextAreaElement>(null);
   const frame = useRef<HTMLDivElement>(null);
@@ -61,7 +64,17 @@ export function TextTool({ tool, onBench = false }: ToolBodyProps) {
   const example = onBench && empty;
   const shown = useMemo(() => (example ? sampleInputs(tool, options) : values), [example, tool, options, values]);
 
+  useEffect(() => {
+    if (!running) return;
+    const timer = setTimeout(() => setSlow(true), 400);
+    return () => {
+      clearTimeout(timer);
+      setSlow(false);
+    };
+  }, [running]);
+
   const run = useCallback(async () => {
+    setStopped(false);
     if ((await start(shown, options)) && !example) {
       addRecent(tool.slug);
       recordRun(tool, options, shown);
@@ -148,6 +161,7 @@ export function TextTool({ tool, onBench = false }: ToolBodyProps) {
   const fillSample = () => change(({ inputs }) => ({ inputs: { ...inputs, ...sampleInputs(tool, options) } }));
 
   const status = () => {
+    if (stopped && !running) return "Stopped. Change the input or run again.";
     if (running && progress && progress.fraction < 1) return `${progress.label ?? "Working"}, ${Math.round(progress.fraction * 100)}%`;
     if (stale) return "Showing the last good result";
     if (example) return "An example. Paste or type to replace it.";
@@ -239,6 +253,21 @@ export function TextTool({ tool, onBench = false }: ToolBodyProps) {
             {output && !stale && !example && !running && <CircleCheck aria-hidden />}
             {status()}
           </span>
+          {slow && (
+            <Button
+              onClick={() => {
+                stop();
+                setStopped(true);
+              }}
+            >
+              Cancel
+            </Button>
+          )}
+          {stopped && !running && !generator && (
+            <Button icon={RotateCw} onClick={run}>
+              Run again
+            </Button>
+          )}
           {generator && (
             <Button variant="primary" icon={RotateCw} onClick={run}>
               Generate again

@@ -9,6 +9,7 @@ export default defineTool({
   aliases: ["watermark photo", "add logo", "add text to image", "copyright mark", "stamp"],
   layout: "files",
   network: "none",
+  limits: "Pictures up to 100 megapixels",
   inputs: [
     {
       id: "files",

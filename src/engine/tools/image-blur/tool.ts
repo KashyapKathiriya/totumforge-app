@@ -9,6 +9,7 @@ export default defineTool({
   aliases: ["blur image", "pixelate", "censor", "redact screenshot", "hide face", "mosaic"],
   layout: "files",
   network: "none",
+  limits: "Pictures up to 100 megapixels",
   inputs: [
     {
       id: "files",

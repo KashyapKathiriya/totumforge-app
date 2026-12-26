@@ -9,6 +9,7 @@ export default defineTool({
   aliases: ["hex dump", "hex editor", "binary viewer", "bytes", "xxd"],
   layout: "view",
   network: "none",
+  limits: "Files up to 2 GB",
   inputs: [],
   options: [
     { id: "search", type: "text", label: "Search for", default: "" },
