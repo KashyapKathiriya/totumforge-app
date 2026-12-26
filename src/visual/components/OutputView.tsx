@@ -59,6 +59,9 @@ export function TextView({ value, json, marks, wrap }: { value: string; json?: b
 
 export const Swatch = ({ color }: { color: string }) => <div className="swatch" style={{ "--swatch": color } as CSSProperties} />;
 
+/** Past this a value gets the full width in a narrow pane, under its label. */
+const LONG_VALUE = 12;
+
 const RecordView = ({ rows, swatch }: RecordOutput) => (
   <ul className="records">
     {swatch && (
@@ -67,7 +70,7 @@ const RecordView = ({ rows, swatch }: RecordOutput) => (
       </li>
     )}
     {rows.map(({ label, value, note, tone }, i) => (
-      <li key={`${i}-${label}`} data-tone={tone}>
+      <li key={`${i}-${label}`} data-tone={tone} data-long={value.length > LONG_VALUE || value.includes("\n") || undefined}>
         <span>
           {label}
           {note && <small>{note}</small>}

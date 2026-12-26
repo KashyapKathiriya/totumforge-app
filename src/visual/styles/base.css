@@ -477,3 +477,12 @@ input[type="range"] {
   padding: 8px 10px;
   color: var(--muted);
 }
+
+/* A short list beside its name takes its own width, so the name is not squeezed. */
+label.row > .caption:first-child {
+  flex: none;
+}
+label.row > .select.input {
+  width: auto;
+  min-width: 120px;
+}

@@ -22,6 +22,8 @@
   display: block;
   width: 100%;
   height: auto;
+  /* The whole chart stays on screen beside its settings. */
+  max-height: min(440px, 60vh);
 }
 .chart-series {
   display: flex;

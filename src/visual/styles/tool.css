@@ -300,6 +300,7 @@ pre .literal {
 }
 .records {
   font-family: var(--font-ui);
+  container-type: inline-size;
 }
 .records li {
   display: grid;
@@ -321,6 +322,26 @@ pre .literal {
 .records .button {
   height: 28px;
   width: 28px;
+}
+/* Beside its label a long value would wrap every few characters. */
+@container (max-width: 460px) {
+  .records li[data-long] {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: 0;
+  }
+  .records li[data-long] > span {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .records li[data-long] > code {
+    grid-column: 1;
+    grid-row: 2;
+    white-space: pre-wrap;
+  }
+  .records li[data-long] > .button {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
 }
 table {
   border-collapse: collapse;
