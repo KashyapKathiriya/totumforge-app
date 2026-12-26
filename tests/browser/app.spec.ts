@@ -346,7 +346,7 @@ test("guides, about and privacy can be read, and the footer leads to them", asyn
   await expect(page).toHaveURL(/tools\/json-formatter$/);
   for (const name of ["About", "Privacy"]) {
     await page.getByRole("contentinfo").getByRole("link", { name }).click();
-    await expect(page.getByRole("link", { name: "mesnalysis2011@gmail.com" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "kashyap16126@gmail.com" })).toBeVisible();
   }
 });
 

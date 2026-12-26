@@ -75,4 +75,4 @@ Image to text uses Tesseract.js. `scripts/copy-assets.mjs` copies its files from
 
 ## Contact
 
-mesnalysis2011@gmail.com
+kashyap16126@gmail.com
