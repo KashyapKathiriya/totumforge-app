@@ -1,3 +1,4 @@
+import { ungroup } from "../../core/calc-input";
 import { ToolError, type RunTool } from "../../core/contract";
 import { count, recordOutput } from "../../core/text";
 
@@ -35,7 +36,7 @@ function read(source: string) {
     if (!match || !name) throw new ToolError("invalid_input", `Line ${i + 1} is not a number this tool knows.`, { fix, at });
     if (found[name] !== undefined)
       throw new ToolError("invalid_input", `Line ${i + 1} gives ${name} a second time.`, { fix: "Keep one line for each.", at });
-    const value = Number(match[3].replace(/,/g, "")) * ({ k: 1000, m: 1_000_000 }[match[4].toLowerCase()] ?? 1);
+    const value = Number(ungroup(match[3])) * ({ k: 1000, m: 1_000_000 }[match[4].toLowerCase()] ?? 1);
     if (!Number.isFinite(value)) throw new ToolError("invalid_input", `Line ${i + 1} is not a number.`, { fix, at });
     currency ||= match[2];
     found[name] = value;

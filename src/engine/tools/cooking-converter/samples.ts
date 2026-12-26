@@ -9,6 +9,8 @@ const gives = (recipe: string, expect: string, options: OptionValues = {}): Samp
 
 const samples: Sample[] = [
   gives("2 cups flour", "250 g flour"),
+  gives("1,000 g flour", "8 cups flour", { to: "cups" }),
+  gives("1,5 cups milk", "355 ml milk", { to: "ml" }),
   gives("1 1/2 cups sugar", "300 g sugar"),
   gives("½ cup butter, soft", "113 g butter, soft"),
   gives("200 g sugar", "1 cup sugar", { to: "cups" }),

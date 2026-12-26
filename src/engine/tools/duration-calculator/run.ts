@@ -1,3 +1,4 @@
+import { ungroup } from "../../core/calc-input";
 import { ToolError, type RunTool } from "../../core/contract";
 import { count, recordOutput } from "../../core/text";
 
@@ -38,7 +39,7 @@ export const run: RunTool = (inputs, options) => {
   ];
   const rate = String(options.rate).trim();
   if (rate) {
-    const amount = Number(rate.replace(/[,\s$€£₹]/g, ""));
+    const amount = Number(ungroup(rate.replace(/[\s$€£₹]/g, "")));
     if (!Number.isFinite(amount)) throw new ToolError("invalid_input", "The hourly rate is not a number.", { fix: "Type digits, such as 450." });
     rows.push(["Pay", ((total / 3600) * amount).toLocaleString("en", { minimumFractionDigits: 2, maximumFractionDigits: 2 })]);
   }

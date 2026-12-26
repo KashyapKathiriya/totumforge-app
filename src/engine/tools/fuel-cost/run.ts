@@ -13,6 +13,8 @@ interface Use {
   amount: number;
   electric: boolean;
   imperial?: boolean;
+  /** Measured the US way, where a price with no unit is for a gallon. */
+  gallons?: boolean;
 }
 
 function readDistance(text: string) {
@@ -36,8 +38,8 @@ function readEfficiency(text: string, km: number): Use {
   const known: Record<string, () => Use> = {
     "l/100km": () => ({ amount: (km / 100) * value, electric: false }),
     "km/l": () => ({ amount: km / value, electric: false }),
-    mpg: () => ({ amount: (miles / value) * US_GAL, electric: false }),
-    mpgus: () => ({ amount: (miles / value) * US_GAL, electric: false }),
+    mpg: () => ({ amount: (miles / value) * US_GAL, electric: false, gallons: true }),
+    mpgus: () => ({ amount: (miles / value) * US_GAL, electric: false, gallons: true }),
     mpguk: () => ({ amount: (miles / value) * UK_GAL, electric: false, imperial }),
     mpgimp: () => ({ amount: (miles / value) * UK_GAL, electric: false, imperial }),
     "kwh/100km": () => ({ amount: (km / 100) * value, electric: true }),
@@ -59,7 +61,7 @@ function readRate(text: string, hours: number): Use {
   if (!match || !(value > 0)) throw bad("a rate of use", text, "Write it like 2.5 L/h, 0.8 gal/h, 1.5 kW or 100 W.");
   const unit = match[2].toLowerCase();
   if (unit.startsWith("l")) return { amount: value * hours, electric: false };
-  if (unit.startsWith("g")) return { amount: value * hours * US_GAL, electric: false };
+  if (unit.startsWith("g")) return { amount: value * hours * US_GAL, electric: false, gallons: true };
   return { amount: (value * hours) / (unit === "w" ? 1000 : 1), electric: true };
 }
 
@@ -78,7 +80,7 @@ function readPrice(text: string, use: Use) {
   if (!match) throw bad("a price", text, "Write it like 1.65, $3.40/gal or 0.28 per kWh.");
   const [, before, amount, after, per = ""] = match;
   const unit = per.toLowerCase();
-  const gallon = /^gal/.test(unit);
+  const gallon = unit ? /^gal/.test(unit) : !!use.gallons;
   const fits = !unit || (use.electric ? unit === "kwh" : gallon || /^(l|litres?|liters?)$/.test(unit));
   if (!fits)
     throw bad(
@@ -86,7 +88,9 @@ function readPrice(text: string, use: Use) {
       text,
       use.electric ? "Give the price per kWh." : "Give the price per litre or per gallon.",
     );
-  return { each: num(amount) / (gallon ? (use.imperial ? UK_GAL : US_GAL) : 1), before, after };
+  const size = use.imperial ? UK_GAL : US_GAL;
+  const basis = use.electric ? "kWh" : gallon ? `${use.imperial ? "UK" : "US"} gallon` : "litre";
+  return { each: num(amount) / (gallon ? size : 1), before, after, basis };
 }
 
 export const run: RunTool = (inputs, options) => {
@@ -128,5 +132,5 @@ export const run: RunTool = (inputs, options) => {
     rows.push(["Distance", `${fixed(far)} ${miles ? "mi" : "km"}`], [miles ? "Cost per mile" : "Cost per km", money(total / far)]);
   } else rows.push(["Time", `${fixed(hours)} h`], ["Cost per hour", money(total / hours)]);
   if (people > 1) rows.push(["Cost per person", money(total / people)]);
-  return recordOutput(rows, [...(options.round ? ["There and back"] : []), ...(people > 1 ? [`Split between ${people}`] : [])]);
+  return recordOutput(rows, [`Price per ${price.basis}`, ...(options.round ? ["There and back"] : []), ...(people > 1 ? [`Split between ${people}`] : [])]);
 };

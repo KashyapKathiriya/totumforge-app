@@ -16,6 +16,7 @@ const samples: Sample[] = [
   gives("2026-12-25 15:00", "London\nNew York\nTokyo", ["Fri, 25 Dec 2026, 15:00", "Fri, 25 Dec 2026, 10:00", "Sat, 26 Dec 2026, 00:00"]),
   gives("2027-07-01 9am", "Asia/Kolkata, Europe/Berlin", ["Thu, 1 Jul 2027, 09:00", "Thu, 1 Jul 2027, 05:30"]),
   gives("2027-03-14 02:30", "New York\nUTC", ["Sun, 14 Mar 2027, 03:30", "Sun, 14 Mar 2027, 07:30"], {}, "skip"),
+  gives("2027-10-31 01:30", "London\nUTC", ["Sun, 31 Oct 2027, 01:30", "Sun, 31 Oct 2027, 00:30"], {}, "twice"),
   gives("2027-11-07 01:30", "New York\nUTC", ["Sun, 7 Nov 2027, 01:30", "Sun, 7 Nov 2027, 05:30"], {}, "twice"),
   gives("2027-01-04", "London\nBerlin", ["09:00–16:00", "10:00–17:00"], { mode: "overlap" }, "7 h shared by all"),
   gives("2027-01-04", "New York\nTokyo", ["09:00–17:00", "00:00–03:00, 19:00–00:00"], { mode: "overlap" }, "No working hours"),

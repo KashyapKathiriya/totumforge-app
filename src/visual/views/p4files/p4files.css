@@ -140,6 +140,12 @@
   fill: var(--text);
   pointer-events: none;
 }
+.pf-tree {
+  max-height: none;
+}
+.pf-svg.pf-tree text {
+  font-size: 13px;
+}
 .pf-tree rect {
   fill: var(--wash);
   stroke: var(--line-strong);

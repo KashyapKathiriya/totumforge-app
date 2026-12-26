@@ -1,5 +1,5 @@
 import { identify, sampleFiles, type EngineFile, type FilesInput, type ToolDeclaration } from "@/bridge";
-import { toEntries, useSession } from "@/visual/lib/sessions";
+import { toEntries, useSession, prepare } from "@/visual/lib/sessions";
 import { toast } from "@/visual/lib/ui";
 import { toErrorInfo } from "@/visual/lib/useRun";
 
@@ -23,6 +23,9 @@ export function useFiles(tool: ToolDeclaration) {
   const addSample = async () => {
     try {
       await add(await sampleFiles(tool.slug));
+      const { sampleOptions } = tool;
+      if (sampleOptions) prepare(tool.slug, { options: sampleOptions });
+      if (sampleOptions?.password) toast(`The sample password is ${sampleOptions.password}`);
     } catch (error) {
       toast(toErrorInfo(error).message);
     }

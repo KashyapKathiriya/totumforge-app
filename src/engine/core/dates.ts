@@ -59,13 +59,19 @@ const asUtc = ({ year, month, day, hour, minute, second }: WallTime) => {
 /** Milliseconds that a zone is ahead of UTC at this moment. */
 export const zoneOffset = (time: number, timeZone: string) => asUtc(wallTime(time, timeZone)) - Math.floor(time / 1000) * 1000;
 
-/** The moment when a clock in this zone shows this time. NaN when the date does not exist. */
+/**
+ * The moment when a clock in this zone shows this time. NaN when the date does not exist.
+ * A time the clock shows twice means the first of the two, and a time it skips moves forward.
+ */
 export function fromWallTime(wall: WallTime, timeZone: string): number {
   const utc = asUtc(wall);
   const date = new Date(utc);
   if (date.getUTCMonth() !== wall.month - 1 || date.getUTCDate() !== wall.day || wall.hour > 23 || wall.minute > 59 || wall.second > 59) return NaN;
-  const guess = utc - zoneOffset(utc, timeZone);
-  return utc - zoneOffset(guess, timeZone);
+  // The offsets on both sides of any clock change near this time.
+  const before = zoneOffset(utc - 86_400_000, timeZone);
+  const after = zoneOffset(utc + 86_400_000, timeZone);
+  const shown = [utc - before, utc - after].filter((time) => utc - zoneOffset(time, timeZone) === time);
+  return shown.length ? Math.min(...shown) : utc - before;
 }
 
 const two = (n: number) => String(n).padStart(2, "0");

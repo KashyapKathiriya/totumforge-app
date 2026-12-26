@@ -11,6 +11,7 @@ export default defineTool({
   network: "none",
   sensitive: true,
   manual: true,
+  sampleOptions: { password: "clamp" },
   inputs: [{ id: "files", kind: "files", label: "PDF files", hint: "Locked PDF files", accept: ["application/pdf"], run: "each" }],
   options: [{ id: "password", type: "text", label: "Password", default: "", secret: true }],
 });

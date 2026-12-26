@@ -1,3 +1,4 @@
+import { ungroup } from "../../core/calc-input";
 import { ToolError, type RunTool } from "../../core/contract";
 import { recordOutput } from "../../core/text";
 
@@ -7,13 +8,16 @@ const bad = (text: string, fix: string) => new ToolError("invalid_input", `“${
 /** Reads "4.7 GB", "700 MiB" or "12 kbit" as a number of bits. A capital B is bytes. */
 function bits(text: string, fix: string): number {
   const [, number, prefix, binary, unit] = /^([\d.,]+)\s*([kmgtp]?)(i?)(b|bytes?|bits?)(?:\/s|ps)?$/i.exec(text) ?? [];
-  const value = Number(number?.replaceAll(",", ""));
-  if (!Number.isFinite(value) || (binary && !prefix)) throw bad(text, fix);
+  const value = Number(ungroup(number ?? ""));
+  if (!number || !Number.isFinite(value) || (binary && !prefix)) throw bad(text, fix);
   const isBytes = unit === "B" || /^byte/i.test(unit);
   return value * (binary ? 1024 : 1000) ** POWER[prefix.toLowerCase()] * (isBytes ? 8 : 1);
 }
 
 const number = (n: number) => Number(n.toPrecision(6)).toLocaleString("en", { maximumSignificantDigits: 6 });
+
+/** Counts of bytes and bits are shown in full. */
+const exact = (n: number) => (Number.isInteger(n) ? n.toLocaleString("en") : number(n));
 
 function duration(seconds: number) {
   if (seconds < 60) return `${number(seconds)} seconds`;
@@ -34,10 +38,10 @@ export const run: RunTool = (inputs) => {
   const size = bits(String(inputs.size ?? "").trim(), "Write a size such as 4.7 GB or 700 MiB.");
   const bytes = size / 8;
   const rows: [string, string][] = [
-    ["Bytes", number(bytes)],
+    ["Bytes", exact(bytes)],
     ["Decimal", `${number(bytes / 1e3)} kB, ${number(bytes / 1e6)} MB, ${number(bytes / 1e9)} GB`],
     ["Binary", `${number(bytes / 1024)} KiB, ${number(bytes / 1024 ** 2)} MiB, ${number(bytes / 1024 ** 3)} GiB`],
-    ["Bits", number(size)],
+    ["Bits", exact(size)],
   ];
   const typed = String(inputs.speed ?? "").trim();
   if (typed) {

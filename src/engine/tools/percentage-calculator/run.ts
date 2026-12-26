@@ -1,9 +1,10 @@
+import { ungroup } from "../../core/calc-input";
 import { ToolError, type RunTool } from "../../core/contract";
 import { recordOutput } from "../../core/text";
 
 function read(value: unknown): number {
   const text = String(value ?? "").trim();
-  const number = Number(text.replace(/[,\s%$€£₹]/g, ""));
+  const number = Number(ungroup(text.replace(/[\s%$€£₹]/g, "")));
   if (!/\d/.test(text) || !Number.isFinite(number))
     throw new ToolError("invalid_input", `“${text}” is not a number.`, { fix: "Type digits, such as 15 or 2,400." });
   return number;

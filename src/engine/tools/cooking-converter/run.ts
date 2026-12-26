@@ -1,4 +1,4 @@
-import { readNumber } from "../../core/calc-input";
+import { readNumber, ungroup } from "../../core/calc-input";
 import { ToolError, type RunTool } from "../../core/contract";
 import { count, textOutput } from "../../core/text";
 
@@ -55,7 +55,7 @@ function value(text: string): number {
     .trim()
     .split(/\s+/)
     .reduce((sum, part) => {
-      const [top, bottom] = part.replace(",", ".").split("/");
+      const [top, bottom] = ungroup(part).split("/");
       return sum + Number(top) / Number(bottom ?? 1);
     }, 0);
 }

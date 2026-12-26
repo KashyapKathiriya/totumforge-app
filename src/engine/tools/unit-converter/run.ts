@@ -1,3 +1,4 @@
+import { ungroup } from "../../core/calc-input";
 import { ToolError, type RunTool } from "../../core/contract";
 import { recordOutput, textOutput } from "../../core/text";
 import { BY_NAME, UNITS, type Unit } from "./units";
@@ -19,7 +20,7 @@ function read(text: string): { base: number; unit: Unit } {
   let end = 0;
   for (let part = PART.exec(text); part; part = PART.exec(text)) {
     const next = unitNamed(part[2]);
-    const value = Number(part[1].replaceAll(",", ""));
+    const value = Number(ungroup(part[1]));
     if (unit && (next.kind !== unit.kind || next.kind === "Temperature"))
       throw new ToolError("invalid_input", `${unit.symbol} and ${next.symbol} cannot be added together.`, { fix: HELP });
     base += next.toBase(value);

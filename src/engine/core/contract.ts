@@ -222,6 +222,8 @@ export interface ToolDeclaration {
   timeout?: number;
   /** Waits for the Run button, because a preview would take as long as the whole job. */
   manual?: boolean;
+  /** Options that go with the sample files, so that the sample runs as it is. */
+  sampleOptions?: OptionValues;
   /** One-line commands for the search box, such as "b64 hello". */
   commands?: { name: string; options?: OptionValues; argument?: string }[];
 }

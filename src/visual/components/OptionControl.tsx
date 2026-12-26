@@ -1,5 +1,5 @@
 "use client";
-import { useId, useMemo, useState } from "react";
+import { useCallback, useId, useMemo, useState } from "react";
 import type { Option, OptionValue } from "@/bridge";
 import { cn } from "@/visual/lib/cn";
 import { useHydrated } from "@/visual/lib/useHydrated";
@@ -14,8 +14,31 @@ interface Props<T extends Option = Option> {
 /** Four short choices or fewer fit side by side. More become a menu. */
 const fitsInRow = (labels: string[]) => labels.length <= 4 && labels.join("").length < 24;
 
+/** A row of choices that would wrap unevenly is stacked into a neat block instead. */
+function useStacked() {
+  return useCallback((row: HTMLDivElement | null) => {
+    if (!row) return;
+    const measure = () => {
+      delete row.dataset.stacked;
+      const [first, ...rest] = row.querySelectorAll("label");
+      if (first && rest.some((label) => label.offsetTop !== first.offsetTop)) row.dataset.stacked = "";
+    };
+    let width = -1;
+    const watch = new ResizeObserver(() => {
+      // Stacking changes the height, so only a new width is measured again.
+      if (row.clientWidth !== width) {
+        width = row.clientWidth;
+        measure();
+      }
+    });
+    watch.observe(row);
+    return () => watch.disconnect();
+  }, []);
+}
+
 function Choice({ option, value, onChange }: Props<Extract<Option, { type: "choice" }>>) {
   const id = useId();
+  const row = useStacked();
   const hint = option.hint && (
     <p className="caption" id={`${id}-hint`}>
       {option.hint}
@@ -28,7 +51,7 @@ function Choice({ option, value, onChange }: Props<Extract<Option, { type: "choi
         <div className="field-label" id={`${id}-label`}>
           {option.label}
         </div>
-        <div className="segmented">
+        <div className="segmented" ref={row}>
           {option.choices.map((choice) => (
             <label key={choice.value}>
               <input type="radio" name={id} value={choice.value} checked={choice.value === value} onChange={() => onChange(choice.value)} />

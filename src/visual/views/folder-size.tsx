@@ -1,6 +1,6 @@
 "use client";
 import { ArrowUp, Download } from "lucide-react";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { formatBytes } from "@/bridge";
 import { Button } from "@/visual/components/controls";
 import { downloadText } from "@/visual/lib/output";
@@ -18,6 +18,15 @@ export default function FolderSize({ onBench }: ViewProps) {
   const job = useJob("folder-size");
   const [map, setMap] = useState<FolderMap | null>(null);
   const [at, setAt] = useState("");
+  // Drawn at the real width, so labels keep their size on a narrow screen.
+  const [width, setWidth] = useState(1000);
+  const measure = useCallback((tree: SVGSVGElement | null) => {
+    if (!tree) return;
+    const watch = new ResizeObserver(([entry]) => setWidth(Math.round(entry.contentRect.width) || 1000));
+    watch.observe(tree);
+    return () => watch.disconnect();
+  }, []);
+  const height = Math.round(width * (width < 500 ? 1.1 : 0.6));
 
   const open = async (files: Picked[]) => {
     setMap(null);
@@ -44,10 +53,13 @@ export default function FolderSize({ onBench }: ViewProps) {
               CSV
             </Button>
           </div>
-          <svg className="pf-svg pf-tree" viewBox="0 0 1000 600" role="group" aria-label="Tree map. Larger boxes take more space.">
+          <svg ref={measure} className="pf-svg pf-tree" viewBox={`0 0 ${width} ${height}`} role="group" aria-label="Tree map. Larger boxes take more space.">
             {boxes.map((box) => {
               const enter = () => setAt(at ? `${at}/${box.name}` : box.name);
-              const room = Math.floor((box.w - 10) / 9);
+              // The boxes come laid out on a 1000 by 600 field.
+              const [x, y] = [(box.x * width) / 1000, (box.y * height) / 600];
+              const [w, h] = [(box.w * width) / 1000, (box.h * height) / 600];
+              const room = Math.floor((w - 10) / 7.5);
               return (
                 <g
                   key={box.name}
@@ -62,14 +74,14 @@ export default function FolderSize({ onBench }: ViewProps) {
                   <title>
                     {box.name}: {formatBytes(box.size)}
                   </title>
-                  <rect x={box.x} y={box.y} width={box.w} height={box.h} />
-                  {room > 2 && box.h > 22 && (
-                    <text x={box.x + 6} y={box.y + 18}>
+                  <rect x={x} y={y} width={w} height={h} />
+                  {room > 2 && h > 22 && (
+                    <text x={x + 6} y={y + 17}>
                       {box.name.length > room ? `${box.name.slice(0, room - 1)}…` : box.name}
                     </text>
                   )}
-                  {room > 6 && box.h > 42 && (
-                    <text x={box.x + 6} y={box.y + 36}>
+                  {room > 6 && h > 40 && (
+                    <text x={x + 6} y={y + 33}>
                       {formatBytes(box.size)}
                     </text>
                   )}
