@@ -44,6 +44,8 @@ export function decode(text: string): string {
     if (body[0] === "#") code = /^#x/i.test(body) ? parseInt(body.slice(2), 16) : parseInt(body.slice(1), 10);
     else code = CODES.get(body);
     if (code === undefined) return whole;
+    // Codes 128 to 159 mean the characters that Windows keeps there, such as &#146; for an apostrophe.
+    if (code >= 128 && code < 160) return new TextDecoder("windows-1252").decode(Uint8Array.of(code));
     return code === 0 || code > 0x10ffff || (code >= 0xd800 && code <= 0xdfff) ? "\uFFFD" : String.fromCodePoint(code);
   });
 }

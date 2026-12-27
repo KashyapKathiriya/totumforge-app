@@ -31,5 +31,8 @@ const samples: Sample[] = [
   { name: "clashing shapes", inputs: { text: "a=1&a[b]=2" }, error: "invalid_input" },
   { name: "broken JSON", inputs: { text: "{a:1}" }, error: "invalid_input" },
   { name: "empty", inputs: { text: "" }, error: "invalid_input" },
+  reads("words that look like numbers", "a=Infinity&b=NaN&c=1.5", { a: "Infinity", b: "NaN", c: 1.5 }, { types: true }),
+  reads("a link with = in its path", "https://x.example/p=1/?a=2", { a: "2" }),
+  { name: "a 20-digit id", inputs: { text: '{"id":12345678901234567890}' }, expect: "id=12345678901234567890" },
 ];
 export default samples;

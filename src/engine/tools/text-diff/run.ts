@@ -98,7 +98,13 @@ export const run: RunTool = (inputs, options) => {
     view: options.view === "unified" ? "unified" : "split",
     patch,
     facts: equal
-      ? [before === after ? "The texts are the same" : "The same, apart from what you ignore"]
+      ? [
+          before === after
+            ? "The texts are the same"
+            : options.whitespace || options.case
+              ? "The same, apart from what you ignore"
+              : "The same, apart from line endings",
+        ]
       : [`${count(added, "line")} added`, `${removed} removed`],
   };
 };

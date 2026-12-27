@@ -77,11 +77,21 @@ function matches(rule: string, path: string): boolean {
   return anchored ? path.length - last.length >= at && path.endsWith(last) : path.indexOf(last, at) >= 0;
 }
 
+/** Crawlers named by a user-agent string: "googlebot" from "Mozilla/5.0 (compatible; Googlebot/2.1)". */
+const tokensOf = (agent: string) => agent.split(/[\s;,()+]+/).map((word) => word.replace(/\/.*$/, ""));
+
 /** RFC 9309: the groups that name the crawler, or else "*". The longest matching rule wins, and Allow wins a tie. */
 export function testPath(robots: Robots, agent: string, path: string): { allowed: boolean; rule?: Rule; group: string } {
   const wanted = agent.trim().toLowerCase();
   let token = wanted;
   let groups = robots.groups.filter((g) => g.agents.includes(token));
+  if (!groups.length) {
+    const named = robots.groups.flatMap((g) => g.agents).find((name) => name !== "*" && tokensOf(wanted).includes(name.replace(/\/.*$/, "")));
+    if (named) {
+      token = named;
+      groups = robots.groups.filter((g) => g.agents.includes(named));
+    }
+  }
   if (!groups.length) {
     token = "*";
     groups = robots.groups.filter((g) => g.agents.includes("*"));

@@ -18,5 +18,6 @@ const samples: Sample[] = [
   gives("3:2", "100", "Rounded", "100 × 67"),
   { name: "zero", inputs: { ratio: "0:1" }, error: "invalid_input" },
   { name: "bad target", inputs: { ratio: "1:1", target: "big" }, error: "invalid_input" },
+  gives("4.35:1", "", "Simplest ratio", "87:20"),
 ];
 export default samples;

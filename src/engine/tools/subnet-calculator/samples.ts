@@ -36,5 +36,9 @@ const samples: Sample[] = [
   { name: "bad address", inputs: { address: "300.1.1.1/24" }, error: "invalid_input" },
   { name: "bad mask", inputs: { address: "10.0.0.0/255.0.255.0" }, error: "invalid_input" },
   { name: "bad split", inputs: { address: "10.0.0.0/24" }, options: { split: "8" }, error: "invalid_input" },
+  reads("0.0.0.0/0", { Type: "Mixed: holds special ranges" }),
+  reads("8.0.0.0/5", { Type: "Mixed: holds special ranges" }),
+  reads("8.8.8.0/24", { Type: "Public" }),
+  reads("192.0.0.1", { Type: "Protocol assignments" }),
 ];
 export default samples;

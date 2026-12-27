@@ -52,6 +52,8 @@ export const run: RunTool = (inputs, options) => {
   const key = (name: string, step: string) => (step ? `${name}-${step}` : name);
   const flat = groups.flatMap(({ name, shades }) => shades.map(([step, hex]) => ({ name: key(name, step), hex })));
   const facts = [count(colors.length, "color"), ...(locked.length ? [`${locked.length} kept`] : [])];
+  // The harmonies turn the hue, which black, white and gray do not have.
+  if (options.harmony !== "monochrome" && new Set(made).size === 1) facts.push("A gray has no hue to turn. Try One hue");
 
   if (options.export === "svg") {
     const columns = groups[0].shades.length === 1 ? colors.length : STEPS.length;

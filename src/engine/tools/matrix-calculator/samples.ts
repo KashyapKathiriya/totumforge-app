@@ -21,5 +21,10 @@ const samples: Sample[] = [
   { name: "ragged", inputs: { a: "1 2\n3", b: "1" }, error: "invalid_input" },
   { name: "sizes differ", inputs: { a: "1 2", b: "1 2" }, error: "invalid_input" },
   { name: "empty", inputs: { a: "" }, options: { operation: "rank" }, error: "invalid_input" },
+  gives("inverse", "1e12 0\n0 1", "", "1e-12  0\n    0  1"),
+  gives("multiply", "1e-6", "1e-6", "1e-12"),
+  gives("multiply", "0.1 0.2 -0.3", "1\n1\n1", "0"),
+  gives("determinant", "123456789 0\n0 1", "", "123456789"),
+  { name: "overflow", inputs: { a: "1e200 0\n0 1e200" }, options: { operation: "determinant" }, error: "too_large" },
 ];
 export default samples;

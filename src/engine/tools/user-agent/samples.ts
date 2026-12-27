@@ -53,5 +53,8 @@ const samples: Sample[] = [
   reads("curl", "curl/8.5.0", { "Bot or tool": "curl 8.5.0" }),
   { name: "words", inputs: { ua: "hello there" }, error: "invalid_input" },
   { name: "empty", inputs: { ua: "" }, error: "invalid_input" },
+  reads("Claude", "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; Claude-User/1.0; +Claude-User@anthropic.com)", {
+    "Bot or tool": "Claude-User 1.0",
+  }),
 ];
 export default samples;

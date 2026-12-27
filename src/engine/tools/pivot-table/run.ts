@@ -109,7 +109,7 @@ export const run: RunTool = (inputs, options) => {
   const measure = how === "count" ? "Count" : `${NAMES[how]} of ${header[value]}`;
   const totals = Boolean(options.totals);
   const get = (rowKey: string, column: string) => summarize(cells.get(`${rowKey}\u0000${column}`) ?? bucket(), how);
-  const empty = how === "count" || how === "sum" ? "0" : "";
+  const empty = counting || how === "sum" ? "0" : "";
   const at = (rowKey: string, column: string) => (cells.has(`${rowKey}\u0000${column}`) ? get(rowKey, column) : empty);
   const wide = across >= 0;
   const result: string[][] = [

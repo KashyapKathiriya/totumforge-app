@@ -30,7 +30,9 @@ const CLOSES: Record<string, [string[], string[]]> = {
   optgroup: [["optgroup"], ["select"]],
 };
 const ENDS_PARAGRAPH = new Set(
-  "address article aside blockquote div dl fieldset footer form h1 h2 h3 h4 h5 h6 header hr main nav ol p pre section table ul".split(" "),
+  "address article aside blockquote details div dl fieldset figcaption figure footer form h1 h2 h3 h4 h5 h6 header hr main menu nav ol p pre section table ul".split(
+    " ",
+  ),
 );
 const DEEPEST = 500;
 

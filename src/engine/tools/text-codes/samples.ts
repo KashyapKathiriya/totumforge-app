@@ -18,5 +18,6 @@ const samples: Sample[] = [
   gives("ab!", "¡qɐ", { code: "flip" }),
   gives("abé👍🏽", "👍🏽éba", { code: "reverse" }),
   { name: "not morse", inputs: { text: "abc" }, options: { mode: "decode" }, error: "invalid_input" },
+  gives("Alfa 😀 7", "A😀7", { code: "nato", mode: "decode" }),
 ];
 export default samples;

@@ -58,7 +58,7 @@ export const run: RunTool = async (inputs, options) => {
       if (field === "title") pdf.setTitle(value);
       else if (field === "author") pdf.setAuthor(value);
       else if (field === "subject") pdf.setSubject(value);
-      else pdf.setKeywords(value ? value.split(",").map((word) => word.trim()) : []);
+      else pdf.setKeywords(value ? [value] : []);
     }
     await dropUnused(pdf);
     return pdfResult(pdf, pdfName(file.name, "edited"), [`${count(given.length, "field")} changed`]);

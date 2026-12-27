@@ -19,5 +19,6 @@ const samples: Sample[] = [
   { name: "open quote", inputs: { sql: "select 'a" }, options: small, error: "invalid_input" },
   { name: "open quote formatted", inputs: { sql: "select 'a" }, error: "invalid_input" },
   { name: "empty", inputs: { sql: " " }, error: "invalid_input" },
+  gives("select 'a'\n  'b'", "select 'a'\n'b'", { ...small, dialect: "postgresql" }),
 ];
 export default samples;

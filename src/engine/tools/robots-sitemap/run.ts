@@ -28,7 +28,7 @@ function sitemap(source: string) {
     if (more.length) throw bad(`Line ${i + 1} has too much on it.`, "Write the address, then at most a date. Encode spaces as %20.");
     if (date) {
       const m = /^(\d{4})-(\d{2})-(\d{2})(T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2}))?$/.exec(date);
-      if (!m || new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])).toISOString().slice(0, 10) !== date.slice(0, 10))
+      if (!m || new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])).toISOString().slice(0, 10) !== date.slice(0, 10) || Number.isNaN(Date.parse(date)))
         throw bad(`Line ${i + 1} has a date that does not exist.`, "Write dates as 2026-03-09.");
     }
     hosts.add(`${url.protocol}//${url.host}`);

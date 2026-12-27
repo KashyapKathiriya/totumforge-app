@@ -30,5 +30,12 @@ const samples = async (): Promise<Sample[]> => [
   },
   { name: "asks for a password", inputs: { files: [await makePdf("l.pdf", ["1"], "clamp")] }, error: "password_required" },
   { name: "says when nothing is left", inputs: { files: [{ name: "a.pdf", blob: new Blob(["%PDF-1.7\nnothing here"]) }] }, error: "invalid_input" },
+  {
+    name: "says when the index was gone",
+    inputs: { files: [await damaged((t) => t.replace(/xref[\s\S]*$/, ""))] },
+    expect: (output) => {
+      if (output.facts.some((fact) => fact.includes("No damage"))) throw new Error(output.facts.join());
+    },
+  },
 ];
 export default samples;

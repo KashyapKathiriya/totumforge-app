@@ -31,5 +31,8 @@ const samples: Sample[] = [
   { name: "no tags", inputs: { html: "hello" }, error: "invalid_input" },
   { name: "empty", inputs: { html: " " }, error: "invalid_input" },
   { name: "too deep", inputs: { html: "<div>".repeat(600) }, error: "too_large" },
+  gives("references inside strings", "<pre>\na &rarr; b&#150;</pre>", '<pre>{"a \u2192 b\u2013"}</pre>'),
+  gives("Windows codes", "<p title='it&#146;s'>it&#x92;s &#127;&euro;</p>", '<p title="it\u2019s">it\u2019s &#127;&euro;</p>'),
+  gives("figure ends a paragraph", "<p>a<figure>b</figure>", "<>\n  <p>a</p>\n  <figure>b</figure>\n</>"),
 ];
 export default samples;

@@ -18,6 +18,37 @@ type Node = Element | { kind: "text" | "cdata" | "comment" | "other"; raw: strin
 
 const fail = (message: string, fix: string, at?: { line: number; column: number }) => new ToolError("invalid_input", message, { fix, at });
 
+/** Rules of XML that the validator lets through. */
+function strict(xml: string, raw: string, index: number, custom: boolean) {
+  const wrong = (at: number, fix: string) => {
+    const before = xml.slice(0, index + at).split("\n");
+    const place = { line: before.length, column: before[before.length - 1].length + 1 };
+    return fail(`This is not well-formed XML. It breaks at line ${place.line}, column ${place.column}.`, fix, place);
+  };
+  const control = raw.search(/[\x00-\x08\v\f\x0e-\x1f\ufffe\uffff]/);
+  if (control >= 0) throw wrong(control, "Remove the invisible control character here.");
+  if (raw.startsWith("<!--")) {
+    if (/--/.test(raw.slice(4, -3)) || raw.endsWith("--->")) throw wrong(raw.indexOf("--", 4), "A comment cannot hold two hyphens in a row.");
+    return;
+  }
+  if (/^<\?xml\s/.test(raw) && index) throw wrong(0, "The <?xml …?> line can only be at the very start.");
+  if (/^<[!?/]/.test(raw)) return;
+  const open = raw[0] === "<" ? raw.indexOf("<", 1) : -1;
+  if (open > 0) throw wrong(open, "Write < as &lt; inside a value.");
+  const end = raw[0] === "<" ? -1 : raw.indexOf("]]>");
+  if (end >= 0) throw wrong(end, "Write ]]> as ]]&gt; in text.");
+  for (const { index: at } of raw.matchAll(/&/g)) {
+    const name = /^&(?:#(\d+)|#x([\da-fA-F]+)|([^\s&;<"']+));/.exec(raw.slice(at, at + 200));
+    if (!name) throw wrong(at, "Write & as &amp;.");
+    // A doctype can define more names.
+    if (name[3] && !custom && !Object.hasOwn(NAMED, name[3]))
+      throw wrong(at, `XML does not know ${name[0]}. Write the character itself, or its number, such as &#160; for a no-break space.`);
+    const code = name[1] ? Number(name[1]) : name[2] ? parseInt(name[2], 16) : 32;
+    if ((code < 32 && ![9, 10, 13].includes(code)) || (code >= 0xd800 && code <= 0xdfff) || code === 0xfffe || code === 0xffff || code > 0x10ffff)
+      throw wrong(at, `XML does not allow the character ${name[0]}.`);
+  }
+}
+
 /** Reads text that the validator has accepted into a tree that keeps comments, CDATA and the doctype. */
 function read(xml: string) {
   const root: Element = { kind: "element", name: "", attributes: [], children: [], empty: false, order: 0 };
@@ -26,9 +57,11 @@ function read(xml: string) {
   const token =
     /<!--[\s\S]*?-->|<!\[CDATA\[[\s\S]*?\]\]>|<\?[\s\S]*?\?>|<!DOCTYPE(?:[^[>"']|"[^"]*"|'[^']*'|\[(?:[^\]"']|"[^"]*"|'[^']*')*\])*>|<(?:[^>"']|"[^"]*"|'[^']*')*>|[^<]+/gy;
   let end = 0;
+  const custom = /<!DOCTYPE/.test(xml);
   for (let found = token.exec(xml); found; found = token.exec(xml)) {
     const raw = found[0];
     end = token.lastIndex;
+    strict(xml, raw, found.index, custom);
     const parent = open[open.length - 1];
     if (raw.startsWith("</")) {
       if (open.length === 1) throw fail("There is a closing tag with nothing to close.", `Remove ${raw.slice(0, 40)}.`);

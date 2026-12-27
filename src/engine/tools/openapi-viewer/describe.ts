@@ -6,6 +6,14 @@ const object = (value: unknown): Node => (value && typeof value === "object" && 
 const list = (value: unknown): unknown[] => (Array.isArray(value) ? value : []);
 const text = (value: unknown) => (typeof value === "string" ? value : value === undefined || value === null ? "" : String(value));
 
+const unescapePart = (part: string) => {
+  try {
+    return decodeURIComponent(part);
+  } catch {
+    return part;
+  }
+};
+
 export function describeSpec(root: Node) {
   /** Samples of large specs can grow without end, so the work is counted. */
   let budget = 100_000;
@@ -21,7 +29,7 @@ export function describeSpec(root: Node) {
     if (seen.has(ref)) return { node: {}, ref, loop: true };
     if (!ref.startsWith("#/")) return { node: {}, ref };
     let found: unknown = root;
-    for (const part of ref.slice(2).split("/")) found = object(found)[decodeURIComponent(part).replace(/~1/g, "/").replace(/~0/g, "~")];
+    for (const part of ref.slice(2).split("/")) found = object(found)[unescapePart(part).replace(/~1/g, "/").replace(/~0/g, "~")];
     seen.add(ref);
     return { ...follow(found, seen), ref };
   };

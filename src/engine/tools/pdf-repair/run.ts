@@ -53,6 +53,10 @@ export const run: RunTool = async (inputs, options, { signal, progress }) => {
   const empty = broken ? 0 : missingContent(pdf);
   if (empty) notes.push(`${count(empty, "page")} lost some or all of their content`);
 
+  // The reader copes without the index at the end, but its absence means that the file was cut off or overwritten.
+  if (!notes.length && !/startxref\s+\d/.test(new TextDecoder("latin1").decode(bytes.subarray(-65536))))
+    notes.push("The index at the end was missing and was written again");
+
   progress(0.7, "Writing a clean copy");
   if (pdf.context.isDecrypted) notes.push("The lock was removed");
   await dropUnused(pdf);

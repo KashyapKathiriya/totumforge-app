@@ -5,7 +5,8 @@ export const letters = (text: string) => Array.from(graphemes.segment(text), (pa
 
 const URL = /\bhttps?:\/\/[^\s<>"]+[^\s<>".,;:!?)\]']/gi;
 /** X also makes a link of a bare name such as example.com, though not of one in an address. */
-const BARE = /(?<![\w@./-])(?:[a-z\d](?:[a-z\d-]*[a-z\d])?\.)+(?:com|org|net|io|co|dev|app|ai|uk|in|de|edu|gov)(?![\w-]|\.\w)(?:\/[^\s<>"]*[^\s<>".,;:!?)\]'])?/gi;
+const BARE =
+  /(?<![\w@./-])(?:[a-z\d](?:[a-z\d-]*[a-z\d])?\.)+(?:com|org|net|io|co|dev|app|ai|uk|in|de|edu|gov)(?![\w-]|\.\w)(?:\/[^\s<>"]*[^\s<>".,;:!?)\]'])?/gi;
 const EMOJI = /\p{Extended_Pictographic}|\p{Regional_Indicator}|\u20e3/u;
 /** X counts these ranges as one and everything else as two (twitter-text, version 3). */
 const LIGHT: [number, number][] = [

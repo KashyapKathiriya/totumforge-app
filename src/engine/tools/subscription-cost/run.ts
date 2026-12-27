@@ -7,9 +7,9 @@ import { count, recordOutput } from "../../core/text";
 function frequency(text: string): number | null {
   const word = text.trim().toLowerCase();
   if (!word) return 12;
-  const every = /^(?:every )?(\d+) ?(day|week|month|year)s?$/.exec(word);
+  const every = /^(?:every )?(\d+)? ?(day|week|month|year)s?$/.exec(word);
   if (every) {
-    const n = Number(every[1]);
+    const n = Number(every[1] ?? 1);
     return n ? { day: 365.25, week: 365.25 / 7, month: 12, year: 1 }[every[2] as "day"] / n : null;
   }
   const found: [RegExp, number][] = [

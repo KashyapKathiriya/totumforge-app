@@ -18,5 +18,10 @@ const samples: Sample[] = [
   gives("a type turned off", "a@x.io", "a@x.io", { email: false }),
   gives("list to review", "hi\na@x.io", "[EMAIL 1]\tline 2\ta@x.io", { show: "list" }),
   { name: "empty", inputs: { text: " " }, error: "invalid_input" },
+  gives("card, then its date", "4111 1111 1111 1111 12/28", "[CARD 1] 12/28"),
+  gives("card between numbers", "12 4111-1111-1111-1111 123", "12 [CARD 1] 123"),
+  gives("bank account, then a word", "BE68 5390 0754 7034 BIC KBC", "[IBAN 1] BIC KBC"),
+  gives("a date and time are not a phone", "2026-12-27 18:30", "2026-12-27 18:30"),
+  gives("a phone after a date", "2026-12-27 555-123-4567", "2026-12-27 [PHONE 1]"),
 ];
 export default samples;

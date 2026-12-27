@@ -22,6 +22,8 @@ function minify(sql: string, dialect: string): string {
   let needLine = false;
   const add = (text: string) => {
     if (needLine) out += "\n";
+    // Two texts in a row are one text only when a line break is between them.
+    else if (space && out.endsWith("'") && text.startsWith("'")) out += "\n";
     else if (space && out && !/[(,;]$/.test(out) && !/^[),;]/.test(text)) out += " ";
     out += text;
     space = needLine = false;

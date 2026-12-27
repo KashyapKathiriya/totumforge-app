@@ -24,5 +24,12 @@ const samples: Sample[] = [
   { name: "bad time", inputs: { when: "soon", zones: "London" }, error: "invalid_input" },
   { name: "no zones", inputs: { when: "now", zones: " " }, error: "invalid_input" },
   { name: "bad date", inputs: { when: "2027-02-30 10:00", zones: "London" }, error: "invalid_input" },
+  {
+    name: "two days apart",
+    inputs: { when: "2026-12-27 23:30", zones: "Pacific/Niue\nPacific/Kiritimati" },
+    expect: (output) => {
+      if (output.kind !== "record" || !output.rows[1].note?.includes("2 days later")) throw new Error(JSON.stringify(output));
+    },
+  },
 ];
 export default samples;

@@ -20,5 +20,11 @@ const samples: Sample[] = [
   { name: "no slots", inputs: { template: "hello", table: "a\n1" }, error: "invalid_input" },
   { name: "open quote", inputs: { template: "{{a}}", table: 'a\n"x' }, error: "invalid_input" },
   { name: "empty", inputs: { template: "", table: "" }, error: "invalid_input" },
+  gives(
+    "long numbers",
+    "{{id}} {{n}} {{o}}|{{e}}",
+    '[{"id": 12345678901234567890, "n": 1.50, "o": {"a": [1, "b"]}, "e": null}]',
+    '12345678901234567890 1.5 {"a":[1,"b"]}|',
+  ),
 ];
 export default samples;

@@ -32,9 +32,7 @@ async function headingStyles(pack: Package) {
 
 /** The list a paragraph style puts its paragraphs in, also through the style it is based on. */
 async function styleLists(pack: Package) {
-  const styles = new Map(
-    children(child(await pack.xml("word/styles.xml"), "styles"), "style").map((style) => [style.attrs["w:styleId"], style]),
-  );
+  const styles = new Map(children(child(await pack.xml("word/styles.xml"), "styles"), "style").map((style) => [style.attrs["w:styleId"], style]));
   return (id: string) => {
     let numId: string | undefined;
     let ilvl: string | undefined;
@@ -112,7 +110,7 @@ export async function convertDocx(file: EngineFile, images: boolean): Promise<Co
           code: /consolas|courier|mono/i.test(child(props, "rFonts")?.attrs["w:ascii"] ?? "") || undefined,
           href,
         };
-        if (child(props, "vanish")) continue;
+        if (on(child(props, "vanish"))) continue;
         for (const item of part.children) {
           if (item.name === "t") spans.push({ ...style, text: textOf(item) });
           else if (item.name === "tab") spans.push({ ...style, text: " " });

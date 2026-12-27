@@ -27,5 +27,19 @@ const samples: Sample[] = [
   { name: "not an object", inputs: { payload: "[1]", key }, error: "invalid_input" },
   { name: "no private key", inputs: { payload: "{}", key }, options: { alg: "RS256" }, error: "invalid_input" },
   { name: "no secret", inputs: { payload: "{}", key: "" }, error: "invalid_input" },
+  ...(
+    [
+      ["long id survives", '{"id":12345678901234567890}'],
+      ["long payload", JSON.stringify({ a: "x".repeat(200_000) })],
+    ] as const
+  ).map(([name, payload]): Sample => ({
+    name,
+    inputs: { payload, key },
+    options: { issued: false },
+    expect: (output: Output) => {
+      const body = output.kind === "text" ? atob(output.value.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")) : "";
+      if (body !== payload) throw new Error(body.slice(0, 200));
+    },
+  })),
 ];
 export default samples;

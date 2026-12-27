@@ -1,4 +1,4 @@
-import { parse, YAMLParseError } from "yaml";
+import { isScalar, parseDocument, YAMLParseError } from "yaml";
 import { ToolError, type RunTool } from "../../core/contract";
 import { isEngineFile } from "../../core/files";
 import { count, textOutput } from "../../core/text";
@@ -15,7 +15,14 @@ export const run: RunTool = async (inputs) => {
   if (!source.trim()) throw new ToolError("invalid_input", "There is no spec to read.", { fix: "Paste or open an OpenAPI file in JSON or YAML." });
   let spec: unknown;
   try {
-    spec = parse(source.replace(/^\uFEFF/, ""), { maxAliasCount: 100 });
+    const document = parseDocument(source.replace(/^\uFEFF/, ""));
+    if (document.errors.length) throw document.errors[0];
+    // Without quotes these are numbers in YAML, and "1.10" would turn into 1.1.
+    for (const path of [["openapi"], ["swagger"], ["info", "version"]]) {
+      const node = document.hasIn(path) ? document.getIn(path, true) : undefined;
+      if (isScalar(node) && typeof node.value === "number" && node.source) node.value = node.source;
+    }
+    spec = document.toJS({ maxAliasCount: 100 });
   } catch (error) {
     const at = error instanceof YAMLParseError ? error.linePos?.[0] : undefined;
     throw new ToolError("invalid_input", `This is not valid JSON or YAML${at ? `, at line ${at.line}` : ""}.`, {

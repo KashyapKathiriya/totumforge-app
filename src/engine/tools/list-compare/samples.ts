@@ -15,5 +15,6 @@ const samples: Sample[] = [
   shows("union", "b\nA\nc\nd"),
   shows("union", "A\nb\nc\nd", { sort: true }),
   { name: "empty", inputs: { left: "", right: "" }, expect: "" },
+  { name: "one letter stored in two ways", inputs: { left: "caf\u00e9", right: "cafe\u0301" }, options: { show: "shared" }, expect: "caf\u00e9" },
 ];
 export default samples;

@@ -80,7 +80,7 @@ export const run: RunTool = (inputs, options) => {
                   .trim()
                   .split(/\s+/)
                   .filter(Boolean)
-                  .map((w) => (/^\d$/.test(w) ? w : w[0]))
+                  .map((w) => [...w][0])
                   .join(""),
               )
               .join(" "),

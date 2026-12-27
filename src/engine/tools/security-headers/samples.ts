@@ -30,5 +30,12 @@ const samples: Sample[] = [
   has("explains nginx lines", { headers: 'add_header Strict-Transport-Security "max-age=60" always;' }, { mode: "explain" }, ["under six months"]),
   { name: "injection in a source", inputs: { sources: 'a.com";x' }, error: "invalid_input" },
   { name: "nothing to explain", inputs: { headers: "hello there" }, options: { mode: "explain" }, error: "invalid_input" },
+  has(
+    "explains server lines without quotes",
+    { headers: "add_header X-Content-Type-Options nosniff;\nadd_header X-Frame-Options DENY always;\nHeader always set Referrer-Policy no-referrer" },
+    { mode: "explain" },
+    ["X-Content-Type-Options: nosniff\n", "X-Frame-Options: DENY\n", "Referrer-Policy: no-referrer\n"],
+    ["! "],
+  ),
 ];
 export default samples;

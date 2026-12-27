@@ -50,5 +50,17 @@ const samples: Sample[] = [
       if (output.kind !== "text" || output.marks?.length !== 100_000) throw new Error("Expected 100,000 matches");
     },
   },
+  {
+    name: "explains emoji and dots",
+    inputs: { text: "x", pattern: "/😀+a./u" },
+    options: { show: "explain" },
+    expect: includes("“😀”, once or more", "any character but a line break"),
+  },
+  {
+    name: "names groups in any language",
+    inputs: { text: "1b", pattern: "(?<año>\\d)(?<=1)(b)" },
+    options: { show: "groups" },
+    expect: "1. 1b  at 0\n   año: 1\n   2: b",
+  },
 ];
 export default samples;

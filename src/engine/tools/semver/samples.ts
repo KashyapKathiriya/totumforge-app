@@ -24,5 +24,8 @@ const samples: Sample[] = [
   gives("v1.0.0+build.5", "v1.0.0+build.5"),
   { name: "not a version", inputs: { versions: "1.2" }, error: "invalid_input" },
   { name: "bad range", inputs: { versions: "1.2.0" }, options: { range: "banana" }, error: "invalid_input" },
+  gives("1.2.3\n2.3.4\n1.0.0-0a.1", "1.2.3", { range: "1.X" }),
+  { name: "leading zero", inputs: { versions: "01.2.3" }, error: "invalid_input" },
+  { name: "leading zero in a pre-release", inputs: { versions: "1.2.3-01" }, error: "invalid_input" },
 ];
 export default samples;

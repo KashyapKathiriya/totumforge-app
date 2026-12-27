@@ -23,5 +23,13 @@ const samples: Sample[] = [
   ...both({ a: { "2": 1 } }, { "a.2": 1 }),
   { name: "clash", inputs: { json: '{"a":1,"a.b":2}' }, options: { mode: "unflatten" }, error: "invalid_input" },
   { name: "bad", inputs: { json: "{" }, error: "invalid_input" },
+  { name: "two values for one key", inputs: { json: '{"a.b":1,"a":{"b":2}}' }, options: { mode: "flatten" }, error: "invalid_input" },
+  { name: "empty key", inputs: { json: '{"":{"a":1},"a":2}' }, options: { mode: "flatten" }, expect: '{\n  ".a": 1,\n  "a": 2\n}' },
+  {
+    name: "long id survives",
+    inputs: { json: '{"a.id":12345678901234567890}' },
+    options: { mode: "unflatten" },
+    expect: '{\n  "a": {\n    "id": 12345678901234567890\n  }\n}',
+  },
 ];
 export default samples;

@@ -2,7 +2,8 @@ import type { RunTool } from "../../core/contract";
 import { textOutput } from "../../core/text";
 
 export const run: RunTool = (inputs, options) => {
-  const key = (item: string) => (options.case ? item : item.toLowerCase());
+  // The same letter can be stored in two ways, which look alike.
+  const key = (item: string) => (options.case ? item : item.toLowerCase()).normalize();
   /** Each item once, as first written. */
   const read = (value: unknown) => {
     const items = new Map<string, string>();

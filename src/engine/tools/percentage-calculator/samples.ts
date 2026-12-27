@@ -21,5 +21,6 @@ const samples: Sample[] = [
   gives("before", "18", "118", ["100", "18"]),
   { name: "zero", inputs: { a: "0", b: "5" }, options: { mode: "change" }, error: "invalid_input" },
   { name: "words", inputs: { a: "ten", b: "5" }, error: "invalid_input" },
+  gives("of", "0.001", "0.01", ["0.0000001"]),
 ];
 export default samples;

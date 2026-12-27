@@ -14,5 +14,7 @@ const samples: Sample[] = [
   { name: "decodes line by line", inputs: { text: "a%20b\nc%2Fd" }, options: { mode: "decode" }, expect: "a b\nc/d" },
   { name: "rejects a broken sequence", inputs: { text: "100%" }, options: { mode: "decode" }, error: "invalid_input" },
   { name: "rejects half an emoji", inputs: { text: "\uD83D" }, error: "invalid_input" },
+  { name: "splits Windows lines", inputs: { text: "a b\r\nc" }, options: { lines: true }, expect: "a%20b\nc" },
+  { name: "keeps an IPv6 host", inputs: { text: "http://[::1]:80/a b" }, options: { scope: "url" }, expect: "http://[::1]:80/a%20b" },
 ];
 export default samples;

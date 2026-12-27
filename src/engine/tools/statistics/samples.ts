@@ -21,5 +21,8 @@ const samples: Sample[] = [
   gives("7", { "Deviation, sample": "Needs two numbers" }),
   { name: "word", inputs: { numbers: "1 two" }, error: "invalid_input" },
   { name: "empty", inputs: { numbers: " " }, error: "invalid_input" },
+  gives("100,200,300", { Sum: "600", Mean: "200" }),
+  gives("0.0000001 0.0000003", { Mean: "0.0000002", Largest: "0.0000003" }),
+  { ...gives(Array.from({ length: 200_000 }, (_, i) => i).join(" "), { Median: "99,999.5" }), name: "a long list" },
 ];
 export default samples;

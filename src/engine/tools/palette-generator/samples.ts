@@ -28,5 +28,13 @@ const samples: Sample[] = [
   },
   { name: "not a color", inputs: { color: "x" }, error: "invalid_input" },
   { name: "bad locked color", inputs: { color: "red" }, options: { locked: "nope" }, error: "invalid_input" },
+  {
+    name: "gray has no harmony",
+    inputs: { color: "#808080" },
+    options: { harmony: "triadic" },
+    expect: (output) => {
+      if (!output.facts.some((fact) => fact.includes("no hue"))) throw new Error(output.facts.join());
+    },
+  },
 ];
 export default samples;

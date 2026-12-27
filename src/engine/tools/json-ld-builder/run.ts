@@ -132,7 +132,11 @@ export const run: RunTool = (inputs: InputValues, options) => {
       } else {
         const start = date("date", "Start date", need("date", "Start date"))!;
         const end = date("endDate", "End date");
-        if (end && new Date(end) < new Date(start)) throw bad("The event ends before it starts.", "Check the two dates.");
+        // A day without a time lasts until midnight, and only times that both name their zone can be compared across zones.
+        const zoned = [start, end ?? ""].every((text) => /T.*(Z|[+-]\d\d:\d\d)$/.test(text));
+        const length = start.includes("T") && end?.includes("T") ? 16 : 10;
+        if (end && (zoned ? new Date(end) < new Date(start) : end.slice(0, length) < start.slice(0, length)))
+          throw bad("The event ends before it starts.", "Check the two dates.");
         set("startDate", start);
         extra("end date", "endDate", end);
         set("location", { "@type": "Place", name: value("venue") || undefined, address });

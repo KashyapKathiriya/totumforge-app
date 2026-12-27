@@ -103,10 +103,12 @@ const HEADERS: Record<string, (value: string) => [string, string[]]> = {
 
 export function explain(text: string): Finding[] {
   return text.split(/\r?\n/).flatMap((line) => {
-    const found = /^\s*(?:add_header\s+|Header\s+(?:always\s+)?set\s+)?([A-Za-z][\w-]*)\s*(?::|\s(?="))\s*(.*?)\s*$/.exec(line);
+    // Server settings need no colon, and quotes only around a value with spaces.
+    const setting = /^\s*(?:add_header|Header\s+(?:always\s+)?set)\s+([A-Za-z][\w-]*):?\s+(.*?)(?:\s+always)?\s*;?\s*$/i.exec(line);
+    const found = setting ?? /^\s*([A-Za-z][\w-]*)\s*(?::|\s(?="))\s*(.*?)\s*$/.exec(line);
     if (!found) return [];
     const [, name, raw] = found;
-    const value = raw.replace(/^"(.*)"(\s+always)?;?$/, "$1");
+    const value = raw.replace(/^(["'])(.*)\1;?$/, "$2");
     const known = HEADERS[name.toLowerCase()];
     const [about, warnings] = known ? known(value) : ["Not a security header this tool knows.", []];
     return [{ name, value, about, warnings }];

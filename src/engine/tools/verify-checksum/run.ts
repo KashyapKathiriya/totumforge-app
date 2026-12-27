@@ -41,7 +41,13 @@ const ALGORITHMS: Algorithm[] = [
   { name: "SHA3-512", length: 128, create: () => createSHA3(512) },
   { name: "BLAKE2b-512", length: 128, create: () => createBLAKE2b(512) },
 ];
-const plain = (name: string) => name.toUpperCase().replace(/[^A-Z\d]/g, "");
+/** OpenSSL writes "SHA2-256", and b2sum writes "BLAKE2b" for its 512 bits. */
+const plain = (name: string) =>
+  name
+    .toUpperCase()
+    .replace(/[^A-Z\d]/g, "")
+    .replace(/^SHA2(?=224|256|384|512)/, "SHA")
+    .replace(/^BLAKE2B$/, "BLAKE2B512");
 const baseOf = (path: string) => path.split(/[/\\]/).pop()!.toLowerCase();
 
 export const run: RunTool = async (inputs, _options, { signal, progress }) => {

@@ -38,7 +38,7 @@ function parse(text: string): Element {
     attributeNamePrefix: "",
     parseTagValue: false,
     parseAttributeValue: false,
-    trimValues: true,
+    trimValues: false,
     cdataPropName: "#cdata",
   });
   const root = (parser.parse(source) as Raw[]).map(toElement).find((node) => typeof node === "object" && node?.name === "svg");
@@ -46,14 +46,29 @@ function parse(text: string): Element {
   return root;
 }
 
+/** Space between words counts inside a drawn text, but not around it. Elsewhere it only lays out the file. */
+function tidyText(element: Element): (Element | string)[] {
+  const words = /^(text|tspan|textPath|a)$/.test(element.name);
+  const kept = element.children.map((child) => (typeof child !== "string" ? child : words ? child.replace(/\s+/g, " ") : child.trim()));
+  if (element.name === "text") {
+    const last = kept.length - 1;
+    if (typeof kept[0] === "string") kept[0] = kept[0].trimStart();
+    if (typeof kept[last] === "string") kept[last] = kept[last].trimEnd();
+  }
+  // A link outside a text has only shapes in it, with line breaks between them.
+  const blank = element.name === "a" && kept.every((child) => typeof child !== "string" || !child.trim());
+  return kept.filter((child) => child !== "" && !(blank && typeof child === "string"));
+}
+
 /** Editors leave their own data behind. Scripts and event handlers have no place in an icon. */
 function clean(element: Element): Element {
   return {
     name: element.name,
-    attributes: element.attributes.filter(
-      ([name]) => !/^on/i.test(name) && !/^(inkscape|sodipodi|sketch|data-name|xmlns:(?!xlink))/.test(name) && name !== "version",
-    ),
-    children: element.children
+    attributes: element.attributes
+      .filter(([name]) => !/^on/i.test(name) && !/^(inkscape|sodipodi|sketch|data-name|xmlns:(?!xlink))/.test(name) && name !== "version")
+      // XML reads a line break in an attribute as a space.
+      .map(([name, value]) => [name, value.replace(/\s*[\r\n]\s*/g, " ").trim()]),
+    children: tidyText(element)
       .filter((child) => typeof child === "string" || !/^(script|metadata|sodipodi:|inkscape:)/.test(child.name))
       .map((child) => (typeof child === "string" ? child : clean(child))),
   };
@@ -82,17 +97,20 @@ function write(element: Element, style: "xml" | "jsx" | "vue", indent: string, e
     if (style !== "jsx") return ` ${name}="${xmlAttribute(value)}"`;
     if (name === "style") return ` style=${styleObject(value)}`;
     // A quoted JSX attribute cannot hold a quote, so those are written as expressions.
-    return ` ${jsxName(name)}=${/["\\\n]/.test(value) ? `{${JSON.stringify(value)}}` : `"${value}"`}`;
+    return ` ${jsxName(name)}=${/["\\\n]|&[#\w]+;/.test(value) ? `{${JSON.stringify(value)}}` : `"${value}"`}`;
   });
   // Vue does not allow a style tag in a template.
   const name = style === "vue" && element.name === "style" ? "component" : element.name;
   const is = name === element.name ? "" : ' is="style"';
   const open = `${indent}<${name}${is}${attributes.join("")}${extra}`;
   if (!element.children.length) return `${open} />`;
+  // A line break in front of a word would show as a space.
+  if (style !== "jsx" && element.name !== "style" && element.children.some((child) => typeof child === "string"))
+    return `${open}>${element.children.map((child) => (typeof child === "string" ? xmlText(child) : write(child, style, ""))).join("")}</${name}>`;
   const inner = element.children.map((child) => {
     if (typeof child !== "string") return write(child, style, `${indent}  `);
     if (style === "jsx") return `${indent}  {${JSON.stringify(child)}}`;
-    return `${indent}  ${xmlText(child)}`;
+    return `${indent}  ${xmlText(style === "xml" ? child.replace(/\s*\n\s*/g, " ") : child)}`;
   });
   return `${open}>\n${inner.join("\n")}\n${indent}</${name}>`;
 }

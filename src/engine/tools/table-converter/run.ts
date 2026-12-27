@@ -14,7 +14,7 @@ function parse(text: string): string[][] {
       if (c !== '"') cell += c;
       else if (text[i + 1] === '"') cell += text[++i];
       else quoted = false;
-    } else if (c === '"' && !cell) quoted = true;
+    } else if (c === '"' && !cell.trim()) [quoted, cell] = [true, ""];
     else if (c === separator) {
       rows.at(-1)!.push(cell.trim());
       cell = "";
@@ -24,6 +24,8 @@ function parse(text: string): string[][] {
       cell = "";
     } else cell += c;
   }
+  if (quoted)
+    throw new ToolError("invalid_input", "A quoted cell is never closed.", { fix: 'Close the quote, and write a quote inside a cell as two ("").' });
   rows.at(-1)!.push(cell.trim());
   return rows.filter((row) => row.some(Boolean));
 }

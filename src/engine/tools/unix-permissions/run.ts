@@ -5,8 +5,9 @@ const SPECIAL = ["setuid", "setgid", "sticky"];
 
 function read(text: string): number {
   if (/^[0-7]{3,4}$/.test(text)) return parseInt(text, 8);
-  // "ls -l" puts the kind of file first.
-  const letters = text.length === 10 ? text.slice(1) : text;
+  // "ls -l" puts the kind of file first, and a mark for extra attributes last.
+  const bare = text.replace(/^(.{10})[.+@]$/, "$1");
+  const letters = bare.length === 10 ? bare.slice(1) : bare;
   if (!/^([r-][w-][xsS-]){2}[r-][w-][xtT-]$/.test(letters))
     throw new ToolError("invalid_input", `“${text.slice(0, 20)}” is not a file mode.`, { fix: "Write it as 755 or rwxr-xr-x." });
   let mode = 0;

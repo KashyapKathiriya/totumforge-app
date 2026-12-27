@@ -44,5 +44,19 @@ const samples: Sample[] = [
   { name: "two roots", inputs: { xml: "<a/><b/>" }, error: "invalid_input" },
   { name: "bad path", inputs: { xml, path: "//[" }, options: query, error: "invalid_input" },
   { name: "empty", inputs: { xml: "" }, error: "invalid_input" },
+  { name: "an unknown entity", inputs: { xml: "<a>&nbsp;</a>" }, error: "invalid_input" },
+  { name: "an open bracket in a value", inputs: { xml: '<a b="x<y"/>' }, error: "invalid_input" },
+  { name: "a bare ampersand in a value", inputs: { xml: '<a b="AT&T"/>' }, error: "invalid_input" },
+  { name: "two hyphens in a comment", inputs: { xml: "<a><!-- a -- b --></a>" }, error: "invalid_input" },
+  { name: "a control character", inputs: { xml: "<a>\u0001</a>" }, error: "invalid_input" },
+  { name: "character zero", inputs: { xml: "<a>&#0;</a>" }, error: "invalid_input" },
+  { name: "the end of CDATA in text", inputs: { xml: "<a>]]></a>" }, error: "invalid_input" },
+  gives(
+    "keeps its own entities",
+    '<!DOCTYPE a [<!ENTITY x "y">]>\n<a b="1 > 0">&x;&#xE9;</a>',
+    {},
+    undefined,
+    '<!DOCTYPE a [<!ENTITY x "y">]><a b="1 > 0">&x;&#xE9;</a>',
+  ),
 ];
 export default samples;

@@ -31,5 +31,17 @@ const samples: Sample[] = [
   fails("impossible date", { name: "A", date: "2026-02-30" }),
   fails("half an address", { name: "A", url: "example.com" }),
   fails("a line without an answer", { questions: "Why?" }, "FAQPage"),
+  {
+    name: "an event that ends on the day it starts",
+    inputs: { name: "A", street: "B", date: "2026-03-09T19:30", endDate: "2026-03-09" },
+    options: { type: "Event" },
+    expect: has('"endDate": "2026-03-09"'),
+  },
+  fails("an event that ends too early", { name: "A", street: "B", date: "2026-03-09T19:30", endDate: "2026-03-09T18:00" }, "Event"),
+  fails(
+    "an event that ends too early in another zone",
+    { name: "A", street: "B", date: "2026-03-09T19:30Z", endDate: "2026-03-09T20:00+01:00" },
+    "Event",
+  ),
 ];
 export default samples;

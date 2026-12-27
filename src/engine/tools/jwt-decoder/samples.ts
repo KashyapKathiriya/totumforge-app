@@ -60,6 +60,12 @@ const samples = async (): Promise<Sample[]> => {
     { name: "rejects an encrypted token", inputs: { text: "a.b.c.d.e" }, error: "unsupported_format" },
     { name: "rejects other text", inputs: { text: "hello" }, error: "invalid_input" },
     { name: "rejects a cut token", inputs: { text: "eyJhbGciOi.eyJz.x" }, error: "invalid_input" },
+    { name: "expiry written as text", inputs: { text: unsigned({ exp: "1516239022" }) }, expect: says("exp", "1516239022", "not a number") },
+    {
+      name: "long id keeps its digits",
+      inputs: { text: `${encode({ alg: "none" })}.${url(new TextEncoder().encode('{"id":12345678901234567890}'))}.` },
+      expect: says("id", "12345678901234567890"),
+    },
   ];
 };
 export default samples;

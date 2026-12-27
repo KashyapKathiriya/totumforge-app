@@ -28,7 +28,7 @@ export const run: RunTool = (inputs) => {
   const value = width / height;
   const near = KNOWN.find(([known]) => Math.abs(known - Math.max(value, 1 / value)) / known < 0.01);
   const rows: [string, string][] = [
-    ["Simplest ratio", `${(width * scale) / by}:${(height * scale) / by}`],
+    ["Simplest ratio", `${Math.round(width * scale) / by}:${Math.round(height * scale) / by}`],
     ["As one number", `${show(value)}:1`],
     ["Orientation", value > 1 ? "Landscape" : value < 1 ? "Portrait" : "Square"],
   ];

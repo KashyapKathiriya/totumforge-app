@@ -42,15 +42,24 @@ const offset = (zone: string | undefined) => {
   return (zone[0] === "-" ? -1 : 1) * (Number(digits.slice(0, 2)) * 60 + Number(digits.slice(2))) * 60_000;
 };
 
-/** Milliseconds since 1970. Times without a zone are read as they are written, as if they were UTC. */
-export function timeOf(line: string, year = 2000): number | null {
+/**
+ * Milliseconds since 1970. Times without a zone are read as they are written, as if they were UTC.
+ * Syslog leaves the year out, so it is the last one in which that day came before `latest`.
+ */
+export function timeOf(line: string, latest = Date.now()): number | null {
   const head = line.slice(0, 200);
   let m = ISO.exec(head);
   if (m) return Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +(m[6] ?? 0), m[7] ? Math.floor(Number(`0.${m[7]}`) * 1000) : 0) - offset(m[8]);
   m = APACHE.exec(head);
   if (m) return Date.UTC(+m[3], MONTHS.indexOf(m[2].toLowerCase()), +m[1], +m[4], +m[5], +m[6]) - offset(m[7]);
   m = SYSLOG.exec(head);
-  if (m && MONTHS.includes(m[1].toLowerCase())) return Date.UTC(year, MONTHS.indexOf(m[1].toLowerCase()), +m[2], +m[3], +m[4], +m[5]);
+  if (m && MONTHS.includes(m[1].toLowerCase())) {
+    const [, month, day, hour, minute, second] = m;
+    const inYear = (year: number) => Date.UTC(year, MONTHS.indexOf(month.toLowerCase()), +day, +hour, +minute, +second);
+    const year = new Date(latest).getUTCFullYear();
+    // A day to spare, because the zone of the log is not known.
+    return inYear(year) > latest + 86_400_000 ? inYear(year - 1) : inYear(year);
+  }
   const epoch = /"(?:time|ts|timestamp)"\s*:\s*(\d{10}(?:\d{3})?)\b/.exec(head);
   if (epoch) return Number(epoch[1]) * (epoch[1].length === 10 ? 1000 : 1);
   return null;

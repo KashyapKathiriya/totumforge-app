@@ -41,6 +41,15 @@ const samples = async (): Promise<Sample[]> => {
     },
     { name: "needs something to edit", inputs: files, options: { mode: "edit" }, error: "invalid_input" },
     { name: "rejects a damaged file", inputs: { files: [{ name: "d.pdf", blob: new Blob(["%PDF-1.7\nno"]) }] }, error: "invalid_input" },
+    {
+      name: "keeps the commas between keywords",
+      inputs: files,
+      options: { mode: "edit", keywords: "annual report, 2026" },
+      expect: async (output) => {
+        const words = (await load(output)).getKeywords();
+        if (words !== "annual report, 2026") throw new Error(words);
+      },
+    },
   ];
 };
 export default samples;

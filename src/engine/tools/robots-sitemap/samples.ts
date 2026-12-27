@@ -44,5 +44,7 @@ const samples: Sample[] = [
   { name: "relative address", inputs: { mode: "sitemap", urls: "/a" }, error: "invalid_input" },
   { name: "impossible date", inputs: { mode: "sitemap", urls: "https://a.example/ 2026-02-31" }, error: "invalid_input" },
   { name: "empty", inputs: { mode: "test", robots: "" }, error: "invalid_input" },
+  tests("/private/x", "Allowed", "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)"),
+  { name: "impossible time", inputs: { mode: "sitemap", urls: "https://a.example/ 2026-03-09T25:61:00Z" }, error: "invalid_input" },
 ];
 export default samples;

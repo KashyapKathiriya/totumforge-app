@@ -6,7 +6,9 @@ interface Version {
   core: [number, number, number];
   pre: string[];
 }
-const SHAPE = /^v?(\d+)\.(\d+)\.(\d+)(?:-([\da-z.-]+))?(?:\+[\da-z.-]+)?$/i;
+// The rules of semver.org: no leading zeros in numbers, and no empty part between dots.
+const SHAPE =
+  /^v?(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-((?:0|[1-9]\d*|\d*[a-z-][\da-z-]*)(?:\.(?:0|[1-9]\d*|\d*[a-z-][\da-z-]*))*))?(?:\+[\da-z-]+(?:\.[\da-z-]+)*)?$/i;
 
 function parse(text: string): Version | null {
   const [, a, b, c, pre] = SHAPE.exec(text.trim()) ?? [];
@@ -36,7 +38,7 @@ function comparator(part: string): Test {
   const [, sign = "", rest] = /^(\^|~|>=|<=|>|<|=)?v?(.*)$/.exec(part)!;
   const [numbers, ...tail] = rest.split("-");
   const pieces = numbers.split(".");
-  const wild = pieces.findIndex((piece) => piece === "x" || piece === "*");
+  const wild = pieces.findIndex((piece) => /^x$/i.test(piece) || piece === "*");
   const given = wild >= 0 ? wild : pieces.length;
   if (pieces.length > 3 || pieces.slice(0, given).some((piece) => !/^\d+$/.test(piece))) throw bad(part);
   const full = [0, 1, 2].map((i) => (i < given ? Number(pieces[i]) : 0)) as Version["core"];
@@ -78,7 +80,10 @@ export const run: RunTool = (inputs, options) => {
     .filter(Boolean);
   let versions = lines.map((line) => {
     const version = parse(line);
-    if (!version) throw new ToolError("invalid_input", `“${line.slice(0, 40)}” is not a version.`, { fix: "Write three numbers, such as 1.4.0." });
+    if (!version)
+      throw new ToolError("invalid_input", `“${line.slice(0, 40)}” is not a version.`, {
+        fix: "Write three numbers without leading zeros, such as 1.4.0.",
+      });
     return version;
   });
   const wanted = String(options.range).trim();

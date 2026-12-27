@@ -29,5 +29,18 @@ const samples: Sample[] = [
   has("top level list", {}, ["export type Root = RootItem[];", "export interface RootItem"], '[{"a":1},{"a":null}]'),
   has("top level number", { language: "go", root: "my value" }, ["type MyValue int"], "3"),
   { name: "bad JSON", inputs: { json: "{a:1}" }, error: "invalid_input" },
+  has("go key that is a dash", { language: "go" }, ['`json:"-,"`'], '{"-":1}'),
+  ...(
+    [
+      ["typescript", "(number | null)[]"],
+      ["zod", "z.array(z.number().int().nullable())"],
+      ["go", "[]*int"],
+      ["python", "list[int | None]"],
+      ["rust", "Vec<Option<i64>>"],
+      ["csharp", "List<int?>"],
+      ["java", "List<Integer>"],
+      ["kotlin", "List<Int?>"],
+    ] as const
+  ).map(([language, type]) => has(`null in a list, ${language}`, { language }, [type], '{"a":[1,null]}')),
 ];
 export default samples;

@@ -28,5 +28,12 @@ const samples: Sample[] = [
   { name: "no hash", inputs: { file: text, expected: "hello" }, error: "invalid_input" },
   { name: "empty", inputs: { file: text, expected: "" }, error: "invalid_input" },
   { name: "unknown kind", inputs: { file: text, expected: `SHA999 (x) = ${sha256}` }, error: "unsupported_format" },
+  says("OpenSSL 3 line", `SHA2-256(fox.txt)= ${sha256}`, "SHA256"),
+  says(
+    "b2sum line",
+    "BLAKE2b (fox.txt) = a8add4bdddfd93e4877d2746e62817b116364a1fa7bc148d95090bc7333b3673f82401cf7aa2e4cb1ecd90296e3f14cb5413f8ed77be73045b13914cdcd6a918",
+    "BLAKE2b-512",
+  ),
+  says("BLAKE2b with a length", "BLAKE2b-256: 01718cec35cd3d796dd00020e0bfecb473ad23457d063b75eff29c0ffa2e58a9", "BLAKE2b-256"),
 ];
 export default samples;

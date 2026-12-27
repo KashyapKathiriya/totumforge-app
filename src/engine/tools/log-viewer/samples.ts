@@ -42,11 +42,18 @@ const samples = async (): Promise<Sample[]> => {
       expect: () => {
         const got = [
           timeOf('1.2.3.4 - - [10/Oct/2026:13:55:36 +0200] "GET /"'),
-          timeOf("Oct  3 13:55:36 host sshd: x", 2026),
+          timeOf("Oct  3 13:55:36 host sshd: x", Date.UTC(2026, 11, 1)),
+          timeOf("Dec 31 23:00:00 host sshd: x", Date.UTC(2026, 0, 2)),
           timeOf('{"ts":1760000000}'),
           timeOf("2026-01-01 10:00:00,250+01:00"),
         ];
-        const want = [Date.UTC(2026, 9, 10, 11, 55, 36), Date.UTC(2026, 9, 3, 13, 55, 36), 1760000000000, Date.UTC(2026, 0, 1, 9, 0, 0, 250)];
+        const want = [
+          Date.UTC(2026, 9, 10, 11, 55, 36),
+          Date.UTC(2026, 9, 3, 13, 55, 36),
+          Date.UTC(2025, 11, 31, 23),
+          1760000000000,
+          Date.UTC(2026, 0, 1, 9, 0, 0, 250),
+        ];
         if (got.join() !== want.join()) throw new Error(got.join());
         const levels = [levelOf("[warning] x"), levelOf('{"level":"error"}'), levelOf("no error here"), levelOf("x FATAL y")];
         if (levels.join() !== "warn,error,,error") throw new Error(levels.join());

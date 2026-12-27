@@ -1,5 +1,5 @@
 import { ToolError, type RunTool } from "../../core/contract";
-import { readJsonText, writeJsonText, type JsonText } from "../../core/json";
+import { losesPrecision, readJsonText, writeJsonText, type JsonText } from "../../core/json";
 import { count, textOutput } from "../../core/text";
 
 /** A record as parsed, for filtering, and as written, for output. */
@@ -35,10 +35,14 @@ export const run: RunTool = (inputs, options) => {
   const [key, ...rest] = String(options.key).split("=");
   if (key.trim()) {
     const wanted = rest.join("=").trim();
-    records = records.filter(({ value: record }) => {
+    records = records.filter(({ value: record, written }) => {
       if (typeof record !== "object" || record === null || !Object.hasOwn(record, key.trim())) return false;
       const value = (record as Record<string, unknown>)[key.trim()];
-      return !rest.length || (typeof value === "string" ? value : JSON.stringify(value)) === wanted;
+      if (!rest.length) return true;
+      if (typeof value === "string") return value === wanted;
+      // Also as written, because a long id is rounded once it is a number.
+      const own = (written as { map: [string, JsonText][] }).map.findLast(([name]) => JSON.parse(name) === key.trim())!;
+      return writeJsonText(own[1], "") === wanted || (!losesPrecision(writeJsonText(own[1], "")) && JSON.stringify(value) === wanted);
     });
   }
   const facts = [count(records.length, "record")];

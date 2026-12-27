@@ -24,5 +24,7 @@ const samples: Sample[] = [
   fails("5 blorps"),
   fails("five feet"),
   fails("20 C 5 C"),
+  gives("-5 ft 3 in to in", "-63 in"),
+  gives("1 m2 in ft2", "10.7639 ft²"),
 ];
 export default samples;

@@ -1,4 +1,5 @@
 import { ToolError, type RunTool } from "../../core/contract";
+import { readJsonText, writeJsonText, type JsonText } from "../../core/json";
 import { textOutput } from "../../core/text";
 
 const ALGORITHMS: Record<
@@ -13,11 +14,11 @@ const ALGORITHMS: Record<
   EdDSA: { importing: { name: "Ed25519" }, signing: { name: "Ed25519" } },
 };
 const encode = (bytes: Uint8Array) =>
-  btoa(String.fromCharCode(...bytes))
+  btoa(Array.from(bytes, (b) => String.fromCharCode(b)).join(""))
     .replace(/\+/g, "-")
     .replace(/\//g, "_")
     .replace(/=+$/, "");
-const part = (value: object) => encode(new TextEncoder().encode(JSON.stringify(value)));
+const part = (json: string) => encode(new TextEncoder().encode(json));
 
 async function readKey(text: string, alg: string) {
   const { importing } = ALGORITHMS[alg];
@@ -52,12 +53,15 @@ export const run: RunTool = async (inputs, options) => {
     throw new ToolError("invalid_input", "The claims have to be one object.", { fix: "Put the values between { and }." });
   const alg = String(options.alg);
   const now = Math.floor(Date.now() / 1000);
-  const payload: Record<string, unknown> = { ...claims };
-  if (options.issued) payload.iat ??= now;
-  if (options.expires !== "none") payload.exp = now + Number(options.expires);
-  const signed = `${part({ alg, typ: "JWT" })}.${part(payload)}`;
+  // Kept as written, so that the digits of a long id are not rounded in the token.
+  const written = readJsonText(String(inputs.payload)) as { map: [string, JsonText][] };
+  const payload = new Map(written.map.map(([name, value]) => [JSON.parse(name) as string, value]));
+  if (options.issued && (payload.get("iat") ?? "null") === "null") payload.set("iat", String(now));
+  if (options.expires !== "none") payload.set("exp", String(now + Number(options.expires)));
+  const map = [...payload].map(([name, value]): [string, JsonText] => [JSON.stringify(name), value]);
+  const signed = `${part(JSON.stringify({ alg, typ: "JWT" }))}.${part(writeJsonText({ map }, ""))}`;
   const key = await readKey(String(inputs.key ?? "").trim(), alg);
   const signature = await crypto.subtle.sign(ALGORITHMS[alg].signing, key, new TextEncoder().encode(signed));
-  const facts = [alg, options.expires === "none" && !("exp" in payload) ? "Never expires" : "Has an expiry time"];
+  const facts = [alg, options.expires === "none" && !payload.has("exp") ? "Never expires" : "Has an expiry time"];
   return { ...textOutput(`${signed}.${encode(new Uint8Array(signature))}`, facts), wrap: true };
 };

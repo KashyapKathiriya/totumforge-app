@@ -8,7 +8,11 @@ const convert: Record<string, Record<string, (text: string) => string>> = {
   encode: {
     component: strict,
     // Keeps escapes that are already there, so a half-encoded URL is not encoded twice.
-    url: (text) => encodeURI(text).replace(/%25([\da-f]{2})/gi, "%$1"),
+    url: (text) =>
+      encodeURI(text)
+        .replace(/%25([\da-f]{2})/gi, "%$1")
+        // An IPv6 address keeps its brackets.
+        .replace(/^([a-z][a-z\d+.-]*:\/\/(?:[^/?#]*@)?)%5B([\da-f:.]+)%5D/i, "$1[$2]"),
     form: (text) => strict(text).replace(/%20/g, "+"),
   },
   decode: {
@@ -20,7 +24,7 @@ const convert: Record<string, Record<string, (text: string) => string>> = {
 
 export const run: RunTool = ({ text }, options) => {
   const change = convert[String(options.mode)][String(options.scope)];
-  const parts = options.lines ? String(text).split("\n") : [String(text)];
+  const parts = options.lines ? String(text).split(/\r?\n/) : [String(text)];
   const output = parts.map((part, index) => {
     try {
       return change(part);

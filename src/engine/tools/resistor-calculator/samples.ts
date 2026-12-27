@@ -29,5 +29,10 @@ const samples: Sample[] = [
   { name: "one value", options: { mode: "ohm", voltage: "5", resistance: "", current: "", power: "" }, error: "invalid_input" },
   { name: "bad color", options: { bands: "pink pink pink" }, error: "invalid_input" },
   { name: "too few bands", options: { bands: "red" }, error: "invalid_input" },
+  reads(
+    "the other ohm and micro signs",
+    { mode: "ohm", voltage: "", resistance: "4.7 k\u2126", current: "10 \u03bcA", power: "" },
+    { Voltage: "47 mV" },
+  ),
 ];
 export default samples;

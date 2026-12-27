@@ -29,7 +29,7 @@ function readLine(line: string): Expected | null {
   // Headings such as "SHA-256: abc..." from a download page.
   const labelled = /^([A-Za-z][\w -]*?)\s*[:=]\s*([\da-fA-F]+)$/.exec(line);
   if (labelled && isHex(labelled[2])) {
-    const algorithm = /^(md[45]|sha[\d -]+|blake\w*|crc32)/i.exec(labelled[1])?.[0] ?? "";
+    const algorithm = /^(md[45]|sha[\d -]+|blake\d\w*(?:-\d+)?|crc32)/i.exec(labelled[1])?.[0] ?? "";
     return { algorithm, name: "", hex: labelled[2].toLowerCase() };
   }
   if (BASE64.test(line) && line.length % 4 === 0 && isHex(hexOf(line))) return { algorithm: "", name: "", hex: hexOf(line) };

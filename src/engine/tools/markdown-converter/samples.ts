@@ -33,5 +33,6 @@ const samples: Sample[] = [
   { name: "deeply nested", inputs: { text: "<div>".repeat(20_000) + "x" }, options: { to: "markdown" }, expect: "x" },
   md("awkward tags", '<p title="a>b">one</p><p>two <a href=x', "one\n\ntwo"),
   { name: "empty", inputs: { text: " \n " }, error: "invalid_input" },
+  md("Windows codes", "<p>it&#146;s &#150; x</p>", "it\u2019s \u2013 x"),
 ];
 export default samples;

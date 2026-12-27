@@ -43,5 +43,6 @@ const samples: Sample[] = [
   { name: "empty schema", options: { schema: " " }, error: "invalid_input" },
   { name: "bad date", options: { schema: "d:date(2023-02-29..2023-03-01)" }, error: "invalid_input" },
   { name: "too much", options: { rows: 10000, schema: Array.from({ length: 30 }, (_, i) => `f${i}:int`).join(",") }, error: "too_large" },
+  looks("a narrow range stays inside", { rows: 50, schema: "x:float(0.001..0.002)" }, /^x(\n0\.00[12]){50}$/),
 ];
 export default samples;

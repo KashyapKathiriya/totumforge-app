@@ -32,7 +32,11 @@ const samples: Sample[] = [
   { name: "sees equal texts", inputs: { before: "same", after: "same" }, expect: check((diff) => !changed(diff) && diff.facts[0].includes("same")) },
   { name: "ignores spaces", inputs: { before: "a  b\n", after: "a b" }, options: { whitespace: true }, expect: check((diff) => !changed(diff)) },
   { name: "ignores case", inputs: { before: "Tool", after: "tool" }, options: { case: true }, expect: check((diff) => !changed(diff)) },
-  { name: "treats Windows line ends as equal", inputs: { before: "a\r\nb", after: "a\nb" }, expect: check((diff) => !changed(diff)) },
+  {
+    name: "treats Windows line ends as equal",
+    inputs: { before: "a\r\nb", after: "a\nb" },
+    expect: check((diff) => !changed(diff) && diff.facts[0].includes("line endings")),
+  },
   { name: "compares with nothing", inputs: { before: "", after: "new" }, expect: check((diff) => changed(diff) === 1) },
   {
     name: "hides equal lines in a long text",

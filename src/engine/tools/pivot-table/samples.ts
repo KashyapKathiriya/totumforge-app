@@ -14,5 +14,6 @@ const samples: Sample[] = [
   { name: "unknown column", inputs: { table }, options: { rows: "nope" }, error: "invalid_input" },
   { name: "headings only", inputs: { table: "a,b" }, error: "invalid_input" },
   { name: "empty", inputs: { table: "" }, error: "invalid_input" },
+  gives("counts nothing as 0", { across: "item", how: "unique" }, "region,drill,saw,Total\nNorth,1,2,3\nSouth,0,1,1\nTotal,1,3,4"),
 ];
 export default samples;

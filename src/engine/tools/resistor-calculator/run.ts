@@ -37,6 +37,9 @@ function si(value: number, unit: string): string {
 function quantity(value: unknown, label: string): number | null {
   const text = String(value)
     .trim()
+    // Unicode has a second ohm sign and a second micro sign.
+    .replace(/\u2126/g, "Ω")
+    .replace(/\u03bc/g, "µ")
     .replace(/\s|Ω|ohms?|(?<=[\dkKmMuµ.])[VAWR]$/g, "");
   if (!text) return null;
   const found = /^(\d*\.?\d*)([GMkKRmuµ]?)(\d*)$/.exec(text);

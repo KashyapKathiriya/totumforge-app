@@ -119,6 +119,7 @@ const KINDS: Record<Version, [string, string][]> = {
     ["127.0.0.0/8", "Loopback"],
     ["169.254.0.0/16", "Link-local"],
     ["172.16.0.0/12", "Private (RFC 1918)"],
+    ["192.0.0.0/24", "Protocol assignments"],
     ["192.0.2.0/24", "Documentation"],
     ["192.168.0.0/16", "Private (RFC 1918)"],
     ["198.18.0.0/15", "Benchmarking"],
@@ -143,11 +144,15 @@ const KINDS: Record<Version, [string, string][]> = {
   ],
 };
 
-function kind({ version, value }: Address): string {
+function kind(net: Block): string {
+  const { version } = net;
+  let mixed = false;
   for (const [range, name] of KINDS[version]) {
     const known = block(range);
-    if (value >= first(known) && value <= last(known)) return name;
+    if (first(net) >= first(known) && last(net) <= last(known)) return name;
+    if (first(net) <= first(known) && last(net) >= last(known)) mixed = true;
   }
+  if (mixed) return "Mixed: holds special ranges";
   return version === 4 ? "Public" : "Reserved";
 }
 

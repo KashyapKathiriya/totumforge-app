@@ -6,9 +6,16 @@ const order = new Intl.Collator("en", { numeric: true });
 
 /** A list of nothing but numbers is sorted by value, so that -225 comes before -119. */
 function byValue(lines: string[]) {
-  return lines.every((line) => /^\s*[+-]?(\d+(\.\d+)?|\.\d+)\s*$/.test(line))
-    ? (a: string, b: string) => Number(a) - Number(b)
-    : order.compare;
+  if (!lines.every((line) => /^\s*([+-]?(\d+(\.\d+)?|\.\d+)\s*)?$/.test(line))) return order.compare;
+  return (a: string, b: string) => {
+    // Empty lines go first, as they do among words.
+    if (!a.trim() || !b.trim()) return Number(Boolean(a.trim())) - Number(Boolean(b.trim()));
+    const difference = Number(a) - Number(b);
+    if (difference || a.includes(".") || b.includes(".")) return difference;
+    // Long ids can round to the same number, so whole numbers are compared in full.
+    const [x, y] = [a, b].map((line) => BigInt(line.trim().replace("+", "")));
+    return x < y ? -1 : x > y ? 1 : 0;
+  };
 }
 
 function shuffle(lines: string[]) {

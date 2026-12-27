@@ -1,5 +1,6 @@
 import { ToolError, type RecordRow, type RunTool } from "../../core/contract";
 import { decodeBase64, readUtf8 } from "../../core/base64";
+import { losesPrecision, readJsonText, writeJsonText } from "../../core/json";
 import { localTimeZone, longDate, relativeTime } from "../../core/dates";
 import { verify } from "./verify";
 
@@ -14,10 +15,20 @@ const NAMES: Record<string, string> = {
   email: "Email",
 };
 
-function readPart(part: string, name: string): Record<string, unknown> {
+function readPart(part: string, name: string) {
   try {
-    const value: unknown = JSON.parse(readUtf8(decodeBase64(part))!);
-    if (typeof value === "object" && value) return value as Record<string, unknown>;
+    const text = readUtf8(decodeBase64(part))!;
+    const value: unknown = JSON.parse(text);
+    if (typeof value === "object" && value) {
+      // Long ids are shown digit by digit, because a JavaScript number would round them.
+      const written = losesPrecision(text) ? readJsonText(text) : undefined;
+      const claims = new Map(written && typeof written !== "string" && "map" in written ? written.map.map(([k, v]) => [JSON.parse(k), v]) : []);
+      return {
+        value: value as Record<string, unknown>,
+        all: written ? writeJsonText(written, "  ") : JSON.stringify(value, null, 2),
+        claim: (id: string, claim: unknown) => (claims.has(id) ? writeJsonText(claims.get(id)!, "") : JSON.stringify(claim)),
+      };
+    }
   } catch {
     // The error below says what to do.
   }
@@ -38,8 +49,8 @@ export const run: RunTool = async (inputs, options) => {
     throw new ToolError("invalid_input", "This is not a JSON Web Token.", {
       fix: "A token has three parts with dots between them, and starts with eyJ.",
     });
-  const header = readPart(parts[0], "header");
-  const payload = readPart(parts[1], "content");
+  const { value: header, all: headerText } = readPart(parts[0], "header");
+  const { value: payload, all: payloadText, claim } = readPart(parts[1], "content");
   const key = String(options.key);
   const alg = String(header.alg ?? "none");
 
@@ -74,18 +85,22 @@ export const run: RunTool = async (inputs, options) => {
         value: `${longDate(time, zone)}, ${relativeTime(time, now)}`,
         ...(id === "exp" ? { tone: expired ? "bad" : "good" } : {}),
       });
-    } else claims.push({ label: Object.hasOwn(NAMES, id) ? NAMES[id] : id, value: typeof value === "string" ? value : JSON.stringify(value) });
+    } else claims.push({ label: Object.hasOwn(NAMES, id) ? NAMES[id] : id, value: typeof value === "string" ? value : claim(id, value) });
   }
-  const state = expired ? "Expired" : early ? "Not valid yet" : payload.exp === undefined ? "Never expires" : "Not expired";
+  // The standard asks for a number. Many readers refuse anything else, so no verdict is given.
+  const unclear = payload.exp !== undefined && typeof payload.exp !== "number";
+  const state = expired
+    ? "Expired"
+    : unclear
+      ? "The expiry time is not a number"
+      : early
+        ? "Not valid yet"
+        : payload.exp === undefined
+          ? "Never expires"
+          : "Not expired";
   return {
     kind: "record",
-    rows: [
-      signature,
-      ...times,
-      ...claims,
-      { label: "Header", value: JSON.stringify(header, null, 2) },
-      { label: "Content", value: JSON.stringify(payload, null, 2) },
-    ],
+    rows: [signature, ...times, ...claims, { label: "Header", value: headerText }, { label: "Content", value: payloadText }],
     facts: [state, `Times in ${zone}`],
   };
 };

@@ -9,7 +9,9 @@ function read(value: unknown): number {
     throw new ToolError("invalid_input", `“${text}” is not a number.`, { fix: "Type digits, such as 15 or 2,400." });
   return number;
 }
-const show = (n: number) => Number(n.toPrecision(12)).toLocaleString("en", { maximumFractionDigits: 4 });
+// Below 1, digits are counted from the first that is not zero, so a tiny result does not read as 0.
+const show = (n: number) =>
+  Number(n.toPrecision(12)).toLocaleString("en", Math.abs(n) < 1 ? { maximumSignificantDigits: 4 } : { maximumFractionDigits: 4 });
 const nonZero = (n: number) => {
   if (n === 0) throw new ToolError("invalid_input", "This cannot be worked out from zero.", { fix: "Use a number other than 0." });
   return n;

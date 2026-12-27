@@ -30,7 +30,7 @@ export const run: RunTool = (inputs, options) => {
       details,
     });
   }
-  if (options.show === "explain") return textOutput(explain(source), [`/${source}/${flags}`]);
+  if (options.show === "explain") return textOutput(explain(source, flags.includes("s")), [`/${source}/${flags}`]);
 
   const all = flags.includes("g");
   const started = performance.now();
@@ -60,5 +60,5 @@ export const run: RunTool = (inputs, options) => {
 /** The name of each group in order, or undefined for a numbered one. */
 function groupNames(source: string): (string | undefined)[] {
   const bare = source.replace(/\\[\s\S]|\[(?:\\[\s\S]|[^\]\\])*\]/g, "");
-  return [...bare.matchAll(/\((?:\?<([A-Za-z_$][\w$]*)>|(?!\?))/g)].map((match) => match[1]);
+  return [...bare.matchAll(/\((?:\?<([^>=!][^>]*)>|(?!\?))/g)].map((match) => match[1]);
 }

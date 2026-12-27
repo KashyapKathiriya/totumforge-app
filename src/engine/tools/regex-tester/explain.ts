@@ -15,7 +15,7 @@ const ESCAPES: Record<string, string> = {
   0: "a null character",
 };
 const GROUPS: [RegExp, (name: string) => string][] = [
-  [/^\(\?<([A-Za-z_$][\w$]*)>/, (name) => `group “${name}”, which contains`],
+  [/^\(\?<([^>=!][^>]*)>/, (name) => `group “${name}”, which contains`],
   [/^\(\?:/, () => "together, without a group"],
   [/^\(\?=/, () => "only if this comes next"],
   [/^\(\?!/, () => "only if this does not come next"],
@@ -24,7 +24,7 @@ const GROUPS: [RegExp, (name: string) => string][] = [
   [/^\(\?[a-z-]+:/, () => "with other flags"],
 ];
 // A set, an escape, or any single character, in that order.
-const ATOM = /^(?:\[(?:\\[\s\S]|[^\]\\])*\]|\\(?:u\{[^}]*\}|u[\da-fA-F]{4}|x[\da-fA-F]{2}|[pP]\{[^}]*\}|k<[^>]*>|c[A-Za-z]|\d+|[\s\S])|[\s\S])/;
+const ATOM = /^(?:\[(?:\\[\s\S]|[^\]\\])*\]|\\(?:u\{[^}]*\}|u[\da-fA-F]{4}|x[\da-fA-F]{2}|[pP]\{[^}]*\}|k<[^>]*>|c[A-Za-z]|\d+|[\s\S])|[\s\S])/u;
 const REPEAT = /^(?:[*+?]|\{\d+(?:,\d*)?\})\??/;
 
 function times(source: string): string {
@@ -40,11 +40,13 @@ function times(source: string): string {
   return `${amount}${lazy ? ", as few as possible" : ""}`;
 }
 
-function describe(atom: string): string {
-  if (atom === ".") return "any character";
+function describe(atom: string, dotAll: boolean): string {
+  if (atom === ".") return dotAll ? "any character" : "any character but a line break";
   if (atom === "^") return "the start";
   if (atom === "$") return "the end";
   if (atom === "|") return "or";
+  if (atom === "[^]") return "any character, even a line break";
+  if (atom === "[]") return "nothing, so it never matches";
   if (atom.startsWith("[^")) return `anything but one of ${atom.slice(2, -1)}`;
   if (atom.startsWith("[")) return `one of ${atom.slice(1, -1)}`;
   if (atom.startsWith("\\")) {
@@ -59,7 +61,7 @@ function describe(atom: string): string {
 }
 
 /** Lists the parts of a valid pattern, one on each line, with nested parts indented. */
-export function explain(pattern: string): string {
+export function explain(pattern: string, dotAll = false): string {
   const lines: { source: string; depth: number; meaning: string }[] = [];
   const open: number[] = [];
   let rest = pattern;
@@ -82,8 +84,13 @@ export function explain(pattern: string): string {
     const depth = closing ? open.length - 1 : open.length;
     let source = take(closing ? 1 : ATOM.exec(rest)![0].length);
     // Plain characters in a row read as one word, unless the last one repeats.
-    if (/^[^\\[.^$|)]$/.test(source)) while (rest && /^[^\\[.^$|()*+?{]/.test(rest) && !REPEAT.test(rest.slice(1))) source += take(1);
-    let meaning = closing ? "end of the group" : /^[^\\[.^$|]{2,}$/.test(source) ? `“${source}”` : describe(source);
+    if (/^[^\\[.^$|)]$/u.test(source))
+      while (rest && /^[^\\[.^$|()*+?{]/.test(rest)) {
+        const next = String.fromCodePoint(rest.codePointAt(0)!).length;
+        if (REPEAT.test(rest.slice(next))) break;
+        source += take(next);
+      }
+    let meaning = closing ? "end of the group" : /^[^\\[.^$|]{2,}$/.test(source) ? `“${source}”` : describe(source, dotAll);
     const repeat = REPEAT.exec(rest)?.[0];
     if (repeat) {
       source += take(repeat.length);

@@ -18,5 +18,6 @@ const samples: Sample[] = [
   reads("000", "000", "---------"),
   { name: "eight", inputs: { mode: "888" }, error: "invalid_input" },
   { name: "words", inputs: { mode: "rwx" }, error: "invalid_input" },
+  reads("-rw-r--r--.", "644", "rw-r--r--"),
 ];
 export default samples;

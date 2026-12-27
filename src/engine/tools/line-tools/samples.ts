@@ -20,5 +20,7 @@ const samples: Sample[] = [
   does({ action: "sort", empty: true }, "b\n\n  \na", "a\nb"),
   does({ action: "shuffle" }, "only", "only"),
   does({ action: "sort" }, "", ""),
+  does({ action: "sort" }, "9007199254740993\n9007199254740992\n5", "5\n9007199254740992\n9007199254740993"),
+  does({ action: "sort" }, "-119\n\n-225\n0.5\n0.25", "\n-225\n-119\n0.25\n0.5"),
 ];
 export default samples;

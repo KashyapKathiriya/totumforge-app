@@ -24,5 +24,6 @@ const samples: Sample[] = [
   { name: "no price", inputs: { list: "Music, free" }, error: "invalid_input" },
   { name: "odd period", inputs: { list: "Music, 5, sometimes" }, error: "invalid_input" },
   { name: "empty", inputs: { list: "" }, error: "invalid_input" },
+  reads("every month", "Music, 10, every month", { Total: "10.00 a month, 120.00 a year" }),
 ];
 export default samples;

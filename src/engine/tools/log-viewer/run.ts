@@ -71,13 +71,14 @@ export const run: RunTool = async (inputs, options, { signal, progress }) => {
   let level: Level = "other";
   let time: number | null = null;
   let read = 0;
+  const latest = file.blob instanceof File ? file.blob.lastModified : Date.now();
   for await (const batch of lines(file.blob)) {
     signal.throwIfAborted();
     for (const raw of batch) {
       const line = raw.endsWith("\r") ? raw.slice(0, -1) : raw;
       result.total++;
       read += line.length + 1;
-      const ownTime = timeOf(line);
+      const ownTime = timeOf(line, latest);
       const own = levelOf(line);
       if (ownTime !== null) {
         time = ownTime;

@@ -72,5 +72,15 @@ const samples: Sample[] = [
   { name: "not a spec", inputs: { spec: "name: x" }, error: "invalid_input" },
   { name: "broken", inputs: { spec: '{"openapi":' }, error: "invalid_input" },
   { name: "empty", inputs: { spec: "" }, error: "invalid_input" },
+  {
+    name: "versions without quotes",
+    inputs: { spec: "openapi: 3.0\ninfo:\n  title: x\n  version: 1.10\npaths: {}" },
+    expect: check((s) => s.version === "1.10" && s.spec === "OpenAPI 3.0"),
+  },
+  {
+    name: "a reference with a stray percent sign",
+    inputs: { spec: '{"openapi":"3.0.0","paths":{"/a":{"get":{"parameters":[{"$ref":"#/x/%"}]}}}}' },
+    expect: check((s) => s.operations.length === 1),
+  },
 ];
 export default samples;

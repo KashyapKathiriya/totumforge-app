@@ -1,9 +1,16 @@
 import Papa from "papaparse";
 import { ToolError, type RunTool } from "../../core/contract";
-import { parseJson } from "../../core/json";
+import { parseJson, readJsonText, writeJsonText, type JsonText } from "../../core/json";
 import { count, textOutput } from "../../core/text";
 
 type Row = Map<string, string>;
+/** The value as written, so that a 20-digit id keeps every digit. */
+function cellText(node: JsonText): string {
+  if (typeof node !== "string") return writeJsonText(node, "");
+  if (/^-?\d{16,}$/.test(node)) return node;
+  const value: unknown = JSON.parse(node);
+  return value === null ? "" : String(value);
+}
 const MAX_ROWS = 10_000;
 const MAX_OUTPUT = 5_000_000;
 const SLOT = /\{\{[ \t]*([^{}|\n]+?)[ \t]*((?:\|[^{}|\n]*)*)\}\}/g;
@@ -15,14 +22,11 @@ function readTable(source: string): { names: string[]; rows: Row[] } {
     const list = Array.isArray(data) ? data : [data];
     if (!list.every((item) => item && typeof item === "object" && !Array.isArray(item)))
       throw new ToolError("invalid_input", "The JSON is not a list of objects.", { fix: 'Use a form like [{"name": "Ana"}].' });
-    const rows = list.map(
+    const written = readJsonText(text);
+    const items = typeof written === "object" && "list" in written ? written.list : [written];
+    const rows = items.map(
       (item) =>
-        new Map(
-          Object.entries(item as object).map(([key, value]) => [
-            key,
-            value === null ? "" : typeof value === "object" ? JSON.stringify(value) : String(value),
-          ]),
-        ),
+        new Map(typeof item === "object" && "map" in item ? item.map.map(([key, value]) => [JSON.parse(key) as string, cellText(value)]) : []),
     );
     return { names: [...new Set(rows.flatMap((row) => [...row.keys()]))], rows };
   }

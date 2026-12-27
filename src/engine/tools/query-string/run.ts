@@ -62,13 +62,13 @@ function typed(text: string): unknown {
   if (text === "true" || text === "false") return text === "true";
   if (text === "null") return null;
   // Only numbers that survive the round trip, so that "007" and long ids stay text.
-  return text !== "" && String(Number(text)) === text ? Number(text) : text;
+  return Number.isFinite(Number(text)) && String(Number(text)) === text ? Number(text) : text;
 }
 
 function parse(text: string, arrays: string, types: boolean) {
   let query = text;
   // Cuts off the address before the query.
-  const address = /^[^=&#]*\?/.exec(query);
+  const address = /^[a-z][a-z\d+.-]*:\/\/[^?#]*\?/i.exec(query) ?? /^[^=&#]*\?/.exec(query);
   if (address) query = query.slice(address[0].length);
   else if (/^[a-z][a-z\d+.-]*:\/\//i.test(query))
     throw new ToolError("invalid_input", "This link has no query string.", { fix: "Paste a link with a “?” part, or only the part after it." });
@@ -94,6 +94,8 @@ function build(text: string, arrays: string, space: string, encodeBrackets: bool
   let data: unknown;
   try {
     data = JSON.parse(text);
+    // Every value ends up as text, so a long id is quoted first to keep all its digits.
+    data = JSON.parse(text.replace(/"(?:\\.|[^"\\])*"|-?\d[\d.eE+-]*/g, (part) => (/^-?\d{16,}$/.test(part) ? `"${part}"` : part)));
   } catch (error) {
     throw new ToolError("invalid_input", "This is not valid JSON.", {
       fix: "Check for missing quotes or trailing commas.",

@@ -32,5 +32,22 @@ const samples: Sample[] = [
   { name: "empty", inputs: { svg: " " }, error: "invalid_input" },
   { name: "broken", inputs: { svg: "<svg><path></svg>" }, error: "invalid_input" },
   { name: "not SVG", inputs: { svg: "<html></html>" }, error: "invalid_input" },
+  {
+    name: "keeps numbers apart where a path breaks its line",
+    inputs: { svg: '<svg viewBox="0 0 24 24">\n  <path d="M10 10L20\n 20 30\n40"/>\n  <text>Hello <tspan>big</tspan> wide\n world</text>\n</svg>' },
+    options: { to: "url" },
+    expect: has("d='M10 10L20 20 30 40'", "%3Ctext%3EHello %3Ctspan%3Ebig%3C/tspan%3E wide world%3C/text%3E"),
+  },
+  {
+    name: "keeps the spaces between words",
+    inputs: { svg: "<svg><text>\n Hello <tspan>big</tspan> world\n</text></svg>" },
+    expect: has('{"Hello "}', '{" world"}'),
+  },
+  {
+    name: "adds no spaces inside a word",
+    inputs: { svg: "<svg><text>H<tspan>2</tspan>O</text></svg>" },
+    options: { to: "vue" },
+    expect: has("<text>H<tspan>2</tspan>O</text>"),
+  },
 ];
 export default samples;

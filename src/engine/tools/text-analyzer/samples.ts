@@ -18,5 +18,7 @@ const samples: Sample[] = [
   gives("The cat sat. The cat ran.", { "the cat": "2 × (66.7%)", "sat the": undefined }, { length: "2", common: false }),
   gives("The cat sat on the mat.", { "Reading ease": "116, very easy" }),
   gives("", { "Reading ease": undefined }),
+  gives("हिन्दी हिन्दी Cafe\u0301", { "Different words": "2 of 3", हिन्दी: "2 × (66.7%)", "cafe\u0301": "1 × (33.3%)" }),
+  gives("A title\r\n\r\nSome words here", { "Words per sentence": "2.5" }),
 ];
 export default samples;

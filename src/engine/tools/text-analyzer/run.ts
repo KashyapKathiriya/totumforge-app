@@ -20,8 +20,8 @@ const ease = (score: number) =>
 export const run: RunTool = (inputs, options) => {
   const text = String(inputs.text ?? "");
   const sentences = text
-    .split(/[.!?]+(?=\s|$)|\n{2,}/)
-    .map((s) => s.match(/[\p{L}\p{N}]+(?:['’][\p{L}]+)*/gu)?.map((w) => w.toLowerCase()) ?? [])
+    .split(/[.!?]+(?=\s|$)|\n\s*\n/)
+    .map((s) => s.match(/[\p{L}\p{M}\p{N}]+(?:['’][\p{L}\p{M}]+)*/gu)?.map((w) => w.toLowerCase()) ?? [])
     .filter((s) => s.length);
   const words = sentences.flat();
   if (!words.length) return recordOutput([], ["Paste some text"]);

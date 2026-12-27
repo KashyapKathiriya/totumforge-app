@@ -1,4 +1,5 @@
 import { ToolError, type RunTool } from "../../core/contract";
+import { CODES } from "../../core/html-names";
 import { count, textOutput } from "../../core/text";
 import { ATTRIBUTES, BOOLEANS, ELEMENTS, EVENTS, HYPHENATED, INLINE, NUMERIC } from "./names";
 import { parse, type Element, type Node } from "./parse";
@@ -6,27 +7,17 @@ import { parse, type Element, type Node } from "./parse";
 const LONGEST = 1_000_000;
 const WIDTH = 80;
 
-const ENTITIES: Record<string, string> = {
-  amp: "&",
-  lt: "<",
-  gt: ">",
-  quot: '"',
-  apos: "'",
-  nbsp: " ",
-  copy: "©",
-  reg: "®",
-  trade: "™",
-  hellip: "…",
-  mdash: "—",
-  ndash: "–",
-};
+/** In HTML the codes 128 to 159 mean the characters that Windows keeps there, such as &#146; for ’. */
+const windows = (code: number) =>
+  code >= 128 && code < 160 ? new TextDecoder("windows-1252").decode(Uint8Array.of(code)) : String.fromCodePoint(code);
 /** Only for text that ends up inside a JavaScript string, where JSX no longer reads references. */
 const decode = (text: string) =>
   text.replace(/&(#x[\da-f]+|#\d+|\w+);/gi, (whole, body: string) => {
-    if (body[0] !== "#") return ENTITIES[body] ?? whole;
-    const code = body[1].toLowerCase() === "x" ? parseInt(body.slice(2), 16) : Number(body.slice(1));
-    return code <= 0x10ffff ? String.fromCodePoint(code) : whole;
+    const code = body[0] !== "#" ? CODES.get(body) : body[1].toLowerCase() === "x" ? parseInt(body.slice(2), 16) : Number(body.slice(1));
+    return code !== undefined && code <= 0x10ffff ? windows(code) : whole;
   });
+/** JSX reads other references itself, but takes these codes as invisible control characters. */
+const readable = (text: string) => text.replace(/&#(?:x[89][\da-f]|1[2-5]\d);/gi, (whole) => (/^&#12[0-7]/.test(whole) ? whole : decode(whole)));
 
 interface Notes {
   handlers: number;
@@ -81,7 +72,7 @@ function style(text: string, notes: Notes): string {
 }
 
 /** A quoted attribute, or a string in braces when the text holds a double quote. */
-const literal = (value: string) => (value.includes('"') ? `{${JSON.stringify(decode(value))}}` : `"${value}"`);
+const literal = (value: string) => (value.includes('"') ? `{${JSON.stringify(decode(value))}}` : `"${readable(value)}"`);
 
 function attributes(element: Element, tag: string, notes: Notes, extra: string[]): string[] {
   const out: string[] = [];
@@ -141,7 +132,7 @@ function selected(element: Element): string[] {
   });
 }
 
-const escapeText = (text: string) => text.replace(/[{}<>]/g, (c) => (c === "<" ? "&lt;" : c === ">" ? "&gt;" : `{"${c}"}`));
+const escapeText = (text: string) => readable(text).replace(/[{}<>]/g, (c) => (c === "<" ? "&lt;" : c === ">" ? "&gt;" : `{"${c}"}`));
 
 /** One thing to print. "glue" says whether a space in the source must survive before it. */
 interface Piece {
@@ -169,6 +160,11 @@ function element(node: Element, notes: Notes, svg: boolean, pre: boolean): strin
       else children = [{ type: "text", value: raw }];
     }
   }
+  // HTML drops a line break right after <pre>.
+  if (lower === "pre" && children[0]?.type === "text")
+    children = [{ type: "text", value: children[0].value.replace(/^\r?\n/, "") } as Node, ...children.slice(1)].filter(
+      (child) => child.type !== "text" || child.value,
+    );
   if (lower === "select") {
     const values = selected(node);
     const multiple = node.attributes.some(([n]) => n.toLowerCase() === "multiple");

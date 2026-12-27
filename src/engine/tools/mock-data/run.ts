@@ -120,7 +120,12 @@ function field(source: string): Field {
     case "price": {
       const [low, high] = span(argument, type === "price" ? ["1", "500"] : ["0", "1"], decimal);
       if (Math.abs(low) > 1e12 || Math.abs(high) > 1e12) throw bad("That range is too wide.", "Stay within a trillion.");
-      return made((d) => (Math.round(low * 100) + d.below(Math.round((high - low) * 100) + 1)) / 100);
+      // Two decimals, or as many as the range is written with, so that no value falls outside it.
+      const places = Math.min(6, Math.max(2, ...argument.split("..").map((end) => end.trim().split(".")[1]?.length ?? 0)));
+      const [scale, first] = [10 ** places, Math.ceil(Number((low * 10 ** places).toFixed(3)))];
+      const steps = Math.floor(Number((high * scale).toFixed(3))) - first;
+      if (steps < 0) throw bad("That range is too narrow.", "Write the ends with up to six decimals.");
+      return made((d) => (first + d.below(steps + 1)) / scale);
     }
     case "bool":
       return made((d) => d.below(2) === 1);

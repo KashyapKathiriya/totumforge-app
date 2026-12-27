@@ -8,7 +8,7 @@ const MOST_TYPES = 1_000;
 
 type Ref =
   | { kind: "any" | "null" | "bool" | "int" | "long" | "float" | "text" }
-  | { kind: "list"; item: Ref }
+  | { kind: "list"; item: Ref; nil: boolean }
   | { kind: "object"; name: string }
   | { kind: "union"; of: Ref[] };
 
@@ -97,7 +97,10 @@ function build(root: Shape, rootName: string) {
         });
       of.push({ kind: "object", name: own });
     }
-    if (shape.list) of.push({ kind: "list", item: refOf(shape.list, singular(name)) });
+    if (shape.list) {
+      const item = refOf(shape.list, singular(name));
+      of.push({ kind: "list", item, nil: !!shape.list.nil && item.kind !== "null" });
+    }
     if (of.length > 1) return { kind: "union", of };
     return of[0] ?? { kind: shape.nil ? "null" : "any" };
   };
@@ -141,7 +144,7 @@ function typescript({ models, alias, rootNil, name }: Built) {
       case "object":
         return ref.name;
       case "list":
-        return ref.item.kind === "union" ? `(${type(ref.item)})[]` : `${type(ref.item)}[]`;
+        return ref.nil ? `(${type(ref.item)} | null)[]` : ref.item.kind === "union" ? `(${type(ref.item)})[]` : `${type(ref.item)}[]`;
       case "union":
         return ref.of.map(type).join(" | ");
     }
@@ -177,7 +180,7 @@ function zod({ models, alias, rootNil, name }: Built) {
       case "object":
         return `${ref.name}Schema`;
       case "list":
-        return `z.array(${type(ref.item)})`;
+        return `z.array(${type(ref.item)}${ref.nil ? ".nullable()" : ""})`;
       case "union":
         return `z.union([${ref.of.map(type).join(", ")}])`;
     }
@@ -215,7 +218,8 @@ function go({ models, alias, name }: Built) {
       case "object":
         return ref.name;
       case "list":
-        return `[]${type(ref.item)}`;
+        // A null in a list of plain values would be read as zero.
+        return `[]${ref.nil && !/^(any$|\[\])/.test(type(ref.item)) ? "*" : ""}${type(ref.item)}`;
       default:
         return "any";
     }
@@ -232,8 +236,10 @@ function go({ models, alias, name }: Built) {
         );
         const plain = type(f.type);
         const pointer = (f.nil || f.optional) && plain !== "any" && !plain.startsWith("[]");
-        // encoding/json cannot read these characters from a tag.
-        const tag = /^[^"'`,\\]+$/.test(f.key) ? `\`json:"${f.key}${f.optional ? ",omitempty" : ""}"\`` : `// key ${quote(f.key)} cannot be a tag`;
+        // encoding/json cannot read these characters from a tag, and a lone "-" leaves the field out.
+        const tag = /^[^"'`,\\]+$/.test(f.key)
+          ? `\`json:"${f.key}${f.optional ? ",omitempty" : f.key === "-" ? "," : ""}"\``
+          : `// key ${quote(f.key)} cannot be a tag`;
         return [field, pointer ? `*${plain}` : plain, tag];
       });
       const widest = [0, 1].map((i) => Math.max(0, ...rows.map((r) => r[i].length)));
@@ -271,7 +277,7 @@ function python({ models, alias, rootNil, name }: Built) {
       case "object":
         return ref.name;
       case "list":
-        return `list[${type(ref.item)}]`;
+        return `list[${type(ref.item)}${ref.nil ? " | None" : ""}]`;
       case "union":
         return ref.of.map(type).join(" | ");
     }
@@ -317,7 +323,7 @@ function rust({ models, alias, rootNil, name }: Built) {
       case "object":
         return ref.name;
       case "list":
-        return `Vec<${type(ref.item)}>`;
+        return ref.nil ? `Vec<Option<${type(ref.item)}>>` : `Vec<${type(ref.item)}>`;
       default:
         return "serde_json::Value";
     }
@@ -357,7 +363,7 @@ function csharp({ models, alias, name }: Built) {
       case "object":
         return ref.name;
       case "list":
-        return `List<${type(ref.item)}>`;
+        return `List<${type(ref.item)}${ref.nil ? "?" : ""}>`;
       default:
         return "JsonElement";
     }
@@ -439,7 +445,7 @@ function kotlin({ models, alias, rootNil, name }: Built) {
       case "object":
         return ref.name;
       case "list":
-        return `List<${type(ref.item)}>`;
+        return `List<${type(ref.item)}${ref.nil ? "?" : ""}>`;
       default:
         element = true;
         return "JsonElement";

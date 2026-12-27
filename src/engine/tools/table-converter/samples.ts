@@ -19,5 +19,7 @@ const samples: Sample[] = [
   gives("a_b,50%", "\\begin{tabular}{ll}\na\\_b & 50\\% \\\\\n\\end{tabular}", { to: "latex", header: false }),
   gives("part,qty\nclamp,2", "part   qty\n-----  ---\nclamp  2", { to: "plain" }),
   gives("", ""),
+  { name: "open quote", inputs: { cells: 'a,b\n"x,1\n2,3' }, error: "invalid_input" },
+  { name: "quote after a space", inputs: { cells: 'a, "b, c"\n1,2' }, expect: "| a   | b, c |\n| --- | ---- |\n| 1   | 2    |" },
 ];
 export default samples;

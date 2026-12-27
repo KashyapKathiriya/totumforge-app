@@ -1,6 +1,6 @@
 import { Validator, type OutputUnit, type Schema, type SchemaDraft } from "@cfworker/json-schema";
 import { ToolError, type RecordOutput, type RunTool } from "../../core/contract";
-import { parseJson, type Json } from "../../core/json";
+import { losesPrecision, parseJson, type Json } from "../../core/json";
 import { shapeOf, type Shape } from "../../core/json-shape";
 import { count, textOutput } from "../../core/text";
 
@@ -135,5 +135,6 @@ export const run: RunTool = (inputs, options) => {
     facts: [result.valid ? "Valid" : count(errors.length, "error"), `Draft ${draft}`],
   };
   if (errors.length > MOST_ROWS) output.facts.push(`First ${MOST_ROWS} shown`);
+  if (losesPrecision(source) || losesPrecision(schemaSource)) output.facts.push("A number is too long to check exactly");
   return output;
 };

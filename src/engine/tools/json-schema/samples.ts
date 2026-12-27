@@ -48,5 +48,12 @@ const samples: Sample[] = [
     inputs: { json: JSON.stringify(Array.from({ length: 6000 }, (_, i) => i)), schema: '{"uniqueItems":true}' },
     error: "too_large",
   },
+  {
+    name: "says when a number is rounded",
+    inputs: { json: "9007199254740993", schema: '{"const":9007199254740992}' },
+    expect: (output) => {
+      if (!output.facts.some((fact) => fact.includes("too long"))) throw new Error(output.facts.join());
+    },
+  },
 ];
 export default samples;

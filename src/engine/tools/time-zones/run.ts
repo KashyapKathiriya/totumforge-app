@@ -200,7 +200,7 @@ export const run: RunTool = (inputs, options) => {
         note: [
           `UTC${offsetText(zoneOffset(time, zone))}`,
           isSummer(time, zone) ? "daylight saving" : "",
-          shift ? `${shift > 0 ? "next" : "previous"} day` : "",
+          Math.abs(shift) > 1 ? `${Math.abs(shift)} days ${shift > 0 ? "later" : "earlier"}` : shift ? `${shift > 0 ? "next" : "previous"} day` : "",
         ]
           .filter(Boolean)
           .join(", "),

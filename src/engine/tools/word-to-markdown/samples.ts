@@ -12,7 +12,20 @@ const has =
 const samples = async (): Promise<Sample[]> => {
   const files = { files: await sampleFiles() };
   const zip = zipSync({ "a.txt": strToU8("hello") }) as Uint8Array<ArrayBuffer>;
+  const run = (text: string, props = "") => `<w:r><w:rPr>${props}</w:rPr><w:t>${text}</w:t></w:r>`;
+  const hidden = zipSync({
+    "word/document.xml": strToU8(
+      `<w:document><w:body><w:p>${run("shown", '<w:vanish w:val="0"/>')}${run("hidden", "<w:vanish/>")}</w:p></w:body></w:document>`,
+    ),
+  }) as Uint8Array<ArrayBuffer>;
   return [
+    {
+      name: "keeps text whose hidden mark is turned off",
+      inputs: { files: [{ name: "a.docx", blob: new Blob([hidden]) }] },
+      expect: (output) => {
+        if (output.kind !== "text" || output.value.trim() !== "shown") throw new Error(JSON.stringify(output));
+      },
+    },
     {
       name: "writes Markdown",
       inputs: files,
