@@ -6,6 +6,9 @@ const VERSION = new URL(self.location.href).searchParams.get("v") || "0";
 const PREFIX = "totumforge-";
 const CACHE = PREFIX + VERSION;
 const SHELL = ["/", "/tools", "/pipelines", "/custom-tools", "/history", "/settings", "/guides", "/about", "/privacy", "/manifest.webmanifest", "/icon.svg"];
+/** So that every list of tools opens without a network, not only the ones visited. */
+const LISTS = ["ai", "calculate", "data", "design", "developer", "everyday", "files", "images", "media", "pdf", "security", "text"];
+SHELL.push(...LISTS.map((id) => `/category/${id}`));
 /** Files under these never change within one build. */
 const FIXED = ["/_next/static/", "/vendor/"];
 

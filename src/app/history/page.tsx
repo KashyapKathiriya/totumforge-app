@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import { HistoryPage } from "@/visual/history/HistoryPage";
 
-export const metadata: Metadata = { title: "History" };
+export const metadata: Metadata = {
+  title: "History",
+  description: "What you ran on this device, by day.",
+};
 
 export default function Page() {
   return <HistoryPage />;

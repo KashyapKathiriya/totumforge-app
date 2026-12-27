@@ -30,7 +30,13 @@ export const metadata: Metadata = {
   openGraph: { type: "website", siteName: "TotumForge" },
   twitter: { card: "summary_large_image" },
 };
-export const viewport: Viewport = { colorScheme: "light dark" };
+export const viewport: Viewport = {
+  colorScheme: "light dark",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#0e0f12" },
+  ],
+};
 
 const dataAttributes = Object.fromEntries(Object.entries(describeLook(DEFAULT_PREFS).data).map(([name, value]) => [`data-${name}`, value]));
 

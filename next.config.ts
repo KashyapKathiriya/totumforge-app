@@ -35,8 +35,13 @@ const nextConfig: NextConfig = {
         { key: "Content-Security-Policy", value: contentSecurityPolicy },
         { key: "X-Content-Type-Options", value: "nosniff" },
         { key: "Referrer-Policy", value: "no-referrer" },
+        { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
+        // The camera, microphone and screen are for the scanner and recorder. Nothing asks for the rest.
+        { key: "Permissions-Policy", value: "camera=(self), microphone=(self), display-capture=(self), geolocation=(), payment=(), usb=()" },
       ],
     },
+    // The names carry no version, so a browser keeps them for a day and then checks.
+    { source: "/vendor/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }] },
     // Later rules win, so this replaces the policy above for one file.
     { source: "/model-worker.js", headers: [{ key: "Content-Security-Policy", value: modelWorkerPolicy }] },
   ],

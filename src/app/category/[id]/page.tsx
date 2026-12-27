@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
+import { tools } from "@/bridge";
 import { Catalogue } from "@/visual/catalogue/Catalogue";
 import { categories } from "@/visual/lib/categories";
 
@@ -10,19 +10,14 @@ const find = (id: string) => categories.find((category) => category.id === id);
 export const generateStaticParams = () => categories.map(({ id }) => ({ id }));
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  return { title: find((await params).id)?.name };
+  const category = find((await params).id);
+  if (!category) return {};
+  const count = tools.filter((tool) => tool.category === category.id).length;
+  return { title: category.name, description: `${category.line}. ${count} free tools that run in your browser.` };
 }
 
-async function Category({ params }: Pick<Props, "params">) {
+export default async function Page({ params }: Props) {
   const category = find((await params).id);
   if (!category) notFound();
   return <Catalogue key={category.id} id={category.id} />;
-}
-
-export default function Page({ params }: Props) {
-  return (
-    <Suspense>
-      <Category params={params} />
-    </Suspense>
-  );
 }
