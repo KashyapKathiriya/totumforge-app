@@ -42,5 +42,6 @@ const samples: Sample[] = [
   { name: "unknown template", inputs: { templates: "cobol" }, error: "invalid_input" },
   { name: "nothing", inputs: { templates: "" }, error: "invalid_input" },
   { name: "no paths", inputs: { templates: "node" }, options: { mode: "test" }, error: "invalid_input" },
+  tests("a[[:digit:]]", { a5: "Ignored", "a:": "Kept" }),
 ];
 export default samples;

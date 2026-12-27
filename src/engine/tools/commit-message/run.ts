@@ -28,10 +28,12 @@ function wrap(text: string, width = 72): string {
 const slug = (text: string) =>
   text
     .normalize("NFKD")
-    .replace(/\p{M}/gu, "")
+    // Only accents on letters such as é go. Marks of other scripts are part of the letter.
+    .replace(/[\u0300-\u036f]/g, "")
+    .normalize("NFC")
     .toLowerCase()
     .replace(/['’]/g, "")
-    .replace(/[^\p{L}\p{N}]+/gu, "-")
+    .replace(/[^\p{L}\p{M}\p{N}]+/gu, "-")
     .replace(/^-+|-+$/g, "");
 
 /** Cuts at a word, so that the branch name stays readable. */

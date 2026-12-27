@@ -215,7 +215,7 @@ export function toGpx({ features }: Collection) {
         );
     }
   const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="TotumForge" xmlns="http://www.topografix.com/GPX/1/1">\n${[...waypoints, ...tracks].join("\n")}\n</gpx>\n`;
-  return { xml, notes: lost ? [`${lost} areas written as their outlines`] : [] };
+  return { xml, notes: lost ? [`${lost} ${lost === 1 ? "area" : "areas"} written as outlines`] : [] };
 }
 
 export function toKml({ features }: Collection) {

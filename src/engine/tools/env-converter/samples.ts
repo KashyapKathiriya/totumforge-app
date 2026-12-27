@@ -30,5 +30,6 @@ const samples: Sample[] = [
   { name: "open quote", inputs: { text: 'A="x' }, error: "invalid_input" },
   { name: "nested", inputs: { text: '{"a":{"b":1}}' }, error: "invalid_input" },
   { name: "empty", inputs: { text: "" }, error: "invalid_input" },
+  gives("A=yes\nB=12:30", 'A: "yes"\nB: "12:30"', { to: "yaml" }),
 ];
 export default samples;

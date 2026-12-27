@@ -1,5 +1,5 @@
 import { ToolError, type RunTool } from "../../core/contract";
-import { cellType, naturalOrder, parseNumber, readTable, tidyNumber, writeTable, type ColumnType } from "../../core/table";
+import { cellType, naturalOrder, parseNumber, readStamp, readTable, tidyNumber, writeTable, type ColumnType } from "../../core/table";
 import { count, textOutput } from "../../core/text";
 
 /** Between the two nearest values, as spreadsheets work out QUARTILE. */
@@ -66,6 +66,8 @@ function profile(name: string, cells: string[]) {
     }
   } else if (main === "date") {
     const dates = filled.filter((_, i) => /date/.test(kinds[i])).sort();
+    // With a zone on every value, the moment counts and not the clock.
+    if (dates.every((date) => readStamp(date)?.zone)) dates.sort((a, b) => Date.parse(a) - Date.parse(b));
     info.push(["Earliest", dates[0]], ["Latest", dates[dates.length - 1]]);
   } else if (filled.length) {
     let [low, high] = [Infinity, 0];

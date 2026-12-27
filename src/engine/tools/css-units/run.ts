@@ -68,7 +68,8 @@ export const run: RunTool = (inputs, options) => {
       [`Screen ${options.width} × ${options.height}`],
     );
   }
-  const pair = text.split(/[\s,]+/);
+  // "1rem + 2vw" is one length, not two.
+  const pair = /\s[+-]\s/.test(text) ? [text] : text.split(/[\s,]+/);
   if (pair.length === 2) {
     const [small, large] = pair.map((part) => pixels(part, scale));
     const [narrow, wide] = [Number(options.narrow), Number(options.wide)];
@@ -84,7 +85,7 @@ export const run: RunTool = (inputs, options) => {
         [`At ${narrow}px wide`, `${round(small)}px`],
         [`At ${wide}px wide`, `${round(large)}px`],
       ],
-      ["Grows with the screen"],
+      [slope < 0 ? "Shrinks as the screen grows" : slope ? "Grows with the screen" : "The same at every width"],
     );
   }
   if (pair.length !== 1) throw invalid(text);

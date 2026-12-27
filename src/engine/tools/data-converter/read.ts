@@ -49,7 +49,9 @@ function delimited(text: string, delimiter: string, options: ReadOptions, losses
     return unique;
   });
   if (head.length * body.length > 1_000_000) throw huge();
-  return body.map((row) => {
+  // A blank line is not a record. With one column it may be an empty value.
+  const records = names.length > 1 ? body.filter((row) => row.length > 1 || row[0]) : body;
+  return records.map((row) => {
     if (row.length > names.length) losses.add("Cells beyond the last heading were dropped");
     return Object.fromEntries(names.map((name, i) => [name, options.types ? typed(row[i] ?? "") : (row[i] ?? "")]));
   });
@@ -75,6 +77,8 @@ function xml(text: string, options: ReadOptions, losses: Losses): Value {
     allowBooleanAttributes: true,
     ignoreDeclaration: true,
     ignorePiTags: true,
+    // Without this, numbered characters such as &#233; stay as written.
+    htmlEntities: true,
   });
   const convert = (value: Value): Value => {
     if (Array.isArray(value)) return value.map(convert);
@@ -89,7 +93,8 @@ function xml(text: string, options: ReadOptions, losses: Losses): Value {
 }
 
 function unquote(value: string): [string, boolean] {
-  const quoted = /^"((?:\\.|[^"\\])*)"$|^'([^']*)'$/.exec(value);
+  // A comment may follow the closing quote.
+  const quoted = /^(?:"((?:\\.|[^"\\])*)"|'([^']*)')(?:\s+[;#].*)?$/.exec(value);
   if (!quoted) return [value, false];
   return [quoted[2] ?? quoted[1].replace(/\\(["\\nt])/g, (_, c: string) => (c === "n" ? "\n" : c === "t" ? "\t" : c)), true];
 }
@@ -165,7 +170,8 @@ export function read(text: string, format: Format, options: ReadOptions, losses:
     case "toml": {
       let value: unknown;
       try {
-        value = parseToml(text);
+        // Whole numbers that JavaScript cannot hold are read in full and become text.
+        value = parseToml(text, { integersAsBigInt: "asNeeded" });
       } catch (failure) {
         const at = failure as { line?: number; column?: number };
         throw new ToolError("invalid_input", `This is not valid TOML${at.line ? `. It breaks at line ${at.line}` : ""}.`, {

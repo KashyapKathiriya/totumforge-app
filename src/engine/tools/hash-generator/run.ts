@@ -51,13 +51,17 @@ export const run: RunTool = async (inputs, options, { signal, progress }) => {
     progress(read / blob.size, "Reading");
   }
 
-  // Published hashes often come as a line with the file name after them.
-  const expected = String(options.expected).trim().split(/\s+/)[0];
+  // Published hashes often come as a line with the file name after or before them, or as "sha256:…" and "sha256-…".
+  const expected = String(options.expected)
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .flatMap((word) => [word, word.replace(/^(?:sha|md|blake|crc)[\da-z-]*?[:-](?=[\w+/]{8,}=*$)/i, "")]);
   let match: string | undefined;
   const rows = chosen.map(([, { name, note }], i): RecordRow => {
     const hex = hashers[i].digest();
     const base64 = encodeBase64(Uint8Array.from(hex.match(/../g)!, (pair) => parseInt(pair, 16)));
-    const same = Boolean(expected) && (expected.toLowerCase() === hex || expected === base64);
+    const same = expected.some((word) => word.toLowerCase() === hex || word === base64);
     if (same) match = name;
     return {
       label: key ? `HMAC ${name}` : name,
@@ -69,6 +73,6 @@ export const run: RunTool = async (inputs, options, { signal, progress }) => {
   return {
     kind: "record",
     rows,
-    facts: [...(expected ? [match ? `Matches ${match}` : "Does not match"] : []), formatBytes(blob.size)],
+    facts: [...(expected.length ? [match ? `Matches ${match}` : "Does not match"] : []), formatBytes(blob.size)],
   };
 };

@@ -201,9 +201,9 @@ function toIni(value: Value, losses: Losses): string {
   return [...(loose.length ? [loose.join("\n")] : []), ...sections].join("\n\n");
 }
 
-/** Older readers, such as PyYAML, take a bare yes, no, on or off as true or false, so those are quoted. */
+/** Older readers, such as PyYAML, take a bare yes or no as true or false and 22:22 as a number, so those are quoted. */
 function toYaml(value: Value, indent: number) {
-  const document = new Document(value, { aliasDuplicateObjects: false });
+  const document = new Document(value, { aliasDuplicateObjects: false, compat: "yaml-1.1" });
   visit(document, {
     Scalar(_, node) {
       if (typeof node.value === "string" && /^(y|n|yes|no|on|off)$/i.test(node.value)) node.type = "QUOTE_DOUBLE";

@@ -33,7 +33,7 @@ export const run: RunTool = (inputs, options) => {
   const value = (code: string) => (amount / rates.get(from)!) * rates.get(code)!;
   const codes = [...rates.keys()].filter((code) => code !== from);
   if (to && to !== from) codes.sort((a, b) => Number(b === to) - Number(a === to));
-  const rows = codes.map((code): [string, string] => [code, money(value(code))]);
+  const rows = codes.map((code): [string, string] => [code, value(code) && value(code) < 0.01 ? short(value(code)) : money(value(code))]);
   const first = codes[0];
   rows.push([`1 ${from} in ${first}`, short(rates.get(first)! / rates.get(from)!)]);
   return recordOutput(rows, [`${money(amount)} ${from}`, `${count(rates.size - 1, "rate")} you typed`]);

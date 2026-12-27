@@ -38,7 +38,25 @@ function ignorer(rules: string): (path: string[], folder: boolean) => boolean {
   return (path, folder) => tests.some((test) => test(path, folder));
 }
 
-/** Also reads the output of "tree", "find" and "ls -R" style lists of paths. */
+/** Turns the drawing that "tree" prints back into paths. Other lists come back unchanged. */
+function undraw(lines: string[]): string[] {
+  const branch = /^((?:[│|]?[ \u00a0]+)*)(?:[├└][─━]+|[|`+\\]-+)[ \u00a0]?(.+)$/;
+  if (!lines.some((line) => branch.test(line))) return lines;
+  const at: string[] = [];
+  const out: string[] = [];
+  for (const line of lines) {
+    const found = branch.exec(line);
+    // The first line is the folder itself, and the last one counts what was listed.
+    if (!found) continue;
+    const depth = Math.floor([...found[1]].length / 4);
+    at.length = Math.min(at.length, depth);
+    at.push(found[2].trim().replace(/\/$/, ""));
+    out.push(`${at.join("/")}${/\/\s*$/.test(found[2]) ? "/" : ""}`);
+  }
+  return out;
+}
+
+/** Also reads the output of "tree" and "find". */
 async function readPaths(input: unknown): Promise<string[]> {
   if (typeof input !== "object") return String(input ?? "").split("\n");
   const file = input as EngineFile;
@@ -52,7 +70,7 @@ async function readPaths(input: unknown): Promise<string[]> {
 }
 
 export const run: RunTool = async (inputs, options) => {
-  const lines = (await readPaths(inputs.paths)).map((line) => line.trim()).filter(Boolean);
+  const lines = undraw(await readPaths(inputs.paths)).map((line) => line.trim()).filter(Boolean);
   if (!lines.length) throw invalid("There are no paths yet.");
   if (lines.length > MAX_PATHS) throw new ToolError("too_large", "That is more than 20,000 paths.", { fix: "Use a shorter list." });
   const ignored = ignorer(String(options.ignore));

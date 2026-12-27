@@ -17,5 +17,6 @@ const samples: Sample[] = [
   gives("headings only", "a,b", "Different values: 0", "0 rows"),
   { name: "as CSV", inputs: { table: "a\n1\n2" }, options: { to: "csv" }, expect: holds("Column,Type,Blank", "a,whole number,0 (0%),2") },
   { name: "empty", inputs: { table: "  " }, error: "invalid_input" },
+  gives("moments in different zones", "d\n2026-01-01T10:00+05:00\n2026-01-01T08:00Z", "Earliest: 2026-01-01T10:00+05:00", "Latest: 2026-01-01T08:00Z"),
 ];
 export default samples;

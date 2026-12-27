@@ -24,5 +24,6 @@ const samples: Sample[] = [
   posts("custom limit", "one two three four five six", { platform: "custom", limit: 20, number: false }, (list) => list.every((p) => p.length <= 20)),
   { name: "empty", inputs: { caption: "  " }, error: "invalid_input" },
   { name: "too long", inputs: { caption: "a ".repeat(30_000) }, error: "too_large" },
+  posts("full stop after a link is counted", `https://a.com/x. ${"a".repeat(256)}`, { number: false }, (list) => list.length === 2),
 ];
 export default samples;

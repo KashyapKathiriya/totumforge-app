@@ -32,7 +32,42 @@ async function javascript(code: string, { comments, mangle }: Settings): Promise
   }
 }
 
+const QUOTED = `"(?:\\\\[\\s\\S]|[^"\\\\])*"|'(?:\\\\[\\s\\S]|[^'\\\\])*'|url\\(\\s*[^"'\\s)][^)]*\\)`;
+const COMMENT = "/\\*[\\s\\S]*?\\*/";
+
+/** Whether the CSS has nested rules or media ranges such as (width >= 600px). The library would drop those without a word. */
+function isNewer(code: string): boolean {
+  const open: boolean[] = [];
+  let start = "";
+  for (const [part] of code.matchAll(new RegExp(`${COMMENT}|${QUOTED}|[{};]|[^{};"'/u]+|[\\s\\S]`, "gi"))) {
+    if (part.startsWith("/*")) continue;
+    const rule = start.trim();
+    if (/^[{};]$/.test(part) && open.includes(true) && (part === "{" || rule.startsWith("@"))) return true;
+    if (part === "{") {
+      if (/^@media\b[^]*[<>=]/i.test(rule)) return true;
+      open.push(!rule.startsWith("@"));
+    } else if (part === "}") open.pop();
+    if (/^[{};]$/.test(part)) start = "";
+    else start += part;
+  }
+  return false;
+}
+
+/** Takes out only comments and space, which is safe for any CSS. */
+function squeeze(code: string, comments: boolean): string {
+  const bare = code.replace(new RegExp(`(${QUOTED})|${COMMENT}`, "gi"), (whole, quoted: string | undefined, at: number) => {
+    if (quoted || (comments && whole.startsWith("/*!"))) return whole;
+    return /[\w-]/.test(code[at - 1] ?? "") && /[\w-]/.test(code[at + whole.length] ?? "") ? " " : "";
+  });
+  // The space after a colon goes, but not the one before it: "& :hover" is not "&:hover".
+  const space = new RegExp(`(${QUOTED}|${COMMENT})|(?:\\s*;)+\\s*(?=\\})|\\s*([{};,])\\s*|(:)\\s+(?![;}])|\\s+`, "gi");
+  return bare
+    .replace(space, (whole, kept?: string, mark?: string, colon?: string) => kept ?? mark ?? colon ?? (whole.includes(";") ? "" : " "))
+    .trim();
+}
+
 function css(code: string, comments: boolean, restructure: boolean): string {
+  if (isNewer(code)) return squeeze(code, comments);
   try {
     return minifyCss(code, { comments: comments ? "exclamation" : false, restructure }).css;
   } catch (error) {

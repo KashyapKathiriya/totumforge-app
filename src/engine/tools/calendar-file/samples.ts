@@ -48,5 +48,12 @@ const samples: Sample[] = [
   { name: "rejects an end before the start", inputs: { ...base, end: "2027-01-16T09:00" }, error: "invalid_input" },
   { name: "rejects an unknown zone", inputs: base, options: { zone: "Mars/Base" }, error: "invalid_input" },
   { name: "weekdays cannot start on Saturday", inputs: base, options: { repeat: "weekdays" }, error: "invalid_input" },
+  {
+    name: "an end inside a skipped hour follows real time",
+    inputs: { title: "t", start: "2027-03-28T01:30", end: "" },
+    options: { zone: "Europe/London" },
+    expect: has("DTSTART:20270328T013000Z", "DTEND:20270328T023000Z"),
+  },
+  { name: "a clock change leaves no time", inputs: { title: "t", start: "2027-03-28T01:00", end: "2027-03-28T02:00" }, options: { zone: "Europe/London" }, error: "invalid_input" },
 ];
 export default samples;

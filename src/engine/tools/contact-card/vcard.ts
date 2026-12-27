@@ -42,12 +42,12 @@ export function vcard(contact: Contact): string {
   const words = full.trim().split(/\s+/);
   const family = contact.last ?? (contact.first || words.length < 2 ? "" : words.at(-1)!);
   const given = contact.first ?? (contact.last ? "" : words.slice(0, family ? -1 : undefined).join(" "));
-  const each = (name: string, value?: string) =>
+  const each = (name: string, value?: string, write = escape) =>
     (value ?? "")
       .split(";")
       .map((part) => part.trim())
       .filter(Boolean)
-      .map((part) => `${name}:${escape(part)}`);
+      .map((part) => `${name}:${write(part)}`);
   return [
     "BEGIN:VCARD",
     "VERSION:3.0",
@@ -58,7 +58,8 @@ export function vcard(contact: Contact): string {
     // Two numbers or addresses are split by a semicolon.
     ...each("TEL;TYPE=CELL", contact.phone),
     ...each("EMAIL;TYPE=INTERNET", contact.email),
-    ...each("URL", contact.website),
+    // An address is not text, so its commas stay as they are.
+    ...each("URL", contact.website, (part) => part.replace(/\s+/g, "")),
     ...(contact.address ? [`ADR:;;${escape(contact.address)};;;;`] : []),
     ...(contact.note ? [`NOTE:${escape(contact.note)}`] : []),
     "END:VCARD",

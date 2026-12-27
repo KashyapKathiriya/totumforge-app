@@ -20,5 +20,8 @@ const samples: Sample[] = [
   { name: "unbalanced", inputs: { expressions: "(1 + 2" }, error: "invalid_input" },
   { name: "huge power", inputs: { expressions: "9^9^9" }, options: { mode: "exact" }, error: "too_large" },
   { name: "deep nesting", inputs: { expressions: "-".repeat(5000) + "1" }, error: "too_large" },
+  gives("sin(1e-13)\nround(1e-7, 8)", "1e-13\n1e-7"),
+  gives("9007199254740992\nncr(1000, 998)", "9007199254740992\n499500"),
+  gives("-7 % 3\n5.5 % (-2)", "2\n-0.5"),
 ];
 export default samples;

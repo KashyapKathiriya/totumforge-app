@@ -135,12 +135,15 @@ export const run: RunTool = (inputs) => {
       },
       { label: "CMYK", value: `cmyk(${[...inks, 1 - high].map((n) => `${Math.round(n * 100)}%`).join(" ")})`, note: "Estimate" },
       { label: far < 0.001 ? "Name" : "Nearest name", value: name },
-      { label: "On white", value: `${onWhite.toFixed(2)} : 1`, note: grade(onWhite) },
-      { label: "On black", value: `${onBlack.toFixed(2)} : 1`, note: grade(onBlack) },
+      { label: "On white", value: ratio(onWhite), note: grade(onWhite) },
+      { label: "On black", value: ratio(onBlack), note: grade(onBlack) },
     ],
     facts: inRange ? [`Text on it reads best in ${onWhite > onBlack ? "white" : "black"}`] : ["Outside sRGB, so HEX and RGB show the nearest color"],
   };
 };
+
+/** Cuts off rather than rounds, so that 4.499 never shows as 4.50 next to a fail. */
+const ratio = (n: number) => `${(Math.floor(n * 100) / 100).toFixed(2)} : 1`;
 
 /** How a pair of colors does in the accessibility rules. */
 const grade = (ratio: number) => (ratio >= 7 ? "AAA" : ratio >= 4.5 ? "AA" : ratio >= 3 ? "Large text only" : "Too faint");

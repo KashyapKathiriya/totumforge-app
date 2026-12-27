@@ -40,5 +40,6 @@ const samples: Sample[] = [
   { name: "not bytes", inputs: { data: "hello!" }, error: "invalid_input" },
   { name: "wrong schema", inputs: { data: "0a0161", schema: "message A { int32 n = 1; }" }, error: "invalid_input" },
   { name: "empty", inputs: { data: "" }, error: "invalid_input" },
+  gives("an address in quotes is not a comment", "0a 01 41", { s: "A" }, { format: "protobuf" }, 'option go_package = "a.com//x"; message A { string s = 1; }'),
 ];
 export default samples;

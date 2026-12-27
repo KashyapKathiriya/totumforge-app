@@ -38,5 +38,6 @@ const samples: Sample[] = [
   gives("accents in the branch", { summary: "Résumé upload" }, { "Branch name": "feat/resume-upload" }),
   { name: "no summary", inputs: { summary: "  " }, error: "invalid_input" },
   { name: "two lines", inputs: { summary: "a\nb" }, error: "invalid_input" },
+  gives("vowel signs stay in the branch", { summary: "हिन्दी जोड़ें" }, { "Branch name": "feat/हिन्दी-जोड़ें" }),
 ];
 export default samples;

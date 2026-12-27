@@ -17,5 +17,6 @@ const samples: Sample[] = [
   gives("Windows paths", { ignore: "" }, ".\n└── a/\n    └── b.txt", "a\\b.txt"),
   { name: "empty", inputs: { paths: " \n " }, error: "invalid_input" },
   { name: "all ignored", inputs: { paths: "node_modules/x" }, error: "invalid_input" },
+  gives("reads a drawn tree", {}, ".\n├── src/\n│   └── page.tsx\n└── README.md", ".\n├── src\n│   └── page.tsx\n└── README.md\n\n1 directory, 2 files"),
 ];
 export default samples;

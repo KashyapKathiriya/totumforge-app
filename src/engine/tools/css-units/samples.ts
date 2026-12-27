@@ -21,5 +21,6 @@ const samples: Sample[] = [
   { name: "empty", inputs: { value: "" }, error: "invalid_input" },
   { name: "unknown unit", inputs: { value: "3ft" }, error: "invalid_input" },
   { name: "too many", inputs: { value: "1px 2px 3px" }, error: "invalid_input" },
+  gives("1rem + 2vw", "px", "44.8px"),
 ];
 export default samples;

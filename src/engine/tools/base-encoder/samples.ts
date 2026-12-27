@@ -17,5 +17,7 @@ const samples: Sample[] = [
   ...both("base32", "", ""),
   { name: "bad hex", inputs: { text: "abc" }, options: { mode: "decode" }, error: "invalid_input" },
   { name: "not text", inputs: { text: "ff" }, options: { mode: "decode" }, error: "invalid_input" },
+  { name: "base32 cut short", inputs: { text: "MZX" }, options: { base: "base32", mode: "decode" }, error: "invalid_input" },
+  { name: "keeps a byte order mark", inputs: { text: "efbbbf41" }, options: { mode: "decode" }, expect: "\ufeffA" },
 ];
 export default samples;

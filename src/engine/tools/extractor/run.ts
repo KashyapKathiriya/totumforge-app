@@ -6,9 +6,20 @@ const PATTERNS: Record<string, RegExp> = {
   email: /[\p{L}\p{N}._%+-]+@[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)*\.\p{L}{2,}/gu,
   url: /\bhttps?:\/\/[^\s<>"'`]+/gi,
   number: /(?<![\p{L}\p{N}.])-?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?/gu,
-  date: new RegExp(`\\b(?:\\d{4}-\\d{2}-\\d{2}|\\d{1,2}[/.]\\d{1,2}[/.]\\d{2,4}|\\d{1,2} ${MONTH} \\d{4}|${MONTH} \\d{1,2}, \\d{4})\\b`, "g"),
+  date: new RegExp(`\\b(?:\\d{4}-\\d{2}-\\d{2}|\\d{1,2}[/.]\\d{1,2}[/.]\\d{2,4}|\\d{1,2} ${MONTH} \\d{4}|${MONTH} \\d{1,2}, \\d{4})(?!\\d)`, "g"),
   hashtag: /(?<![\p{L}\p{N}&/])#[\p{L}\p{M}\p{N}_]*\p{L}[\p{L}\p{M}\p{N}_]*/gu,
 };
+
+/** Drops marks that belong to the sentence, but keeps a bracket that the address itself opened, as in /wiki/Foo_(bar). */
+function trimLink(link: string): string {
+  const amount = (text: string, mark: string) => text.split(mark).length;
+  for (;;) {
+    const last = link.at(-1)!;
+    const at = ")]}".indexOf(last);
+    if (at < 0 ? !/[.,;:!?]/.test(last) : amount(link, last) <= amount(link, "([{"[at])) return link;
+    link = link.slice(0, -1);
+  }
+}
 
 export const run: RunTool = (inputs, options) => {
   const text = String(inputs.text ?? "");
@@ -24,7 +35,7 @@ export const run: RunTool = (inputs, options) => {
   }
   let found = [...text.matchAll(pattern)].map(([match]) => match).filter(Boolean);
   // A link at the end of a sentence does not take the full stop or bracket with it.
-  if (options.kind === "url") found = found.map((link) => link.replace(/[.,;:!?)\]}]+$/, ""));
+  if (options.kind === "url") found = found.map(trimLink);
   const all = found.length;
   if (options.unique) found = [...new Set(found)];
   if (options.sort) found.sort(new Intl.Collator("en", { numeric: true }).compare);

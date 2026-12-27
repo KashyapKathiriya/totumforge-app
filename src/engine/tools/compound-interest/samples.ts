@@ -31,5 +31,6 @@ const samples: Sample[] = [
     },
   },
   { name: "bad years", options: { years: "500" }, error: "invalid_input" },
+  { name: "part of a year", options: { years: "2.5" }, error: "invalid_input" },
 ];
 export default samples;

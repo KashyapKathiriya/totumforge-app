@@ -19,5 +19,7 @@ const samples: Sample[] = [
   { name: "broken js", inputs: { code: "function (" }, error: "invalid_input" },
   { name: "open tag", inputs: { code: '<a title="x>' }, options: { language: "html" }, error: "invalid_input" },
   { name: "empty", inputs: { code: "" }, error: "invalid_input" },
+  gives("css", "@media (width >= 600px) {\n  a { color : red ; }\n}", "@media (width >= 600px){a{color :red}}"),
+  gives("css", "a { b: c; & :hover { d: e } } /* x */", "a{b:c;& :hover{d:e}}"),
 ];
 export default samples;

@@ -122,7 +122,9 @@ const SCALARS = new Set("double float int32 int64 uint32 uint64 sint32 sint64 fi
 
 /** Reads the messages and enums of a .proto file. Services, imports and options are passed over. */
 export function parseProto(source: string): Schema {
-  const tokens = source.replace(/\/\/[^\n]*|\/\*[\s\S]*?\*\//g, " ").match(/"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|[\w.]+|-|\S/g) ?? [];
+  // Quoted text is matched first, so that the // of an address is not taken for a comment.
+  const plain = source.replace(/("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|\/\/[^\n]*|\/\*[\s\S]*?\*\//g, (_, quoted?: string) => quoted ?? " ");
+  const tokens = plain.match(/"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|[\w.]+|-|\S/g) ?? [];
   const schema: Schema = { messages: new Map(), enums: new Map(), order: [] };
   let at = 0;
   const fail = (what: string) =>

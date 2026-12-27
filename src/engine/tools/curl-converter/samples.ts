@@ -56,5 +56,15 @@ const samples: Sample[] = [
   { name: "not curl", inputs: { command: "wget https://x.test" }, error: "invalid_input" },
   { name: "open quote", inputs: { command: "curl 'https://x.test" }, error: "invalid_input" },
   { name: "no address", inputs: { command: "curl -s" }, error: "invalid_input" },
+  has("bytes make one letter", "curl https://x.io -H $'X: caf\\xc3\\xa9 \\303\\251'", ['"café é"']),
+  has("the name given for a file", `curl -F 'f=@a.txt;filename="b c.txt"' https://x.io`, ['"b c.txt"']),
+  {
+    name: "a header that was taken away",
+    inputs: { command: "curl -H 'Authorization:' -H 'Content-Type:' -u a:b -d x=1 https://x.io" },
+    expect: async (output) => {
+      const text = output.kind === "text" ? output.value : output.kind === "file" ? await output.file.blob.text() : "";
+      if (["body: \"x=1\""].some((part) => !text.includes(part)) || ["Authorization", "Content-Type"].some((part) => text.includes(part))) throw new Error(text);
+    },
+  },
 ];
 export default samples;

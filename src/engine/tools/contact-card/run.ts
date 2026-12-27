@@ -20,7 +20,10 @@ const HEADINGS: [keyof Contact, RegExp][] = [
   ["note", /^notes?$/],
 ];
 
-function fromCsv(text: string): Contact[] {
+/** A person can have several of these. */
+const MANY = new Set<keyof Contact>(["phone", "email", "website"]);
+
+function fromCsv(text: string): { contacts: Contact[]; unused: string[] } {
   if (!text.trim())
     throw new ToolError("invalid_input", "There are no contacts.", { fix: "Paste a table with a heading row, such as name,phone,email." });
   if (text.length > 2_000_000) throw new ToolError("too_large", "The table is over 2 MB.", { fix: "Split it into smaller files." });
@@ -30,22 +33,27 @@ function fromCsv(text: string): Contact[] {
     throw new ToolError("invalid_input", "No column is called name.", { fix: "Start with a heading row, such as name,phone,email." });
   if (rows.length > 5000) throw new ToolError("too_large", `${rows.length} contacts are too many.`, { fix: "Make up to 5,000 at a time." });
   if (!rows.length) throw new ToolError("invalid_input", "There is only a heading row.", { fix: "Add one row for each person." });
-  return rows.map((row, i) => {
+  const unused = head.filter((title, i) => title.trim() && !columns[i]).map((title) => title.trim());
+  const contacts = rows.map((row, i) => {
     const contact: Contact = {};
     columns.forEach((key, at) => {
       const value = row[at]?.trim();
-      if (key && value) contact[key] = value;
+      if (!key || !value) return;
+      if (contact[key] === undefined) contact[key] = value;
+      else if (MANY.has(key)) contact[key] += `;${value}`;
     });
     if (!contact.name && !contact.first && !contact.last)
       throw new ToolError("invalid_input", `Row ${i + 2} has no name.`, { fix: "Give every person a name." });
     return contact;
   });
+  return { contacts, unused };
 }
 
 export const run: RunTool = (inputs, options) => {
   const many = options.kind === "many";
   let contacts: Contact[];
-  if (many) contacts = fromCsv(String(inputs.table ?? ""));
+  let unused: string[] = [];
+  if (many) ({ contacts, unused } = fromCsv(String(inputs.table ?? "")));
   else {
     const contact: Contact = {};
     for (const [key] of HEADINGS) {
@@ -57,8 +65,10 @@ export const run: RunTool = (inputs, options) => {
   }
   const cards = contacts.map(vcard).join("");
   const name = many ? "contacts" : safeName(contacts[0].name!).slice(0, 60);
+  const left = unused.length ? [`Columns left out: ${unused.slice(0, 8).join(", ")}`] : [];
   if (options.save !== "qr") {
-    return { kind: "file", file: file(`${name}.vcf`, cards, "text/vcard"), facts: [count(contacts.length, "contact"), "vCard 3.0"] };
+    const facts = [count(contacts.length, "contact"), "vCard 3.0", ...left];
+    return { kind: "file", file: file(`${name}.vcf`, cards, "text/vcard"), facts };
   }
   if (contacts.length > 1) throw new ToolError("invalid_input", "A QR code holds one contact.", { fix: "Save as a vCard file, or keep one row." });
   let svg: string;
@@ -67,5 +77,5 @@ export const run: RunTool = (inputs, options) => {
   } catch (error) {
     throw new ToolError("too_large", "This card is too long for a QR code.", { fix: "Leave out the note or address.", details: String(error) });
   }
-  return { kind: "file", file: file(`${name}-qr.svg`, svg, "image/svg+xml"), facts: ["Scan to add the contact"] };
+  return { kind: "file", file: file(`${name}-qr.svg`, svg, "image/svg+xml"), facts: ["Scan to add the contact", ...left] };
 };

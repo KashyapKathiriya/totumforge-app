@@ -25,5 +25,11 @@ const samples: Sample[] = [
   { name: "rejects an empty table", inputs: { table: "" }, options: many, error: "invalid_input" },
   { name: "one contact per code", inputs: { table: "name\nA\nB" }, options: { ...many, save: "qr" }, error: "invalid_input" },
   { name: "too long for a code", inputs: { ...one, note: "x".repeat(4000) }, options: { save: "qr" }, error: "too_large" },
+  {
+    name: "two phone columns and a column that is not used",
+    inputs: { table: "name,phone,mobile,website,fax\nA B,1,2,\"https://a.com/x,y\",9" },
+    options: many,
+    expect: has("TEL;TYPE=CELL:1\r\nTEL;TYPE=CELL:2\r\n", "URL:https://a.com/x,y\r\n"),
+  },
 ];
 export default samples;

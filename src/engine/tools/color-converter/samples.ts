@@ -22,7 +22,7 @@ const samples: Sample[] = [
       Lab: "lab(54.29 80.8 69.89)",
       CMYK: "cmyk(0% 100% 100% 0%)",
       Name: "red",
-      "On white": "4.00 : 1",
+      "On white": "3.99 : 1",
     }),
   },
   {

@@ -23,5 +23,7 @@ const samples: Sample[] = [
   { name: "bad efficiency", inputs: { distance: "10 km", efficiency: "7", price: "1" }, error: "invalid_input" },
   { name: "wrong price unit", inputs: { distance: "10 km", efficiency: "7 L/100km", price: "1/kWh" }, error: "invalid_input" },
   { name: "zero", inputs: { distance: "0", efficiency: "7 L/100km", price: "1" }, error: "invalid_input" },
+  gives({ distance: "100 km", efficiency: "10 L/100km", price: "15,000" }, {}, { "Total cost": "150,000.00" }),
+  gives({ distance: "100 km", efficiency: "10 L/100km", price: "1,659" }, {}, { "Total cost": "16.59" }),
 ];
 export default samples;

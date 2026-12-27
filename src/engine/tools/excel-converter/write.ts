@@ -34,6 +34,9 @@ export function sheetNames(names: string[]): string[] {
   });
 }
 
+/** The most characters that Excel keeps in a cell. */
+export const MOST_TEXT = 32_767;
+
 /** Style numbers in styles.xml below. */
 const STYLES = { date: 1, datetime: 2, time: 3, duration: 4 };
 
@@ -46,7 +49,7 @@ function cell(value: Value, reference: string, from1904: boolean): string {
     const serial = from1904 && (value.kind === "date" || value.kind === "datetime") ? value.serial + 1462 : value.serial;
     return `<c r="${reference}" s="${STYLES[value.kind]}"><v>${serial}</v></c>`;
   }
-  return `<c r="${reference}" t="inlineStr"><is><t xml:space="preserve">${escape(value.slice(0, 32767))}</t></is></c>`;
+  return `<c r="${reference}" t="inlineStr"><is><t xml:space="preserve">${escape(value.slice(0, MOST_TEXT))}</t></is></c>`;
 }
 
 const HEAD = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';

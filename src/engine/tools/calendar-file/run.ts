@@ -81,6 +81,14 @@ export const run: RunTool = (inputs, options) => {
     return `${name}:${utcText(time)}`;
   };
   const times = [stamp("DTSTART", startWall), stamp("DTEND", endWall)];
+  if (zone && !zoned && !allDay) {
+    // A clock change can fall inside the event, so its length is checked in real time.
+    const from = fromWallTime(startWall, zone);
+    const to = text("end") ? fromWallTime(endWall, zone) : from + HOUR;
+    if (to <= from)
+      throw new ToolError("invalid_input", "The clocks change then, which leaves the event no time.", { fix: "Choose a start or end outside the clock change." });
+    times[1] = `DTEND:${utcText(to)}`;
+  }
 
   const alarms = [String(options.alert), String(options.alert2)]
     .filter((value, i, all) => value !== "none" && all.indexOf(value) === i)

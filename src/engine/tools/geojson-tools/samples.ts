@@ -25,7 +25,7 @@ const samples = async (): Promise<Sample[]> => {
       name: "writes GPX",
       inputs: files,
       options: { to: "gpx" },
-      expect: has('<wpt lat="52.4021" lon="13.0012"><name>Boat house</name></wpt>', "1 areas written"),
+      expect: has('<wpt lat="52.4021" lon="13.0012"><name>Boat house</name></wpt>', "1 area written"),
     },
     { name: "writes KML", inputs: files, options: { to: "kml" }, expect: has("<coordinates>13.0012,52.4021</coordinates>", "<outerBoundaryIs>") },
     { name: "reads GPX back", inputs: await as("gpx"), expect: has("Valid GPX; 4 features", '"Boat house"', "LineString") },

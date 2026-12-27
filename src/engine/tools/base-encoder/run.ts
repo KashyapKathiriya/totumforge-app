@@ -56,7 +56,10 @@ function unbase32(text: string) {
   let bits = 0;
   let value = 0;
   const bytes: number[] = [];
-  for (const c of text.toUpperCase().replace(/\s|=+\s*$/g, "")) {
+  const clean = text.toUpperCase().replace(/\s|=+\s*$/g, "");
+  // No number of whole bytes gives 1, 3 or 6 letters at the end, so part of the text is missing.
+  if ([1, 3, 6].includes(clean.length % 8)) throw bad();
+  for (const c of clean) {
     const digit = BASE32.indexOf(c);
     if (digit < 0) throw bad();
     value = ((value << 5) | digit) & 0xfff;
@@ -120,7 +123,7 @@ export const run: RunTool = (inputs, options) => {
   }
   const bytes = new Uint8Array(codec.decode(text));
   try {
-    return { ...textOutput(new TextDecoder("utf-8", { fatal: true }).decode(bytes), [count(bytes.length, "byte")]), wrap: true };
+    return { ...textOutput(new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(bytes), [count(bytes.length, "byte")]), wrap: true };
   } catch {
     throw new ToolError("invalid_input", "The bytes are not text.", { fix: "Check the base. Files cannot be shown here." });
   }

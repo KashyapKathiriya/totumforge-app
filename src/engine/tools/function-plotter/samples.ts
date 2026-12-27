@@ -30,5 +30,6 @@ const samples: Sample[] = [
   { name: "open bracket", inputs: { functions: "sin(x" }, error: "invalid_input" },
   { name: "nothing", inputs: { functions: " " }, error: "invalid_input" },
   { name: "backwards range", inputs: { functions: "x" }, options: { from: "5", to: "1" }, error: "invalid_input" },
+  { name: "scientific notation", inputs: { functions: "x" }, expect: () => value("1e3*x + 2e-2", 1, 1000.02) },
 ];
 export default samples;

@@ -17,7 +17,7 @@ const samples: Sample[] = [
   gives("JSON to CSV", rows, csv, { to: "csv" }),
   gives("TSV to CSV", "a\tb\n1\t2", "a,b\n1,2", { to: "csv" }),
   gives("YAML to TOML", "name: bench\nsize:\n  w: 120\ntags:\n  - oak", 'name = "bench"\ntags = [ "oak" ]\n\n[size]\nw = 120', { to: "toml" }),
-  gives("TOML to YAML", "[server]\nport = 80\nstarted = 2026-01-02", "server:\n  port: 80\n  started: 2026-01-02", { to: "yaml" }),
+  gives("TOML to YAML", "[server]\nport = 80\nstarted = 2026-01-02", "server:\n  port: 80\n  started: \"2026-01-02\"", { to: "yaml" }),
   gives("XML to JSON", '<?xml version="1.0"?><order id="7"><item>saw</item><item>axe</item></order>', '{"order":{"item":["saw","axe"],"@id":7}}', {
     to: "json",
     indent: 0,
@@ -45,5 +45,9 @@ const samples: Sample[] = [
   { name: "plain words", inputs: { data: "hello there" }, error: "invalid_input" },
   { name: "scalar to TOML", inputs: { data: "5" }, options: { from: "json", to: "toml" }, error: "invalid_input" },
   { name: "empty", inputs: { data: "" }, error: "invalid_input" },
+  gives("a blank line is not a record", "a,b\n1,2\n\n3,4", '[{"a":1,"b":2},{"a":3,"b":4}]', { to: "json", indent: 0 }),
+  gives("numbered characters in XML", "<a>caf&#233;</a>", '{"a":"café"}', { to: "json", indent: 0 }),
+  gives("a comment after a quoted value", 'a="x" ; note', '{"a":"x"}', { from: "ini", to: "json", indent: 0 }),
+  gives("a very large TOML number", "a = 12345678901234567890", '{"a":"12345678901234567890"}', { from: "toml", to: "json", indent: 0 }),
 ];
 export default samples;

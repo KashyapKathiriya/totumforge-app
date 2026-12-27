@@ -17,5 +17,7 @@ const samples: Sample[] = [
   finds("custom", "TF-12 and TF-3", "TF-3\nTF-12", { pattern: "TF-\\d+", sort: true }),
   finds("email", "nothing here", ""),
   { name: "bad pattern", inputs: { text: "a" }, options: { kind: "custom", pattern: "[" }, error: "invalid_input" },
+  finds("url", "(https://en.wikipedia.org/wiki/Foo_(bar)).", "https://en.wikipedia.org/wiki/Foo_(bar)"),
+  finds("date", "2026-12-25T10:00", "2026-12-25"),
 ];
 export default samples;

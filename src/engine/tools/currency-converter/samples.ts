@@ -21,5 +21,6 @@ const samples: Sample[] = [
   { name: "decimal comma is refused", inputs: { rates: "USD 1,09" }, error: "invalid_input" },
   { name: "unknown code", inputs: { rates: "USD 1.1" }, options: { to: "CHF" }, error: "invalid_input" },
   { name: "zero rate", inputs: { rates: "USD 0" }, error: "invalid_input" },
+  reads("a small value keeps its digits", "BTC 0.000015", { amount: "1" }, { BTC: "0.000015" }),
 ];
 export default samples;

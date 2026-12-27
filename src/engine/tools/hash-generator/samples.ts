@@ -43,5 +43,11 @@ const samples: Sample[] = [
       if (output.kind !== "record" || output.facts[0] !== "19.1 MB") throw new Error(JSON.stringify(output));
     },
   },
+  {
+    name: "reads a hash with its kind in front",
+    inputs: { text: FOX },
+    options: { expected: `sha256:${FOX_SHA256}` },
+    expect: has("SHA-256", FOX_SHA256, "Matches SHA-256"),
+  },
 ];
 export default samples;

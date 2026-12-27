@@ -25,5 +25,7 @@ const samples: Sample[] = [
   gives("1 cup walnuts", "1 cup walnuts"),
   { name: "no amounts", inputs: { recipe: "salt to taste" }, error: "invalid_input" },
   { name: "empty", inputs: { recipe: "" }, error: "invalid_input" },
+  gives("1-1/2 cups flour", "188 g flour"),
+  gives("1⅜ cups flour", "172 g flour"),
 ];
 export default samples;

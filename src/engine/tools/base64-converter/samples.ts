@@ -28,5 +28,6 @@ const samples: Sample[] = [
   },
   { name: "encodes a large text", inputs: { text: "a".repeat(300_000) }, expect: "YWFh".repeat(100_000) },
   { name: "rejects text that is not Base64", inputs: { text: "not base64!" }, options: { mode: "decode" }, error: "invalid_input" },
+  { name: "stray percent sign in a data URL", inputs: { text: "data:,50%" }, options: { mode: "decode" }, error: "invalid_input" },
 ];
 export default samples;

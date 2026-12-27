@@ -35,9 +35,17 @@ function words(command: string): string[] {
         if (i >= command.length) throw unclosed();
         if (command[i] !== "\\") word += command[i];
         else {
-          const code = /^(?:x([\da-fA-F]{1,2})|u([\da-fA-F]{1,4}))/.exec(command.slice(i + 1, i + 6));
-          if (code) {
-            word += String.fromCharCode(parseInt(code[1] ?? code[2], 16));
+          // \xc3\xa9 and \303\251 are bytes, which together make one letter.
+          const bytes = /(?:\\x[\da-fA-F]{1,2}|\\[0-7]{1,3})+/y;
+          bytes.lastIndex = i;
+          const run = bytes.exec(command)?.[0];
+          const code = /^u([\da-fA-F]{1,4})/.exec(command.slice(i + 1, i + 6));
+          if (run) {
+            const numbers = run.split("\\").slice(1);
+            word += new TextDecoder().decode(Uint8Array.from(numbers, (n) => (n[0] === "x" ? parseInt(n.slice(1), 16) : parseInt(n, 8))));
+            i += run.length - 1;
+          } else if (code) {
+            word += String.fromCharCode(parseInt(code[1], 16));
             i += code[0].length;
           } else {
             const next = command[++i] ?? "";
@@ -75,6 +83,8 @@ interface Part {
   value: string;
   file: boolean;
   type?: string;
+  /** The name to send for a file, when it is not the one on disk. */
+  filename?: string;
 }
 interface Request {
   url: string;
@@ -154,6 +164,7 @@ function read(command: string): Request {
   let get = false;
   let head = false;
   let json = false;
+  const removed = new Set<string>();
   const header = (name: string, value: string) => request.headers.push([name, value]);
 
   const apply = (flag: string, value: string) => {
@@ -171,6 +182,7 @@ function read(command: string): Request {
           const rest = value.slice(colon + 1).trim();
           // "Name:" with nothing after it takes a header away.
           if (rest) header(value.slice(0, colon).trim(), rest);
+          else removed.add(value.slice(0, colon).trim().toLowerCase());
         } else if (value.endsWith(";")) header(value.slice(0, -1), "");
         else throw fail(`The header “${value.slice(0, 40)}” has no colon.`, "Write headers as Name: value.");
         break;
@@ -200,12 +212,14 @@ function read(command: string): Request {
         let text = value.slice(equals + 1);
         const file = flag === "form" && /^[@<]/.test(text);
         let type: string | undefined;
+        let filename: string | undefined;
         if (flag === "form") {
           const typed = /;type=([^;]+)/.exec(text);
           if (typed) type = typed[1];
+          filename = /;filename=("(?:\\.|[^"\\])*"|[^;]+)/.exec(text)?.[1].replace(/^"(.*)"$/, "$1").replace(/\\(.)/g, "$1");
           text = text.replace(/;(type|filename|headers)=[^;]*/g, "");
         }
-        request.form.push({ name, value: file ? text.slice(1).replace(/^"(.*)"$/, "$1") : text, file, type });
+        request.form.push({ name, value: file ? text.slice(1).replace(/^"(.*)"$/, "$1") : text, file, type, filename });
         break;
       }
       case "user": {
@@ -285,7 +299,9 @@ function read(command: string): Request {
   request.url = /^[a-z][a-z\d+.-]*:\/\//i.test(urls[0]) ? urls[0] : `http://${urls[0]}`;
   if (request.data.length && request.form.length) throw fail("curl cannot send both -d and -F.", "Keep one of the two.");
 
-  const has = (name: string) => request.headers.some(([n]) => n.toLowerCase() === name.toLowerCase());
+  // A header that was taken away is not put back.
+  if (removed.has("authorization")) delete request.user;
+  const has = (name: string) => removed.has(name.toLowerCase()) || request.headers.some(([n]) => n.toLowerCase() === name.toLowerCase());
   if (get && request.data.length) {
     if (request.data.some((d) => "file" in d)) throw fail("-G with data from a file cannot be converted.", "Put the values in the command instead.");
     const [address, hash] = request.url.split(/#(.*)/s);
@@ -305,6 +321,7 @@ function read(command: string): Request {
 }
 
 const q = (text: string) => JSON.stringify(text);
+const sentName = (part: Part) => part.filename ?? part.value.split(/[\\/]/).pop()!;
 const isAscii = (text: string) => /^[\x20-\x7e]*$/.test(text);
 
 /** One header of each name, for the languages that take a plain map. */
@@ -332,7 +349,7 @@ function scriptBody(r: Request, imports: Set<string>, setup: string[]): string |
     for (const part of r.form)
       setup.push(
         part.file
-          ? `form.append(${q(part.name)}, new Blob([${readFile(part.value)}]${part.type ? `, { type: ${q(part.type)} }` : ""}), ${q(part.value.split(/[\\/]/).pop()!)});`
+          ? `form.append(${q(part.name)}, new Blob([${readFile(part.value)}]${part.type ? `, { type: ${q(part.type)} }` : ""}), ${q(sentName(part))});`
           : `form.append(${q(part.name)}, ${q(part.value)});`,
       );
     return "form";
@@ -422,7 +439,7 @@ function toPython(r: Request) {
   else if (r.form.length) {
     const rows = r.form.map((part) => {
       if (!part.file) return `    (${q(part.name)}, (None, ${q(part.value)})),`;
-      const name = q(part.value.split(/[\\/]/).pop()!);
+      const name = q(sentName(part));
       return `    (${q(part.name)}, (${name}, open(${q(part.value)}, "rb")${part.type ? `, ${q(part.type)}` : ""})),`;
     });
     setup.push(`files = [\n${rows.join("\n")}\n]`);
@@ -480,11 +497,11 @@ function toGo(r: Request) {
     r.form.forEach((part, i) => {
       if (!part.file) return setup.push(`form.WriteField(${q(part.name)}, ${q(part.value)})`);
       const content = readFile(part.value);
-      const name = q(part.value.split(/[\\/]/).pop()!);
+      const name = q(sentName(part));
       if (!part.type)
         return setup.push(`part${i + 1}, err := form.CreateFormFile(${q(part.name)}, ${name})\n\t${check}\n\tpart${i + 1}.Write(${content})`);
       imports.add("net/textproto");
-      const disposition = `form-data; name="${part.name}"; filename="${part.value.split(/[\\/]/).pop()}"`;
+      const disposition = `form-data; name="${part.name}"; filename="${sentName(part).replace(/["\\]/g, "\\$&")}"`;
       return setup.push(
         `part${i + 1}, err := form.CreatePart(textproto.MIMEHeader{\n\t\t"Content-Disposition": {${q(disposition)}},\n\t\t"Content-Type":        {${q(part.type)}},\n\t})\n\t${check}\n\tpart${i + 1}.Write(${content})`,
       );

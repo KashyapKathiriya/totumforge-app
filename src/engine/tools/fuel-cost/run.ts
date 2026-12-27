@@ -90,7 +90,9 @@ function readPrice(text: string, use: Use) {
     );
   const size = use.imperial ? UK_GAL : US_GAL;
   const basis = use.electric ? "kWh" : gallon ? `${use.imperial ? "UK" : "US"} gallon` : "litre";
-  return { each: num(amount) / (gallon ? size : 1), before, after, basis };
+  // "15,000" is fifteen thousand. "1,659" is a price per litre with a decimal comma, except in money without cents.
+  const grouped = /^\d{2,3},\d{3}$/.test(amount) || (/^\d,\d{3}$/.test(amount) && /^(₩|₫|¥|rp|krw|vnd|idr|jpy)$/i.test(before || after));
+  return { each: (grouped ? Number(amount.replace(",", "")) : num(amount)) / (gallon ? size : 1), before, after, basis };
 }
 
 export const run: RunTool = (inputs, options) => {

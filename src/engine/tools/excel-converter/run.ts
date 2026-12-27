@@ -4,7 +4,7 @@ import { parseNumber, parseRecords, readStamp, readTableFile, uniqueNames, width
 import { count } from "../../core/text";
 import { packFiles } from "../../core/zip";
 import { cellAt, openWorkbook, type Value } from "./read";
-import { writeWorkbook } from "./write";
+import { MOST_TEXT, writeWorkbook } from "./write";
 
 interface Loaded {
   name: string;
@@ -113,6 +113,8 @@ export const run: RunTool = async (inputs, options, { signal }) => {
   const to = options.to === "auto" ? (workbook ? "csv" : "xlsx") : String(options.to);
   if (to === "xlsx") {
     facts.push("Values only, without formulas or styling");
+    const long = cut.reduce((sum, sheet) => sum + sheet.rows.flat().filter((v) => typeof v === "string" && v.length > MOST_TEXT).length, 0);
+    if (long) facts.push(`${count(long, "cell")} cut to ${MOST_TEXT.toLocaleString("en")} characters, the most Excel holds`);
     return { kind: "file", file: make(`${base}.xlsx`, writeWorkbook(cut, from1904), XLSX), facts };
   }
   if (to === "json") {

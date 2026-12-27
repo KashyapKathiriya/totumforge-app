@@ -1,13 +1,14 @@
 import { money, readNumber } from "../../core/calc-input";
 import { lineChart, svgOutput, type Series } from "../../core/chart-svg";
-import type { RunTool } from "../../core/contract";
-import { recordOutput, textOutput } from "../../core/text";
+import { ToolError, type RunTool } from "../../core/contract";
+import { count, recordOutput, textOutput } from "../../core/text";
 
 export const run: RunTool = (_, options) => {
   const start = readNumber(options.start, "Starting amount", { min: 0, max: 1e12, empty: 0 });
   const deposit = readNumber(options.deposit, "Monthly deposit", { min: 0, max: 1e10, empty: 0 });
   const rate = readNumber(options.rate, "Rate", { min: -50, max: 100 });
-  const years = Math.round(readNumber(options.years, "Years", { min: 1, max: 100 }));
+  const years = readNumber(options.years, "Years", { min: 1, max: 100 });
+  if (!Number.isInteger(years)) throw new ToolError("invalid_input", "Years is not a whole number.", { fix: "Use whole years, such as 5." });
   const inflation = readNumber(options.inflation, "Inflation", { min: -20, max: 100, empty: 0 });
   const often = Number(options.often);
   // The monthly growth that gives the same result as compounding `often` times a year.
@@ -26,7 +27,7 @@ export const run: RunTool = (_, options) => {
     }
   }
   const last = yearly[years];
-  const facts = [`${money(last.balance)} after ${years} years`];
+  const facts = [`${money(last.balance)} after ${count(years, "year")}`];
 
   if (options.show === "table") {
     const lines = yearly.map((row) =>

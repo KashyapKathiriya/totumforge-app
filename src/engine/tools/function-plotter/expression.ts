@@ -34,7 +34,7 @@ export const VARIABLES = ["x", "a", "b", "c"];
 export function compile(source: string): Expression {
   const bad = (why: string) =>
     new ToolError("invalid_input", `Cannot read “${source.slice(0, 40)}”: ${why}.`, { fix: "Write it like a*sin(x) + x^2/4." });
-  const tokens: string[] = source.toLowerCase().match(/\d+(\.\d*)?|\.\d+|log2|[a-zπ]+|\*\*|\S/g) ?? [];
+  const tokens: string[] = source.toLowerCase().match(/(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?|log2|[a-zπ]+|\*\*|\S/g) ?? [];
   if (tokens.length > 300) throw new ToolError("too_large", "This formula is too long.", { fix: "Split it into shorter functions." });
   let at = 0;
   const eat = (token: string) => tokens[at] === token && ++at > 0;

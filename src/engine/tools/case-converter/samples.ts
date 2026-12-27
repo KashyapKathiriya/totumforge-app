@@ -33,5 +33,7 @@ const samples: Sample[] = [
     options: { case: "snake" },
     expect: "some_words_here\n".repeat(50_000),
   },
+  to("title", "the iPhone at 5pm in 3D with HTML5", "The iPhone at 5pm in 3D with HTML5"),
+  to("sentence", "iPhone sales. eBay too", "iPhone sales. eBay too"),
 ];
 export default samples;

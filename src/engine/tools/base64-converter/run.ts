@@ -13,7 +13,13 @@ export const run: RunTool = async ({ text: input }, options) => {
   if (options.mode === "decode") {
     const source = (file ? await file.blob.text() : String(input)).trim();
     const data = /^data:([^;,]*)[^,]*?(;base64)?,([\s\S]*)$/i.exec(source);
-    if (data && !data[2]) return textOutput(decodeURIComponent(data[3]), ["Data URL without Base64"]);
+    if (data && !data[2]) {
+      try {
+        return textOutput(decodeURIComponent(data[3]), ["Data URL without Base64"]);
+      } catch {
+        throw new ToolError("invalid_input", "A % in this data URL is not followed by a UTF-8 code.", { fix: "Write a plain % as %25." });
+      }
+    }
     let bytes: Uint8Array<ArrayBuffer>;
     try {
       bytes = decodeBase64(data ? data[3] : source);

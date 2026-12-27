@@ -24,5 +24,6 @@ const samples: Sample[] = [
   gives({ from: "2026-12-31", amount: "0 days" }, "add", { "ISO week": "2026-W53" }),
   { name: "not a date", inputs: { from: "2026-02-30", to: "2026-03-01" }, error: "invalid_input" },
   { name: "not an amount", inputs: { from: "2026-02-01", amount: "soon" }, options: { mode: "add" }, error: "invalid_input" },
+  { name: "before year 1", inputs: { from: "2026-12-25", amount: "-5000 years" }, options: { mode: "add" }, error: "too_large" },
 ];
 export default samples;

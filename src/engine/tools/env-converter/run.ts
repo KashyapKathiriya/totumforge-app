@@ -182,7 +182,8 @@ function write(env: Env, to: string): string {
     case "json":
       return JSON.stringify(Object.fromEntries(all), null, 2);
     case "yaml":
-      return writeYaml(Object.fromEntries(all), { lineWidth: 0 }).trimEnd();
+      // Kubernetes and others still read YAML 1.1, where a bare yes or 12:30 is not text.
+      return writeYaml(Object.fromEntries(all), { lineWidth: 0, compat: "yaml-1.1" }).trimEnd();
     case "shell":
       check(/^[A-Za-z_]\w*$/, "a shell");
       return all.map(([name, value]) => `export ${name}=${single(value)}`).join("\n");

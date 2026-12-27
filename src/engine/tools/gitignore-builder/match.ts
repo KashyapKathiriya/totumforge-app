@@ -25,6 +25,19 @@ export function parseRule(line: string): Rule | null {
   return { text, keep, folderOnly, segments: rooted ? segments : ["**", ...segments] };
 }
 
+/** The named sets that may stand inside [ ], such as [[:digit:]]. */
+const CLASSES: Record<string, [string, string][]> = {
+  digit: [["0", "9"]],
+  lower: [["a", "z"]],
+  upper: [["A", "Z"]],
+  alpha: [["a", "z"], ["A", "Z"]],
+  alnum: [["a", "z"], ["A", "Z"], ["0", "9"]],
+  xdigit: [["a", "f"], ["A", "F"], ["0", "9"]],
+  space: [["\t", "\r"], [" ", " "]],
+  blank: [["\t", "\t"], [" ", " "]],
+  punct: [["!", "/"], [":", "@"], ["[", "`"], ["{", "~"]],
+};
+
 type Token = (char: string) => boolean;
 
 /** "*" is null. Everything else takes one character. */
@@ -47,6 +60,12 @@ function tokens(pattern: string): (Token | null)[] {
       const ranges: [string, string][] = [];
       // A "]" straight after the opening is a character of the set.
       for (let first = true; j < pattern.length && (first || pattern[j] !== "]"); first = false, j++) {
+        const named = /^\[:([a-z]+):\]/.exec(pattern.slice(j));
+        if (named && Object.hasOwn(CLASSES, named[1])) {
+          ranges.push(...CLASSES[named[1]]);
+          j += named[0].length - 1;
+          continue;
+        }
         if (pattern[j] === "\\") j++;
         const low = pattern[j];
         if (pattern[j + 1] === "-" && j + 2 < pattern.length && pattern[j + 2] !== "]") {

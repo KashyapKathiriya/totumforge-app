@@ -37,5 +37,12 @@ const samples: Sample[] = [
   { name: "no tokens", inputs: { tokens: "body { color: red }" }, error: "invalid_input" },
   { name: "braces in a value", inputs: { tokens: '{"a":"x; } body {"}' }, error: "invalid_input" },
   { name: "empty", inputs: { tokens: "" }, error: "invalid_input" },
+  gives("a renamed reference follows", ":root{--brandColor:#111;--myText:var(--brandColor)}", "css", ":root {\n  --brand-color: #111;\n  --my-text: var(--brand-color);\n}"),
+  gives(
+    "a shadow with a color token",
+    '{"s":{"$type":"shadow","$value":{"offsetX":0,"offsetY":"2px","color":"{c.a}"}},"c":{"a":{"$value":"#fff"}}}',
+    "css",
+    ":root {\n  --s: 0 2px var(--c-a);\n  --c-a: #fff;\n}",
+  ),
 ];
 export default samples;

@@ -13,7 +13,7 @@ const segmenter = new Intl.Segmenter("en", { granularity: "grapheme" });
 const graphemes = (text: string) => Array.from(segmenter.segment(text), (part) => part.segment);
 /** What a reader sees as characters. */
 const visible = (text: string) => graphemes(text).length;
-const LINK = /https?:\/\/[^\s]+/g;
+const LINK = /https?:\/\/[^\s]*[^\s.,;:!?'")\]}]/g;
 /** Every link counts as 23, whatever its length. */
 const withLinks = (text: string, size: (rest: string) => number) => {
   const links = text.match(LINK)?.length ?? 0;

@@ -61,7 +61,7 @@ const NAMES: [RegExp, string][] = [
   [/^(lbs?|pounds?)$/i, "lb"],
 ];
 const UNIT = "(fl\\.? ?oz|fluid ounces?|[a-zA-Z]+)";
-const FRACTIONS: Record<string, string> = { "½": " 1/2", "⅓": " 1/3", "⅔": " 2/3", "¼": " 1/4", "¾": " 3/4", "⅛": " 1/8" };
+const FRACTIONS: Record<string, string> = { "½": " 1/2", "⅓": " 1/3", "⅔": " 2/3", "¼": " 1/4", "¾": " 3/4", "⅛": " 1/8", "⅜": " 3/8", "⅝": " 5/8", "⅞": " 7/8", "⅕": " 1/5", "⅖": " 2/5", "⅗": " 3/5", "⅘": " 4/5", "⅙": " 1/6", "⅚": " 5/6" };
 // "1 1/2", "3/4", "2.5" or "2", with an optional range such as "2-3".
 const AMOUNT = "(\\d+\\s+\\d+/\\d+|\\d+/\\d+|\\d*[.,]?\\d+)";
 const LINE = new RegExp(`^\\s*(?:[-*•]\\s+)?${AMOUNT}(?:\\s*(?:-|–|to)\\s*${AMOUNT})?\\s*(.*)$`);
@@ -101,7 +101,11 @@ function kitchen(amount: number): string {
 const plain = (amount: number) => String(amount >= 100 ? Math.round(amount) : Number(amount.toPrecision(amount >= 10 ? 3 : 2)));
 
 export const run: RunTool = (inputs, options) => {
-  const text = String(inputs.recipe ?? "").replace(/[½⅓⅔¼¾⅛]/g, (mark) => FRACTIONS[mark]);
+  const text = String(inputs.recipe ?? "")
+    .replace(/[½⅓⅔¼¾⅛⅜⅝⅞⅕⅖⅗⅘⅙⅚]/g, (mark) => FRACTIONS[mark])
+    // The fraction slash, and "1-1/2", which is one and a half and not a range.
+    .replace(/(\d)\u2044(?=\d)/g, "$1/")
+    .replace(/^(\s*(?:[-*•]\s+)?[1-9]\d*)-(?=(\d+)\/(\d+)\b)/gm, (whole, start: string, top: string, bottom: string) => (Number(top) < Number(bottom) ? `${start} ` : whole));
   if (!text.trim()) throw new ToolError("invalid_input", "There is nothing to convert.", { fix: "Write a line such as 2 cups flour." });
   if (text.length > 100_000) throw new ToolError("too_large", "This recipe is too long.", { fix: "Paste only the ingredient list." });
   const scale = readNumber(options.scale, "Scale", { min: 0.01, max: 1000, empty: 1 });

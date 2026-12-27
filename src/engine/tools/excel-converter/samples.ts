@@ -93,6 +93,14 @@ const samples = async (): Promise<Sample[]> => {
       inputs: { files: [{ name: "a.xlsx", blob: new Blob(["junk"]) }] },
       error: "unsupported_format",
     },
+    {
+      name: "says when a cell is cut",
+      inputs: { files: [{ name: "a.csv", blob: new Blob(["a\n" + "x".repeat(40_000)]) }] },
+      options: { to: "xlsx" },
+      expect: (output) => {
+      if (!("facts" in output) || !output.facts?.join("; ").includes('1 cell cut to 32,767')) throw new Error(JSON.stringify(output));
+    },
+    },
   ];
 };
 export default samples;

@@ -68,8 +68,10 @@ export const run: RunTool = (inputs, options) => {
   const zone = String(options.zone).trim() || localTimeZone();
   if (!isTimeZone(zone)) throw new ToolError("invalid_input", `“${zone}” is not a time zone.`, { fix: "Write it like Europe/Paris." });
 
-  const everyStep = /^\*\/(\d+)$/.exec(parts[0])?.[1];
-  const minute = parts[0] === "*" ? "Every minute" : everyStep ? `Every ${everyStep} minutes` : `At minute ${list(minutes.values.map(String))}`;
+  // The count starts again each hour, so only a step that divides 60 is even: */45 runs at 0 and 45.
+  const step = Number(/^\*\/(\d+)$/.exec(parts[0])?.[1] ?? 0);
+  const everyStep = step > 1 && step < 60 && 60 % step === 0 ? step : 0;
+  const minute = minutes.values.length === 60 ? "Every minute" : everyStep ? `Every ${everyStep} minutes` : `At minute ${list(minutes.values.map(String))}`;
   let when: string;
   if (minutes.values.length === 1 && hours.values.length <= 6 && !hours.any)
     when = `At ${list(hours.values.map((h) => `${two(h)}:${two(minutes.values[0])}`))}`;

@@ -42,7 +42,29 @@ function fromCss(text: string): Token[] {
     // The first definition wins, which is usually the light theme on :root.
     if (!found.has(name)) found.set(name, { path, value: value.trim() });
   }
-  return [...found.values()];
+  // Names change spelling on the way out, so the references to them have to follow.
+  const tokens = [...found.values()];
+  for (const token of tokens)
+    token.value = token.value.replace(/var\(\s*--([\w-]+)/g, (whole, name: string) => {
+      const target = found.get(name);
+      return target ? `var(--${cssName(target.path)}` : whole;
+    });
+  return tokens;
+}
+
+/** One shadow as CSS writes it, or null when the value is something else. */
+function shadow(value: unknown): string | null {
+  if (!value || typeof value !== "object" || !("offsetX" in value && "offsetY" in value)) return null;
+  const { inset, offsetX, offsetY, blur, spread, color } = value as Record<string, unknown>;
+  const size = (part: unknown) => {
+    // A part may point at another token, as in {color.ink}.
+    if (typeof part === "string") return toVar(part);
+    if (!part || typeof part !== "object") return part;
+    const { value, unit } = part as { value?: unknown; unit?: unknown };
+    return `${value}${unit}`;
+  };
+  if (color && typeof color === "object") return null;
+  return [inset === true ? "inset" : "", ...[offsetX, offsetY, blur, spread, color].map(size)].filter((part) => part !== undefined && part !== "").join(" ");
 }
 
 function fromJson(text: string): Token[] {
@@ -67,7 +89,12 @@ function fromJson(text: string): Token[] {
   const add = (value: unknown, path: string[], type?: string) => {
     if (value === null) return;
     let written: string;
-    if (Array.isArray(value)) written = value.map((v) => (typeof v === "string" && /\s/.test(v) ? `"${v}"` : String(v))).join(", ");
+    const shadows = (Array.isArray(value) ? value : [value]).map(shadow);
+    if (shadows.length && shadows.every((one) => one !== null)) written = shadows.join(", ");
+    else if (type === "cubicBezier" && Array.isArray(value) && value.length === 4) written = `cubic-bezier(${value.join(", ")})`;
+    else if (Array.isArray(value) && value.some((v) => v && typeof v === "object"))
+      throw bad(`The value of ${path.join(".")} is a list this tool cannot write as CSS.`, "Write it as one CSS value in quotes.");
+    else if (Array.isArray(value)) written = value.map((v) => (typeof v === "string" && /\s/.test(v) ? `"${v}"` : String(v))).join(", ");
     else if (typeof value === "object") {
       const parts = value as Record<string, unknown>;
       // A dimension written as { value, unit }.

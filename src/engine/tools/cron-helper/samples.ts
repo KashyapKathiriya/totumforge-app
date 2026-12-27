@@ -24,5 +24,7 @@ const samples: Sample[] = [
   fails("61 * * * *"),
   fails("* * *"),
   fails("5-1 * * * *"),
+  reads("*/45 * * * *", "At minute 0 and 45 of every hour, every day"),
+  reads("0-59 * * * *", "Every minute of every hour, every day"),
 ];
 export default samples;

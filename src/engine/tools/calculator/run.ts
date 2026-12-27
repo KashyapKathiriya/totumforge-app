@@ -39,6 +39,12 @@ function toNumber(v: Value): number {
   return Number(`${scaled}e${shift}`);
 }
 
+/** Moves the decimal point in the text, which may already have an exponent. */
+function shifted(n: number, by: number): number {
+  const [digits, power = "0"] = String(n).split("e");
+  return Number(`${digits}e${Number(power) + by}`);
+}
+
 /** The whole root of a number that is not negative, or null when it is not a perfect power. */
 function wholeRoot(x: bigint, k: bigint): bigint | null {
   if (x < 2n) return x;
@@ -155,7 +161,8 @@ class Calculator {
       return this.make((((a.n * b.d) % m) + m) % m, a.d * b.d, column);
     }
     const [x, y] = [toNumber(a), toNumber(b)];
-    return this.near(((x % y) + y) % y, column);
+    const rest = x % y;
+    return this.near(rest && (rest < 0) !== (y < 0) ? rest + y : rest, column);
   }
 
   private power(a: Value, b: Value, column: number): Value {
@@ -240,8 +247,10 @@ class Calculator {
       need(1);
       // Quarter turns are exact.
       const turns = this.degrees ? x() / 90 : x() / (Math.PI / 2);
-      if (Math.abs(turns - Math.round(turns)) < 1e-12 && Math.abs(turns) < 1e6) {
-        const quarter = ((Math.round(turns) % 4) + 4) % 4;
+      const nearest = Math.round(turns);
+      // A tiny angle is not zero: sin(1e-13) is 1e-13.
+      if (Math.abs(turns - nearest) < 1e-12 && Math.abs(turns) < 1e6 && (nearest || !turns)) {
+        const quarter = ((nearest % 4) + 4) % 4;
         if (kind === "tan" && quarter % 2)
           throw new Fail("tan() has no value at this angle.", "Use an angle that is not 90° plus a half turn.", column);
         const value = kind === "sin" ? [0, 1, 0, -1][quarter] : kind === "cos" ? [1, 0, -1, 0][quarter] : 0;
@@ -292,7 +301,7 @@ class Calculator {
         need(1, 2);
         if (args.length === 1) return round(a);
         const places = this.whole(b, column, 100);
-        if (!exact(a)) return this.near(Number(`${Math.sign(a) * Math.round(Number(`${Math.abs(a)}e${places}`))}e-${places}`), column);
+        if (!exact(a)) return this.near(Math.sign(a) * shifted(Math.round(shifted(Math.abs(a), places)), -places), column);
         const scale = { n: 10n ** BigInt(places), d: 1n };
         return this.divide(round(this.multiply(a, scale, column)), scale, column);
       }
@@ -362,6 +371,13 @@ class Calculator {
         const n = this.whole(a, column, 5000);
         const r = this.whole(b, column, 5000);
         if (r > n) return whole(0n);
+        if (name === "ncr" && !this.precise) {
+          // Dividing at every step keeps the number from growing past the answer.
+          let result = 1;
+          const least = Math.min(r, n - r);
+          for (let i = 1; i <= least && Number.isFinite(result); i++) result = (result * (n - least + i)) / i;
+          return this.near(result < Number.MAX_SAFE_INTEGER ? Math.round(result) : result, column);
+        }
         const top = this.product(n - r + 1, n, column);
         return name === "npr" ? top : this.divide(top, this.product(2, r, column), column);
       }
@@ -546,6 +562,8 @@ class Calculator {
 
 function showNumber(x: number, digits: number) {
   if (Object.is(x, -0)) return "0";
+  // A whole number that is exact keeps all its digits, unless fewer were asked for.
+  if (digits >= 12 && Number.isInteger(x) && Math.abs(x) <= 2 ** 53) return String(x);
   return String(Number(x.toPrecision(digits)));
 }
 

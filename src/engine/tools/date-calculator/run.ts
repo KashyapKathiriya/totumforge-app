@@ -82,7 +82,7 @@ function add(from: number, text: string) {
     else days += unit.startsWith("w") ? n * 7 : n;
   }
   const result = addMonths(from, months) + days * DAY;
-  if (!(Math.abs(result) < 2.5e14)) throw new ToolError("too_large", "That is too far from today to show.", { fix: "Add a smaller amount." });
+  if (!(result < 2.5e14 && result >= day(1, 1, 1))) throw new ToolError("too_large", "That is too far from today to show.", { fix: "Add a smaller amount." });
   return result;
 }
 
