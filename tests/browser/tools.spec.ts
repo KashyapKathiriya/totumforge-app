@@ -343,7 +343,8 @@ test("Split PDF: a ZIP, single parts and ranges", async ({ page }) => {
   await expect(parts).toHaveCount(2);
   await page.getByRole("button", { name: "Run", exact: true }).click();
   const zip = await downloaded(page);
-  expect(zip.name).toBe("plan split.zip");
+  // WebKit on some Linux systems writes a space in a download's name as "_".
+  expect(zip.name).toMatch(/^plan[ _]split\.zip$/);
   expect(zip.bytes.subarray(0, 2).toString()).toBe("PK");
 });
 
@@ -360,7 +361,7 @@ test("PDF to images: draws the pages", async ({ page }) => {
   await page.getByRole("button", { name: "Run", exact: true }).click();
   await expect(page.locator(".status")).toContainText("1 of 1 done");
   const { name, bytes } = await downloaded(page);
-  expect(name).toBe("red 1.png");
+  expect(name).toMatch(/^red[ _]1\.png$/);
   const pixels = await page.evaluate(
     async (data) => {
       const image = await createImageBitmap(new Blob([new Uint8Array(data)], { type: "image/png" }));

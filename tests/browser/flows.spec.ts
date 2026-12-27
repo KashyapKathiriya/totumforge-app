@@ -42,7 +42,7 @@ test("pipelines: start from a template, undo, export and import", async ({ page 
   const saving = page.waitForEvent("download");
   await page.getByRole("button", { name: "Export" }).click();
   const file = await saving;
-  expect(file.suggestedFilename()).toBe("Tidy a list.pipeline.json");
+  expect(file.suggestedFilename()).toMatch(/^Tidy[ _]a[ _]list\.pipeline\.json$/);
   const path = await file.path();
   await page.getByRole("button", { name: "New pipeline" }).click();
   await expect(steps).toHaveCount(0);
