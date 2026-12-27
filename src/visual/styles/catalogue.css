@@ -343,14 +343,3 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-/* On a phone the tasks take one line, so the categories start on the first screen. */
-@media (max-width: 700px) {
-  .tasks .chips {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-  .tasks .chip {
-    flex: none;
-  }
-}
