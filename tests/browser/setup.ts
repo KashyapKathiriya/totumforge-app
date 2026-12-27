@@ -1,7 +1,10 @@
 import { test as base, expect, type Page } from "@playwright/test";
 
-/** The text recognition engine writes its notes as errors, and the offline test cuts the network itself. */
-const HARMLESS = /^Estimating resolution|net::ERR_INTERNET_DISCONNECTED/;
+/**
+ * The text recognition engine writes its notes as errors, and the offline test cuts the network itself. On the
+ * CI machine, Playwright's own Firefox driver reports a load that was cut off when a test moves on quickly.
+ */
+const HARMLESS = /^Estimating resolution|net::ERR_INTERNET_DISCONNECTED|NS_BINDING_ABORTED: .*chrome:\/\/juggler\//;
 
 /** Fails a test when the page logs an error or asks another site for anything. */
 export const test = base.extend<{ clean: void; refused: RegExp | null }>({
