@@ -56,6 +56,7 @@ dialog::backdrop {
 }
 .palette .o[aria-selected="true"] {
   background: var(--wash);
+  box-shadow: inset 3px 0 var(--accent);
 }
 .palette .o .glyph {
   width: 26px;

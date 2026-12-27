@@ -1,4 +1,5 @@
 "use client";
+import { FirstPage } from "@/visual/components/PdfPages";
 import { ArrowRight, CircleCheck, Copy, Download, RotateCw } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -21,6 +22,8 @@ import { SplitPanes } from "./Splitter";
 import { TextPane } from "./TextPane";
 import type { ToolBodyProps } from "./ToolPage";
 import { useActiveTool } from "./useActiveTool";
+
+const CALCULATORS = new Set(["loan-calculator", "margin-calculator", "resistor-calculator", "screen-density"]);
 
 const LIVE_DELAY = 150;
 const MAX_TEXT_FILE = 20 * 1024 * 1024;
@@ -49,6 +52,8 @@ export function TextTool({ tool, onBench = false }: ToolBodyProps) {
   const frame = useRef<HTMLDivElement>(null);
 
   const generator = tool.layout === "generator";
+  // The same numbers give the same answer, so these have nothing to generate again.
+  const calculator = CALCULATORS.has(tool.slug);
   const { inputs: values, options } = session;
   const inputs = useMemo(() => textInputs(tool, options), [tool, options]);
   const fields = inputs.filter((input) => input.field);
@@ -230,6 +235,7 @@ export function TextTool({ tool, onBench = false }: ToolBodyProps) {
               {error && (!empty || example) && <ErrorBox error={error} onGoTo={typeof values[main?.id] === "string" ? goTo : undefined} />}
               <div
                 className={cn("output", stale && "stale")}
+                data-lead={calculator || undefined}
                 tabIndex={0}
                 role="region"
                 aria-label={onBench ? `${tool.name} output` : "Output"}
@@ -241,7 +247,13 @@ export function TextTool({ tool, onBench = false }: ToolBodyProps) {
                   </EmptyState>
                 )}
                 {output?.kind === "file" && output.file.type?.startsWith("image/") && <Picture file={output.file} />}
-                {output?.kind === "file" && !output.file.type?.startsWith("image/") && (
+                {output?.kind === "file" && output.file.type === "application/pdf" && (
+                  <div className="pdf-result">
+                    <FirstPage file={output.file} />
+                    <p className="caption">{output.file.name}</p>
+                  </div>
+                )}
+                {output?.kind === "file" && !output.file.type?.startsWith("image/") && output.file.type !== "application/pdf" && (
                   <EmptyState title={output.file.name}>
                     <p>This is a file, not text. Download it to open it.</p>
                   </EmptyState>
@@ -274,7 +286,7 @@ export function TextTool({ tool, onBench = false }: ToolBodyProps) {
               Run again
             </Button>
           )}
-          {generator && (
+          {generator && !calculator && (
             <Button variant="primary" icon={RotateCw} onClick={run}>
               Generate again
             </Button>
@@ -285,7 +297,7 @@ export function TextTool({ tool, onBench = false }: ToolBodyProps) {
             </Button>
           ) : (
             <>
-              <Button variant={generator ? "plain" : "primary"} icon={Copy} disabled={!text} onClick={copy}>
+              <Button variant={generator && !calculator ? "plain" : "primary"} icon={Copy} disabled={!text} onClick={copy}>
                 Copy
               </Button>
               {!tool.sensitive && (

@@ -8,7 +8,7 @@ import type { EngineFile } from "./contract";
 export interface Item {
   name: string;
   quantity: number;
-  /** In the smallest unit of the currency, such as cents. */
+  /** In the smallest unit of the currency, such as cents. A unit price can be a part of one. */
   price: number;
   /** Percent. Undefined takes the rate of the whole document. */
   tax?: number;
@@ -18,6 +18,8 @@ export interface Money {
   code: string;
   digits: number;
   format: (minor: number) => string;
+  /** A price for one, which can have more places than a sum: 0.0125. */
+  unit: (minor: number) => string;
 }
 
 export function money(code: string): Money {
@@ -30,16 +32,20 @@ export function money(code: string): Money {
     throw new ToolError("invalid_input", `"${code}" is not a currency code.`, { fix: "Use three letters, such as USD, EUR or INR." });
   }
   const digits = format.resolvedOptions().maximumFractionDigits ?? 2;
+  const finer = new Intl.NumberFormat("en-US", { style: "currency", currency, currencyDisplay: "symbol", maximumFractionDigits: digits + 4 });
+  const write = (using: Intl.NumberFormat, minor: number, most: number) => {
+    const amount = minor / 10 ** digits;
+    const text = plainSpaces(using.format(amount));
+    // The built-in PDF fonts write only a few currency signs, so the others are spelled with their code.
+    return /^[\x20-\x7e£¥€]*$/.test(text)
+      ? text
+      : `${currency} ${amount.toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: most })}`;
+  };
   return {
     code: currency,
     digits,
-    format: (minor) => {
-      const text = plainSpaces(format.format(minor / 10 ** digits));
-      // The built-in PDF fonts write only a few currency signs, so the others are spelled with their code.
-      return /^[\x20-\x7e£¥€]*$/.test(text)
-        ? text
-        : `${currency} ${(minor / 10 ** digits).toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits })}`;
-    },
+    format: (minor) => write(format, minor, digits),
+    unit: (minor) => write(finer, minor, digits + 4),
   };
 }
 
@@ -75,7 +81,7 @@ export function parseItems(text: string, currency: Money, priced = true): Item[]
     const value = number(price.replace(/^[$£€₹]\s*/, ""));
     if (!Number.isFinite(value) || Math.abs(value) > 1e9)
       throw fail(price ? `"${price}" is not a price.` : "the price is missing.", "Write: description, quantity, price");
-    return { name, quantity, price: Math.round(value * 10 ** currency.digits), tax: tax ? percent(tax, "The tax") : undefined };
+    return { name, quantity, price: Number((value * 10 ** currency.digits).toFixed(4)), tax: tax ? percent(tax, "The tax") : undefined };
   });
 }
 

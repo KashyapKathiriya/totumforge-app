@@ -234,3 +234,9 @@ body:has(.arrange-bar) .toast {
   margin-top: 1px;
   color: var(--danger);
 }
+.field-row {
+  align-items: flex-end;
+}
+.field-row > .field {
+  flex: 1 1 140px;
+}

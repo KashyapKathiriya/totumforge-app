@@ -69,6 +69,21 @@
     padding: 0;
     flex-basis: 100%;
   }
+  .tool > header .button {
+    position: relative;
+    overflow: hidden;
+    width: 44px;
+    min-height: 44px;
+    padding: 0;
+  }
+  /* The icon stands alone here, but screen readers still get the name. */
+  .tool > header .button .label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
   .work {
     flex: 1;
   }
@@ -131,21 +146,6 @@
   .tool > header .privacy {
     /* Leaves exactly the two buttons beside it. */
     flex: 1 1 calc(100% - 120px);
-  }
-  .tool > header .button {
-    position: relative;
-    overflow: hidden;
-    width: 44px;
-    min-height: 44px;
-    padding: 0;
-  }
-  /* The icon stands alone here, but screen readers still get the name. */
-  .tool > header .button .label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
   }
   .action-bar {
     flex-wrap: wrap;
@@ -210,11 +210,6 @@
   .arrange ol {
     columns: 1;
   }
-  .input,
-  .editor textarea,
-  .editor .gutter {
-    font-size: max(16px, 1rem) !important;
-  }
   .hide-s {
     display: none;
   }
@@ -259,6 +254,14 @@
     position: sticky;
     bottom: 0;
     z-index: 3;
+    border-radius: 0 0 calc(var(--radius-panel) - 1px) calc(var(--radius-panel) - 1px);
+  }
+  html {
+    scroll-padding-bottom: 90px;
+  }
+  /* Above the action bar, not over its buttons. */
+  .toast {
+    bottom: 84px;
   }
   .compare img {
     max-height: 46vh;
@@ -287,5 +290,20 @@
 @media (prefers-reduced-motion: reduce) {
   :is(*, ::before, ::after) {
     transition: none !important;
+  }
+}
+/* A smaller box than 16px makes a phone zoom in when it is tapped, in either orientation. */
+@media (max-width: 760px), (pointer: coarse) {
+  .input,
+  textarea,
+  .editor .gutter {
+    font-size: max(16px, 1rem) !important;
+  }
+}
+/* On a very short screen a bar that stays put would hide what has focus. */
+@media (max-height: 500px) {
+  .tool.tool .tool-panel .action-bar,
+  .arrange-bar {
+    position: static;
   }
 }

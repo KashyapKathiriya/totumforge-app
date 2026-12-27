@@ -1,7 +1,8 @@
 "use client";
 import { ChevronDown, Menu as MenuIcon, Moon, Search, Settings, Sun } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { usePathname } from "next/navigation";
+import { Suspense, useState } from "react";
 import { Button } from "@/visual/components/controls";
 import { showKeys } from "@/visual/lib/keys";
 import { DEFAULT_LIBRARY, library } from "@/visual/lib/library";
@@ -12,6 +13,25 @@ import { useStore } from "@/visual/lib/useStore";
 import { Jobs } from "./Jobs";
 import { Logo } from "./Logo";
 import { ToolsMenu } from "./ToolsMenu";
+
+/** Reading the address needs a boundary on routes that are not known in advance. */
+function Links() {
+  const path = usePathname();
+  return <PageLinks path={path} />;
+}
+
+const PageLinks = ({ path }: { path?: string }) => (
+  <>
+    {[
+      ["/guides", "Guides"],
+      ["/pipelines", "Pipelines"],
+    ].map(([href, name]) => (
+      <Link key={href} href={href} aria-current={path === href || path?.startsWith(`${href}/`) ? "page" : undefined}>
+        {name}
+      </Link>
+    ))}
+  </>
+);
 
 export function TopNav() {
   const { keys } = useStore(library, null) ?? DEFAULT_LIBRARY;
@@ -30,8 +50,9 @@ export function TopNav() {
           <span>Tools</span>
           <ChevronDown aria-hidden />
         </button>
-        <Link href="/guides">Guides</Link>
-        <Link href="/pipelines">Pipelines</Link>
+        <Suspense fallback={<PageLinks />}>
+          <Links />
+        </Suspense>
         {open && <ToolsMenu onClose={close} />}
       </nav>
       <div className="row">

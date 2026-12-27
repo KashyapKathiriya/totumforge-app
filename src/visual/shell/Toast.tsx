@@ -1,21 +1,30 @@
 "use client";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "@/visual/components/controls";
 import { useStore } from "@/visual/lib/useStore";
 import { toastMessage } from "@/visual/lib/ui";
 
 export function Toast() {
   const message = useStore(toastMessage);
+  // The message stays while the pointer or focus is on it.
+  const [held, setHeld] = useState<number | null>(null);
   useEffect(() => {
-    if (!message) return;
-    const timer = setTimeout(() => toastMessage.set(null), message.undo ? 7000 : 3500);
+    if (!message || held === message.id) return;
+    const timer = setTimeout(() => toastMessage.set(null), message.undo ? 10_000 : 3500);
     return () => clearTimeout(timer);
-  }, [message]);
+  }, [message, held]);
   // The region is always there, so screen readers notice when text appears in it.
   return (
     <div role="status">
       {message && (
-        <div className="toast" key={message.id}>
+        <div
+          className="toast"
+          key={message.id}
+          onPointerEnter={() => setHeld(message.id)}
+          onPointerLeave={() => setHeld(null)}
+          onFocus={() => setHeld(message.id)}
+          onBlur={() => setHeld(null)}
+        >
           <p>{message.text}</p>
           {message.undo && (
             <Button

@@ -441,3 +441,7 @@ caption {
 :root[data-theme="dark"] .theme-button svg:last-child {
   display: block;
 }
+.topbar nav > a[aria-current] {
+  background: var(--soft);
+  font-weight: 650;
+}

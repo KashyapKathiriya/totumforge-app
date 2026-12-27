@@ -37,7 +37,7 @@
   --font-ui: Hanken, system-ui, sans-serif;
   --font-code: ui-monospace, "Cascadia Mono", Consolas, monospace;
   --thin: 350;
-  --control: 36px;
+  --control: max(36px, calc(1.5rem + 12px));
   --options-width: 288px;
   --gap: 18px;
   --radius: 7px;
@@ -66,16 +66,16 @@
   color-scheme: dark;
 }
 :root[data-density="compact"] {
-  --control: 30px;
+  --control: max(30px, calc(1.5rem + 6px));
   --gap: 14px;
 }
 :root[data-density="comfortable"] {
-  --control: 42px;
+  --control: max(42px, calc(1.5rem + 18px));
   --gap: 26px;
 }
 @media (pointer: coarse) {
   :root {
-    --control: 44px;
+    --control: max(44px, calc(1.5rem + 20px));
   }
 }
 @media (max-width: 760px) {

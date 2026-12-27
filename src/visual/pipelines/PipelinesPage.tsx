@@ -377,7 +377,7 @@ export function PipelinesPage() {
             <Button variant="ghost" icon={Undo2} disabled={!past.length} onClick={undo}>
               Undo
             </Button>
-            <span className="grow caption num" role="status">
+            <span className="grow caption num pipeline-status" role="status">
               {status()}
             </span>
             {running ? (

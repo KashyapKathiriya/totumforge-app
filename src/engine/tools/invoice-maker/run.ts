@@ -49,7 +49,7 @@ export const run: RunTool = async (inputs, options, { signal }) => {
     items.map((item) => [
       item.name,
       String(item.quantity),
-      currency.format(item.price),
+      currency.unit(item.price),
       ...(taxed ? [`${item.tax ?? taxRate}%`] : []),
       currency.format(amountOf(item)),
     ]),

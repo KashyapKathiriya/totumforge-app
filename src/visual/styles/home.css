@@ -413,6 +413,7 @@ body:has(.arrange-bar) .toast {
   flex: none;
   color: var(--accent);
 }
+.home-section .why h2,
 .why h2 {
   font-size: 1rem;
   font-weight: 700;

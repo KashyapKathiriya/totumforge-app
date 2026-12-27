@@ -68,7 +68,7 @@ export const run: RunTool = async (inputs, options, { signal }) => {
         ...(small ? [] : [{ title: "Price", share: 18, right: true }]),
         { title: "Amount", share: small ? 30 : 20, right: true },
       ],
-      items.map((item) => [item.name, String(item.quantity), ...(small ? [] : [currency.format(item.price)]), currency.format(amountOf(item))]),
+      items.map((item) => [item.name, String(item.quantity), ...(small ? [] : [currency.unit(item.price)]), currency.format(amountOf(item))]),
       size,
     );
     const sum = totals(items, taxRate);

@@ -37,14 +37,33 @@ function Wide() {
     <>
       <nav className="rail" aria-label="Categories">
         {categories.map(({ id, name }) => (
-          <Link key={id} href={`/category/${id}`} data-on={id === shown || undefined} onFocus={() => setShown(id)} onMouseEnter={() => setShown(id)}>
+          <Link
+            key={id}
+            href={`/category/${id}`}
+            data-on={id === shown || undefined}
+            onFocus={() => setShown(id)}
+            onMouseEnter={() => setShown(id)}
+            // The right arrow steps into this category's tools, which Tab would only reach after every category.
+            onKeyDown={(event) => {
+              if (event.key !== "ArrowRight") return;
+              event.preventDefault();
+              document.querySelector<HTMLElement>("#tools-menu .panel ul a")?.focus();
+            }}
+          >
             <Glyph category={id} />
             <span>{name}</span>
             <small aria-hidden>{toolsIn(id).length}</small>
           </Link>
         ))}
       </nav>
-      <div className="panel">
+      <div
+        className="panel"
+        onKeyDown={(event) => {
+          if (event.key !== "ArrowLeft") return;
+          event.preventDefault();
+          document.querySelector<HTMLElement>("#tools-menu .rail [data-on]")?.focus();
+        }}
+      >
         <div className="head">
           <h2>
             {category.name} <span>{category.line}</span>
@@ -118,6 +137,7 @@ function Narrow({ onClose }: { onClose: () => void }) {
       ))}
       <div className="ends">
         <Link href="/pipelines">Pipelines</Link>
+        <Link href="/guides">Guides</Link>
         <Elsewhere />
       </div>
     </div>
@@ -126,7 +146,7 @@ function Narrow({ onClose }: { onClose: () => void }) {
 
 export function ToolsMenu({ onClose }: { onClose: () => void }) {
   // The menu only exists after a press, so the width of the window is known.
-  const [narrow] = useState(() => window.matchMedia("(max-width: 700px)").matches);
+  const [narrow] = useState(() => window.matchMedia("(max-width: 760px)").matches);
   useEffect(() => {
     document.querySelector<HTMLElement>("#tools-menu :is(a, button)")?.focus({ preventScroll: true });
     const onPress = (event: MouseEvent) => {
@@ -141,11 +161,17 @@ export function ToolsMenu({ onClose }: { onClose: () => void }) {
       onClose();
       document.getElementById("menu-button")?.focus();
     };
+    // Tabbing past the end closes the menu, so it never covers what has focus.
+    const onFocus = (event: FocusEvent) => {
+      if (!(event.target as Element).closest("#tools-menu, #menu-button")) onClose();
+    };
     document.addEventListener("click", onPress);
     document.addEventListener("keydown", onKey);
+    document.addEventListener("focusin", onFocus);
     return () => {
       document.removeEventListener("click", onPress);
       document.removeEventListener("keydown", onKey);
+      document.removeEventListener("focusin", onFocus);
     };
   }, [onClose]);
   return (

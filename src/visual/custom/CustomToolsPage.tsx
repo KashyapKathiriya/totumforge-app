@@ -63,58 +63,73 @@ function FieldRow<T extends CustomInput>({ kind, field, onChange, onRemove }: Ro
   const name = `${kind} ${field.id}`;
   return (
     <li className="step">
-      <div className="row wrap">
-        <input
-          className="input grow pipeline-name mono"
-          aria-label={`Name in code of ${name}`}
-          placeholder="Name in code"
-          maxLength={40}
-          spellCheck={false}
-          autoCapitalize="off"
-          value={field.id}
-          onChange={(event) => onChange({ id: event.target.value })}
-        />
-        <input
-          className="input grow pipeline-name"
-          aria-label={`Label of ${name}`}
-          placeholder="Label"
-          maxLength={60}
-          value={field.label}
-          onChange={(event) => onChange({ label: event.target.value })}
-        />
+      <div className="row wrap field-row">
+        <label className="field grow">
+          <span className="field-label">Name in code</span>
+          <input
+            className="input grow pipeline-name mono"
+            aria-label={`Name in code of ${name}`}
+            placeholder="Name in code"
+            maxLength={40}
+            spellCheck={false}
+            autoCapitalize="off"
+            value={field.id}
+            onChange={(event) => onChange({ id: event.target.value })}
+          />
+        </label>
+        <label className="field grow">
+          <span className="field-label">Label</span>
+          <input
+            className="input grow pipeline-name"
+            aria-label={`Label of ${name}`}
+            placeholder="Label"
+            maxLength={60}
+            value={field.label}
+            onChange={(event) => onChange({ label: event.target.value })}
+          />
+        </label>
         <IconButton icon={X} label={`Remove ${name}`} onClick={onRemove} />
       </div>
       {option && (
-        <div className="row wrap">
-          <Select
-            className="input"
-            aria-label={`Type of ${name}`}
-            value={option.type}
-            onChange={(event) => onChange({ type: event.target.value as CustomOption["type"] })}
-          >
-            {Object.entries(OPTION_TYPES).map(([type, label]) => (
-              <option key={type} value={type}>
-                {label}
-              </option>
-            ))}
-          </Select>
-          <input
-            className="input grow pipeline-name"
-            aria-label={`Default of ${name}`}
-            placeholder={option.type === "switch" ? "true or false" : "Default"}
-            maxLength={1000}
-            value={option.default}
-            onChange={(event) => onChange({ default: event.target.value })}
-          />
-          {option.type === "choice" && (
+        <div className="row wrap field-row">
+          <label className="field grow">
+            <span className="field-label">Type</span>
+            <Select
+              className="input"
+              aria-label={`Type of ${name}`}
+              value={option.type}
+              onChange={(event) => onChange({ type: event.target.value as CustomOption["type"] })}
+            >
+              {Object.entries(OPTION_TYPES).map(([type, label]) => (
+                <option key={type} value={type}>
+                  {label}
+                </option>
+              ))}
+            </Select>
+          </label>
+          <label className="field grow">
+            <span className="field-label">Default</span>
             <input
               className="input grow pipeline-name"
-              aria-label={`Choices of ${name}`}
-              placeholder="Choices, separated by commas"
+              aria-label={`Default of ${name}`}
+              placeholder={option.type === "switch" ? "true or false" : "Default"}
               maxLength={1000}
-              value={option.choices}
-              onChange={(event) => onChange({ choices: event.target.value })}
+              value={option.default}
+              onChange={(event) => onChange({ default: event.target.value })}
             />
+          </label>
+          {option.type === "choice" && (
+            <label className="field grow">
+              <span className="field-label">Choices</span>
+              <input
+                className="input grow pipeline-name"
+                aria-label={`Choices of ${name}`}
+                placeholder="Choices, separated by commas"
+                maxLength={1000}
+                value={option.choices}
+                onChange={(event) => onChange({ choices: event.target.value })}
+              />
+            </label>
           )}
         </div>
       )}

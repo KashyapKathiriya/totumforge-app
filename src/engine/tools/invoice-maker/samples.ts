@@ -20,6 +20,12 @@ const made =
 
 const samples: Sample[] = [
   { name: "adds up the lines", inputs: base, expect: made("Total $160.00") },
+  {
+    name: "a price with parts of a cent",
+    inputs: { ...base, items: "Label,1000,0.0125\nTag,3,0.1" },
+    options: { discount: "10", tax: "7.5" },
+    expect: made("Total $12.38"),
+  },
   { name: "discount before tax", inputs: base, options: { tax: "18", discount: "10" }, expect: made("Total $169.92") },
   { name: "a rate for one line", inputs: { ...base, items: "A,1,100,5\nB,1,100" }, options: { tax: "10" }, expect: made("Total $215.00") },
   { name: "spells signs the font lacks", inputs: base, options: { currency: "inr" }, expect: made("Total INR 160.00") },

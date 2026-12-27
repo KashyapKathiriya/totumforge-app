@@ -341,6 +341,9 @@ textarea:focus-visible {
   transform: translateX(16px);
   background: var(--on-accent);
 }
+:root {
+  accent-color: var(--accent);
+}
 input[type="range"] {
   accent-color: var(--accent);
   width: 100%;
@@ -448,6 +451,7 @@ input[type="range"] {
 }
 .pick[data-highlighted] {
   background: var(--wash);
+  box-shadow: inset 3px 0 var(--accent);
 }
 .pick[data-selected] {
   font-weight: 600;
@@ -491,4 +495,39 @@ label.row > .caption:first-child {
 label.row > .select.input {
   width: auto;
   min-width: 120px;
+}
+
+/* The first thing the Tab key reaches: a way past the header. */
+.skip-link {
+  position: absolute;
+  left: 12px;
+  top: 8px;
+  z-index: 60;
+  padding: 8px 14px;
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+  translate: 0 -200%;
+}
+.skip-link:focus-visible {
+  translate: 0;
+}
+/* In a high-contrast mode backgrounds and shadows are dropped, so state needs lines. */
+@media (forced-colors: active) {
+  [aria-pressed="true"],
+  [aria-selected="true"],
+  [aria-current="page"],
+  [data-highlighted],
+  [data-checked],
+  textarea:focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+  dialog {
+    border: 1px solid CanvasText;
+  }
+  .switch input {
+    appearance: auto;
+  }
 }
