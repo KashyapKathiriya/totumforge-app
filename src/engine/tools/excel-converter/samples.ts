@@ -88,6 +88,11 @@ const samples = async (): Promise<Sample[]> => {
       inputs: { files: [{ name: "a.xls", blob: new Blob([new Uint8Array([0xd0, 0xcf, 0x11, 0xe0])]) }] },
       error: "unsupported_format",
     },
+    {
+      name: "damaged xlsx",
+      inputs: { files: [{ name: "a.xlsx", blob: new Blob(["junk"]) }] },
+      error: "unsupported_format",
+    },
   ];
 };
 export default samples;

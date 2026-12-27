@@ -70,6 +70,11 @@ async function load(file: FileItem, sheet: string): Promise<{ sheets: Loaded[]; 
     throw new ToolError("unsupported_format", `${file.name} is an old .xls file or a locked workbook.`, {
       fix: "Open it in a spreadsheet and save it as .xlsx without a password.",
     });
+  // Reading it as text would turn a damaged workbook into rows of nonsense.
+  if (/\.xlsx$/i.test(file.name))
+    throw new ToolError("unsupported_format", `${file.name} is not a readable .xlsx workbook.`, {
+      fix: "Download or export it again, or rename it if it is a CSV file.",
+    });
   const { records } = parseRecords(await readTableFile(file));
   if (records.length * widthOf(records) > 1_000_000)
     throw new ToolError("too_large", `${file.name} has over a million cells.`, { fix: "Convert it in smaller parts." });
