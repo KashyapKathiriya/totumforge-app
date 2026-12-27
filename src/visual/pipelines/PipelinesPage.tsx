@@ -3,9 +3,8 @@ import { ChevronDown, ChevronUp, Copy, Download, FileDown, FileUp, Play, Plus, T
 import { useEffect, useId, useRef, useState } from "react";
 import { applies, cleanOptions, defaultOptions, getTool, run, sampleInputs, textInputs, type OptionValues } from "@/bridge";
 import { PageHead } from "@/visual/catalogue/PageHead";
-import { BigText } from "@/visual/components/BigText";
 import { Button, IconButton } from "@/visual/components/controls";
-import { bigPaste, tooLongToEdit, tooLongToWrap } from "@/visual/lib/bigText";
+import { useLongText } from "@/visual/components/useLongText";
 import { ErrorBox } from "@/visual/components/ErrorBox";
 import { Glyph } from "@/visual/components/Glyph";
 import { OptionControl } from "@/visual/components/OptionControl";
@@ -137,6 +136,10 @@ export function PipelinesPage() {
   const [past, setPast] = useState<DraftStep[][]>([]);
   /** Typing in one step's options is one thing to undo, not one for each letter. */
   const lastEdit = useRef("");
+  const long = useLongText(input, (next) => {
+    reset();
+    setInput(next);
+  });
   const changeSteps = (change: (steps: DraftStep[]) => DraftStep[], edit = "") => {
     reset();
     if (!edit || edit !== lastEdit.current) setPast((all) => [...all.slice(-49), draft.steps]);
@@ -319,39 +322,14 @@ export function PipelinesPage() {
                 Try a sample
               </Button>
             </div>
-            {tooLongToEdit(input) ? (
-              <>
-                <BigText id={`${id}-input`} label="Input" value={input} />
-                <Button
-                  onClick={() => {
-                    reset();
-                    setInput("");
-                  }}
-                >
-                  Clear
-                </Button>
-              </>
-            ) : (
-              <textarea
-                className="input pipeline-text"
-                id={`${id}-input`}
-                placeholder="Paste or type the text for the first step"
-                spellCheck={false}
-                value={input}
-                wrap={tooLongToWrap(input) ? "off" : undefined}
-                onChange={(event) => {
-                  reset();
-                  setInput(event.target.value);
-                }}
-                onPaste={(event) => {
-                  const next = bigPaste(event.currentTarget, event.clipboardData.getData("text"));
-                  if (next === null) return;
-                  event.preventDefault();
-                  reset();
-                  setInput(next);
-                }}
-              />
-            )}
+            {long.pager}
+            <textarea
+              className="input pipeline-text"
+              id={`${id}-input`}
+              placeholder="Paste or type the text for the first step"
+              spellCheck={false}
+              {...long.box}
+            />
           </div>
 
           {!draft.steps.length && (

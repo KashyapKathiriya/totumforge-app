@@ -1,6 +1,7 @@
 "use client";
 import { Download, FileUp, Plus, Trash2 } from "lucide-react";
 import { useId, useState } from "react";
+import { useLongText } from "@/visual/components/useLongText";
 import { Button } from "@/visual/components/controls";
 import { chooseFiles, downloadText } from "@/visual/lib/output";
 import { toast } from "@/visual/lib/ui";
@@ -45,6 +46,7 @@ function Import({ onDone }: { onDone: () => void }) {
   const id = useId();
   const [name, setName] = useState("");
   const [text, setText] = useState("");
+  const long = useLongText(text, setText);
   const add = () => {
     const cards = readCards(text);
     if (!cards.length) return toast("No cards found. Write a front and a back on each line.");
@@ -70,12 +72,12 @@ function Import({ onDone }: { onDone: () => void }) {
         <label className="field-label" htmlFor={`${id}-cards`}>
           Cards: front, back on each line (CSV or pasted cells)
         </label>
+        {long.pager}
         <textarea
           className="view-area short mono"
           id={`${id}-cards`}
-          value={text}
+          {...long.box}
           placeholder={EXAMPLE}
-          onChange={(event) => setText(event.target.value)}
         />
       </div>
       <div className="row wrap">

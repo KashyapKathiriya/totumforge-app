@@ -2,9 +2,9 @@
 import { File as FileIcon, Upload, X } from "lucide-react";
 import { useId, useMemo, useRef, type Ref } from "react";
 import { formatBytes, type EngineFile, type TextInput } from "@/bridge";
-import { BigText } from "@/visual/components/BigText";
 import { Button, IconButton } from "@/visual/components/controls";
-import { bigPaste, lineCount, tooLongToEdit, tooLongToWrap } from "@/visual/lib/bigText";
+import { useLongText } from "@/visual/components/useLongText";
+import { lineCount } from "@/visual/lib/bigText";
 import { cn } from "@/visual/lib/cn";
 import { chooseFiles } from "@/visual/lib/output";
 import { plural } from "@/visual/lib/plural";
@@ -34,7 +34,7 @@ export function TextPane({ input, value, onChange, errorLine, onSample, onFiles,
   const gutter = useRef<HTMLDivElement>(null);
   const text = typeof value === "string" ? value : "";
   const lines = useMemo(() => lineCount(text), [text]);
-  const big = useMemo(() => tooLongToEdit(text), [text]);
+  const long = useLongText(text, onChange);
   const clear = () => {
     onChange("");
     toast("Input cleared", () => onChange(value));
@@ -72,41 +72,33 @@ export function TextPane({ input, value, onChange, errorLine, onSample, onFiles,
         />
         <IconButton icon={X} label={onSample ? "Clear" : `Clear ${input.label.toLowerCase()}`} disabled={!value} onClick={clear} />
       </div>
-      {typeof value === "string" && big ? (
-        <BigText id={id} label={input.label} value={value} />
-      ) : typeof value === "string" ? (
-        <div className={cn("editor", input.format === "code" && "code", input.format === "wrap" && "wrapped")}>
-          {input.format === "code" && (
-            <div className="gutter" aria-hidden ref={gutter}>
-              {Array.from({ length: Math.min(lines, MAX_NUMBERED) }, (_, i) => (
-                <div key={i} className={i + 1 === errorLine ? "error-line" : undefined}>
-                  {i + 1}
-                </div>
-              ))}
-            </div>
-          )}
-          <textarea
-            id={id}
-            ref={areaRef}
-            value={value}
-            placeholder={placeholder ?? input.placeholder}
-            spellCheck={false}
-            autoCapitalize="off"
-            aria-invalid={errorLine ? true : undefined}
-            wrap={tooLongToWrap(value) ? "off" : undefined}
-            onChange={(event) => onChange(event.target.value)}
-            onPaste={(event) => {
-              // Left to the box, a very long paste would freeze the page.
-              const next = bigPaste(event.currentTarget, event.clipboardData.getData("text"));
-              if (next === null) return;
-              event.preventDefault();
-              onChange(next);
-            }}
-            onScroll={(event) => {
-              if (gutter.current) gutter.current.scrollTop = event.currentTarget.scrollTop;
-            }}
-          />
-        </div>
+      {typeof value === "string" ? (
+        <>
+          {long.pager}
+          <div className={cn("editor", input.format === "code" && "code", input.format === "wrap" && "wrapped")}>
+            {input.format === "code" && (
+              <div className="gutter" aria-hidden ref={gutter}>
+                {Array.from({ length: Math.min(lineCount(long.box.value), MAX_NUMBERED) }, (_, i) => (
+                  <div key={i} className={long.first + i === errorLine ? "error-line" : undefined}>
+                    {long.first + i}
+                  </div>
+                ))}
+              </div>
+            )}
+            <textarea
+              id={id}
+              ref={areaRef}
+              {...long.box}
+              placeholder={placeholder ?? input.placeholder}
+              spellCheck={false}
+              autoCapitalize="off"
+              aria-invalid={errorLine ? true : undefined}
+              onScroll={(event) => {
+                if (gutter.current) gutter.current.scrollTop = event.currentTarget.scrollTop;
+              }}
+            />
+          </div>
+        </>
       ) : (
         <div className="empty-state">
           <FileIcon aria-hidden />

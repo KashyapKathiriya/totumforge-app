@@ -1,6 +1,7 @@
 "use client";
 import { Copy, Download, Plus, X } from "lucide-react";
 import { useId, useRef, useState, type ClipboardEvent, type KeyboardEvent } from "react";
+import { useLongText } from "@/visual/components/useLongText";
 import { Button, IconButton } from "@/visual/components/controls";
 import { copyText, downloadText } from "@/visual/lib/output";
 import { toast } from "@/visual/lib/ui";
@@ -37,6 +38,7 @@ export default function MarkdownTableEditor() {
   const { rows, align } = table;
   const grid = useRef<HTMLDivElement>(null);
   const [source, setSource] = useState("");
+  const long = useLongText(source, setSource);
   const markdown = writeTable(table);
 
   /** Changes that remove cells can be undone. */
@@ -201,12 +203,8 @@ export default function MarkdownTableEditor() {
       <details>
         <summary>Import a Markdown table or CSV</summary>
         <div>
-          <textarea
-            className="view-area short mono"
-            aria-label="Table to import"
-            value={source}
-            onChange={(event) => setSource(event.target.value)}
-          />
+          {long.pager}
+          <textarea className="view-area short mono" aria-label="Table to import" {...long.box} />
           <div className="row">
             <Button
               disabled={!source.trim()}

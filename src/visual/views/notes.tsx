@@ -1,6 +1,8 @@
 "use client";
 import { Copy, Download, Plus, Trash2 } from "lucide-react";
 import { useId, useRef, type KeyboardEvent } from "react";
+import { useLongText } from "@/visual/components/useLongText";
+import { WRAPPED } from "@/visual/lib/bigText";
 import { Button } from "@/visual/components/controls";
 import { copyText, downloadText } from "@/visual/lib/output";
 import { toast } from "@/visual/lib/ui";
@@ -44,6 +46,7 @@ export default function NotesView({ onBench }: ViewProps) {
   const { list, open } = useStore(notes);
   const note = list.find((other) => other.id === open) ?? list[0];
   const tabs = useRef<HTMLDivElement>(null);
+  const long = useLongText(note.text, (text) => change(note.id, { text }), WRAPPED);
   const words = note.text.trim() ? note.text.trim().split(/\s+/).length : 0;
 
   const onTabKey = (event: KeyboardEvent) => {
@@ -105,12 +108,12 @@ export default function NotesView({ onBench }: ViewProps) {
           maxLength={80}
           onChange={(event) => change(note.id, { title: event.target.value })}
         />
+        {long.pager}
         <textarea
           className="view-area"
           aria-label="Note"
           placeholder="Write here. It saves as you type."
-          value={note.text}
-          onChange={(event) => change(note.id, { text: event.target.value })}
+          {...long.box}
         />
       </div>
       <div className="row wrap">

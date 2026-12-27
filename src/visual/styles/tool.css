@@ -1159,22 +1159,13 @@ button.page-face:hover {
   }
 }
 
-.big-text {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding: 4px var(--gap) 16px;
-}
-.big-text pre {
-  flex: 1;
-  min-height: 80px;
-  max-height: 320px;
-  overflow: auto;
-  color: var(--muted);
-  font: 0.8125rem/1.6 var(--font-code);
-}
 .editor textarea[wrap="off"] {
   white-space: pre;
+}
+
+.pager {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 8px;
 }

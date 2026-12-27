@@ -1,6 +1,7 @@
 "use client";
 import { Copy, Download, FileUp, ImageDown } from "lucide-react";
 import { useId, useMemo } from "react";
+import { useLongText } from "@/visual/components/useLongText";
 import { Button } from "@/visual/components/controls";
 import { chooseFiles, copyText, downloadFile, downloadText } from "@/visual/lib/output";
 import { createStore } from "@/visual/lib/store";
@@ -76,6 +77,7 @@ export default function ChartMaker() {
   const id = useId();
   const state = useStore(store);
   const { text, type, title, bins } = state;
+  const long = useLongText(text, setText);
 
   const table = useMemo(() => {
     try {
@@ -112,7 +114,8 @@ export default function ChartMaker() {
         <label className="field-label" htmlFor={`${id}-in`}>
           Table, as CSV or cells from a spreadsheet
         </label>
-        <textarea className="view-area short mono" id={`${id}-in`} wrap="off" value={text} onChange={(event) => setText(event.target.value)} />
+        {long.pager}
+        <textarea className="view-area short mono" id={`${id}-in`} {...long.box} wrap="off" />
         <div className="row">
           <Button icon={FileUp} onClick={() => chooseFiles({ accept: ".csv,.tsv,.txt,text/csv,text/plain" }, addFiles)}>
             Open a file

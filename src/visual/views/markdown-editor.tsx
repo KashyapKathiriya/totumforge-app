@@ -2,8 +2,10 @@
 import { Code, Download, FileDown, FolderOpen } from "lucide-react";
 import { useCallback, useDeferredValue, useEffect, useId, useMemo, useRef, useState } from "react";
 import type { EngineFile } from "@/bridge";
+import { useLongText } from "@/visual/components/useLongText";
 import { Button } from "@/visual/components/controls";
 import { chooseFiles, copyText, downloadText } from "@/visual/lib/output";
+import { WRAPPED } from "@/visual/lib/bigText";
 import { toast } from "@/visual/lib/ui";
 import { useStore } from "@/visual/lib/useStore";
 import { useActiveTool } from "@/visual/tool/useActiveTool";
@@ -87,7 +89,9 @@ function Preview({ html }: { html: string }) {
 export default function MarkdownEditor({ onBench }: ViewProps) {
   const id = useId();
   const text = useStore(draft);
-  const later = useDeferredValue(text);
+  const long = useLongText(text, draft.set, WRAPPED);
+  // Of a long document the preview draws the part being edited. Saving and exporting take all of it.
+  const later = useDeferredValue(long.box.value);
   const html = useMemo(() => {
     try {
       return markdownToSafeHtml(later);
@@ -142,7 +146,8 @@ export default function MarkdownEditor({ onBench }: ViewProps) {
           <label className="field-label" htmlFor={id}>
             Markdown
           </label>
-          <textarea className="view-area mono" id={id} value={text} spellCheck onChange={(event) => draft.set(event.target.value)} />
+          {long.pager}
+          <textarea className="view-area mono" id={id} {...long.box} spellCheck />
         </div>
         <div className="md-pane">
           <span className="field-label" aria-hidden>

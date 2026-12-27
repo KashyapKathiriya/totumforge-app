@@ -10,8 +10,15 @@ test("a file tool says how large a file may be before one is chosen", async ({ p
 
 test("a slow run can be stopped and started again", async ({ page }) => {
   await open(page, "/tools/password-hash");
-  await page.getByRole("button", { name: "bcrypt", exact: true }).or(page.getByRole("radio", { name: "bcrypt", exact: true })).click();
-  await page.getByRole("spinbutton", { name: "bcrypt cost" }).or(page.getByRole("slider", { name: "bcrypt cost" })).first().fill("15");
+  await page
+    .getByRole("button", { name: "bcrypt", exact: true })
+    .or(page.getByRole("radio", { name: "bcrypt", exact: true }))
+    .click();
+  await page
+    .getByRole("spinbutton", { name: "bcrypt cost" })
+    .or(page.getByRole("slider", { name: "bcrypt cost" }))
+    .first()
+    .fill("15");
   await page.keyboard.press("Enter");
   await page.getByRole("textbox", { name: "Password" }).fill("plane");
   await page.getByRole("button", { name: "Cancel", exact: true }).click();
@@ -68,7 +75,7 @@ test("pipelines: says when a step will not get what it reads, before running", a
   await expect(page.getByRole("status").filter({ hasText: "Check step 2 before running" })).toBeVisible();
 });
 
-test("a very long text stays out of the box, and the tool still works on all of it", async ({ page }) => {
+test("a very long text is edited in parts, and the tool still works on all of it", async ({ page }) => {
   await open(page, "/tools/line-tools");
   const lines = 30_000;
   const choosing = page.waitForEvent("filechooser");
@@ -80,7 +87,7 @@ test("a very long text stays out of the box, and the tool still works on all of 
     mimeType: "text/plain",
     buffer: Buffer.from(Array.from({ length: lines }, (_, i) => `item ${i}`).join("\n")),
   });
-  await expect(page.getByRole("group", { name: "Input" })).toContainText("30,000 lines");
+  await expect(page.getByRole("group", { name: "Parts of the text" })).toContainText("Lines 1 to 2,000 of 30,000");
   await expect(page.getByText("30,000 lines · ")).toBeVisible();
   await page.getByRole("button", { name: "Clear", exact: true }).click();
   await expect(page.getByRole("textbox", { name: /^Input/ })).toBeEditable();
@@ -112,4 +119,30 @@ test("text boxes under several fields keep room to type in", async ({ page }) =>
     const box = await page.getByRole("textbox", { name }).boundingBox();
     expect(box!.height).toBeGreaterThan(60);
   }
+});
+
+test.describe("an editor with a preview", () => {
+  // WebKit reports that the test tool's own script was kept out of the preview, which runs none.
+  test.use({ refused: /Blocked script execution in 'about:srcdoc'/ });
+  test("long text in an editor can be edited part by part", async ({ page }) => {
+    await open(page, "/tools/markdown-editor");
+    const lines = Array.from({ length: 12_000 }, (_, i) => `line ${i + 1}`).join("\n");
+    const choosing = page.waitForEvent("filechooser");
+    await page.getByRole("button", { name: "Open file" }).click();
+    await (await choosing).setFiles({ name: "long.md", mimeType: "text/markdown", buffer: Buffer.from(lines) });
+    const box = page.getByRole("textbox", { name: "Markdown" });
+    const parts = page.getByRole("group", { name: "Parts of the text" });
+    await expect(parts).toContainText("Lines 1 to 2,000 of 12,000");
+    await parts.getByRole("button", { name: "Next part" }).click();
+    await expect(box).toHaveValue(/^line 2001\n/);
+    await box.press("Control+Home");
+    await box.pressSequentially("new ");
+    await expect(box).toHaveValue(/^new line 2001\n/);
+
+    const saving = page.waitForEvent("download");
+    await page.getByRole("button", { name: "Save .md" }).click();
+    const saved = (await readFile(await (await saving).path(), "utf8")).split("\n");
+    expect(saved).toHaveLength(12_000);
+    expect(saved.slice(1999, 2002)).toEqual(["line 2000", "new line 2001", "line 2002"]);
+  });
 });

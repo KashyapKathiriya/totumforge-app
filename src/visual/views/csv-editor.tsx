@@ -1,6 +1,7 @@
 "use client";
 import { ArrowDown, ArrowUp, ArrowUpDown, ChevronLeft, ChevronRight, Copy, Download, FileUp, Plus, Redo2, Undo2, X } from "lucide-react";
 import { useId, useState, type KeyboardEvent } from "react";
+import { useLongText } from "@/visual/components/useLongText";
 import { Button, IconButton } from "@/visual/components/controls";
 import { chooseFiles, copyText, downloadText } from "@/visual/lib/output";
 import { createStore } from "@/visual/lib/store";
@@ -63,6 +64,7 @@ export default function CsvEditor() {
   const { header, rows, kinds, shown, sort, delimiter } = grid;
   const [page, setPage] = useState(0);
   const [source, setSource] = useState("");
+  const long = useLongText(source, setSource);
   const pages = Math.max(1, Math.ceil(shown.length / PAGE));
   const at = Math.min(page, pages - 1);
   const filtered = shown.length !== rows.length;
@@ -270,7 +272,8 @@ export default function CsvEditor() {
           <label className="field-label" htmlFor={`${id}-in`}>
             CSV or cells from a spreadsheet, with headings first
           </label>
-          <textarea className="view-area short mono" id={`${id}-in`} wrap="off" value={source} onChange={(event) => setSource(event.target.value)} />
+          {long.pager}
+          <textarea className="view-area short mono" id={`${id}-in`} {...long.box} wrap="off" />
           <div className="row">
             <Button
               disabled={!source.trim()}
