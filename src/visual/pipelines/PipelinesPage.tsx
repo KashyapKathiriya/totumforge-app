@@ -158,7 +158,9 @@ export function PipelinesPage() {
   const stored = saved?.find((pipeline) => pipeline.id === draft.id);
   const open = (next: Draft) => {
     const before = draft;
-    const unsaved = before.steps.length > 0 && !stored;
+    // A saved pipeline that was changed since counts as well.
+    const written = (name: string, steps: Parameters<typeof storedStep>[0][]) => JSON.stringify([name, steps.map((step) => storedStep(step))]);
+    const unsaved = before.steps.length > 0 && (!stored || written(before.name, before.steps) !== written(stored.name, stored.steps));
     reset();
     setPast([]);
     setDraft(next);
@@ -181,9 +183,9 @@ export function PipelinesPage() {
   const save = () => {
     const name = draft.name.trim() || draft.steps.map((step) => getTool(step.slug)?.name ?? step.slug).join(", then ");
     const next = { id: draft.id ?? newId(), name: name.slice(0, 60), steps: draft.steps };
-    savePipeline(next);
+    const kept = savePipeline(next);
     setDraft((current) => ({ ...current, id: next.id, name: next.name }));
-    toast(`Saved “${next.name}”`);
+    toast(kept ? `Saved “${next.name}”` : "This browser could not save it. It stays until the tab closes.");
     void keepToolsOffline(next.steps);
   };
 

@@ -1,4 +1,5 @@
 "use client";
+import { getSession } from "@/visual/lib/sessions";
 import { ChevronDown, ChevronUp, Download, ExternalLink, FileText, Plus, X } from "lucide-react";
 import { useState } from "react";
 import { formatBytes, type FileItem } from "@/bridge";
@@ -91,7 +92,13 @@ export function JoinTool({ tool, onBench = false }: ToolBodyProps) {
                         <span className="caption num">{formatBytes(entry.file.blob.size)}</span>
                       </span>
                       {input.fields
-                        ?.filter((field) => !field.onError || entry.fields[field.id] || failed?.code === field.onError || (field.id === "password" && locked.has(entry.id)))
+                        ?.filter(
+                          (field) =>
+                            !field.onError ||
+                            entry.fields[field.id] ||
+                            failed?.code === field.onError ||
+                            (field.id === "password" && locked.has(entry.id)),
+                        )
                         .map((field) => (
                           <label key={field.id} className="join-field">
                             <span className="caption">{field.label}</span>
@@ -130,7 +137,10 @@ export function JoinTool({ tool, onBench = false }: ToolBodyProps) {
                           disabled={running}
                           onClick={() => {
                             setFiles(files.filter((other) => other.id !== entry.id));
-                            toast(`${entry.file.name} removed`, () => setFiles(files));
+                            toast(`${entry.file.name} removed`, () => {
+                              const now = getSession(tool.slug).files;
+                              if (!now.some((other) => other.id === entry.id)) setFiles(now.toSpliced(i, 0, entry));
+                            });
                           }}
                         />
                       </span>

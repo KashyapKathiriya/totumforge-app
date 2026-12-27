@@ -197,10 +197,11 @@ export function BatchTool({ tool, onBench = false }: ToolBodyProps) {
   const left = files.filter((entry) => entry.status !== "done" && entry.status !== "failed");
   const outputs = done.flatMap((entry) => entry.output ?? []);
   const texts = outputs.flatMap((output) => outputText(output) ?? []);
-  const results = done.flatMap(({ file, output }, i) => {
+  const results = done.flatMap((entry) => {
+    const { file, output } = entry;
     if (output?.kind !== "file") return [];
     const { name } = output.file;
-    const named = pattern && applyPattern(pattern, { from: file.name, result: name, n: i + 1, ...output.image?.to });
+    const named = pattern && applyPattern(pattern, { from: file.name, result: name, n: files.indexOf(entry) + 1, ...output.image?.to });
     return [{ ...output.file, name: named || name }];
   });
 
@@ -324,7 +325,13 @@ export function BatchTool({ tool, onBench = false }: ToolBodyProps) {
                           label={`Remove ${entry.file.name}`}
                           onClick={() => {
                             change((current) => ({ files: current.files.filter((other) => other.id !== entry.id) }));
-                            toast(`${entry.file.name} removed`, () => change({ files }));
+                            // Undo puts this one back and leaves what was added since.
+                            const at = files.indexOf(entry);
+                            toast(`${entry.file.name} removed`, () =>
+                              change((current) =>
+                                current.files.some((other) => other.id === entry.id) ? current : { files: current.files.toSpliced(at, 0, entry) },
+                              ),
+                            );
                           }}
                         />
                       )}

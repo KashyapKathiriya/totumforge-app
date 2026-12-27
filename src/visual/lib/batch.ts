@@ -54,11 +54,14 @@ function releasePause() {
 async function runOne(slug: string, entry: FileEntry, signal: AbortSignal) {
   const { id } = entry;
   update(slug, id, { status: "running" });
+  const used = getSession(slug).options;
   try {
     const { output } = await runEntry(slug, entry, signal, (fraction, label) => {
       if (!signal.aborted) update(slug, id, { progress: { fraction, label } });
     });
-    if (!signal.aborted) update(slug, id, { status: "done", output, progress: undefined });
+    // The options can change while a file is being made. Its result is then already out of date.
+    const status = getSession(slug).options === used ? "done" : "outdated";
+    if (!signal.aborted) update(slug, id, { status, output, progress: undefined });
   } catch (error) {
     if (!signal.aborted) update(slug, id, { status: "failed", error: toErrorInfo(error), progress: undefined });
   }
@@ -77,7 +80,7 @@ export function stopBatch(slug: string) {
 export const busyBatches = (sessions: Record<string, { files: FileEntry[] }>) =>
   Object.entries(sessions).flatMap(([slug, { files }]) => {
     if (!batchRunning(files)) return [];
-    const done = files.filter((entry) => entry.status === "done" || entry.status === "failed").length;
+    const done = files.filter((entry) => entry.status === "done" || entry.status === "outdated" || entry.status === "failed").length;
     return [{ slug, done, total: done + files.filter(isBusy).length }];
   });
 

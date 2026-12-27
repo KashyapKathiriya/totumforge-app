@@ -20,12 +20,15 @@ export function persisted<T>(key: string, clean: (input: unknown) => T) {
     read,
     update(change: (current: T) => T) {
       const next = change(read());
+      let kept = true;
       try {
         localStorage.setItem(key, JSON.stringify(next));
       } catch {
         // Kept in memory only.
+        kept = false;
       }
       store.set(() => next);
+      return kept;
     },
     /** Call from an effect. Returns the cleanup. */
     start() {

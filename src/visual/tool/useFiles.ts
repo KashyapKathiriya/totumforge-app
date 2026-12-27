@@ -33,7 +33,7 @@ export function useFiles(tool: ToolDeclaration) {
   const clear = () => {
     const { files } = session;
     change({ files: [] });
-    toast("Files cleared", () => change({ files }));
+    toast("Files cleared", () => change((current) => ({ files: [...files, ...current.files] })));
   };
   return { session, change, input, add, addSample, clear };
 }
