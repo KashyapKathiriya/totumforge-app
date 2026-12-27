@@ -3,6 +3,8 @@ import { tools, type CategoryId, type ToolDeclaration } from "@/bridge";
 export interface Category {
   id: CategoryId;
   name: string;
+  /** The heading a search result shows. */
+  title: string;
   /** Where space is short. */
   short: string;
   /** What its tools are for. */
@@ -11,18 +13,18 @@ export interface Category {
 
 /** In the order shown. */
 const ALL: Category[] = [
-  { id: "developer", name: "Developer", short: "Developer", line: "Format, compare, decode and test code" },
-  { id: "text", name: "Text and writing", short: "Text", line: "Count, clean and reshape words" },
-  { id: "data", name: "Data", short: "Data", line: "Tables, lists and exports" },
-  { id: "pdf", name: "PDF and documents", short: "PDF", line: "Join, split and turn pages into pictures" },
-  { id: "images", name: "Images", short: "Images", line: "Convert, resize and clean photos" },
-  { id: "design", name: "Color and design", short: "Color", line: "Pick, convert and check colors" },
-  { id: "security", name: "Security", short: "Security", line: "Passwords and hashes" },
-  { id: "files", name: "Files", short: "Files", line: "Rename, compare and pack files" },
-  { id: "calculate", name: "Convert and calculate", short: "Calculate", line: "Units, dates and sums" },
-  { id: "media", name: "Audio and video", short: "Media", line: "Trim, convert and record" },
-  { id: "everyday", name: "Everyday and business", short: "Everyday", line: "Small jobs from the week" },
-  { id: "ai", name: "AI", short: "AI", line: "Read images, and use a model you connect" },
+  { id: "developer", name: "Developer", title: "Developer tools", short: "Developer", line: "Format, compare, decode and test code" },
+  { id: "text", name: "Text and writing", title: "Text and writing tools", short: "Text", line: "Count, clean and reshape words" },
+  { id: "data", name: "Data", title: "Data tools", short: "Data", line: "Tables, lists and exports" },
+  { id: "pdf", name: "PDF and documents", title: "PDF and document tools", short: "PDF", line: "Join, split and turn pages into pictures" },
+  { id: "images", name: "Images", title: "Image tools", short: "Images", line: "Convert, resize and clean photos" },
+  { id: "design", name: "Color and design", title: "Color and design tools", short: "Color", line: "Pick, convert and check colors" },
+  { id: "security", name: "Security", title: "Security tools", short: "Security", line: "Passwords and hashes" },
+  { id: "files", name: "Files", title: "File tools", short: "Files", line: "Rename, compare and pack files" },
+  { id: "calculate", name: "Convert and calculate", title: "Converters and calculators", short: "Calculate", line: "Units, dates and sums" },
+  { id: "media", name: "Audio and video", title: "Audio and video tools", short: "Media", line: "Trim, convert and record" },
+  { id: "everyday", name: "Everyday and business", title: "Everyday and business tools", short: "Everyday", line: "Small jobs from the week" },
+  { id: "ai", name: "AI", title: "AI tools", short: "AI", line: "Read images, and use a model you connect" },
 ];
 
 /** The tools people reach for most come first. The rest follow in the order of the alphabet. */

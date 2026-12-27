@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { getTool, tools } from "@/bridge";
 import { categories } from "@/visual/lib/categories";
 import { SITE_URL } from "@/visual/lib/site";
+import { breadcrumbs, JsonLd } from "@/visual/lib/structured";
 import { ToolPage } from "@/visual/tool/ToolPage";
 
 type Props = PageProps<"/tools/[slug]">;
@@ -21,12 +22,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 function facts(slug: string) {
   const tool = getTool(slug)!;
   const category = categories.find(({ id }) => id === tool.category)!;
-  const trail = [
-    ["Home", SITE_URL],
-    [category.name, `${SITE_URL}/category/${category.id}`],
-    [tool.name, `${SITE_URL}/tools/${slug}`],
-  ];
-  const data = [
+  return [
     {
       "@context": "https://schema.org",
       "@type": "WebApplication",
@@ -37,14 +33,8 @@ function facts(slug: string) {
       operatingSystem: "Any",
       offers: { "@type": "Offer", price: 0, priceCurrency: "USD" },
     },
-    {
-      "@context": "https://schema.org",
-      "@type": "BreadcrumbList",
-      itemListElement: trail.map(([name, item], i) => ({ "@type": "ListItem", position: i + 1, name, item })),
-    },
+    breadcrumbs([category.name, `/category/${category.id}`], [tool.name, `/tools/${slug}`]),
   ];
-  // "<" is written as a code, so that no name can close the script early.
-  return JSON.stringify(data).replace(/</g, "\\u003c");
 }
 
 export default async function Page({ params }: Props) {
@@ -52,7 +42,7 @@ export default async function Page({ params }: Props) {
   if (!getTool(slug)) notFound();
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: facts(slug) }} />
+      <JsonLd data={facts(slug)} />
       {/* The key gives each tool its own state when moving straight from one to another. */}
       <ToolPage key={slug} slug={slug} />
     </>
