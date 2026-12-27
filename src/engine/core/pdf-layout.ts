@@ -22,17 +22,26 @@ export interface LayoutResult {
  * DejaVu Sans, served by the app itself. It has the rupee and other currency signs, Greek, Cyrillic and many symbols.
  * Only a browser can fetch it, and only text that needs it does.
  */
+const spareFontUrl = (name: string) => `${self.location.origin}/vendor/fonts/${name}.ttf`;
+const SPARE_FONTS = ["DejaVuSans", "DejaVuSans-Bold"] as const;
+
+/** For use without a network: everything that writing unusual letters asks for. */
+export async function loadSpareFonts() {
+  await import("@cantoo/fontkit");
+  if (typeof self === "object" && self.location) await Promise.all(SPARE_FONTS.map((name) => fetch(spareFontUrl(name))));
+}
+
 async function spareFonts(pdf: PDFDocument, signal?: AbortSignal) {
   if (typeof self !== "object" || !self.location) return null;
   const fontkit = await import("@cantoo/fontkit");
   pdf.registerFontkit(fontkit);
   const load = async (name: string) => {
-    const response = await fetch(`${self.location.origin}/vendor/fonts/${name}.ttf`, { signal }).catch(() => null);
+    const response = await fetch(spareFontUrl(name), { signal }).catch(() => null);
     if (!response?.ok)
       throw new ToolError("internal", "The font for these letters could not be loaded.", { fix: "Check the connection and try again." });
     return pdf.embedFont(await response.arrayBuffer(), { subset: true });
   };
-  return { normal: await load("DejaVuSans"), bold: await load("DejaVuSans-Bold") };
+  return { normal: await load(SPARE_FONTS[0]), bold: await load(SPARE_FONTS[1]) };
 }
 
 /** Every piece of text the blocks hold. */
@@ -267,8 +276,7 @@ export async function layoutBlocks(blocks: Block[], options: LayoutOptions): Pro
       const x = margin + indent + block.depth * 18 + 18;
       flow(wrap(block.spans, size[0] - margin - x, fontSize), x, fontSize, INK, (baseline, first) => {
         const marker = clean(block.marker);
-        if (first && marker)
-          write(marker, { x: x - measure(marker, fonts.normal, fontSize) - 6, y: baseline, size: fontSize, font: fonts.normal });
+        if (first && marker) write(marker, { x: x - measure(marker, fonts.normal, fontSize) - 6, y: baseline, size: fontSize, font: fonts.normal });
       });
       y -= blocks[index + 1]?.type === "item" ? fontSize * 0.2 : gap;
     } else if (block.type === "code") {
@@ -300,9 +308,7 @@ export async function layoutBlocks(blocks: Block[], options: LayoutOptions): Pro
               .slice(0, 200)
               .map(
                 (row) =>
-                  (row[c] ?? []).reduce((sum, span) => sum + measure(clean(span.text).replace(/\n/g, " "), fonts.normal, points), 0) +
-                  pad * 2 +
-                  2,
+                  (row[c] ?? []).reduce((sum, span) => sum + measure(clean(span.text).replace(/\n/g, " "), fonts.normal, points), 0) + pad * 2 + 2,
               ),
           ),
         ),

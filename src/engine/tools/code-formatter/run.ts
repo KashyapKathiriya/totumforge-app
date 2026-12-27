@@ -26,6 +26,8 @@ const LANGUAGES: Record<string, { parser: string; plugins: () => Promise<unknown
   yaml: { parser: "yaml", plugins: () => [import("prettier/plugins/yaml")] },
 };
 
+export const load = () => Promise.all([import("prettier/standalone"), ...Object.values(LANGUAGES).flatMap((language) => language.plugins())]);
+
 export const run: RunTool = async (inputs, options) => {
   const source = String(inputs.code ?? "");
   if (!source.trim()) throw new ToolError("invalid_input", "There is no code to format.", { fix: "Paste some code." });

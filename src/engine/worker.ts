@@ -2,7 +2,7 @@ import type { EngineFile } from "./core/contract";
 import { sniffFile } from "./core/files";
 import { detectText, parseCommand } from "./detect";
 import type { Request, Response } from "./protocol";
-import { describeError, runTool, sampleFiles } from "./run";
+import { describeError, loadTool, runTool, sampleFiles } from "./run";
 
 /** The engine's only door. It runs in a background worker, so it cannot touch the page. */
 
@@ -19,6 +19,8 @@ async function answer(request: Exclude<Request, { type: "cancel" }>): Promise<un
       return parseCommand(request.args.line);
     case "identify":
       return identify(request.args.files);
+    case "load":
+      return loadTool(request.args.slug);
     case "samples":
       return sampleFiles(request.args.slug);
     case "run": {

@@ -4,6 +4,7 @@ import type { Command } from "./detect";
 /** Messages between the bridge and a worker. */
 export interface Calls {
   run: { args: { slug: string; inputs: InputValues; options: OptionValues }; result: { output: Output; milliseconds: number } };
+  load: { args: { slug: string }; result: null };
   detect: { args: { text: string }; result: Suggestion[] };
   command: { args: { line: string }; result: Command | null };
   identify: { args: { files: EngineFile[] }; result: EngineFile[] };

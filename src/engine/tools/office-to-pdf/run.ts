@@ -1,7 +1,7 @@
 import { ToolError, type FileItem, type RunTool } from "../../core/contract";
 import { baseName, formatBytes, safeName } from "../../core/files";
 import { openPackage } from "../../core/ooxml";
-import { layoutBlocks } from "../../core/pdf-layout";
+import { layoutBlocks, loadSpareFonts } from "../../core/pdf-layout";
 import { PAPER, pdfBlob } from "../../core/pdf-tools";
 import { count } from "../../core/text";
 import { readWorkbook } from "./excel";
@@ -32,3 +32,5 @@ export const run: RunTool = async (inputs, options, { signal, progress }) => {
   if (unknown.size) facts.push(`${count(unknown.size, "letter")} the PDF fonts lack shown as ?`);
   return { kind: "file", file: { name: `${safeName(baseName(file.name))}.pdf`, blob, type: "application/pdf" }, facts };
 };
+
+export const load = loadSpareFonts;

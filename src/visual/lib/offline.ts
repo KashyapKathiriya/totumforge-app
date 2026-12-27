@@ -1,4 +1,4 @@
-import { restartWorkers, run, sampleInputs, getTool, cleanOptions } from "@/bridge";
+import { restartWorkers, run, sampleInputs, sampleFiles, getTool, cleanOptions, loadTool, type ToolDeclaration } from "@/bridge";
 import { currentLibrary } from "./library";
 import { isEligible, pipelines, type Step } from "./pipelines";
 
@@ -17,10 +17,30 @@ export async function keepToolsOffline(steps: Step[]) {
   }
 }
 
+/** Screens of their own that show PDF pages, so they declare no inputs to tell by. */
+const PDF_SCREENS = new Set(["pdf-annotate", "pdf-redact", "pdf-compare"]);
+const showsPdf = (tool: ToolDeclaration) =>
+  PDF_SCREENS.has(tool.slug) || tool.inputs.some((input) => input.kind === "files" && input.accept.includes("application/pdf"));
+
+/** What an opened tool needs in order to run without the network. */
+export async function keepTool(slug: string) {
+  const tool = getTool(slug);
+  if (!tool || !navigator.serviceWorker?.controller) return;
+  // A failure only means that the tool needs the network next time.
+  await loadTool(slug).catch(() => {});
+  if (!showsPdf(tool)) return;
+  // The pictures of the pages come from two other tools. Drawing one page fetches what drawing needs.
+  await loadTool("pdf-redact").catch(() => {});
+  const [sample] = await sampleFiles("pdf-merge").catch(() => []);
+  if (sample) await run("pdf-to-images", { files: [sample] }, { pages: "1", dpi: "72", format: "jpeg", quality: 70, password: "" }).catch(() => {});
+}
+
+export const slugOf = (pathname: string) => /^\/tools\/([^/]+)\/?$/.exec(pathname)?.[1];
+
 /** Saved pipelines and recent tools, which someone expects to work offline. */
-function keepFavorites() {
-  const recent = currentLibrary().recent.map((slug) => ({ slug, options: {} }));
-  return keepToolsOffline([...pipelines.read().flatMap((pipeline) => pipeline.steps), ...recent]);
+async function keepFavorites() {
+  await keepToolsOffline(pipelines.read().flatMap((pipeline) => pipeline.steps));
+  for (const slug of currentLibrary().recent) await keepTool(slug);
 }
 
 export const keepUrls = (urls: string[]) => navigator.serviceWorker?.controller?.postMessage({ type: "keep", urls });
@@ -37,7 +57,8 @@ export function startOffline(): () => void {
     restartWorkers();
     const loaded = performance.getEntriesByType("resource").map((entry) => entry.name);
     keepUrls([location.href, ...loaded.filter((url) => url.startsWith(location.origin) && !url.includes("_rsc="))]);
-    void keepFavorites();
+    const open = slugOf(location.pathname);
+    void (open ? keepTool(open).then(keepFavorites) : keepFavorites());
   };
   navigator.serviceWorker.addEventListener("controllerchange", onControl);
   // A new build has a new address, so the browser installs it and it replaces the old caches.

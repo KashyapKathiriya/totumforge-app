@@ -61,6 +61,9 @@ export interface RunSettings {
 export const run = (slug: string, inputs: InputValues, options: OptionValues, settings: RunSettings = {}): Promise<RunResult> =>
   engine().call("run", { slug, inputs, options }, { timeout: getTool(slug)?.timeout, ...settings });
 
+/** Fetches a tool's code and the files it needs, without running it. */
+export const loadTool = (slug: string): Promise<null> => engine().call("load", { slug });
+
 /** Which tools suit this text, best first. */
 export const detect = (text: string): Promise<Suggestion[]> => engine().call("detect", { text });
 

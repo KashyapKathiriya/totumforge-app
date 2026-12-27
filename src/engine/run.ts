@@ -33,6 +33,17 @@ export async function sampleFiles(slug: string): Promise<EngineFile[]> {
   return load ? (await load()).sampleFiles() : [];
 }
 
+/**
+ * Fetches everything a tool needs, without running it, so that it is at hand once the network is gone.
+ * A module that imports more while it runs exports `load` for that.
+ */
+export async function loadTool(slug: string): Promise<null> {
+  const runner = await RUNNERS[slug]?.();
+  await runner?.load?.();
+  await SAMPLE_FILES[slug]?.();
+  return null;
+}
+
 /** Every failure reaches the interface in one shape. */
 export function describeError(error: unknown): ToolErrorInfo {
   if (error instanceof ToolError) return error.info;

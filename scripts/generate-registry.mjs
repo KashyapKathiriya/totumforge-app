@@ -26,7 +26,7 @@ export const DECLARATIONS: ToolDeclaration[] = [${slugs.map((_, i) => `tool${i}`
 `,
   "runners.generated.ts": `${NOTE}import type { EngineFile, RunTool } from "./core/contract";
 
-export const RUNNERS: Record<string, () => Promise<{ run: RunTool }>> = {
+export const RUNNERS: Record<string, () => Promise<{ run: RunTool; load?: () => Promise<unknown> }>> = {
 ${loaders(slugs, "run")}
 };
 

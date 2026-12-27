@@ -84,9 +84,7 @@ test("the menu shows one category's tools at a time, and closes with Escape", as
   await open(page, "/tools");
   const menu = page.locator("#tools-menu");
   await page.getByRole("button", { name: "Tools", exact: true }).click();
-  await expect(menu.getByRole("navigation", { name: "Categories" }).getByRole("link")).toHaveText(
-    CATEGORIES.map((name) => new RegExp(`^${name}`)),
-  );
+  await expect(menu.getByRole("navigation", { name: "Categories" }).getByRole("link")).toHaveText(CATEGORIES.map((name) => new RegExp(`^${name}`)));
   await expect(menu.getByRole("link", { name: "JSON formatter" })).toBeVisible();
   await menu.getByRole("link", { name: /^PDF and documents/ }).focus();
   await expect(menu.getByRole("link", { name: "Merge PDF" })).toBeVisible();
@@ -508,7 +506,9 @@ for (const width of [360, 768, 1280])
         ...(await page.evaluate((path) => {
           const wide = document.documentElement.scrollWidth > innerWidth ? [`${path}: page scrolls sideways`] : [];
           const lost = [...document.querySelectorAll("button, input, select, a")]
-            .filter((element) => element.checkVisibility({ visibilityProperty: true }) && !element.closest(".tabs, .category-nav, .clip, .output, .editor"))
+            .filter(
+              (element) => element.checkVisibility({ visibilityProperty: true }) && !element.closest(".tabs, .category-nav, .clip, .output, .editor"),
+            )
             .filter((element) => {
               const box = element.getBoundingClientRect();
               return box.width > 0 && (box.right > innerWidth + 1 || box.left < -1);
@@ -550,6 +550,25 @@ test.describe("offline", () => {
     await page.reload();
     await mainInput(page).fill('{"a":1}');
     await expect(output(page)).toContainText('"a": 1');
+  });
+
+  test("a PDF tool that was only opened still runs without a network", async ({ page, context, browserName }) => {
+    test.skip(browserName !== "chromium");
+    await open(page, "/");
+    await page.evaluate(() => navigator.serviceWorker.ready);
+    await open(page, "/tools/pdf-merge");
+    await page.waitForTimeout(3000);
+    await context.setOffline(true);
+    await page.reload();
+    await page.getByRole("button", { name: "Try a sample" }).click();
+    await expect(page.locator(".tool-panel img").first()).toBeVisible();
+    await page.getByRole("button", { name: "Merge PDF", exact: true }).click();
+    await expect(
+      page
+        .getByRole("link", { name: /Download/ })
+        .or(page.getByRole("button", { name: /Download/ }))
+        .first(),
+    ).toBeVisible();
   });
 });
 

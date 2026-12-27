@@ -2,7 +2,7 @@ import { marked } from "marked";
 import { ToolError, type RunTool } from "../../core/contract";
 import { formatBytes } from "../../core/files";
 import { htmlToBlocks, type Block } from "../../core/html-blocks";
-import { layoutBlocks } from "../../core/pdf-layout";
+import { layoutBlocks, loadSpareFonts } from "../../core/pdf-layout";
 import { MM, PAPER, pdfBlob } from "../../core/pdf-tools";
 import { count } from "../../core/text";
 
@@ -47,3 +47,5 @@ export const run: RunTool = async (inputs, options, { signal, progress }) => {
       .slice(0, 60) || "document";
   return { kind: "file", file: { name: `${file}.pdf`, blob, type: "application/pdf" }, facts };
 };
+
+export const load = loadSpareFonts;
