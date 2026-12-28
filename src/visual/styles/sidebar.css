@@ -105,7 +105,8 @@
   .catalogue .category-nav {
     display: none;
   }
-  .catalogue {
+  /* Two classes: catalogue.css comes later and would otherwise keep its two columns. */
+  .shell .catalogue {
     grid-template-columns: minmax(0, 1fr);
   }
 }

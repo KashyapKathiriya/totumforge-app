@@ -624,3 +624,19 @@ test.describe("custom tools", () => {
     await expect(page.locator("iframe")).toHaveCount(0);
   });
 });
+
+// The sidebar once left the list of tools in the narrow column meant for the category rail.
+test("lists of tools keep their width beside the sidebar, wide and narrow", async ({ page }) => {
+  for (const width of [1920, 1100]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const path of ["/tools", "/category/developer"]) {
+      await open(page, path);
+      for (let turn = 0; turn < 2; turn++) {
+        const main = (await page.locator("#main").boundingBox())!;
+        const list = (await page.locator(".catalogue-main").boundingBox())!;
+        expect(list.width, `${path} at ${width}`).toBeGreaterThan(Math.min(main.width - 100, 1100));
+        await page.getByRole("button", { name: "Collapse" }).click();
+      }
+    }
+  }
+});
