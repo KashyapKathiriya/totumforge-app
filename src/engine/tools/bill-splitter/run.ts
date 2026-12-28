@@ -1,6 +1,6 @@
 import { money, readNumber } from "../../core/calc-input";
 import { ToolError, type RunTool } from "../../core/contract";
-import { count, recordOutput } from "../../core/text";
+import { recordOutput } from "../../core/text";
 
 export const run: RunTool = (_, options) => {
   const bill = Math.round(readNumber(options.bill, "Bill", { min: 0, max: 1e12 }) * 100);
@@ -19,6 +19,6 @@ export const run: RunTool = (_, options) => {
     ["Total", money(total / 100)],
   ];
   if (over > 0) rows.push(["Extra from rounding", money(over / 100)]);
-  if (over < 0) rows.push([`${count(-over, "person")} of them pays`, money((share + 1) / 100)]);
-  return recordOutput(rows, [count(people, "person")]);
+  if (over < 0) rows.push([-over === 1 ? "One person pays" : `${-over} people pay`, money((share + 1) / 100)]);
+  return recordOutput(rows, [people === 1 ? "1 person" : `${people} people`]);
 };
