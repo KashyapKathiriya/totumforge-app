@@ -1,6 +1,6 @@
-import { ToolError, type EngineFile } from "../../core/contract";
-import type { Block, Span } from "../../core/html-blocks";
-import { child, children, dataUrl, descendants, openPackage, textOf, type Package, type XmlNode } from "../../core/ooxml";
+import { ToolError, type EngineFile } from "./contract";
+import type { Block, Span } from "./html-blocks";
+import { child, children, dataUrl, descendants, openPackage, textOf, type Package, type XmlNode } from "./ooxml";
 
 export interface Converted {
   blocks: Block[];

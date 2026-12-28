@@ -1,6 +1,6 @@
 # TotumForge
 
-**279 browser tools that run on your own device.** Format code, merge PDFs, convert images, make passwords and more, without uploading your files.
+**287 browser tools that run on your own device.** Format code, merge PDFs, convert images, make passwords and more, without uploading your files.
 
 **[Open the live app →](https://totumforge-app.vercel.app)**
 
@@ -11,11 +11,11 @@
 
 | A tool page | All tools |
 | --- | --- |
-| ![JSON formatter with input, output and options](docs/screenshots/json-dark.png) | ![All 279 tools in 12 categories](docs/screenshots/tools-dark.png) |
+| ![JSON formatter with input, output and options](docs/screenshots/json-dark.png) | ![All 287 tools in 12 categories](docs/screenshots/tools-dark.png) |
 
 ## What it does
 
-- **279 tools in 12 categories**: developer, text, data, PDF, images, color, security, files, calculators, media, everyday and AI.
+- **287 tools in 12 categories**: developer, text, data, PDF, images, color, security, files, calculators, media, everyday and AI.
 - **Local first**: tools run in web workers in your browser, and the pages' security headers stop them sending data to another site.
 - **Works offline** for pages you have already opened.
 - **Pipelines, run history and custom tools** to chain and reuse work.
@@ -73,7 +73,11 @@ In a production build a service worker (`public/sw.js`) keeps pages you have ope
 
 PDFs made from text use the fonts built into PDF readers, plus DejaVu Sans (also copied to `public/vendor`) for letters they lack, such as the rupee sign.
 
-Image to text uses Tesseract.js. `scripts/copy-assets.mjs` copies its files from `node_modules` to `public/vendor` (not in Git), so the app serves them itself. The page asks before it loads them, about 7 MB, once. PDF to images uses PDF.js, whose fonts and decoders are copied the same way and only load for a PDF that needs them.
+HEIC photos are opened with libheif (LGPL-3.0, through libheif-js), loaded only when a browser cannot read one itself.
+
+HEIC photos are opened with libheif (LGPL-3.0, through libheif-js), loaded only when a browser cannot read one itself.
+
+Image to text uses Tesseract.js. `scripts/copy-assets.mjs` copies its files from `node_modules` to `public/vendor` (not in Git), so the app serves them itself. The page asks before it loads them, about 7 MB, once, plus about 2 MB for Hindi or Spanish. PDF to images uses PDF.js, whose fonts and decoders are copied the same way and only load for a PDF that needs them.
 
 ## Contact
 

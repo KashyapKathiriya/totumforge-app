@@ -67,7 +67,8 @@ function Compare({ entry, output }: { entry: FileEntry; output?: FileOutput }) {
   const before = useFileUrl(entry.file.blob);
   const after = useFileUrl(output?.file.blob);
   if (!before) return null;
-  const laid = output && sameShape(output);
+  // Most browsers cannot show a HEIC photo, so its result stands alone.
+  const laid = output && sameShape(output) && entry.file.type !== "image/heic";
   /* eslint-disable @next/next/no-img-element -- These are files in memory, not addresses the image service can reach. */
   return (
     <div className="compare" style={{ "--x": `${at}%` } as CSSProperties}>
@@ -154,7 +155,7 @@ function Preview({
     );
   return (
     <div className="preview">
-      {entry.file.type?.startsWith("image/") ? (
+      {entry.file.type?.startsWith("image/") && (output || entry.file.type !== "image/heic") ? (
         <Compare entry={entry} output={output} />
       ) : (
         <div className="empty-state">

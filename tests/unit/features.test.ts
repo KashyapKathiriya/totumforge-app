@@ -1,3 +1,4 @@
+import { cropBox, padJpeg } from "@/engine/tools/form-photo/fit";
 import { readdirSync, readFileSync } from "node:fs";
 import { unzipSync, strFromU8 } from "fflate";
 import { describe, expect, test, vi } from "vitest";
@@ -232,5 +233,20 @@ describe("batches", () => {
     expect(most).toBeLessThanOrEqual(3);
     vi.doUnmock("@/bridge");
     vi.unstubAllGlobals();
+  });
+});
+
+describe("form photo", () => {
+  test("keeps the wanted shape inside the picture", () => {
+    expect(cropBox(1000, 500, 1, 1, 0, 0)).toEqual({ x: 250, y: 0, w: 500, h: 500 });
+    expect(cropBox(500, 1000, 1, 2, -50, 50)).toEqual({ x: 0, y: 750, w: 250, h: 250 });
+  });
+  test("pads a JPEG to a least size and keeps its ends", () => {
+    for (const least of [6, 5000, 140_000]) {
+      const out = padJpeg(new Uint8Array([0xff, 0xd8, 0xff, 0xd9]), least);
+      expect(out.length).toBeGreaterThanOrEqual(least);
+      expect(out.length).toBeLessThan(least + 4);
+      expect([...out.slice(0, 2), ...out.slice(-2)]).toEqual([0xff, 0xd8, 0xff, 0xd9]);
+    }
   });
 });

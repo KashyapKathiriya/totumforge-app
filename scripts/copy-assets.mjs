@@ -25,7 +25,10 @@ const drawing = ["cmaps", "standard_fonts", "wasm", "iccs"].flatMap((part) =>
 );
 const files = [
   [join(tesseract, "dist/worker.min.js"), "tesseract/worker.min.js"],
-  [join(folder("@tesseract.js-data/eng"), "4.0.0_best_int/eng.traineddata.gz"), "tesseract/lang/eng.traineddata.gz"],
+  ...["eng", "hin", "spa"].map((lang) => [
+    join(folder(`@tesseract.js-data/${lang}`), `4.0.0_best_int/${lang}.traineddata.gz`),
+    `tesseract/lang/${lang}.traineddata.gz`,
+  ]),
   ...cores.map((name) => [join(core, `${name}.wasm.js`), `tesseract/core/${name}.wasm.js`]),
   ...drawing,
   // For letters the fonts built into every PDF reader do not have, such as the rupee sign.

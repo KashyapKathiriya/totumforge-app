@@ -1,7 +1,7 @@
 import { ToolError, type FileItem, type RunTool } from "../../core/contract";
 import { blocksToHtml, blocksToMarkdown } from "../../core/html-blocks";
 import { count, textOutput } from "../../core/text";
-import { convertDocx } from "./convert";
+import { convertDocx } from "../../core/docx";
 
 export const run: RunTool = async (inputs, options) => {
   const [file] = inputs.files as FileItem[];

@@ -1,38 +1,13 @@
-import Tesseract from "tesseract.js";
 import { ToolError, type FileItem, type RunTool } from "../../core/contract";
 import { MAX_PIXELS, makeCanvas } from "../../core/image";
+import { recognizerFor } from "../../core/ocr";
 import { openForEditing, pdfName, pdfResult } from "../../core/pdf-tools";
 import { readPdf } from "../../core/pdfjs";
 import { parsePages } from "../../core/ranges";
 import { count } from "../../core/text";
 import { addTextLayer, embedFont, type Word } from "./layer";
 
-// Copied from node_modules by scripts/copy-assets.mjs, so nothing is fetched from another site.
-const ASSETS = "/vendor/tesseract";
 const FIX = "Type its password under More options.";
-
-// Loading takes seconds, so the recognizer stays ready while this worker lives.
-let recognizer: Promise<Tesseract.Worker> | null = null;
-let report: (fraction: number) => void = () => {};
-
-function load(): Promise<Tesseract.Worker> {
-  const origin = self.location.origin;
-  recognizer ??= Tesseract.createWorker("eng", Tesseract.OEM.LSTM_ONLY, {
-    workerPath: `${origin}${ASSETS}/worker.min.js`,
-    corePath: `${origin}${ASSETS}/core`,
-    langPath: `${origin}${ASSETS}/lang`,
-    workerBlobURL: false,
-    logger: (message) => message.status === "recognizing text" && report(message.progress),
-    errorHandler: () => {},
-  }).catch((error: unknown) => {
-    recognizer = null;
-    throw new ToolError("asset_unavailable", "The text recognition files could not be loaded.", {
-      fix: "Check your connection to this app and try again.",
-      details: error instanceof Error ? error.message : String(error),
-    });
-  });
-  return recognizer;
-}
 
 export const run: RunTool = async (inputs, options, { signal, progress }) => {
   const [file] = inputs.files as FileItem[];
@@ -46,7 +21,8 @@ export const run: RunTool = async (inputs, options, { signal, progress }) => {
   const { task, pdf } = await readPdf(file, password, FIX);
   try {
     progress(0, "Loading text recognition");
-    const worker = await load();
+    let report: (fraction: number) => void = () => {};
+    const worker = await recognizerFor(String(options.language), (message) => message.status === "recognizing text" && report(message.progress));
     const font = await embedFont(target);
     let words = 0;
     let skipped = 0;

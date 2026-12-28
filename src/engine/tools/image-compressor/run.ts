@@ -2,7 +2,7 @@ import { ToolError, type FileItem, type RunTool } from "../../core/contract";
 import { formatBytes, sniffFile } from "../../core/files";
 import { encodeImage, makeCanvas, openImage } from "../../core/image";
 import { outputName, paint } from "../../core/picture";
-import { bestQuality } from "./search";
+import { bestQuality } from "../../core/quality-search";
 
 export const run: RunTool = async (inputs, options, { signal, progress }) => {
   const [file] = inputs.files as FileItem[];

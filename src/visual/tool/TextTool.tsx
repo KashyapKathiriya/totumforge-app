@@ -52,7 +52,7 @@ export function TextTool({ tool, onBench = false }: ToolBodyProps) {
   const generator = tool.layout === "generator";
   // The same numbers give the same answer, so these have nothing to generate again.
   // Its settings are the figures to work from, so they come first and stay open.
-  const calculator = generator && tool.category === "calculate";
+  const calculator = generator && (tool.category === "calculate" || tool.slug === "citation-generator");
   const { inputs: values, options } = session;
   const inputs = useMemo(() => textInputs(tool, options), [tool, options]);
   const fields = inputs.filter((input) => input.field);

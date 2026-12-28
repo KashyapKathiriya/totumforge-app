@@ -1,5 +1,6 @@
 import { ToolError, type EngineFile } from "./contract";
 import { sniffFile } from "./files";
+import { decodeHeic } from "./heic";
 
 export const MAX_PIXELS = 100_000_000;
 
@@ -16,19 +17,13 @@ export async function openImage(file: EngineFile): Promise<ImageBitmap> {
     });
   let image: ImageBitmap;
   try {
-    image = await createImageBitmap(file.blob);
+    // Safari reads HEIC itself. Elsewhere the app's own decoder takes over.
+    image = await createImageBitmap(file.blob).catch((error) => (type === "image/heic" ? decodeHeic(file.blob) : Promise.reject(error)));
   } catch (error) {
-    throw new ToolError(
-      "unsupported_format",
-      type === "image/heic" ? `${file.name} is a HEIC photo, which this browser cannot open.` : `${file.name} cannot be opened.`,
-      {
-        fix:
-          type === "image/heic"
-            ? "Export it as JPEG first, or use Safari, which reads HEIC."
-            : "The file is damaged or not an image this browser reads. Export it as JPEG or PNG and try again.",
-        details: error instanceof Error ? error.message : undefined,
-      },
-    );
+    throw new ToolError("unsupported_format", `${file.name} cannot be opened.`, {
+      fix: "The file is damaged or not an image this browser reads. Export it as JPEG or PNG and try again.",
+      details: error instanceof Error ? error.message : undefined,
+    });
   }
   if (image.width * image.height > MAX_PIXELS) {
     const size = `${image.width} × ${image.height}`;
