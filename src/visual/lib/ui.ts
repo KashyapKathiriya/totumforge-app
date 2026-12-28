@@ -170,10 +170,11 @@ type Ready = { tool: ToolDeclaration; options: OptionValues; label: string };
 function findSize(query: string): Ready | null {
   const size = /(\d+(?:\.\d+)?)\s*(kb|mb)\b/.exec(query);
   // Making a file bigger is a different job, which the compressor cannot do.
-  if (!size || /increase|enlarge|bigger/.test(query) || !/image|photo|picture|jpe?g|png|webp/.test(query)) return null;
-  const tool = tools.find((each) => each.slug === "image-compressor");
+  if (!size || /increase|enlarge|bigger/.test(query)) return null;
+  const slug = /pdf/.test(query) ? "pdf-compress" : /image|photo|picture|jpe?g|png|webp/.test(query) ? "image-compressor" : null;
+  const tool = slug && tools.find((each) => each.slug === slug);
   const target = Math.round(Number(size[1]) * (size[2] === "mb" ? 1000 : 1));
-  if (!tool || target < 5 || target > 20_000) return null;
+  if (!tool || target < 10 || target > 20_000) return null;
   return { tool, options: { by: "size", target }, label: `Aim for ${size[1]} ${size[2]!.toUpperCase()}` };
 }
 

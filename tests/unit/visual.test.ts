@@ -38,6 +38,7 @@ describe("search", () => {
   test("a shared word alone is not a match", () => expect(searchTools("gpa calculator")).toEqual([]));
   test("a size is filled in", () => {
     expect(findConversion("compress image to 20kb")).toMatchObject({ tool: { slug: "image-compressor" }, options: { by: "size", target: 20 } });
+    expect(findConversion("compress pdf to 1mb")).toMatchObject({ tool: { slug: "pdf-compress" }, options: { by: "size", target: 1000 } });
     expect(findConversion("increase image size to 200kb")).toBeNull();
   });
   test("nonsense finds nothing", () => expect(searchTools("qqqqqq")).toEqual([]));

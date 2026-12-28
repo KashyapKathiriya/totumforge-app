@@ -4,6 +4,7 @@ import { makePdf } from "../../core/sample-pdf";
 import { scan } from "./placements";
 import { targetSize } from "./images";
 import { sampleFiles } from "./sample-files";
+import { sharpestFit } from "./target";
 
 const check = (smaller: boolean, pages: number) => async (output: Output) => {
   if (output.kind !== "file") throw new Error("Expected a file");
@@ -22,6 +23,27 @@ const samples = async (): Promise<Sample[]> => {
   return [
     { name: "shrinks a loosely saved file", inputs: { files: [loose] }, expect: check(true, 8) },
     { name: "keeps the original when not smaller", inputs: { files: [tight] }, expect: check(false, 1) },
+    {
+      name: "says when a size cannot be reached",
+      inputs: { files: [loose] },
+      options: { by: "size", target: 10 },
+      expect: (output) => {
+        if (output.kind !== "file") throw new Error("Expected a file");
+        const missed = output.facts[0].startsWith("Could not get under 10 KB");
+        if (missed !== output.file.blob.size > 10 * 1024) throw new Error(output.facts.join(" "));
+      },
+    },
+    {
+      name: "picks the sharpest settings that fit",
+      inputs: { files: [tight] },
+      expect: async () => {
+        const sizes = [900, 700, 500, 300, 200, 100, 80, 60];
+        const build = async (step: number) => ({ size: sizes[step], step });
+        const fit = await sharpestFit(sizes.length, build, 250);
+        const none = await sharpestFit(sizes.length, build, 10);
+        if (fit.result.step !== 4 || !fit.fits || none.fits || none.result.size !== 60) throw new Error(JSON.stringify([fit, none]));
+      },
+    },
     { name: "asks for a password", inputs: { files: [await makePdf("l.pdf", ["1"], "clamp")] }, error: "password_required" },
     { name: "rejects another kind of file", inputs: { files: [{ name: "a.txt", blob: new Blob(["hi"]) }] }, error: "unsupported_format" },
     {
