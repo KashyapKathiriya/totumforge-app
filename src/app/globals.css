@@ -6,6 +6,7 @@
 @import "../visual/styles/tokens.css";
 @import "../visual/styles/base.css" layer(components);
 @import "../visual/styles/shell.css" layer(components);
+@import "../visual/styles/sidebar.css" layer(components);
 @import "../visual/styles/home.css" layer(components);
 @import "../visual/styles/catalogue.css" layer(components);
 @import "../visual/styles/pages.css" layer(components);

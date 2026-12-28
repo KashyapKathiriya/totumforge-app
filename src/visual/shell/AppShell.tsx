@@ -7,6 +7,7 @@ import { Footer } from "./Footer";
 import { Offline } from "./Offline";
 import { Palette } from "./Palette";
 import { ShortcutsDialog } from "./ShortcutsDialog";
+import { Sidebar } from "./Sidebar";
 import { Toast } from "./Toast";
 import { KeepFocus } from "./KeepFocus";
 import { Tooltip } from "./Tooltip";
@@ -37,10 +38,15 @@ export function AppShell({ children }: { children: ReactNode }) {
         Skip to content
       </a>
       <TopNav />
-      <main id="main" tabIndex={-1}>
-        {children}
-      </main>
-      <Footer />
+      <div className="shell">
+        <Sidebar />
+        <div className="column">
+          <main id="main" tabIndex={-1}>
+            {children}
+          </main>
+          <Footer />
+        </div>
+      </div>
       <Palette />
       <ShortcutsDialog />
       <Toast />

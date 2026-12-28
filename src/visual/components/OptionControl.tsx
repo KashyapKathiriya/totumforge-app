@@ -24,15 +24,21 @@ function useStacked() {
       if (first && rest.some((label) => label.offsetTop !== first.offsetTop)) row.dataset.stacked = "";
     };
     let width = -1;
+    let frame = 0;
     const watch = new ResizeObserver(() => {
       // Stacking changes the height, so only a new width is measured again.
       if (row.clientWidth !== width) {
         width = row.clientWidth;
-        measure();
+        // In the next frame: changing sizes while they are being reported is an error in some browsers.
+        cancelAnimationFrame(frame);
+        frame = requestAnimationFrame(measure);
       }
     });
     watch.observe(row);
-    return () => watch.disconnect();
+    return () => {
+      cancelAnimationFrame(frame);
+      watch.disconnect();
+    };
   }, []);
 }
 

@@ -4,6 +4,7 @@ import { readCombo, type KeyAction } from "@/visual/lib/keys";
 import { currentLibrary } from "@/visual/lib/library";
 import { toggleTheme } from "@/visual/lib/prefs";
 import { activeTool, palette, shortcutsOpen } from "@/visual/lib/ui";
+import { toggleSidebar } from "./toggleSidebar";
 
 const SEQUENCE_TIME = 900;
 const isTyping = (target: EventTarget | null) =>
@@ -24,6 +25,7 @@ export function useShortcuts() {
       customize: () => router.push("/settings"),
       theme: toggleTheme,
       help: () => shortcutsOpen.set(true),
+      sidebar: toggleSidebar,
     };
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.defaultPrevented || event.isComposing || event.repeat) return;

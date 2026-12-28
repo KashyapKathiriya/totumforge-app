@@ -43,7 +43,9 @@
   --radius: 7px;
   --radius-panel: 14px;
   --nav: 68px;
-  --edge-space: max(32px, 50vw - 620px);
+  --side: 0px;
+  /* The room left and right of a page, beside the sidebar where there is one. */
+  --edge-space: max(32px, (100vw - var(--side)) / 2 - 620px);
   --fast: 160ms;
   --panel: 320ms;
   --slow: 800ms;
@@ -76,6 +78,20 @@
 @media (pointer: coarse) {
   :root {
     --control: max(44px, calc(1.5rem + 20px));
+  }
+}
+@media (min-width: 1024px) {
+  :root {
+    --side: 232px;
+  }
+  :root[data-side="rail"] {
+    --side: 57px;
+  }
+}
+/* Until someone chooses, a smaller laptop gets the narrow one. */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  :root[data-side="auto"] {
+    --side: 57px;
   }
 }
 @media (max-width: 760px) {

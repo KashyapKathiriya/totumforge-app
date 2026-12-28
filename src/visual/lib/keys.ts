@@ -9,6 +9,7 @@ export const DEFAULT_KEYS = {
   customize: "g c",
   theme: "g d",
   help: "?",
+  sidebar: "mod+\\",
 };
 export type KeyAction = keyof typeof DEFAULT_KEYS;
 
@@ -22,6 +23,7 @@ export const KEY_LABELS: Record<KeyAction, string> = {
   customize: "Open settings",
   theme: "Switch light and dark",
   help: "Show shortcuts",
+  sidebar: "Narrow or widen the sidebar",
 };
 
 /** The browser handles these itself, so a page never sees them. */

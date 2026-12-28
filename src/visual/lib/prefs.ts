@@ -50,6 +50,8 @@ export interface Prefs {
   optionsWidth: number;
   /** What is on the home page, in order, with sizes. */
   home: Block[];
+  /** The sidebar: wide, icons only, or as the window allows. */
+  sidebar: "auto" | "open" | "rail";
   /** Icons in several colors. */
   categoryColors: boolean;
   motion: boolean;
@@ -88,6 +90,7 @@ export const DEFAULT_PREFS: Prefs = {
   options: "right",
   optionsWidth: 288,
   home: DEFAULT_HOME,
+  sidebar: "auto",
   categoryColors: true,
   motion: true,
 };
@@ -123,6 +126,7 @@ export function cleanPrefs(input: unknown): Prefs {
     options: oneOf(given.options, ["left", "top", "right"], base.options),
     optionsWidth: between(given.optionsWidth, OPTIONS_WIDTHS, base.optionsWidth),
     home: cleanHome(given.home),
+    sidebar: oneOf(given.sidebar, ["auto", "open", "rail"], base.sidebar),
     categoryColors: flag(given.categoryColors, base.categoryColors),
     motion: flag(given.motion, base.motion),
   };
@@ -184,6 +188,7 @@ export function describeLook(prefs: Prefs): Applied {
       tone: prefs.tone,
       density: prefs.density,
       options: prefs.options,
+      side: prefs.sidebar,
       home: isDefaultHome(prefs.home) ? "default" : "custom",
       cats: prefs.categoryColors ? "on" : "off",
       motion: prefs.motion ? "on" : "off",

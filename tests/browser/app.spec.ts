@@ -139,8 +139,9 @@ test("a long category has headings, and can be filtered", async ({ page }) => {
   await expect(page.getByRole("navigation", { name: "Groups" }).getByRole("link")).toHaveCount(5);
   await page.getByRole("button", { name: "Generates" }).click();
   await expect(page.getByRole("navigation", { name: "Groups" })).toBeHidden();
-  await expect(page.getByRole("link", { name: /^UUID generator/ })).toBeVisible();
-  await expect(page.getByRole("link", { name: /^JSON formatter/ })).toBeHidden();
+  // In the page only: the sidebar keeps its pinned tools whatever the filter says.
+  await expect(page.getByRole("main").getByRole("link", { name: /^UUID generator/ })).toBeVisible();
+  await expect(page.getByRole("main").getByRole("link", { name: /^JSON formatter/ })).toBeHidden();
 });
 
 test("a tool can be pinned from a list", async ({ page }) => {
