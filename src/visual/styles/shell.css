@@ -364,8 +364,8 @@ main {
 .views button {
   height: 28px;
   padding: 0 8px;
-  border: 0;
-  border-bottom: 2px solid transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
   background: none;
   font-size: 0.8125rem;
   color: var(--muted);

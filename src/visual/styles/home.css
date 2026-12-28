@@ -262,7 +262,7 @@ body:has(.arrange-bar) .toast {
 .tabs button[aria-selected="true"] {
   color: var(--text);
   background: var(--soft);
-  box-shadow: inset 0 -3px var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
   font-weight: 700;
 }
 .tabs button:focus-visible {

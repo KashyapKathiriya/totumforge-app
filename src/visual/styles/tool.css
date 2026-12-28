@@ -259,8 +259,9 @@ section.tool {
   white-space: pre;
   padding-left: 8px;
 }
-.pane:has(textarea:focus-visible) > .pane-head {
-  box-shadow: inset 0 2px var(--accent);
+.pane:has(textarea:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
 }
 .gutter {
   width: 44px;
