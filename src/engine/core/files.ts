@@ -17,6 +17,11 @@ export function sniffBytes(bytes: Uint8Array): string {
     if (/^(hei[cxms]|hev[cx]|mif1|msf1)$/.test(brand)) return "image/heic";
     return "video/mp4";
   }
+  if (ascii(bytes, 0, 4) === "RIFF" && ascii(bytes, 8, 4) === "WAVE") return "audio/wav";
+  if (ascii(bytes, 0, 3) === "ID3" || (bytes[0] === 0xff && [0xfb, 0xf3, 0xf2].includes(bytes[1]))) return "audio/mpeg";
+  if (ascii(bytes, 0, 4) === "OggS") return "audio/ogg";
+  if (ascii(bytes, 0, 4) === "fLaC") return "audio/flac";
+  if (startsWith(bytes, 0x1a, 0x45, 0xdf, 0xa3)) return "video/webm";
   // Some PDFs carry a few stray bytes before the header.
   if (ascii(bytes, 0, 1024).includes("%PDF-")) return "application/pdf";
   if (startsWith(bytes, 0x50, 0x4b, 0x03, 0x04)) return "application/zip";
@@ -54,6 +59,11 @@ const EXTENSIONS: Record<string, string> = {
   "application/pdf": "pdf",
   "application/zip": "zip",
   "video/mp4": "mp4",
+  "video/webm": "webm",
+  "audio/wav": "wav",
+  "audio/mpeg": "mp3",
+  "audio/ogg": "ogg",
+  "audio/flac": "flac",
   "text/plain": "txt",
 };
 export const extensionFor = (type: string) => EXTENSIONS[type] ?? "bin";

@@ -1,6 +1,7 @@
 import type { LucideIcon } from "lucide-react";
 import {
   ALargeSmall,
+  MicVocal,
   Quote,
   GraduationCap,
   UserCheck,
@@ -316,6 +317,9 @@ export const TOOL_ICONS: Record<string, LucideIcon> = {
   "commit-message": GitCommitHorizontal,
   "compare-folders": FolderSync,
   "compound-interest": TrendingUp,
+  "background-remover": Scissors,
+  "image-upscaler": Maximize2,
+  "speech-to-text": MicVocal,
   "heic-converter": ImageDown,
   "form-photo": IdCard,
   "word-to-pdf": FileOutput,

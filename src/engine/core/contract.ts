@@ -100,6 +100,8 @@ export interface FilesInput {
   hint: string;
   /** Detected MIME types. */
   accept: string[];
+  /** The app decodes each file before the run. "speech": 16 kHz mono WAV, which only a browser's page can make. */
+  decode?: "speech";
   /** "each" runs the tool once per file. "together" runs it once with all of them, in order. */
   run: "each" | "together";
   min?: number;
@@ -164,7 +166,12 @@ export interface FileOutput {
   file: EngineFile;
   facts: string[];
   /** Pixel sizes, when the file is an image made from another image. */
-  image?: { from: { width: number; height: number }; to: { width: number; height: number } };
+  image?: {
+    from: { width: number; height: number };
+    to: { width: number; height: number };
+    /** Parts are see-through, so it cannot lie over the original. */
+    clear?: boolean;
+  };
   /** What is inside, when the file is a ZIP of several results. */
   parts?: EngineFile[];
 }

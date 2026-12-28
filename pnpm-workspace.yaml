@@ -5,7 +5,14 @@ allowBuilds:
   esbuild: false
   tesseract.js: false
   exifreader: false
+  # Used only outside a browser, by the AI library.
+  onnxruntime-node: false
+  sharp: false
+  protobufjs: false
 
 # PDF.js only needs this to draw outside a browser. It is a large native file, and the app never uses it.
+minimumReleaseAgeExclude:
+  - "@huggingface/transformers@4.4.0"
+
 overrides:
   "@napi-rs/canvas": "-"

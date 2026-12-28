@@ -1,3 +1,6 @@
+import { alpha, inputSize } from "@/engine/tools/background-remover/mask";
+import { spans } from "@/engine/tools/image-upscaler/tiles";
+import { toSrt } from "@/engine/tools/speech-to-text/srt";
 import { cropBox, padJpeg } from "@/engine/tools/form-photo/fit";
 import { readdirSync, readFileSync } from "node:fs";
 import { unzipSync, strFromU8 } from "fflate";
@@ -248,5 +251,25 @@ describe("form photo", () => {
       expect(out.length).toBeLessThan(least + 4);
       expect([...out.slice(0, 2), ...out.slice(-2)]).toEqual([0xff, 0xd8, 0xff, 0xd9]);
     }
+  });
+});
+
+describe("tools that run a model", () => {
+  test("cuts a long side into overlapping pieces that reach the end", () => {
+    expect(spans(100, 128, 16)).toEqual([[0, 100]]);
+    expect(spans(300, 128, 16)).toEqual([
+      [0, 128],
+      [112, 240],
+      [172, 300],
+    ]);
+  });
+  test("reads pictures at a size the model takes", () => {
+    expect(inputSize(1800, 1200)).toEqual([768, 512]);
+    expect(inputSize(4000, 200)).toEqual([1024, 64]);
+    expect([...alpha(new Float32Array([2, 6]), true)].filter((_, i) => i % 4 === 3)).toEqual([0, 255]);
+  });
+  test("writes subtitles", () => {
+    const parts = [{ timestamp: [0, 2.5] as [number, number], text: " Hello. " }, { timestamp: [3601, null] as [number, null], text: "Bye" }];
+    expect(toSrt(parts, 3602)).toBe("1\n00:00:00,000 --> 00:00:02,500\nHello.\n\n2\n01:00:01,000 --> 01:00:02,000\nBye\n");
   });
 });

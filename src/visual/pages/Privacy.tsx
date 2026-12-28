@@ -9,10 +9,14 @@ export function PrivacyPage() {
       <h1>Privacy</h1>
       <p className="lead">Your files and text are processed on your device. There is no account and no tracking.</p>
       <h2>When something leaves your device</h2>
-      <p>What you put into a tool is not uploaded, with these exceptions, which you choose:</p>
+      <p>What you put into a tool is not uploaded. These are the only times the site reaches another one, each by your choice:</p>
       <ul>
         <li>
           <b>AI chat, summarize and translate</b> send your text to the model server that you connect. You are asked first.
+        </li>
+        <li>
+          <b>Background remover, image upscaler and speech to text</b> download a model from huggingface.co the first time, after you agree.
+          Hugging Face receives your IP address and which model is asked for. Your pictures and recordings are not sent.
         </li>
         <li>
           <b>Online voices</b> in Text to speech send the text to the company that provides the voice. They are off until you turn them on.
@@ -25,6 +29,7 @@ export function PrivacyPage() {
         <li>Presets, and work you save in tools such as notes, boards and flashcards.</li>
         <li>AI connections, including any key you enter. They are left out of exported backups.</li>
         <li>A copy of pages you have opened, so that they work without a connection.</li>
+        <li>Models you agreed to download, so that each is fetched only once.</li>
       </ul>
       <p>
         You can export it or erase all of it in <Link href="/settings#data">Settings</Link>.

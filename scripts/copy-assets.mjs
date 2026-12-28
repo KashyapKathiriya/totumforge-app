@@ -23,7 +23,13 @@ const drawing = ["cmaps", "standard_fonts", "wasm", "iccs"].flatMap((part) =>
     .filter((name) => !name.startsWith("quickjs"))
     .map((name) => [join(pdfjs, part, name), `pdfjs/${part}/${name}`]),
 );
+// The AI runtime, for the models that run on the device.
+const ort = dirname(here.resolve("onnxruntime-web"));
+const runtime = ["ort-wasm-simd-threaded", "ort-wasm-simd-threaded.asyncify"].flatMap((name) =>
+  ["mjs", "wasm"].map((type) => [join(ort, `${name}.${type}`), `ort/${name}.${type}`]),
+);
 const files = [
+  ...runtime,
   [join(tesseract, "dist/worker.min.js"), "tesseract/worker.min.js"],
   ...["eng", "hin", "spa"].map((lang) => [
     join(folder(`@tesseract.js-data/${lang}`), `4.0.0_best_int/${lang}.traineddata.gz`),

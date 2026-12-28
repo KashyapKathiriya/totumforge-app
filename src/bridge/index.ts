@@ -2,10 +2,11 @@
  * The only link between the tool engine and the interface.
  * The interface imports from here and from nowhere else in the engine.
  */
-import type { EngineFile, InputValues, OptionValues, Output, Suggestion, ToolDeclaration } from "@/engine/core/contract";
+import type { EngineFile, FileItem, InputValues, OptionValues, Output, Suggestion, ToolDeclaration } from "@/engine/core/contract";
 import type { Command } from "@/engine/detect";
 import { DECLARATIONS } from "@/engine/registry.generated";
 import { WorkerPool } from "./pool";
+import { toSpeech } from "./speech";
 
 export { applies, cleanOptions, defaultOptions, sampleInputs, textInputs, ToolError } from "@/engine/core/contract";
 export { formatBytes } from "@/engine/core/files";
@@ -58,8 +59,15 @@ export interface RunSettings {
   onProgress?: (fraction: number, label?: string) => void;
 }
 
-export const run = (slug: string, inputs: InputValues, options: OptionValues, settings: RunSettings = {}): Promise<RunResult> =>
-  engine().call("run", { slug, inputs, options }, { timeout: getTool(slug)?.timeout, ...settings });
+export const run = async (slug: string, inputs: InputValues, options: OptionValues, settings: RunSettings = {}): Promise<RunResult> => {
+  const tool = getTool(slug);
+  // Sound can only be decoded by the page, so it happens here, on the way to the engine.
+  for (const input of tool?.inputs ?? []) {
+    if (input.kind !== "files" || !input.decode) continue;
+    inputs = { ...inputs, [input.id]: await toSpeech(inputs[input.id] as FileItem[]) };
+  }
+  return engine().call("run", { slug, inputs, options }, { timeout: tool?.timeout, ...settings });
+};
 
 /** Fetches a tool's code and the files it needs, without running it. */
 export const loadTool = (slug: string): Promise<null> => engine().call("load", { slug });

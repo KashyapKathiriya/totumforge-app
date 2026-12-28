@@ -1,6 +1,6 @@
 # TotumForge
 
-**287 browser tools that run on your own device.** Format code, merge PDFs, convert images, make passwords and more, without uploading your files.
+**290 browser tools that run on your own device.** Format code, merge PDFs, convert images, make passwords and more, without uploading your files.
 
 **[Open the live app →](https://totumforge-app.vercel.app)**
 
@@ -11,11 +11,11 @@
 
 | A tool page | All tools |
 | --- | --- |
-| ![JSON formatter with input, output and options](docs/screenshots/json-dark.png) | ![All 287 tools in 12 categories](docs/screenshots/tools-dark.png) |
+| ![JSON formatter with input, output and options](docs/screenshots/json-dark.png) | ![All 290 tools in 12 categories](docs/screenshots/tools-dark.png) |
 
 ## What it does
 
-- **287 tools in 12 categories**: developer, text, data, PDF, images, color, security, files, calculators, media, everyday and AI.
+- **290 tools in 12 categories**: developer, text, data, PDF, images, color, security, files, calculators, media, everyday and AI.
 - **Local first**: tools run in web workers in your browser, and the pages' security headers stop them sending data to another site.
 - **Works offline** for pages you have already opened.
 - **Pipelines, run history and custom tools** to chain and reuse work.
@@ -67,13 +67,17 @@ Create `src/engine/tools/<slug>/` with:
 
 The look and the home page layout are saved in localStorage. The bench, recent tools, presets and shortcuts are saved in IndexedDB. Favorites from the first version become the bench. Run history, pipelines, custom tools, workspaces, notes, timers and drafts are saved in localStorage, and Customize can export all of it to one file. History never records sensitive tools or input contents.
 
-Chat, summarize and translate send text to a model that you connect, such as Ollama or LM Studio on your computer or a cloud service with your key. It uses the OpenAI format. Nothing is sent until you agree for that address. The pages cannot contact other sites; only `public/model-worker.js` can. A server may need to allow the app's address, for Ollama with `OLLAMA_ORIGINS`. Connections and keys stay in this browser and are not exported.
+Chat, summarize and translate send text to a model that you connect, such as Ollama or LM Studio on your computer or a cloud service with your key. It uses the OpenAI format. Nothing is sent until you agree for that address. The pages cannot contact other sites; for these tools only `public/model-worker.js` can. A server may need to allow the app's address, for Ollama with `OLLAMA_ORIGINS`. Connections and keys stay in this browser and are not exported.
 
 In a production build a service worker (`public/sw.js`) keeps pages you have opened so they work offline.
 
 PDFs made from text use the fonts built into PDF readers, plus DejaVu Sans (also copied to `public/vendor`) for letters they lack, such as the rupee sign.
 
+Background remover (MODNet, U²-Net), Image upscaler (Swin2SR) and Speech to text (Whisper tiny) run Apache-2.0 models on the device with ONNX Runtime. After the user agrees, `public/download-worker.js`, the only part allowed to reach huggingface.co, fetches the model once and keeps it in the browser.
+
 HEIC photos are opened with libheif (LGPL-3.0, through libheif-js), loaded only when a browser cannot read one itself.
+
+Background remover (MODNet, U²-Net), Image upscaler (Swin2SR) and Speech to text (Whisper tiny) run Apache-2.0 models on the device with ONNX Runtime. After the user agrees, `public/download-worker.js`, the only part allowed to reach huggingface.co, fetches the model once and keeps it in the browser.
 
 HEIC photos are opened with libheif (LGPL-3.0, through libheif-js), loaded only when a browser cannot read one itself.
 

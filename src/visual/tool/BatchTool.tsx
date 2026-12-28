@@ -68,10 +68,10 @@ function Compare({ entry, output }: { entry: FileEntry; output?: FileOutput }) {
   const after = useFileUrl(output?.file.blob);
   if (!before) return null;
   // Most browsers cannot show a HEIC photo, so its result stands alone.
-  const laid = output && sameShape(output) && entry.file.type !== "image/heic";
+  const laid = output && sameShape(output) && !output.image?.clear && entry.file.type !== "image/heic";
   /* eslint-disable @next/next/no-img-element -- These are files in memory, not addresses the image service can reach. */
   return (
-    <div className="compare" style={{ "--x": `${at}%` } as CSSProperties}>
+    <div className={output?.image?.clear ? "compare cut" : "compare"} style={{ "--x": `${at}%` } as CSSProperties}>
       {output && !laid ? after && <img src={after} alt={`New ${output.file.name}`} /> : <img src={before} alt={`Original ${entry.file.name}`} />}
       {after && output && laid && (
         <>
@@ -295,7 +295,7 @@ export function BatchTool({ tool, onBench = false }: ToolBodyProps) {
     );
 
   return (
-    <div className="frame">
+    <div className={tool.options.length ? "frame" : "frame bare"}>
       <div className="work">
         {!files.length ? (
           <DropArea input={input} limits={tool.limits} onFiles={add} onSample={addSample} />

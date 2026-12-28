@@ -592,6 +592,10 @@ details > div {
   border-radius: 4px;
   overflow: hidden;
 }
+/* A chequered ground shows what is see-through. */
+.compare.cut {
+  background: repeating-conic-gradient(var(--line) 0 25%, var(--surface) 0 50%) 0 0 / 16px 16px;
+}
 .compare img {
   max-width: 100%;
   max-height: min(62vh, 640px);

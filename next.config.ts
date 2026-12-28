@@ -23,6 +23,9 @@ const contentSecurityPolicy = [
 // a worker follows the policy it is served with, so the pages keep the strict one above.
 const modelWorkerPolicy = "default-src 'none'; connect-src http: https:";
 
+// AI models are fetched by this worker alone, after the user agrees. It may read from huggingface.co and the hosts it redirects to.
+const downloadWorkerPolicy = "default-src 'none'; connect-src https://huggingface.co https://*.huggingface.co https://*.hf.co";
+
 const nextConfig: NextConfig = {
   // Names each build, so that the service worker knows a new one and drops the old caches.
   env: { NEXT_PUBLIC_BUILD: Date.now().toString(36) },
@@ -44,6 +47,7 @@ const nextConfig: NextConfig = {
     { source: "/vendor/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }] },
     // Later rules win, so this replaces the policy above for one file.
     { source: "/model-worker.js", headers: [{ key: "Content-Security-Policy", value: modelWorkerPolicy }] },
+    { source: "/download-worker.js", headers: [{ key: "Content-Security-Policy", value: downloadWorkerPolicy }] },
   ],
   turbopack: {
     rules: {
