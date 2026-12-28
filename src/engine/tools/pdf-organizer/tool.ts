@@ -6,7 +6,7 @@ export default defineTool({
   name: "Organize PDF pages",
   description: "Reorder, rotate, delete, copy and insert pages",
   category: "pdf",
-  aliases: ["reorder pdf", "rotate pdf", "delete pdf pages", "rearrange pages", "insert pages"],
+  aliases: ["reorder pdf", "rotate pdf", "delete pdf pages", "rearrange pages", "insert pages", "edit pdf"],
   layout: "files",
   network: "none",
   limits: "Up to 5,000 pages in a result",

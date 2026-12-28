@@ -99,6 +99,35 @@ function meaningScore(tool: ToolDeclaration, query: string): number {
   return points * 4;
 }
 
+/** A size such as "20kb", or a bare number. It is a setting for the tool, not part of its name. */
+const AMOUNT = /((^|\s)(to|under|below|in))?(^|\s)\d+(\.\d+)?\s*(kb|mb)?(?=\s|$)/g;
+/** Words so many tools share that matching one of them alone says nothing. */
+const GENERIC = new Set("calculator converter maker generator editor viewer builder check checker tool online free app file".split(" "));
+
+/** "pfd" for "pdf": the same letters with one neighbouring pair exchanged. */
+const isSwap = (a: string, b: string) => a.length >= 3 && a.length === b.length && a !== b && isNear(a, b) && [...a].sort().join("") === [...b].sort().join("");
+
+/** The closest tools when no tool has every word: most words matched, at least half of them. */
+function partialScore(tool: ToolDeclaration, query: string): number {
+  const wanted = query.split(/\s+/).filter((word) => word && !FILLER.has(word));
+  const name = tool.name.toLowerCase();
+  const all = [name, ...tool.aliases, tool.description.toLowerCase()].join(" ").split(/[^\p{L}\p{N}]+/u);
+  // Exchanged letters are only guessed against what a tool is called, or "gpa" would find "gap".
+  const titles = [name, ...tool.aliases].join(" ").split(/[^\p{L}\p{N}]+/u);
+  let points = 0;
+  let matched = 0;
+  let telling = false;
+  for (const word of wanted) {
+    const forms = SAME_MEANING.find((group) => group.includes(word)) ?? [word];
+    const hit = forms.some((form) => all.some((other) => other.startsWith(form) || (form.length >= 5 && isNear(form, other))) || titles.some((other) => isSwap(form, other)));
+    if (!hit) continue;
+    matched++;
+    telling ||= !GENERIC.has(word);
+    points += forms.some((form) => name.includes(form)) ? 12 : 10;
+  }
+  return telling && matched * 2 >= wanted.length ? points : 0;
+}
+
 function score(tool: ToolDeclaration, query: string): number {
   const name = tool.name.toLowerCase();
   if (name === query) return 100;
@@ -122,17 +151,36 @@ export function searchTools(query: string, from: readonly ToolDeclaration[] = to
   // Among equal matches, the tools people reach for most come first.
   const bonus = (tool: ToolDeclaration) =>
     (favored.includes(tool.slug) ? 3 : 0) + (POPULAR.includes(tool.slug) ? 0.5 : 0) + (tool.name.toLowerCase().includes(q) ? 0.25 : 0);
-  const rank = (by: typeof score) => from.map((tool) => ({ tool, score: by(tool, q) })).filter((match) => match.score);
+  const rank = (by: typeof score, text = q) => from.map((tool) => ({ tool, score: by(tool, text) })).filter((match) => match.score);
   let matches = rank(score);
-  // Only when the words as typed find nothing is their meaning tried.
+  // Only when the words as typed find nothing is their meaning tried, then without sizes, then word by word.
   if (!matches.length) matches = rank(meaningScore);
+  const words = q.replace(AMOUNT, " ").trim();
+  if (!matches.length && words && words !== q) matches = rank(score, words);
+  if (!matches.length && words && words !== q) matches = rank(meaningScore, words);
+  if (!matches.length) matches = rank(partialScore, words);
   return matches
     .sort((a, b) => b.score + bonus(b.tool) - a.score - bonus(a.tool))
     .map((match) => match.tool);
 }
 
+type Ready = { tool: ToolDeclaration; options: OptionValues; label: string };
+
+/** "compress image to 20kb" opens the compressor with the size already filled in. */
+function findSize(query: string): Ready | null {
+  const size = /(\d+(?:\.\d+)?)\s*(kb|mb)\b/.exec(query);
+  // Making a file bigger is a different job, which the compressor cannot do.
+  if (!size || /increase|enlarge|bigger/.test(query) || !/image|photo|picture|jpe?g|png|webp/.test(query)) return null;
+  const tool = tools.find((each) => each.slug === "image-compressor");
+  const target = Math.round(Number(size[1]) * (size[2] === "mb" ? 1000 : 1));
+  if (!tool || target < 5 || target > 20_000) return null;
+  return { tool, options: { by: "size", target }, label: `Aim for ${size[1]} ${size[2]!.toUpperCase()}` };
+}
+
 /** "png to webp" opens a converter with the format already chosen. */
-export function findConversion(query: string): { tool: ToolDeclaration; options: OptionValues; label: string } | null {
+export function findConversion(query: string): Ready | null {
+  const sized = findSize(query.trim().toLowerCase());
+  if (sized) return sized;
   const match = /^(\w+)\s+(?:to\s+|as\s+)?(\w+)$/.exec(query.trim().toLowerCase());
   if (!match) return null;
   const type = (name: string) => `image/${name === "jpg" ? "jpeg" : name}`;

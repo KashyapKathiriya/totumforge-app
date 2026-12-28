@@ -6,7 +6,7 @@ export default defineTool({
   name: "Social image maker",
   description: "Make a titled picture at social media sizes",
   category: "images",
-  aliases: ["og image", "social card", "thumbnail maker", "banner maker", "story template"],
+  aliases: ["og image", "social card", "thumbnail maker", "banner maker", "story template", "youtube thumbnail", "instagram post"],
   layout: "transform",
   network: "none",
   inputs: [

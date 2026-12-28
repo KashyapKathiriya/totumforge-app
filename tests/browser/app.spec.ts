@@ -640,3 +640,12 @@ test("lists of tools keep their width beside the sidebar, wide and narrow", asyn
     }
   }
 });
+
+// Phones once showed a calculator's answer first, with its fields folded away under "Options".
+test("a calculator's fields are open on a phone, and come before the answer", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await open(page, "/tools/loan-calculator");
+  const field = page.getByLabel("Amount");
+  await expect(field).toBeVisible();
+  expect((await field.boundingBox())!.y).toBeLessThan((await page.getByRole("region", { name: "Output" }).boundingBox())!.y);
+});

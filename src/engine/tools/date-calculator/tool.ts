@@ -8,7 +8,7 @@ export default defineTool({
   name: "Date calculator",
   description: "Count the days between dates, or add time to one",
   category: "calculate",
-  aliases: ["days between", "add days", "age calculator", "workdays", "week number", "countdown"],
+  aliases: ["days between", "add days", "age calculator", "workdays", "week number", "countdown", "date difference"],
   layout: "transform",
   network: "none",
   inputs: [

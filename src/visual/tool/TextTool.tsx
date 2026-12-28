@@ -23,17 +23,6 @@ import { TextPane } from "./TextPane";
 import type { ToolBodyProps } from "./ToolPage";
 import { useActiveTool } from "./useActiveTool";
 
-const CALCULATORS = new Set([
-  "loan-calculator",
-  "margin-calculator",
-  "resistor-calculator",
-  "screen-density",
-  "tax-calculator",
-  "bill-splitter",
-  "salary-converter",
-  "sip-calculator",
-]);
-
 const LIVE_DELAY = 150;
 const MAX_TEXT_FILE = 20 * 1024 * 1024;
 type View = "Text" | "Tree" | "Table";
@@ -62,7 +51,8 @@ export function TextTool({ tool, onBench = false }: ToolBodyProps) {
 
   const generator = tool.layout === "generator";
   // The same numbers give the same answer, so these have nothing to generate again.
-  const calculator = CALCULATORS.has(tool.slug);
+  // Its settings are the figures to work from, so they come first and stay open.
+  const calculator = generator && tool.category === "calculate";
   const { inputs: values, options } = session;
   const inputs = useMemo(() => textInputs(tool, options), [tool, options]);
   const fields = inputs.filter((input) => input.field);
@@ -191,7 +181,7 @@ export function TextTool({ tool, onBench = false }: ToolBodyProps) {
 
   const inlineOptions = <InlineOptions tool={tool} options={options} onChange={(options) => change({ options })} />;
   return (
-    <div className={onBench || !tool.options.length ? "frame bare" : "frame"} ref={frame}>
+    <div className={cn("frame", (onBench || !tool.options.length) && "bare", calculator && "calc")} ref={frame}>
       <div className="work">
         <SplitPanes
           slug={tool.slug}
@@ -319,7 +309,7 @@ export function TextTool({ tool, onBench = false }: ToolBodyProps) {
           )}
         </div>
       </div>
-      {!onBench && <OptionsPanel tool={tool} options={options} onChange={(options) => change({ options })} />}
+      {!onBench && <OptionsPanel tool={tool} options={options} onChange={(options) => change({ options })} lead={calculator} />}
     </div>
   );
 }

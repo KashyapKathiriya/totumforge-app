@@ -6,7 +6,7 @@ export default defineTool({
   name: "Annotate PDF",
   description: "Highlight, draw, write and add notes on pages",
   category: "pdf",
-  aliases: ["highlight pdf", "comment on pdf", "draw on pdf", "pdf notes", "markup pdf"],
+  aliases: ["highlight pdf", "comment on pdf", "draw on pdf", "pdf notes", "markup pdf", "edit pdf"],
   layout: "view",
   network: "none",
   inputs: [],

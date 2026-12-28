@@ -123,7 +123,7 @@ function summary(options: Option[], values: OptionValues) {
 }
 
 /** Built from the tool's declaration. Tools never draw their own options. */
-export function OptionsPanel({ tool, options, onChange }: Props) {
+export function OptionsPanel({ tool, options, onChange, lead = false }: Props & { /** The settings are what the tool is for. */ lead?: boolean }) {
   /** Only a narrow screen folds the panel. */
   const [open, setOpen] = useState(false);
   if (!tool.options.length) return null;
@@ -138,20 +138,22 @@ export function OptionsPanel({ tool, options, onChange }: Props) {
   );
   const advanced = visible.filter((option) => option.advanced);
   return (
-    <aside className="options-panel" aria-label="Options" data-open={open || undefined}>
-      <button type="button" className="options-fold" aria-expanded={open} onClick={() => setOpen(!open)}>
-        <SlidersHorizontal aria-hidden />
-        <b>Options</b>
-        <span className="clip">
-          {summary(
-            visible.filter((option) => !option.advanced),
-            options,
-          )}
-        </span>
-        <ChevronDown aria-hidden />
-      </button>
+    <aside className="options-panel" aria-label="Options" data-open={lead || open || undefined}>
+      {!lead && (
+        <button type="button" className="options-fold" aria-expanded={open} onClick={() => setOpen(!open)}>
+          <SlidersHorizontal aria-hidden />
+          <b>Options</b>
+          <span className="clip">
+            {summary(
+              visible.filter((option) => !option.advanced),
+              options,
+            )}
+          </span>
+          <ChevronDown aria-hidden />
+        </button>
+      )}
       <div className="panel-head">
-        <h2>Options</h2>
+        <h2>{lead ? "Your figures" : "Options"}</h2>
         <Button
           variant="ghost"
           className="inline-action"
@@ -164,7 +166,7 @@ export function OptionsPanel({ tool, options, onChange }: Props) {
           Reset
         </Button>
       </div>
-      <Presets tool={tool} options={options} onChange={onChange} />
+      {!lead && <Presets tool={tool} options={options} onChange={onChange} />}
       {visible.filter((option) => !option.advanced).map(control)}
       {advanced.length > 0 && (
         <details>
@@ -172,6 +174,7 @@ export function OptionsPanel({ tool, options, onChange }: Props) {
           <div>{advanced.map(control)}</div>
         </details>
       )}
+      {lead && <Presets tool={tool} options={options} onChange={onChange} />}
     </aside>
   );
 }

@@ -7,7 +7,7 @@ export default defineTool({
   name: "Sign PDF",
   description: "Add a visual signature. Not a digital one",
   category: "pdf",
-  aliases: ["signature", "sign document", "esign", "autograph"],
+  aliases: ["signature", "sign document", "esign", "autograph", "edit pdf"],
   layout: "files",
   network: "none",
   inputs: [

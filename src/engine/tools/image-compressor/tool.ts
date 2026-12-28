@@ -6,7 +6,7 @@ export default defineTool({
   name: "Compress image",
   description: "Shrink photos to a target size or quality",
   category: "images",
-  aliases: ["compress image", "compress jpeg", "reduce file size", "under 100 kb", "optimize photo", "smaller image"],
+  aliases: ["compress image", "compress jpeg", "reduce file size", "under 100 kb", "optimize photo", "smaller image", "resize image to kb", "reduce photo size in kb"],
   layout: "files",
   network: "none",
   limits: "Pictures up to 100 megapixels",

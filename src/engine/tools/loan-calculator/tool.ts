@@ -6,7 +6,7 @@ export default defineTool({
   name: "Loan and mortgage",
   description: "Monthly payment, schedule and extra payments",
   category: "calculate",
-  aliases: ["mortgage calculator", "amortization", "repayment", "interest", "car loan"],
+  aliases: ["mortgage calculator", "amortization", "repayment", "interest", "car loan", "emi calculator", "home loan emi"],
   layout: "generator",
   network: "none",
   inputs: [],

@@ -6,7 +6,7 @@ export default defineTool({
   name: "BMI and daily energy",
   description: "Estimate BMI and daily energy use",
   category: "calculate",
-  aliases: ["bmi", "bmr", "tdee", "calories", "body mass index", "healthy weight"],
+  aliases: ["bmi", "bmr", "tdee", "calories", "body mass index", "healthy weight", "bmi calculator"],
   layout: "transform",
   network: "none",
   sensitive: true,

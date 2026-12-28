@@ -6,7 +6,7 @@ export default defineTool({
   name: "Redact PDF",
   description: "Black out text and areas so they are truly gone",
   category: "pdf",
-  aliases: ["redaction", "black out pdf", "remove text from pdf", "hide information", "censor pdf"],
+  aliases: ["redaction", "black out pdf", "remove text from pdf", "hide information", "censor pdf", "edit pdf"],
   layout: "view",
   network: "none",
   limits: "Up to 300 pages",

@@ -60,6 +60,11 @@
   .tool.tool .options-panel .panel-head {
     order: 9;
   }
+  /* A calculator's fields are never cut short: the page scrolls instead. */
+  .tool.tool .frame.calc > .options-panel {
+    max-height: none;
+    overflow: visible;
+  }
   .tool.tool .options-panel > .field {
     width: auto;
     flex: 1 1 180px;
@@ -255,6 +260,10 @@
     bottom: 0;
     z-index: 3;
     border-radius: 0 0 calc(var(--radius-panel) - 1px) calc(var(--radius-panel) - 1px);
+  }
+  /* A calculator's bar would sit over the fields being filled in. */
+  .tool-panel .calc .action-bar {
+    position: static;
   }
   html {
     scroll-padding-bottom: 90px;

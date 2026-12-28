@@ -22,6 +22,24 @@ describe("search", () => {
     ["make my photo smaller", "image-compressor"],
     ["how to join pdf files", "pdf-merge"],
   ])("%s finds %s first", (query, slug) => expect(first(query)).toBe(slug));
+  // Everyday queries that once found nothing, or the wrong thing.
+  test.each([
+    ["emi calculator", "loan-calculator"],
+    ["compress image to 20kb", "image-compressor"],
+    ["resize image to 50 kb", "image-compressor"],
+    ["merge pfd", "pdf-merge"],
+    ["image to text", "ocr-extract"],
+    ["edit pdf", "pdf-annotate"],
+    ["remove background", "green-screen"],
+    ["youtube thumbnail", "social-image"],
+    ["date difference", "date-calculator"],
+    ["discount calculator", "percentage-calculator"],
+  ])("%s finds %s among the first", (query, slug) => expect(searchTools(query).slice(0, 5).map((tool) => tool.slug)).toContain(slug));
+  test("a shared word alone is not a match", () => expect(searchTools("gpa calculator")).toEqual([]));
+  test("a size is filled in", () => {
+    expect(findConversion("compress image to 20kb")).toMatchObject({ tool: { slug: "image-compressor" }, options: { by: "size", target: 20 } });
+    expect(findConversion("increase image size to 200kb")).toBeNull();
+  });
   test("nonsense finds nothing", () => expect(searchTools("qqqqqq")).toEqual([]));
   test("one letter off or swapped is near", () => {
     expect(isNear("password", "pasword")).toBe(true);

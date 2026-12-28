@@ -343,3 +343,20 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+
+/* The answer to a search that carries a setting, such as a size to aim for. */
+.ready {
+  margin-bottom: 20px;
+}
+.ready .chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding-inline: 16px;
+}
+.ready svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}

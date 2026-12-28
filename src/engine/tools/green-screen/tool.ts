@@ -6,7 +6,7 @@ export default defineTool({
   name: "Green screen remover",
   description: "Cut out a green or blue screen behind a subject",
   category: "images",
-  aliases: ["chroma key", "remove green background", "blue screen", "keying"],
+  aliases: ["chroma key", "remove green background", "blue screen", "keying", "background remover", "remove background"],
   layout: "files",
   network: "none",
   inputs: [

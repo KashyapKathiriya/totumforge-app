@@ -6,7 +6,7 @@ export default defineTool({
   name: "Percentage calculator",
   description: "Work out shares, changes, discounts and tips",
   category: "calculate",
-  aliases: ["percent", "discount", "tip calculator", "percent change", "percent of", "split bill"],
+  aliases: ["percent", "discount", "tip calculator", "percent change", "percent of", "split bill", "discount calculator"],
   layout: "transform",
   network: "none",
   inputs: [

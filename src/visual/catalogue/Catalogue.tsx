@@ -10,7 +10,8 @@ import { useEarlyInput } from "@/visual/lib/earlyInput";
 import { DEFAULT_LIBRARY, isPinned, library, updateLibrary } from "@/visual/lib/library";
 import { plural } from "@/visual/lib/plural";
 import { TASKS } from "@/visual/lib/tasks";
-import { searchTools } from "@/visual/lib/ui";
+import { prepare } from "@/visual/lib/sessions";
+import { findConversion, searchTools } from "@/visual/lib/ui";
 import { useStore } from "@/visual/lib/useStore";
 import { ToolList } from "./ToolList";
 
@@ -47,6 +48,7 @@ export function Catalogue({ id }: { id?: CategoryId }) {
   const q = query.trim();
   const filtering = Boolean(q) || kind !== "all" || onlyPinned || Boolean(task);
   const found = searchTools(q, all).filter((tool) => KINDS[kind].matches(tool) && (!onlyPinned || isPinned(tool.slug, bench)));
+  const ready = q && !id ? findConversion(q) : null;
   const clear = () => {
     setQuery("");
     setKind("all");
@@ -57,6 +59,8 @@ export function Catalogue({ id }: { id?: CategoryId }) {
   let groups: Group[];
   if (task && !q && kind === "all" && !onlyPinned)
     groups = [{ id: task.id, name: task.name, list: task.tools.flatMap((slug) => all.filter((tool) => tool.slug === slug)) }];
+  // A search is answered best match first; by category, the right tool could be far down.
+  else if (q) groups = [{ id: "best", name: id ? undefined : "Best matches", list: found }];
   else if (!id)
     groups = categories.map((c) => {
       const list = found.filter((tool) => tool.category === c.id);
@@ -163,11 +167,23 @@ export function Catalogue({ id }: { id?: CategoryId }) {
             ))}
           </nav>
         )}
+        {ready && (
+          <p className="ready">
+            <Link
+              className="chip"
+              href={`/tools/${ready.tool.slug}`}
+              onClick={() => prepare(ready.tool.slug, { options: ready.options })}
+            >
+              <Glyph tool={ready.tool.slug} />
+              {ready.tool.name}: {ready.label}
+            </Link>
+          </p>
+        )}
         {groups.map((group) => (
           <section key={group.id} id={group.id} className="tool-group" aria-label={group.name ?? title}>
             {group.name && (
               <header>
-                {!id && !task && <Glyph category={group.id as CategoryId} />}
+                {!id && !task && !q && <Glyph category={group.id as CategoryId} />}
                 <h2>{group.name}</h2>
                 {group.more && (
                   <Link href={`/category/${group.id}`} aria-label={`${group.more} in ${group.name}`}>

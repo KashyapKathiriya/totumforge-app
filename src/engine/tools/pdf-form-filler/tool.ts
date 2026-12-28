@@ -6,7 +6,7 @@ export default defineTool({
   name: "Fill PDF form",
   description: "List, fill and flatten the fields of a PDF form",
   category: "pdf",
-  aliases: ["pdf form", "fill in pdf", "flatten pdf", "form fields", "acroform"],
+  aliases: ["pdf form", "fill in pdf", "flatten pdf", "form fields", "acroform", "edit pdf"],
   layout: "files",
   network: "none",
   inputs: [{ id: "files", kind: "files", label: "PDF forms", hint: "PDF files with form fields", accept: ["application/pdf"], run: "each" }],
