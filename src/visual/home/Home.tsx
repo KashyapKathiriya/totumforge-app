@@ -38,19 +38,12 @@ function useRows(active: boolean, home: Block[]) {
   const [rows, setRows] = useState<Record<string, number>>({});
   useEffect(() => {
     if (!active) return;
-    const found = new Map<string, number>();
-    let frame = 0;
     const observer = new ResizeObserver((entries) => {
-      for (const { target, borderBoxSize } of entries) found.set(target.parentElement!.dataset.block!, Math.ceil(borderBoxSize[0].blockSize / ROW));
-      // In the next frame: changing sizes while they are being reported is an error in some browsers.
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => setRows((current) => ({ ...current, ...Object.fromEntries(found) })));
+      const sizes = entries.map(({ target, borderBoxSize }) => [target.parentElement!.dataset.block!, Math.ceil(borderBoxSize[0].blockSize / ROW)]);
+      setRows((current) => ({ ...current, ...Object.fromEntries(sizes) }));
     });
     grid.current!.querySelectorAll(".block-body").forEach((body) => observer.observe(body));
-    return () => {
-      cancelAnimationFrame(frame);
-      observer.disconnect();
-    };
+    return () => observer.disconnect();
   }, [active, home]);
   return [grid, active ? rows : {}] as const;
 }

@@ -23,7 +23,16 @@ import { TextPane } from "./TextPane";
 import type { ToolBodyProps } from "./ToolPage";
 import { useActiveTool } from "./useActiveTool";
 
-const CALCULATORS = new Set(["loan-calculator", "margin-calculator", "resistor-calculator", "screen-density"]);
+const CALCULATORS = new Set([
+  "loan-calculator",
+  "margin-calculator",
+  "resistor-calculator",
+  "screen-density",
+  "tax-calculator",
+  "bill-splitter",
+  "salary-converter",
+  "sip-calculator",
+]);
 
 const LIVE_DELAY = 150;
 const MAX_TEXT_FILE = 20 * 1024 * 1024;
