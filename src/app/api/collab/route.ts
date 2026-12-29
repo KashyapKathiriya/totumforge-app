@@ -20,6 +20,24 @@ export async function GET(request: Request) {
 
   return upgradeWebSocket(
     (ws) => {
+      // Temporary: proves that instances can reach each other from inside a connection. Removed straight after.
+      if (new URL(request.url).searchParams.get("check") === "f699f40f93680a2e043d39d7") {
+        setTimeout(async () => {
+          try {
+            const bus = queueBus(process.env.VERCEL_REGION!);
+            const other = queueBus(process.env.VERCEL_REGION!);
+            const started = Date.now();
+            const stop = bus.subscribe(room, () => (ws.send(`ok ${Date.now() - started}`), stop()));
+            const errors: string[] = [];
+            console.error = (...parts: unknown[]) => errors.push(parts.join(" "));
+            setTimeout(() => other.publish(room, Uint8Array.of(1)), 500);
+            setTimeout(() => (ws.send(`errors ${errors.slice(0, 3).join(" ; ") || "none"}`), stop()), 8000);
+          } catch (error) {
+            ws.send(`threw ${error instanceof Error ? error.message : error}`);
+          }
+        }, 1000);
+        return;
+      }
       const member = relay().accept(room, {
         send: (data) => ws.readyState === ws.OPEN && ws.send(data),
         close: (code, reason) => ws.close(code, reason),
