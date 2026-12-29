@@ -27,7 +27,7 @@ import { plural } from "@/visual/lib/plural";
 import { showKeys } from "@/visual/lib/keys";
 import { DEFAULT_LIBRARY, library } from "@/visual/lib/library";
 import { copyText, outputText } from "@/visual/lib/output";
-import { LOOKS, setLook, setPref, toggleTheme, type LookName, type Prefs } from "@/visual/lib/prefs";
+import { LAYOUTS, LOOKS, setLayout, setLook, setPref, toggleTheme, type LayoutName, type LookName, type Prefs } from "@/visual/lib/prefs";
 import { prepare } from "@/visual/lib/sessions";
 import { useStore } from "@/visual/lib/useStore";
 import { arranging, findConversion, palette, searchTools, shortcutsOpen, type Picker } from "@/visual/lib/ui";
@@ -108,6 +108,12 @@ function PaletteDialog({ picker }: { picker: Picker | null }) {
       },
       { key: "theme", label: "Switch light and dark", icon: Moon, note: showKeys(keys.theme, mac), run: toggleTheme },
       { key: "help", label: "Keyboard shortcuts", icon: Keyboard, note: showKeys(keys.help, mac), run: () => shortcutsOpen.set(true) },
+      ...(Object.keys(LAYOUTS) as LayoutName[]).map((layout) => ({
+        key: `layout-${layout}`,
+        label: `Layout: ${LAYOUTS[layout].name}`,
+        icon: LayoutDashboard,
+        run: () => setLayout(layout),
+      })),
       ...(Object.keys(LOOKS) as LookName[]).map((look) => ({
         key: `look-${look}`,
         label: `Look: ${LOOKS[look].name}`,

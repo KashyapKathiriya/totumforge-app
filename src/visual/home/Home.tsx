@@ -15,6 +15,7 @@ import { ArrangeBar } from "./ArrangeBar";
 import { Bench } from "./Bench";
 import { BlockFrame } from "./BlockFrame";
 import { Categories, GuideTeasers, Popular, Why } from "./Sections";
+import { LayoutHome } from "./LayoutHomes";
 import { ToolPanel } from "./ToolPanel";
 import { reveal, useArrivals } from "./useArrivals";
 
@@ -69,6 +70,9 @@ export function Home() {
   }, [editing]);
   // Leaving the page ends arranging.
   useEffect(() => () => arranging.set(false), []);
+
+  // The other layouts have a home page of their own. Until the saved layout loads, the default one stays hidden.
+  if (prefs.layout !== "classic") return <LayoutHome layout={prefs.layout} />;
 
   const part = (id: string) => {
     if (id === "headline")

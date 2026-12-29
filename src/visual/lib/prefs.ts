@@ -14,6 +14,7 @@ export const ACCENTS = {
   ocean: { light: "#1546dd", dark: "#8fb4ff", flow: ["#0c2fd6", "#2a86ff", "#7ee3ff", "#c9fbef", "#0a7fb5"] },
   amber: { light: "#9a4a00", dark: "#f9b13c", flow: ["#d9560b", "#f6a623", "#ffe58f", "#8fd6c4", "#12718a"] },
   rose: { light: "#be123c", dark: "#fb8da0", flow: ["#c2184b", "#ff5c8a", "#ffd0da", "#ffb27a", "#e0451f"] },
+  ember: { light: "#c2410c", dark: "#ff8a5c", flow: ["#d9481c", "#ff7a4d", "#ffc9a8", "#c9d4ff", "#7a8cff"] },
   graphite: { light: "#263038", dark: "#dfe7ea", flow: ["#4b5560", "#98a3ad", "#e6ebee", "#b9c3ca", "#2b333b"] },
 };
 export type AccentName = keyof typeof ACCENTS;
@@ -24,6 +25,8 @@ export const FONTS = {
   Geist: `var(--font-geist), ${SANS}`,
   Manrope: `var(--font-manrope), ${SANS}`,
   Roboto: `var(--font-roboto), ${SANS}`,
+  "Instrument Sans": `var(--font-instrument), ${SANS}`,
+  "Space Grotesk": `var(--font-space), ${SANS}`,
   "Fira Code": "var(--font-fira-code), ui-monospace, monospace",
   System: SANS,
 };
@@ -32,7 +35,18 @@ export const CODE_FONTS = {
   System: 'ui-monospace, "Cascadia Mono", Consolas, monospace',
 };
 
+/** How the site is arranged around the tools: where navigation sits and what the home page holds. */
+export const LAYOUTS = {
+  classic: { name: "Classic", line: "Sidebar, top menu and an arrangeable home page", look: null },
+  spotlight: { name: "Spotlight", line: "Search first, big category cards, no sidebar", look: "spotlight" },
+  suite: { name: "Suite", line: "Apps on a rail, start a document or drop any file", look: "suite" },
+  console: { name: "Console", line: "Explorer tree, tools in tabs and a status bar", look: "console" },
+} as const;
+export type LayoutName = keyof typeof LAYOUTS;
+
 export interface Prefs {
+  /** The arrangement of the whole site. */
+  layout: LayoutName;
   /** The ready-made look in use, or "" after any part of it is changed. */
   look: LookName | "";
   theme: "system" | "light" | "dark";
@@ -76,14 +90,27 @@ export const LOOKS = {
     name: "Paper",
     set: { theme: "light", accent: "coral", tone: "warm", size: 100, density: "comfortable", radius: 4, surface: "solid", font: "Manrope", options: "right" },
   },
+  spotlight: {
+    name: "Spotlight",
+    set: { theme: "system", accent: "ember", tone: "warm", size: 100, density: "default", radius: 3, surface: "glass", font: "Instrument Sans", options: "right" },
+  },
+  suite: {
+    name: "Suite",
+    set: { theme: "system", accent: "ocean", tone: "cool", size: 100, density: "default", radius: 4, surface: "glass", font: "Roboto", options: "right" },
+  },
+  console: {
+    name: "Console",
+    set: { theme: "dark", accent: "amber", tone: "cool", size: 96, density: "compact", radius: 2, surface: "glass", font: "Space Grotesk", options: "right" },
+  },
   ledger: {
     name: "Ledger",
     set: { theme: "light", accent: "graphite", tone: "cool", size: 94, density: "compact", radius: 1, surface: "solid", font: "Geist", options: "top" },
   },
 } satisfies Record<string, { name: string; set: Partial<Prefs> }>;
-export type LookName = "silk" | "glass" | "terminal" | "paper" | "ledger";
+export type LookName = keyof typeof LOOKS;
 
 export const DEFAULT_PREFS: Prefs = {
+  layout: "classic",
   look: "silk",
   theme: "system",
   accent: "meadow",
@@ -119,6 +146,7 @@ export function cleanPrefs(input: unknown): Prefs {
   const given = (input && typeof input === "object" ? input : {}) as Record<string, unknown>;
   const base = DEFAULT_PREFS;
   return {
+    layout: oneOf(given.layout, Object.keys(LAYOUTS) as LayoutName[], base.layout),
     look: oneOf(given.look, [...(Object.keys(LOOKS) as LookName[]), ""], ""),
     theme: oneOf(given.theme, ["system", "light", "dark"], base.theme),
     accent: /^#[\da-f]{6}$/i.test(String(given.accent))
@@ -192,6 +220,7 @@ export function describeLook(prefs: Prefs): Applied {
   const { light, dark } = accentColors(prefs.accent);
   return {
     data: {
+      layout: prefs.layout,
       theme: prefs.theme,
       tone: prefs.tone,
       density: prefs.density,
@@ -295,6 +324,11 @@ const PART_OF_LOOK = new Set<keyof Prefs>(["theme", "accent", "tone", "size", "d
 export const setPref = <K extends keyof Prefs>(key: K, value: Prefs[K]) =>
   savePrefs({ ...prefs.get(), [key]: value, ...(PART_OF_LOOK.has(key) ? { look: "" } : {}) });
 export const setLook = (look: LookName) => savePrefs({ ...prefs.get(), ...(LOOKS[look].set as Partial<Prefs>), look });
+/** A new layout brings the look made for it. The look can be changed afterwards, and the layout stays. */
+export const setLayout = (layout: LayoutName) => {
+  const look = LAYOUTS[layout].look;
+  savePrefs({ ...prefs.get(), ...(look ? { ...(LOOKS[look].set as Partial<Prefs>), look } : {}), layout });
+};
 
 export const isDark = (theme: Prefs["theme"]) => (theme === "system" ? window.matchMedia("(prefers-color-scheme: dark)").matches : theme === "dark");
 export const toggleTheme = () => setPref("theme", isDark(prefs.get().theme) ? "light" : "dark");

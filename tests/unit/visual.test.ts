@@ -4,7 +4,7 @@ import { canShare, readShare, shareQuery } from "@/visual/lib/shareLink";
 import { jobGroups, toolsIn } from "@/visual/lib/categories";
 import { cleanHome, DEFAULT_HOME, LAYOUTS } from "@/visual/lib/layout";
 import { describe, expect, test } from "vitest";
-import { ACCENTS, cleanPrefs, contrast, DEFAULT_PREFS, inkOn, flowOf, upgradePrefs } from "@/visual/lib/prefs";
+import { ACCENTS, cleanPrefs, contrast, DEFAULT_PREFS, inkOn, flowOf, LAYOUTS as SITE_LAYOUTS, LOOKS, upgradePrefs } from "@/visual/lib/prefs";
 import { cleanLibrary, currentLibrary, DEFAULT_LIBRARY, importOldSettings } from "@/visual/lib/library";
 import { DEFAULT_KEYS, keyProblem, readCombo, showKeys } from "@/visual/lib/keys";
 import { findConversion, isNear, searchTools } from "@/visual/lib/ui";
@@ -197,5 +197,15 @@ describe("settings in a link", () => {
     expect(readShare(tool, "?nothing=1")).toBeNull();
     expect(readShare(getTool("model-chat")!, "?server=https%3A%2F%2Fexample.com")).toBeNull();
     for (const each of tools.filter((t) => t.network !== "none")) expect(canShare(each)).toBe(false);
+  });
+});
+
+describe("layouts", () => {
+  test("an unknown layout falls back to Classic, and a known one is kept", () => {
+    expect(cleanPrefs({ layout: "nope" }).layout).toBe("classic");
+    expect(cleanPrefs({ layout: "console" }).layout).toBe("console");
+  });
+  test("every layout's look exists", () => {
+    for (const { look } of Object.values(SITE_LAYOUTS)) if (look) expect(LOOKS[look]).toBeDefined();
   });
 });

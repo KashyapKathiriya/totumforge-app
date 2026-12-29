@@ -13,13 +13,15 @@ const hanken = localFont({ src: "../visual/fonts/hanken-grotesk-latin-wght-norma
 const geist = localFont({ src: "../visual/fonts/geist-latin-wght-normal.woff2", variable: "--font-geist", weight: "100 900", preload: false });
 const manrope = localFont({ src: "../visual/fonts/manrope-latin-wght-normal.woff2", variable: "--font-manrope", weight: "200 800", preload: false });
 const roboto = localFont({ src: "../visual/fonts/roboto-latin-wght-normal.woff2", variable: "--font-roboto", weight: "100 900", preload: false });
+const instrument = localFont({ src: "../visual/fonts/instrument-sans-latin-wght-normal.woff2", variable: "--font-instrument", weight: "400 700", preload: false });
+const space = localFont({ src: "../visual/fonts/space-grotesk-latin-wght-normal.woff2", variable: "--font-space", weight: "300 700", preload: false });
 const firaCode = localFont({
   src: "../visual/fonts/fira-code-latin-wght-normal.woff2",
   variable: "--font-fira-code",
   weight: "300 700",
   preload: false,
 });
-const fonts = [hanken, geist, manrope, roboto, firaCode].map((font) => font.variable).join(" ");
+const fonts = [hanken, geist, manrope, roboto, instrument, space, firaCode].map((font) => font.variable).join(" ");
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

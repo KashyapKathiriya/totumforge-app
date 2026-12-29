@@ -175,6 +175,17 @@ The user can also pick any one color. The silk is then made from its lighter and
 - Under 760px panes stack and the action bar sticks to the bottom.
 - Works at 320px wide and at 200% zoom.
 
+### Site layouts
+
+Four arrangements of the shell, chosen under Settings > Layout (`layout` in `lib/prefs.ts`, `data-layout` on `<html>`). Each brings a look made for it; the look can be changed afterwards. All parts are in the page and `styles/layouts.css` shows the ones the layout needs, so nothing flashes.
+
+- Classic (default): the sidebar, the top menu and the arrangeable home page described above.
+- Spotlight: no sidebar. The home page is a headline, one large search box with live results, and a card for each category. Footer of one line.
+- Suite: categories as apps on an 88px rail (four tabs at the bottom on phones). The home page starts a document, spreadsheet, diagram, whiteboard, LaTeX or Markdown file, takes any file and lists the tools for it, and shows the apps.
+- Console: a title bar whose tabs are the open and recent tools, an explorer tree of categories, a status bar, and a home page with a prompt, recent tools and shortcuts.
+
+Category and tool pages are the same in every layout. Lists still show categories, never every tool at once; the explorer lists at most 40 tools of the open category and links to the rest.
+
 ## Elevation and depth
 
 Working panels and windows with results float on one soft, wide shadow (`--raise`); menus and dialogs use `--float`. Everything else is flat and divided by 1px lines. No glow.

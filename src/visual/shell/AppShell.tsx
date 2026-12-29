@@ -10,6 +10,7 @@ import { ShortcutsDialog } from "./ShortcutsDialog";
 import { Sidebar } from "./Sidebar";
 import { Toast } from "./Toast";
 import { KeepFocus } from "./KeepFocus";
+import { ConsoleBar, Explorer, FootLine, Rail, StatusBar, TabBar } from "./Layouts";
 import { Tooltip } from "./Tooltip";
 import { TopNav } from "./TopNav";
 import { useIncoming } from "./useIncoming";
@@ -38,15 +39,21 @@ export function AppShell({ children }: { children: ReactNode }) {
         Skip to content
       </a>
       <TopNav />
+      <ConsoleBar />
       <div className="shell">
         <Sidebar />
+        <Rail />
+        <Explorer />
         <div className="column">
           <main id="main" tabIndex={-1}>
             {children}
           </main>
           <Footer />
+          <FootLine />
         </div>
       </div>
+      <StatusBar />
+      <TabBar />
       <Palette />
       <ShortcutsDialog />
       <Toast />

@@ -1,7 +1,7 @@
 "use client";
 import { Switch } from "@/visual/components/ui/switch";
 import { Textarea } from "@/visual/components/ui/textarea";
-import { ChevronRight, Copy, Database, Keyboard, LayoutDashboard, Palette, PanelRight, Sparkles, Trash2, Undo2, Upload } from "lucide-react";
+import { ChevronRight, Copy, Database, Keyboard, LayoutDashboard, LayoutTemplate, Palette, PanelRight, Sparkles, Trash2, Undo2, Upload } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
@@ -15,7 +15,20 @@ import { history } from "@/visual/lib/history";
 import { currentLibrary, DEFAULT_LIBRARY, updateLibrary, type Library } from "@/visual/lib/library";
 import { connections, removeConnection } from "@/visual/lib/model";
 import { copyText } from "@/visual/lib/output";
-import { DEFAULT_PREFS, flowOf, FONTS, LOOKS, prefs as prefsStore, savePrefs, setLook, type LookName, type Prefs } from "@/visual/lib/prefs";
+import {
+  DEFAULT_PREFS,
+  flowOf,
+  FONTS,
+  LAYOUTS,
+  LOOKS,
+  prefs as prefsStore,
+  savePrefs,
+  setLayout,
+  setLook,
+  type LayoutName,
+  type LookName,
+  type Prefs,
+} from "@/visual/lib/prefs";
 import { arranging, shortcutsOpen, toast } from "@/visual/lib/ui";
 import { useStore } from "@/visual/lib/useStore";
 import { DataSettings } from "@/visual/shell/DataSettings";
@@ -41,6 +54,26 @@ const Looks = ({ current }: { current: Prefs["look"] }) => (
         </button>
       );
     })}
+  </div>
+);
+
+/** Each layout drawn as a small plan of where things sit. */
+const Layouts = ({ current }: { current: LayoutName }) => (
+  <div className="layouts" role="group" aria-label="Layouts">
+    {(Object.keys(LAYOUTS) as LayoutName[]).map((name) => (
+      <button key={name} type="button" aria-pressed={current === name} onClick={() => setLayout(name)}>
+        <i className="layout-plan" data-plan={name} aria-hidden>
+          <b />
+          <s />
+          <u />
+          <em />
+        </i>
+        <span>
+          <b>{LAYOUTS[name].name}</b>
+          <span className="caption">{LAYOUTS[name].line}</span>
+        </span>
+      </button>
+    ))}
   </div>
 );
 
@@ -88,6 +121,7 @@ function LoadSettings({ onDone }: { onDone: () => void }) {
 }
 
 const SECTIONS = [
+  { id: "layout", name: "Layout", icon: LayoutTemplate },
   { id: "look", name: "Appearance", icon: Palette },
   { id: "home", name: "Home page", icon: LayoutDashboard },
   { id: "tools", name: "Tool pages", icon: PanelRight },
@@ -200,6 +234,10 @@ export function SettingsPage() {
       <div className="catalogue-main settings">
         <h1>Settings</h1>
         <p className="lead">Saved on this device. Changes apply at once.</p>
+        <Group id="layout">
+          <Layouts current={prefs.layout} />
+          <p className="caption">Choosing a layout also picks the look made for it. You can change the look below and keep the layout.</p>
+        </Group>
         <Group id="look">
           <Looks current={prefs.look} />
           <ColorSets accent={prefs.accent} />
