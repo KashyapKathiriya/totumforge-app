@@ -40,6 +40,7 @@
     "@tiptap/react": "3.35.3",
     "@tiptap/starter-kit": "3.35.3",
     "@tiptap/y-tiptap": "3.3.3",
+    "@vercel/blob": "^3.0.1",
     "@vercel/functions": "4.0.8",
     "@vercel/queue": "0.12.1",
     "bwip-js": "4.11.4",

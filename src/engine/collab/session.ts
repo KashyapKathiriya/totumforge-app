@@ -1,6 +1,6 @@
 import { Awareness, applyAwarenessUpdate, encodeAwarenessUpdate, removeAwarenessStates } from "y-protocols/awareness";
 import * as Y from "yjs";
-import type { Channel, DocInfo, Person, Session, Status, Transport } from "./contract";
+import type { Channel, Copies, CopyState, DocInfo, Person, Session, Status, Transport } from "./contract";
 import { newSecrets, readSecret, seal, sign, unseal, verify, viewSecret, type Keys } from "./keys";
 import { joiner, split } from "./wire";
 
@@ -11,6 +11,9 @@ const AWARENESS = 3;
 const STOPPED = 4;
 /** Sent again now and then, so anything a relay lost is filled in. */
 const HEAL_EVERY = 20_000;
+/** Stored copies cost writes, so one is saved soon after a change but not again for a while. */
+const COPY_AFTER = 15_000;
+const COPY_EVERY = 5 * 60_000;
 
 const REMOTE = Symbol("remote");
 const TABS = Symbol("tabs");
@@ -23,6 +26,7 @@ export interface Persistence {
 }
 export interface SessionHost {
   transport: Transport;
+  copies?: Copies;
   persist(id: string, doc: Y.Doc): Persistence;
   save(info: DocInfo): Promise<void>;
   /** Carries changes between tabs of one browser. */
@@ -46,6 +50,12 @@ export async function openSession(record: DocInfo, host: SessionHost): Promise<S
   let incoming: Promise<unknown> = Promise.resolve();
   let heal: ReturnType<typeof setInterval> | undefined;
   let saving: ReturnType<typeof setTimeout> | undefined;
+  let copyState: CopyState = host.copies ? "unknown" : "off";
+  /** Changes made here that the stored copy lacks. */
+  let dirty = false;
+  let copying: ReturnType<typeof setTimeout> | undefined;
+  let copiedAt = 0;
+  let stored: Promise<unknown> = Promise.resolve();
 
   const emit = () => listeners.forEach((listener) => listener());
   const setStatus = (next: Status) => {
@@ -76,6 +86,55 @@ export async function openSession(record: DocInfo, host: SessionHost): Promise<S
       for (const frame of split(await seal(using, plain))) to.send(frame);
     }));
   };
+  const setCopy = (next: CopyState) => {
+    if (copyState !== next) {
+      copyState = next;
+      emit();
+    }
+  };
+  const flush = () => {
+    clearTimeout(copying);
+    copying = undefined;
+    const using = keys;
+    const copies = host.copies;
+    if (!dirty || !using?.write || !using.sign || !copies || copyState === "off" || !info.synced) return stored;
+    dirty = false;
+    copiedAt = Date.now();
+    const state = Y.encodeStateAsUpdate(doc);
+    return (stored = stored.then(async () => {
+      // The same signed and sealed form as a message between people, so it is checked the same way.
+      const body = await sign(using, UPDATE, state);
+      const plain = new Uint8Array(body.length + 1);
+      plain[0] = UPDATE;
+      plain.set(body, 1);
+      const result = await copies.put(using.room, using.write!, await seal(using, plain)).catch(() => "failed" as const);
+      if (result === "failed") dirty = true;
+      else setCopy(result === "saved" ? "kept" : result);
+    }));
+  };
+  const flushSoon = () => {
+    if (!keys?.write || !host.copies || copyState === "off") return;
+    copying ??= setTimeout(() => void flush(), Math.max(COPY_AFTER, copiedAt + COPY_EVERY - Date.now()));
+  };
+  /** Brings in the stored copy: the content for a newcomer, and what others changed while you were away. */
+  const fetchCopy = async () => {
+    const using = keys;
+    if (!using || !host.copies) return;
+    const data = await host.copies.get(using.room).catch(() => null);
+    if (closed || keys !== using) return;
+    if (data === undefined) return setCopy("off");
+    const plain = data && (await unseal(using, data));
+    const update = plain?.[0] === UPDATE ? await verify(using, UPDATE, plain.subarray(1)) : null;
+    if (!update) return;
+    Y.applyUpdate(doc, update, REMOTE);
+    setCopy("kept");
+    if (!info.synced) {
+      info.synced = true;
+      void save();
+      emit();
+    }
+  };
+
   const hello = (reply: boolean) => {
     const vector = Y.encodeStateVector(doc);
     const payload = new Uint8Array(vector.length + 1);
@@ -117,6 +176,7 @@ export async function openSession(record: DocInfo, host: SessionHost): Promise<S
       if ((await verify(using, type, body)) === null) return;
       // The owner ended the link. Keep the copy here, as your own.
       disconnect();
+      clearTimeout(copying);
       keys = null;
       delete info.secret;
       info.role = "edit";
@@ -145,6 +205,7 @@ export async function openSession(record: DocInfo, host: SessionHost): Promise<S
       },
     });
     heal = setInterval(() => hello(true), HEAL_EVERY);
+    void fetchCopy();
   };
   const disconnect = () => {
     clearInterval(heal);
@@ -175,7 +236,11 @@ export async function openSession(record: DocInfo, host: SessionHost): Promise<S
     // What was loaded from disk is not a change.
     if (persistence.origin && origin === persistence.origin) return;
     if (origin !== TABS) tabs?.postMessage(update);
-    if (origin !== REMOTE && origin !== TABS) void send(UPDATE, update);
+    if (origin !== REMOTE && origin !== TABS) {
+      void send(UPDATE, update);
+      dirty = true;
+      flushSoon();
+    }
     info.updated = Date.now();
     saveSoon();
   });
@@ -209,6 +274,8 @@ export async function openSession(record: DocInfo, host: SessionHost): Promise<S
     awareness,
     info: () => ({ ...info }),
     status: () => status,
+    copy: () => copyState,
+    flush: async () => void (await flush()),
     ready: () => info.synced,
     people: () =>
       [...awareness.getStates()].flatMap(([id, state]): Person[] => {
@@ -235,6 +302,9 @@ export async function openSession(record: DocInfo, host: SessionHost): Promise<S
         meta.set("title", info.title);
         await save();
         connect();
+        // The link should work at once, even if this tab is closed right after copying it.
+        dirty = true;
+        await flush();
       }
       return info.role === "edit" ? { edit: info.secret, view: viewSecret(info.secret) } : { view: info.secret };
     },
@@ -242,6 +312,10 @@ export async function openSession(record: DocInfo, host: SessionHost): Promise<S
       if (info.role !== "edit" || !info.secret) return;
       await send(STOPPED, new Uint8Array());
       await leave();
+      clearTimeout(copying);
+      await stored;
+      if (keys?.write && copyState !== "off") await host.copies?.remove(keys.room, keys.write).catch(() => {});
+      copyState = host.copies ? "unknown" : "off";
       keys = null;
       delete info.secret;
       await save();
@@ -251,6 +325,7 @@ export async function openSession(record: DocInfo, host: SessionHost): Promise<S
     resume: connect,
     close: async () => {
       if (closed) return;
+      await flush();
       await leave();
       closed = true;
       listeners.clear();

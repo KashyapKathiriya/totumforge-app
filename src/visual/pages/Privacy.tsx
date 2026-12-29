@@ -13,8 +13,9 @@ export function PrivacyPage() {
       <ul>
         <li>
           <b>Sharing a document or board</b> sends your changes, encrypted on your device with a key that is only in the link, through this
-          site’s server to the people who have that link. The server cannot read them and keeps no copy. It does see your IP address, when you
-          are connected and how much is sent. The people you share with see the name you chose. Nothing connects until you share or open a
+          site’s server to the people who have that link. So that the link works when you are away, an encrypted copy of the document may be kept
+          online until you stop sharing. The server cannot read either. It does see your IP address, when you are connected and how much is
+          sent. The people you share with see the name you chose. Nothing connects until you share or open a
           shared link.
         </li>
         <li>

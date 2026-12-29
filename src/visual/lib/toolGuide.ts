@@ -32,7 +32,7 @@ export function questions(tool: ToolDeclaration): [string, string][] {
     network === "data"
       ? "Yes. This tool sends your input to the model server you choose, and only when you run it."
       : network === "shared"
-        ? "Only if you share it. It is saved in this browser. When you share, changes are encrypted on your device and passed to the people with your link. The server cannot read them and keeps no copy."
+        ? "Only if you share it. It is saved in this browser. When you share, changes are encrypted on your device and passed to the people with your link. An encrypted copy may be kept online until you stop sharing, so the link works when you are away. The server cannot read it."
         : tool.slug === "text-to-speech"
         ? "No, unless you turn on online voices. Those send the text to the company that provides the voice."
         : "No. The work happens in your browser, and what you put in is not sent anywhere.";

@@ -43,6 +43,19 @@ export interface Channel {
   send(frame: Uint8Array): void;
   close(): void;
 }
+/**
+ * Keeps the last sealed copy of a shared document, so that its link opens when nobody else is online.
+ * The store cannot read it. Only someone who may edit has the write key.
+ */
+export interface Copies {
+  /** Null when there is no copy. Undefined when the host keeps no copies at all. */
+  get(room: string): Promise<Uint8Array | null | undefined>;
+  put(room: string, writeKey: string, data: Uint8Array): Promise<"saved" | "too large" | "off" | "failed">;
+  remove(room: string, writeKey: string): Promise<void>;
+}
+/** "off": the host keeps none. "unknown": not asked yet. */
+export type CopyState = "unknown" | "off" | "kept" | "too large";
+
 /** How sealed frames travel. A transport only moves bytes between everyone in a room. */
 export type Transport = (room: string, on: TransportEvents) => Channel;
 
@@ -54,6 +67,10 @@ export interface Session {
   readonly awareness: Awareness;
   info(): DocInfo;
   status(): Status;
+  /** Whether the link opens without anyone else online. */
+  copy(): CopyState;
+  /** Saves the copy now, if there is something new in it. */
+  flush(): Promise<void>;
   /** True once the content is here: always for your own documents. */
   ready(): boolean;
   people(): Person[];

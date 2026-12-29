@@ -66,7 +66,7 @@ Create `src/engine/tools/<slug>/` with:
 
 ## Working together
 
-The document editor (Tiptap) and the team whiteboard (Excalidraw) use one engine, `src/engine/collab`, which has no React or page code and can be used by another site. It keeps each document as Yjs data in IndexedDB. Nothing connects until you share. A link holds its key after the `#`, which is never sent to a server: changes are sealed with AES-256-GCM, edits are signed with a key that only the edit link has, and `/api/collab` only passes the sealed frames on. It stores nothing, so a link opens while someone who has the document is online.
+The document editor (Tiptap) and the team whiteboard (Excalidraw) use one engine, `src/engine/collab`, which has no React or page code and can be used by another site. It keeps each document as Yjs data in IndexedDB. Nothing connects until you share. A link holds its key after the `#`, which is never sent to a server: changes are sealed with AES-256-GCM, edits are signed with a key that only the edit link has, and `/api/collab` only passes the sealed frames on. With a private Vercel Blob store connected to the project, `/api/collab/copy` also keeps the last sealed copy (up to 4 MB), so a link opens when nobody else is online; stopping sharing deletes it. Without a store, a link opens while someone who has the document is online.
 
 On Vercel the route is a WebSocket function, and Vercel Queues links its instances. Set `COLLAB_DISABLED=1` to turn sharing off. Away from Vercel, `node scripts/serve-collab.mjs` serves the built site with its own relay; `pnpm dev` has none.
 

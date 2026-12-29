@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import type { DocInfo, Session, Transport } from "@/engine/collab/contract";
+import type { Copies, DocInfo, Session, Transport } from "@/engine/collab/contract";
 import { newSecrets, readSecret, seal, sign, unseal, verify, viewSecret } from "@/engine/collab/keys";
+import { handleCopy, type CopyStore } from "@/engine/collab/relay/copies";
 import { createHub, LIMITS } from "@/engine/collab/relay/hub";
 import { openSession, type SessionHost } from "@/engine/collab/session";
 import { CHUNK, joiner, split } from "@/engine/collab/wire";
@@ -136,5 +137,55 @@ describe("the relay", () => {
     a.message(Uint8Array.of(1));
     a.message(Uint8Array.of(1));
     expect(got.at(-1)).toBe("a closed 4002");
+  });
+});
+
+describe("stored copies", () => {
+  const memory = () => {
+    const saved = new Map<string, Uint8Array>();
+    const store: CopyStore = {
+      read: async (name) => saved.get(name) ?? null,
+      write: async (name, data) => void saved.set(name, data),
+      remove: async (name) => void saved.delete(name),
+    };
+    const ask = (method: string, room: string, writeKey: string | null, data = new Uint8Array()) =>
+      handleCopy({ method, room, writeKey, body: async () => data }, store);
+    const copies: Copies = {
+      get: async (room) => (await ask("GET", room, null)).data ?? null,
+      put: async (room, key, data) => ((await ask("PUT", room, key, new Uint8Array(data))).status === 204 ? "saved" : "failed"),
+      remove: async (room, key) => void (await ask("DELETE", room, key)),
+    };
+    return { saved, ask, copies };
+  };
+
+  it("open a link when nobody else is there, and go when sharing stops", async () => {
+    const { saved, copies } = memory();
+    const hub = createHub();
+    const with_ = () => ({ ...host(through(hub)), copies });
+    const owner = await openSession(own(), with_());
+    owner.doc.getText("body").insert(0, "left for later");
+    const { view, edit } = await owner.share();
+    expect(owner.copy()).toBe("kept");
+    owner.doc.getText("body").insert(0, "and ");
+    await owner.close();
+    expect(hub.rooms()).toBe(0);
+    expect(new TextDecoder().decode([...saved.values()][0])).not.toContain("left for later");
+    const viewer = await openSession(joined(view, "view"), with_());
+    await until(() => text(viewer) === "and left for later");
+    await viewer.close();
+    const again = await openSession({ ...own(), secret: edit }, with_());
+    await again.stopSharing();
+    expect(saved.size).toBe(0);
+    await again.close();
+  });
+
+  it("can only be replaced by whoever wrote them first", async () => {
+    const { ask } = memory();
+    const room = "a".repeat(32);
+    expect((await ask("PUT", room, "1".repeat(64), Uint8Array.of(1))).status).toBe(204);
+    expect((await ask("PUT", room, "2".repeat(64), Uint8Array.of(2))).status).toBe(403);
+    expect((await ask("DELETE", room, "2".repeat(64))).status).toBe(403);
+    expect((await ask("GET", room, null)).data).toEqual(Uint8Array.of(1));
+    expect((await handleCopy({ method: "GET", room, writeKey: null, body: async () => new Uint8Array() }, null)).off).toBe(true);
   });
 });

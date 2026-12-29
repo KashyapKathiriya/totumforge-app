@@ -1,5 +1,5 @@
 import { IndexeddbPersistence, clearDocument } from "y-indexeddb";
-import type { AppKind, Collab, DocInfo, Session, Transport } from "./contract";
+import type { AppKind, Collab, Copies, DocInfo, Session, Transport } from "./contract";
 import { readSecret, viewSecret } from "./keys";
 import { openSession, type SessionHost } from "./session";
 
@@ -37,11 +37,20 @@ function createIndex(name: string) {
   };
 }
 
-export function createCollab({ transport, database = "totumforge-collab" }: { transport: Transport; database?: string }): Collab {
+export function createCollab({
+  transport,
+  copies,
+  database = "totumforge-collab",
+}: {
+  transport: Transport;
+  copies?: Copies;
+  database?: string;
+}): Collab {
   const index = createIndex(database);
   const content = (id: string) => `${database}-${id}`;
   const host: SessionHost = {
     transport,
+    copies,
     persist: (id, doc) => {
       const stored = new IndexeddbPersistence(content(id), doc);
       return { origin: stored, whenLoaded: stored.whenSynced, destroy: () => stored.destroy() };

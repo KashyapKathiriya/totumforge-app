@@ -161,3 +161,18 @@ for (const scheme of ["light", "dark"] as const)
     await page.getByRole("button", { name: "Share" }).click();
     await check();
   });
+
+test("a link opens after its writer has left, until sharing stops", async ({ page, browser }) => {
+  await open(page, "/tools/document-editor");
+  await page.getByRole("button", { name: "New document" }).click();
+  await body(page).click();
+  await page.keyboard.type("Read this later");
+  const view = await link(page, "can view");
+  await page.goto("/tools");
+  const problems: string[] = [];
+  const reader = await guest(browser, problems);
+  await reader.page.goto(view);
+  await expect(body(reader.page)).toContainText("Read this later");
+  await reader.context.close();
+  expect(problems).toEqual([]);
+});

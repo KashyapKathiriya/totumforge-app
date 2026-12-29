@@ -13,6 +13,8 @@ export interface Keys {
   seal: CryptoKey;
   verify: CryptoKey;
   sign?: CryptoKey;
+  /** Lets an editor replace the stored copy. A view link cannot work it out. */
+  write?: string;
 }
 
 const ALGORITHM = { name: "ECDSA", namedCurve: "P-256" } as const;
@@ -70,7 +72,11 @@ export async function readSecret(secret: string): Promise<Keys> {
   const verify = await crypto.subtle.importKey("jwk", point, ALGORITHM, false, ["verify"]);
   if (bytes.length === 96) return { role: "view", room, seal, verify };
   const sign = await crypto.subtle.importKey("jwk", { ...point, d: toBase64Url(bytes.slice(96)) }, ALGORITHM, false, ["sign"]);
-  return { role: "edit", room, seal, verify, sign };
+  const owner = await crypto.subtle.importKey("raw", bytes.slice(96), "HKDF", false, ["deriveBits"]);
+  const write = [...new Uint8Array(await crypto.subtle.deriveBits(hkdf("totumforge write"), owner, 256))]
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+  return { role: "edit", room, seal, verify, sign, write };
 }
 
 const bound = (room: string) => new TextEncoder().encode(room);

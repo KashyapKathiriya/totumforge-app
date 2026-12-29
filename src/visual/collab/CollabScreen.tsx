@@ -98,8 +98,11 @@ export function CollabScreen({ kind, onBench, extra, children }: Props) {
     let timer: ReturnType<typeof setTimeout>;
     const onVisibility = () => {
       clearTimeout(timer);
-      if (document.hidden) timer = setTimeout(session.pause, IDLE);
-      else session.resume();
+      if (document.hidden) {
+        // Hiding is often the last thing a page hears before it is closed.
+        void session.flush();
+        timer = setTimeout(session.pause, IDLE);
+      } else session.resume();
     };
     document.addEventListener("visibilitychange", onVisibility);
     return () => {
@@ -182,7 +185,7 @@ export function CollabScreen({ kind, onBench, extra, children }: Props) {
           <h2 id="doomed-title">Delete “{doomed.title}”?</h2>
           <p>
             It is removed from this device and cannot be brought back.
-            {doomed.secret ? " People you shared it with keep their own copy." : ""}
+            {doomed.secret ? " Its links keep working and others keep their copy. To end that, open it and stop sharing first." : ""}
           </p>
           <div className="row">
             <Button onClick={() => setDoomed(null)}>Keep it</Button>

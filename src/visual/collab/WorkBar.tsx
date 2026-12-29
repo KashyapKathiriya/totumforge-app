@@ -135,7 +135,7 @@ function ShareDialog({ session, slug, onClose }: { session: Session; slug: strin
   return (
     <Dialog className="collab-dialog" aria-labelledby="share-title" onClose={onClose}>
       <h2 id="share-title">Share</h2>
-      <p>Anyone with the link can join. What you make is encrypted on your device, and the server cannot read it or keep a copy.</p>
+      <p>Anyone with the link can join. What you make is encrypted on your device, so the server cannot read it.</p>
       <label className="field">
         <span className="field-label">Your name</span>
         <input className="input" value={name} maxLength={40} onChange={(event) => rename(event.target.value)} />
@@ -144,7 +144,13 @@ function ShareDialog({ session, slug, onClose }: { session: Session; slug: strin
         <>
           {links.edit && row("Can edit", "Reads and changes it", links.edit)}
           {row("Can view", "Reads it, changes nothing", links.view)}
-          <p className="caption">A link opens while someone who has the {session.kind} is online. Keep this tab open while others join.</p>
+          <p className="caption" role="status">
+            {session.copy() === "kept"
+              ? "Links open at any time. An encrypted copy is kept online until you stop sharing."
+              : session.copy() === "too large"
+                ? `This ${session.kind} is too large to keep online, so links open only while someone who has it is here.`
+                : `A link opens while someone who has the ${session.kind} is online. Keep this tab open while others join.`}
+          </p>
         </>
       ) : null}
       <div className="row">

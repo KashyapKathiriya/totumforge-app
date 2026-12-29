@@ -1,11 +1,13 @@
 /** The collaboration engine as the interface uses it. Loaded only by the screens that need it. */
 import { createCollab } from "@/engine/collab/collab";
+import { httpCopies } from "@/engine/collab/copy-client";
 import { relayTransport } from "@/engine/collab/relay-client";
 
-export type { AppKind, Collab, DocInfo, Person, Role, Session, Status } from "@/engine/collab/contract";
+export type { AppKind, Collab, CopyState, DocInfo, Person, Role, Session, Status } from "@/engine/collab/contract";
 export { fromBase64Url, toBase64Url } from "@/engine/collab/keys";
 
 export const collab = createCollab({
+  copies: httpCopies((room) => `/api/collab/copy?room=${room}`),
   transport: relayTransport((room) => `${location.protocol === "http:" ? "ws" : "wss"}://${location.host}/api/collab?room=${room}`),
 });
 

@@ -2,6 +2,7 @@
 import { createServer } from "node:http";
 import next from "next";
 import { WebSocketServer } from "ws";
+import { handleCopy } from "../src/engine/collab/relay/copies.ts";
 import { createHub, isRoom, LIMITS } from "../src/engine/collab/relay/hub.ts";
 
 const dev = process.argv.includes("--dev");
@@ -13,7 +14,25 @@ const upgrade = app.getUpgradeHandler();
 const hub = createHub();
 const sockets = new WebSocketServer({ noServer: true, maxPayload: LIMITS.frameBytes });
 
-const server = createServer((request, response) => handle(request, response));
+// Stored copies live in memory here, in place of the host's store.
+const saved = new Map();
+const store = {
+  read: async (name) => saved.get(name) ?? null,
+  write: async (name, data) => void saved.set(name, data),
+  remove: async (name) => void saved.delete(name),
+};
+async function copy(request, response) {
+  const url = new URL(request.url, "http://localhost");
+  const parts = [];
+  for await (const part of request) parts.push(part);
+  const { status, data } = await handleCopy(
+    { method: request.method, room: url.searchParams.get("room"), writeKey: request.headers["x-write-key"] ?? null, body: async () => Buffer.concat(parts) },
+    store,
+  );
+  response.writeHead(status, { "Cache-Control": "no-store" }).end(data);
+}
+
+const server = createServer((request, response) => (request.url.startsWith("/api/collab/copy?") ? copy(request, response) : handle(request, response)));
 function relay(request, socket, head) {
   const room = new URL(request.url, "http://localhost").searchParams.get("room");
   const origin = request.headers.origin;
