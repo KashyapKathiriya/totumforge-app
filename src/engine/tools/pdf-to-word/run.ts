@@ -1,43 +1,29 @@
 import { ToolError, type FileItem, type RunTool } from "../../core/contract";
+import { DOCX_TYPE, writeDocx } from "../../core/docx-write";
 import { baseName, formatBytes, safeName } from "../../core/files";
-import { linesOf, type Line } from "../../core/pdf-lines";
-import { readPdf } from "../../core/pdfjs";
+import { readContent } from "../../core/pdf-content";
+import { structure } from "../../core/pdf-structure";
 import { count } from "../../core/text";
-import { writeDocx, type Paragraph } from "./docx-write";
-import { bodySize, paragraphsOf } from "./paragraphs";
-
-const MOST = 500;
-const TYPE = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
 
 export const run: RunTool = async (inputs, options, { signal, progress }) => {
   const [file] = inputs.files as FileItem[];
-  const { task, pdf } = await readPdf(file, String(options.password), "Type its password under More options.");
-  const pages: Line[][] = [];
-  try {
-    if (pdf.numPages > MOST) throw new ToolError("too_large", `${file.name} has over ${MOST} pages.`, { fix: "Split it first with Split PDF." });
-    for (let number = 1; number <= pdf.numPages; number++) {
-      signal.throwIfAborted();
-      progress((number - 1) / pdf.numPages, `Page ${number}`);
-      const page = await pdf.getPage(number);
-      pages.push(linesOf((await page.getTextContent()).items));
-      page.cleanup();
-    }
-  } finally {
-    await task.destroy();
-  }
-  const body = bodySize(pages);
-  const paragraphs: Paragraph[] = [];
-  for (const lines of pages) {
-    const found = paragraphsOf(lines, body);
-    if (options.breaks && paragraphs.length && found.length) found[0].breakBefore = true;
-    paragraphs.push(...found);
-  }
-  if (!paragraphs.length)
-    throw new ToolError("invalid_input", `${file.name} has no text. It may be a scan.`, { fix: "Run OCR to searchable PDF on it first." });
-  const blob = new Blob([writeDocx(paragraphs)], { type: TYPE });
-  const words = paragraphs.reduce((sum, p) => sum + p.text.split(/\s+/).length, 0);
-  const empty = pages.filter((lines) => !lines.length).length;
-  const facts = [count(pdf.numPages, "page"), count(words, "word"), formatBytes(blob.size)];
-  if (empty) facts.push(`${count(empty, "page")} without text left out`);
-  return { kind: "file", file: { name: `${safeName(baseName(file.name))}.docx`, blob, type: TYPE }, facts };
+  const { pages, skipped } = await readContent(file, {
+    password: String(options.password),
+    fix: "Type its password under More options.",
+    pictures: Boolean(options.pictures),
+    signal,
+    progress,
+  });
+  if (!pages.some((page) => page.runs.length || page.pictures.length))
+    throw new ToolError("invalid_input", `${file.name} has no text or pictures. It may be empty.`, { fix: "Add a PDF with something on its pages." });
+  const blocks = structure(pages, Boolean(options.breaks));
+  const blob = new Blob([writeDocx(blocks, { page: [pages[0].width, pages[0].height] })], { type: DOCX_TYPE });
+  const tables = blocks.filter((block) => block.type === "table").length;
+  const pictures = blocks.filter((block) => block.type === "image").length;
+  const facts = [count(pages.length, "page"), formatBytes(blob.size)];
+  if (tables) facts.push(count(tables, "table"));
+  if (pictures) facts.push(count(pictures, "picture"));
+  if (skipped) facts.push(`${count(skipped, "picture")} could not be carried over`);
+  if (!pages.some((page) => page.runs.length)) facts.push("No text found: run OCR first to edit a scan");
+  return { kind: "file", file: { name: `${safeName(baseName(file.name))}.docx`, blob, type: DOCX_TYPE }, facts };
 };

@@ -1,4 +1,4 @@
-import { writeWorkbook } from "./write";
+import { writeWorkbook } from "../../core/xlsx-write";
 
 const date = (text: string, serial: number) => ({ kind: "date" as const, text, serial });
 

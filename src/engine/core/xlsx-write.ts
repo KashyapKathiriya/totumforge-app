@@ -1,5 +1,5 @@
 import { strToU8, zipSync } from "fflate";
-import type { Value } from "./read";
+import type { Value } from "./xlsx-value";
 
 const escape = (text: string) =>
   text

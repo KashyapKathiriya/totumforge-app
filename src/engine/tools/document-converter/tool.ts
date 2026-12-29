@@ -1,0 +1,56 @@
+import { defineTool } from "../../core/contract";
+
+export default defineTool({
+  slug: "document-converter",
+  ref: "PDF-37",
+  name: "Document converter",
+  description: "Turn Word, OpenDocument, RTF, PowerPoint or EPUB into another format",
+  category: "pdf",
+  aliases: [
+    "odt to word",
+    "odt to pdf",
+    "odt to docx",
+    "rtf to word",
+    "rtf to pdf",
+    "word to odt",
+    "word to txt",
+    "word to epub",
+    "epub to pdf",
+    "epub to word",
+    "pptx to word",
+    "powerpoint to text",
+    "ebook maker",
+    "html to word",
+  ],
+  layout: "files",
+  network: "none",
+  limits: "Carries headings, text, lists, tables and pictures. Exact page design, headers and footers are not kept",
+  manual: true,
+  inputs: [
+    {
+      id: "files",
+      kind: "files",
+      label: "Documents",
+      hint: "DOCX, ODT, RTF, PPTX, EPUB, Markdown, HTML or text",
+      accept: ["application/zip", "text/plain"],
+      run: "each",
+    },
+  ],
+  options: [
+    {
+      id: "to",
+      type: "choice",
+      label: "Turn into",
+      default: "docx",
+      choices: [
+        { value: "docx", label: "Word" },
+        { value: "pdf", label: "PDF" },
+        { value: "odt", label: "OpenDocument" },
+        { value: "epub", label: "EPUB book" },
+        { value: "markdown", label: "Markdown" },
+        { value: "html", label: "HTML" },
+        { value: "text", label: "Plain text" },
+      ],
+    },
+  ],
+});

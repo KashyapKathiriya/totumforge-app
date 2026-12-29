@@ -2,7 +2,8 @@ import { PDFDocument } from "@cantoo/pdf-lib";
 import { strFromU8, unzipSync } from "fflate";
 import type { Output, Sample } from "../../core/contract";
 import { makePdf } from "../../core/sample-pdf";
-import { paragraphsOf } from "./paragraphs";
+import { plainText } from "../../core/html-blocks";
+import { structure } from "../../core/pdf-structure";
 
 const holds =
   (...wanted: string[]) =>
@@ -23,9 +24,11 @@ const samples = async (): Promise<Sample[]> => {
       name: "joins the lines of a paragraph and words broken across them",
       inputs: { files },
       expect: () => {
-        const line = (text: string, y: number) => ({ text, y, size: 11 });
-        const found = paragraphsOf([line("A work-", 100), line("bench is", 86), line("made of oak.", 72), line("Next part.", 30)], 11);
-        if (found.map((p) => p.text).join("|") !== "A workbench is made of oak.|Next part.") throw new Error(JSON.stringify(found));
+        const line = (text: string, y: number) => ({ text, x: 40, y, width: text.length * 5, size: 11, bold: false, italic: false });
+        const runs = [line("A work-", 40), line("bench is", 54), line("made of oak.", 68), line("Next part.", 110)];
+        const found = structure([{ width: 400, height: 600, runs, pictures: [] }], true);
+        const text = found.map((block) => (block.type === "paragraph" ? plainText(block.spans) : block.type)).join("|");
+        if (text !== "A workbench is made of oak.|Next part.") throw new Error(text);
       },
     },
     { name: "rejects a file with no text", inputs: { files: [{ name: "blank.pdf", blob: new Blob([blank]) }] }, error: "invalid_input" },

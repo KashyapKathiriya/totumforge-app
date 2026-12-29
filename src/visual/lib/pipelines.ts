@@ -34,7 +34,7 @@ const NOT_TEXT = new Set(
     "http-reference jwt-decoder number-base password-hash password-strength prime-factors qr-code-generator " +
     "ratio-calculator roman-numerals statistics subnet-calculator symbols text-analyzer timestamp-converter " +
     "unix-permissions url-parser user-agent word-counter barcode-generator certificate-decoder color-blindness css-units placeholder-image social-image" +
-    " font-inspector currency-converter subscription-cost function-plotter markdown-to-pdf number-checker gpa-calculator"
+    " font-inspector currency-converter subscription-cost function-plotter markdown-to-pdf number-checker gpa-calculator markdown-to-word"
   ).split(" "),
 );
 

@@ -1,3 +1,3 @@
-import { makePdf } from "../../core/sample-pdf";
+import { makeReport } from "../../core/sample-report";
 
-export const sampleFiles = async () => [await makePdf("workshop-notes.pdf", ["Workshop notes", "Finishing"])];
+export const sampleFiles = async () => [await makeReport()];

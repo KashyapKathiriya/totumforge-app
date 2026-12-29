@@ -1,6 +1,6 @@
 # TotumForge
 
-**292 browser tools that run on your own device.** Format code, merge PDFs, convert images, make passwords and more, without uploading your files.
+**305 browser tools that run on your own device.** Format code, merge PDFs, convert images, make passwords and more, without uploading your files.
 
 **[Open the live app →](https://totumforge-app.vercel.app)**
 
@@ -11,11 +11,11 @@
 
 | A tool page | All tools |
 | --- | --- |
-| ![JSON formatter with input, output and options](docs/screenshots/json-dark.png) | ![All 292 tools in 12 categories](docs/screenshots/tools-dark.png) |
+| ![JSON formatter with input, output and options](docs/screenshots/json-dark.png) | ![All 305 tools in 12 categories](docs/screenshots/tools-dark.png) |
 
 ## What it does
 
-- **292 tools in 12 categories**: developer, text, data, PDF, images, color, security, files, calculators, media, everyday and AI.
+- **305 tools in 12 categories**: developer, text, data, PDF, images, color, security, files, calculators, media, everyday and AI.
 - **Local first**: tools run in web workers in your browser, and the pages' security headers stop them sending data to another site.
 - **Works offline** for pages you have already opened.
 - **Documents and whiteboards you can work on together**, through an end-to-end encrypted link.

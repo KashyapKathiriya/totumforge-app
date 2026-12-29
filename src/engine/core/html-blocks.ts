@@ -10,12 +10,13 @@ export interface Span {
   href?: string;
 }
 export type Block =
-  | { type: "heading"; level: number; spans: Span[] }
-  | { type: "paragraph"; spans: Span[]; quote: number }
+  | { type: "heading"; level: number; spans: Span[]; align?: "center" | "right" }
+  | { type: "paragraph"; spans: Span[]; quote: number; align?: "center" | "right" }
   | { type: "item"; spans: Span[]; depth: number; marker: string; quote: number }
   | { type: "code"; text: string; quote: number }
   | { type: "table"; rows: Span[][][]; header: boolean }
-  | { type: "image"; src: string; alt: string }
+  /** Width and height are in points, when the source says how large the picture stood. */
+  | { type: "image"; src: string; alt: string; width?: number; height?: number }
   | { type: "rule" }
   | { type: "page" };
 

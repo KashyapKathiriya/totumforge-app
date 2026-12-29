@@ -261,6 +261,8 @@ import {
   Workflow,
   Wrench,
   Zap,
+  FileSymlink,
+  Mails,
 } from "lucide-react";
 import type { CategoryId } from "@/bridge";
 
@@ -324,6 +326,19 @@ export const TOOL_ICONS: Record<string, LucideIcon> = {
   "form-photo": IdCard,
   "word-to-pdf": FileOutput,
   "pdf-to-word": FilePen,
+  "pdf-to-excel": Sheet,
+  "pdf-to-markdown": FileCode,
+  "pdf-to-powerpoint": Presentation,
+  "document-converter": FileSymlink,
+  "markdown-to-word": FileType,
+  "word-find-replace": Replace,
+  "word-mail-merge": Mails,
+  "word-merge": Combine,
+  "word-compare": GitCompare,
+  "office-metadata": Eraser,
+  "office-extract-images": Images,
+  "pdf-resize": Scaling,
+  "pdf-flatten": Contrast,
   "cgpa-calculator": Percent,
   "attendance-calculator": UserCheck,
   "gpa-calculator": GraduationCap,

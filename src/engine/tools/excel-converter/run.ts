@@ -4,7 +4,7 @@ import { parseNumber, parseRecords, readStamp, readTableFile, uniqueNames, width
 import { count } from "../../core/text";
 import { packFiles } from "../../core/zip";
 import { cellAt, openWorkbook, type Value } from "./read";
-import { MOST_TEXT, writeWorkbook } from "./write";
+import { MOST_TEXT, writeWorkbook } from "../../core/xlsx-write";
 
 interface Loaded {
   name: string;

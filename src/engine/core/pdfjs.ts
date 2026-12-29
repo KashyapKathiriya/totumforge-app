@@ -39,7 +39,8 @@ class NoFilters {
 }
 
 /** Opens a PDF for reading its text or drawing its pages. The caller destroys the task. */
-export async function readPdf(file: EngineFile, password: string, fix: string) {
+/** "details" hands pictures over as bytes, and says what each font is called. */
+export async function readPdf(file: EngineFile, password: string, fix: string, { details = false } = {}) {
   // Copied from node_modules by scripts/copy-assets.mjs, so nothing is fetched from another site.
   const files = typeof self === "object" && self.location ? `${self.location.origin}/vendor/pdfjs` : undefined;
   const task = pdfjs.getDocument({
@@ -49,6 +50,7 @@ export async function readPdf(file: EngineFile, password: string, fix: string) {
     FilterFactory: NoFilters,
     disableFontFace: true,
     useSystemFonts: false,
+    ...(details && { isOffscreenCanvasSupported: false, isImageDecoderSupported: false, fontExtraProperties: true }),
     ...(files && {
       cMapUrl: `${files}/cmaps/`,
       cMapPacked: true,

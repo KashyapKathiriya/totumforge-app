@@ -13,6 +13,7 @@ const MAKES_FILE = [
   "encrypt-file",
   "function-plotter",
   "invoice-maker",
+  "markdown-to-word",
   "markdown-to-pdf",
   "placeholder-image",
   "receipt-maker",
