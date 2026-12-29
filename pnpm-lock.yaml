@@ -183,6 +183,7 @@ settings:
 
 overrides:
   '@napi-rs/canvas': '-'
+  '@ironcalc/wasm': npm:@ironcalc/wasm-xlsx@0.9.1
 
 patchedDependencies:
   '@excalidraw/excalidraw@0.18.1': 7e007967a792677b9c86e5721f981096048678fc2eaa4e5e04d69da431186e18
@@ -212,6 +213,12 @@ importers:
       '@huggingface/transformers':
         specifier: 4.4.0
         version: 4.4.0(@types/node@26.6.12)
+      '@ironcalc/wasm':
+        specifier: npm:@ironcalc/wasm-xlsx@0.9.1
+        version: '@ironcalc/wasm-xlsx@0.9.1'
+      '@ironcalc/workbook':
+        specifier: 0.9.1
+        version: 0.9.1(i18next@26.7.2(typescript@6.0.3))(lucide-react@1.96.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react-i18next@17.1.13(i18next@26.7.2(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(react@19.3.1)
       '@tesseract.js-data/eng':
         specifier: ^1.0.0
         version: 1.0.0
@@ -311,6 +318,9 @@ importers:
       hash-wasm:
         specifier: 4.13.0
         version: 4.13.0
+      i18next:
+        specifier: ^26.7.2
+        version: 26.7.2(typescript@6.0.3)
       jmespath:
         specifier: 0.16.0
         version: 0.16.0
@@ -359,6 +369,9 @@ importers:
       react-dom:
         specifier: 19.3.1
         version: 19.3.1(react@19.3.1)
+      react-i18next:
+        specifier: ^17.1.13
+        version: 17.1.13(i18next@26.7.2(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
       smol-toml:
         specifier: 1.9.1
         version: 1.9.1
@@ -880,6 +893,18 @@ packages:
     engines: {node: '>=20.9.0'}
     cpu: [x64]
     os: [win32]
+
+  '@ironcalc/wasm-xlsx@0.9.1':
+    resolution: {integrity: sha512-daihrrjAGGv55bgv+yqHmiyn1URmWaxZ6CFWmqbNUJpl5SYgbwO0HmX8vbG4+8OeAA7aTCNqXNmgFF9eFqsj5A==}
+
+  '@ironcalc/workbook@0.9.1':
+    resolution: {integrity: sha512-9EFjUHFDgAtinJaarl8x6z2z/oMuEGGYBOxP18qAjtveKbrhJb3KLIFFz4Vh+k/QOb1Pgf/VKdfHb1Hkw85GFg==}
+    peerDependencies:
+      i18next: ^26.4.2
+      lucide-react: ^1.49.0
+      react: ^18 || ^19
+      react-dom: ^18 || ^19
+      react-i18next: ^17.0.15
 
   '@isaacs/nonrecursive-glob-match@1.1.10':
     resolution: {integrity: sha512-pQMvZGBgtTvvolXXMI9LP5wlvBWgSXYV9tsjn46E7oh6+LSm+xKCLwBEGblk6XUlyjcbKd1m4khoIwaiMCXs+w==}
@@ -3401,9 +3426,20 @@ packages:
   html-entities@2.6.1:
     resolution: {integrity: sha512-mmxyZh6DfbtWaS80qiA4FmM74U9SxM72m/MYy27Dz4B/VL2vQ+vIf732aolGGUAlkFlz+yG5YGueGwObLRI06w==}
 
+  html-parse-stringify@4.0.1:
+    resolution: {integrity: sha512-0zHsZJrK7S3K2aucXWL6ycoYJ/iNtIcFHC/nYQgFklPtrv5LpJctIiSCroWZWeuoXvuyFdzp6KzjJQ+OT5MfFw==}
+
   human-signals@2.1.0:
     resolution: {integrity: sha512-B4FFZ6q/T2jhhksgkbEW3HBvWIfDW85snkQgawt07S7J5QXTk6BkNV+0yAeZrM5QpMAdYlocGoljn0sJ/WQkFw==}
     engines: {node: '>=10.17.0'}
+
+  i18next@26.7.2:
+    resolution: {integrity: sha512-RsOY3BeaCDdkk52NeJSFAXELQ2rQXBO/tOub6L8ue2ICPfR/FRDWDOfEDg4xMPd1SqO5goVYQ6i72qWEUB/PPw==}
+    peerDependencies:
+      typescript: ^5 || ^6 || ^7
+    peerDependenciesMeta:
+      typescript:
+        optional: true
 
   iconv-lite@0.6.3:
     resolution: {integrity: sha512-4fCk79wshMdzMp2rH06qWrJE4iolqLhCUH+OiuIgU++RB0+94NlDL81atO7GX55uUKueo0txHNtvEyI6D7WdMw==}
@@ -4214,6 +4250,12 @@ packages:
     resolution: {integrity: sha512-80WNmd9DA0tmZrw9qQa62GPPWfuXJknrmVmLcxvq4uZBdYqb1wYoKTmnlGUchvVWe0XiLupYkBoXVOxz3C8DYQ==}
     engines: {node: '>=0.12'}
 
+  react-colorful@5.9.0:
+    resolution: {integrity: sha512-EAAw6DWt6ZbF+s2xZThTOce1KFvr6tKHoQ7UA1WmJmlfISWYPtOnwqteYRYxY1p8gEb11ieM40/mqArDSk8SPQ==}
+    peerDependencies:
+      react: '>=16.8.0'
+      react-dom: '>=16.8.0'
+
   react-compiler-runtime@1.0.0:
     resolution: {integrity: sha512-rRfjYv66HlG8896yPUDONgKzG5BxZD1nV9U6rkm+7VCuvQc903C4MjcoZR4zPw53IKSOX9wMQVpA1IAbRtzQ7w==}
     peerDependencies:
@@ -4223,6 +4265,22 @@ packages:
     resolution: {integrity: sha512-Y0bARz53lhEC1NMCASs0/j+faB/zqt3R8hpvg1e8+61ZVJ4UL0UdC4cBbXfZMcIuhrfgeILTLe+ZeBCavQPtKQ==}
     peerDependencies:
       react: ^19.3.1
+
+  react-i18next@17.1.13:
+    resolution: {integrity: sha512-ZxhOSlyKSKPtbUNPLwYMmE3w3bhoc0jaZJZ6bc7wGOT6cLbrbs//6m01HxCLtFdSjHvFpwFwoPhxxzIlHSs9cw==}
+    peerDependencies:
+      i18next: '>= 26.2.0'
+      react: '>= 16.8.0'
+      react-dom: '*'
+      react-native: '*'
+      typescript: ^5 || ^6 || ^7
+    peerDependenciesMeta:
+      react-dom:
+        optional: true
+      react-native:
+        optional: true
+      typescript:
+        optional: true
 
   react-is@16.13.1:
     resolution: {integrity: sha512-24e6ynE2H+OKt4kqsOvNd8kBpV65zoxbA4BVsEOB3ARVWQki/DHzaUoC5KuON/BiccDaCCTZBuOcfZs70kR8bQ==}
@@ -5348,6 +5406,18 @@ snapshots:
 
   '@img/sharp-win32-x64@0.35.6':
     optional: true
+
+  '@ironcalc/wasm-xlsx@0.9.1': {}
+
+  '@ironcalc/workbook@0.9.1(i18next@26.7.2(typescript@6.0.3))(lucide-react@1.96.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react-i18next@17.1.13(i18next@26.7.2(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(react@19.3.1)':
+    dependencies:
+      '@ironcalc/wasm': '@ironcalc/wasm-xlsx@0.9.1'
+      i18next: 26.7.2(typescript@6.0.3)
+      lucide-react: 1.96.0(@types/react@19.3.4)(react@19.3.1)
+      react: 19.3.1
+      react-colorful: 5.9.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react-dom: 19.3.1(react@19.3.1)
+      react-i18next: 17.1.13(i18next@26.7.2(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
 
   '@isaacs/nonrecursive-glob-match@1.1.10': {}
 
@@ -7868,7 +7938,13 @@ snapshots:
 
   html-entities@2.6.1: {}
 
+  html-parse-stringify@4.0.1: {}
+
   human-signals@2.1.0: {}
+
+  i18next@26.7.2(typescript@6.0.3):
+    optionalDependencies:
+      typescript: 6.0.3
 
   iconv-lite@0.6.3:
     dependencies:
@@ -8691,6 +8767,11 @@ snapshots:
       discontinuous-range: 1.0.0
       ret: 0.1.15
 
+  react-colorful@5.9.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
+    dependencies:
+      react: 19.3.1
+      react-dom: 19.3.1(react@19.3.1)
+
   react-compiler-runtime@1.0.0(react@19.3.1):
     dependencies:
       react: 19.3.1
@@ -8699,6 +8780,17 @@ snapshots:
     dependencies:
       react: 19.3.1
       scheduler: 0.28.0
+
+  react-i18next@17.1.13(i18next@26.7.2(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3):
+    dependencies:
+      '@babel/runtime': 7.29.20
+      html-parse-stringify: 4.0.1
+      i18next: 26.7.2(typescript@6.0.3)
+      react: 19.3.1
+      use-sync-external-store: 1.7.0(react@19.3.1)
+    optionalDependencies:
+      react-dom: 19.3.1(react@19.3.1)
+      typescript: 6.0.3
 
   react-is@16.13.1: {}
 

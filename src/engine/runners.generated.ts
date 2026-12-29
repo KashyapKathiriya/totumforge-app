@@ -250,6 +250,7 @@ export const RUNNERS: Record<string, () => Promise<{ run: RunTool; load?: () => 
   "spectrogram": () => import("./tools/spectrogram/run"),
   "speech-to-text": () => import("./tools/speech-to-text/run"),
   "split-join-file": () => import("./tools/split-join-file/run"),
+  "spreadsheet": () => import("./tools/spreadsheet/run"),
   "sprite-sheet": () => import("./tools/sprite-sheet/run"),
   "sql-formatter": () => import("./tools/sql-formatter/run"),
   "statistics": () => import("./tools/statistics/run"),

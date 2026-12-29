@@ -1,0 +1,61 @@
+.ss-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.ss-bar .grow {
+  flex: 1;
+}
+.ss-name {
+  width: 16rem;
+  max-width: 100%;
+  min-height: var(--control);
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--text);
+  font-weight: 600;
+}
+.ss-name:hover,
+.ss-name:focus {
+  border-color: var(--edge);
+}
+.ss-save {
+  display: flex;
+  gap: 6px;
+}
+.ss-grid {
+  position: relative;
+  height: min(68vh, 700px);
+  min-height: 420px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+}
+/* The grid's toolbar scrolls when it is narrow. Its buttons must not squash into each other. */
+.ss-grid .ic-toolbar-container > *,
+.ss-grid .ic-toolbar-button-group,
+.ss-grid .ic-toolbar-button-group > * {
+  flex-shrink: 0;
+}
+.ss-grid .ic-sheet-tab-menu-button {
+  min-width: 24px;
+  min-height: 24px;
+}
+.on-bench .ss-grid {
+  height: 420px;
+}
+@media (max-width: 46rem) {
+  .ss-bar .grow {
+    display: none;
+  }
+  .ss-name {
+    flex: 1 0 100%;
+  }
+  .ss-save {
+    flex: 1 0 100%;
+    justify-content: flex-end;
+  }
+}

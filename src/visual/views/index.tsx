@@ -20,6 +20,7 @@ const loading = () => (
 const VIEWS: Record<string, ComponentType<ViewProps>> = {
   "mind-map": dynamic(() => import("./mind-map"), { ssr: false, loading }),
   flowchart: dynamic(() => import("./flowchart"), { ssr: false, loading }),
+  spreadsheet: dynamic(() => import("./spreadsheet"), { ssr: false, loading }),
   "convert-anything": dynamic(() => import("./convert-anything"), { ssr: false, loading }),
   "document-editor": dynamic(() => import("./document-editor"), { ssr: false, loading }),
   "geojson-tools": dynamic(() => import("./geojson-tools"), { ssr: false, loading }),

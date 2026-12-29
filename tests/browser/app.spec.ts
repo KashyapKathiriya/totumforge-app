@@ -24,7 +24,7 @@ const PAGES = [
   "/category/developer",
   "/category/images",
   "/category/convert",
-  "/tools/mind-map", "/tools/flowchart",
+  "/tools/mind-map", "/tools/flowchart", "/tools/spreadsheet",
   "/tools/convert-anything",
   "/tools/png-to-jpg",
   "/tools/json-formatter",
@@ -531,7 +531,7 @@ for (const width of [360, 768, 1280])
           const wide = document.documentElement.scrollWidth > innerWidth ? [`${path}: page scrolls sideways`] : [];
           const lost = [...document.querySelectorAll("button, input, select, a")]
             .filter(
-              (element) => element.checkVisibility({ visibilityProperty: true }) && !element.closest(".tabs, .category-nav, .clip, .output, .editor"),
+              (element) => element.checkVisibility({ visibilityProperty: true }) && !element.closest(".tabs, .category-nav, .clip, .output, .editor, .ic-toolbar-container"),
             )
             .filter((element) => {
               const box = element.getBoundingClientRect();

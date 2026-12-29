@@ -288,6 +288,7 @@ export const CATEGORY_ICONS: Record<CategoryId, LucideIcon> = {
 export const TOOL_ICONS: Record<string, LucideIcon> = {
   "mind-map": Waypoints,
   flowchart: Network,
+  spreadsheet: Sheet,
   "ad-metrics": Megaphone,
   "ascii-art": Baseline,
   "ascii-image": ImageDown,

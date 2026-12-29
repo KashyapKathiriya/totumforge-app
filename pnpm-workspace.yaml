@@ -17,6 +17,8 @@ minimumReleaseAgeExclude:
 
 overrides:
   "@napi-rs/canvas": "-"
+  # The spreadsheet screen and the file reading share one engine, the build that also does xlsx.
+  "@ironcalc/wasm": "npm:@ironcalc/wasm-xlsx@0.9.1"
 
 patchedDependencies:
   "@excalidraw/excalidraw@0.18.1": patches/@excalidraw__excalidraw@0.18.1.patch
