@@ -25,7 +25,7 @@ The site is a tool engine and a visual layer with one bridge between them. READM
 - ESLint enforces the boundaries, and that tools do not import each other.
 - Settings: `src/visual/lib/prefs.ts` (localStorage, applied before the first paint) and `library.ts` (IndexedDB).
 
-There are 305 tools; `src/engine/tools/` is the list, one folder each. Screens that keep their own data (timers, notes, editors) are `layout: "view"` and live in `src/visual/views/`. Nothing is loaded from other sites except those models. The files that Tesseract and PDF.js need while they run are copied to `public/vendor` by `scripts/copy-assets.mjs` and served by the app; Tesseract's only after the user agrees.
+There are 305 tools; `src/engine/tools/` is the list, one folder each. Screens that keep their own data (timers, notes, editors) are `layout: "view"` and live in `src/visual/views/`. Nothing is loaded from other sites except those models. On Vercel only, page views are counted with Vercel Web Analytics (`shell/Analytics.tsx`), which strips everything after ? and #; keep that, and keep the privacy page in step. The files that Tesseract and PDF.js need while they run are copied to `public/vendor` by `scripts/copy-assets.mjs` and served by the app; Tesseract's only after the user agrees.
 
 Lists show categories, never every tool at once: the home page, the menu and `/tools` link to one page for each category, and only that page lists its tools. Search, the user's own bench and recent tools are the exceptions. Keep it that way as the catalogue grows.
 

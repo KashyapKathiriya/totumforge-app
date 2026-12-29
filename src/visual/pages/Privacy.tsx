@@ -7,7 +7,7 @@ export function PrivacyPage() {
     <article className="prose">
       <Ready />
       <h1>Privacy</h1>
-      <p className="lead">Your files and text are processed on your device. There is no account and no tracking.</p>
+      <p className="lead">Your files and text are processed on your device. There is no account, no cookie and no advertising.</p>
       <h2>When something leaves your device</h2>
       <p>What you put into a tool is not uploaded unless you share it. These are the only times the site reaches another one, each by your choice:</p>
       <ul>
@@ -43,7 +43,16 @@ export function PrivacyPage() {
         You can export it or erase all of it in <Link href="/settings#data">Settings</Link>.
       </p>
       <h2>Cookies and analytics</h2>
-      <p>The site sets no cookies and runs no analytics or advertising scripts.</p>
+      <p>The site sets no cookies and shows no advertising.</p>
+      <p>
+        It counts visits with Vercel Web Analytics, which uses no cookies. Each page view reports the page’s path, the site you came from, and
+        your country, device type, system and browser. Anything after a ? or # in the address, such as the settings or key in a shared link, is
+        removed first. Your files and text are never part of it. See{" "}
+        <a href="https://vercel.com/docs/analytics/privacy-policy" rel="noreferrer">
+          what Vercel collects
+        </a>
+        .
+      </p>
       <h2>The web host</h2>
       <p>
         The site is served by {SITE.host.name}. Like any web host, it receives your IP address and the addresses of the pages your browser asks
