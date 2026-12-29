@@ -1,0 +1,171 @@
+.sch-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.sch-bar .grow {
+  flex: 1;
+}
+.sch-bar .sch-name {
+  width: 14rem;
+  max-width: 100%;
+  font-weight: 600;
+}
+.sch-save {
+  display: flex;
+  gap: 6px;
+}
+.sch-chart {
+  display: flex;
+  max-height: min(60vh, 560px);
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+}
+.sch-names {
+  flex: none;
+  width: 13rem;
+  height: max-content;
+  margin: 0;
+  padding: 0;
+  border-right: 1px solid var(--edge);
+  list-style: none;
+}
+.sch-names li {
+  display: flex;
+  align-items: center;
+  padding: 0 4px;
+}
+.sch-names li[data-selected] {
+  background: var(--wash);
+}
+.sch-names li input {
+  width: 100%;
+  min-height: 30px;
+  border-color: transparent;
+  background: transparent;
+}
+.sch-names.lanes {
+  position: relative;
+  width: 9rem;
+}
+.sch-names.lanes div {
+  position: absolute;
+  right: 0;
+  left: 0;
+  overflow: hidden;
+  padding: 12px 10px;
+  border-bottom: 1px solid var(--line);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.sch-scroll {
+  flex: 1;
+  min-width: 0;
+  height: max-content;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+.sch-scroll svg {
+  display: block;
+  user-select: none;
+}
+.sch-grid {
+  stroke: var(--line);
+}
+.sch-tick {
+  fill: var(--muted);
+  font-size: 12px;
+}
+.sch-today {
+  stroke: var(--accent);
+  stroke-dasharray: 3 3;
+}
+.sch-link {
+  fill: none;
+  stroke: var(--muted);
+}
+.sch-item {
+  cursor: grab;
+  touch-action: none;
+}
+.sch-item:focus {
+  outline: none;
+}
+.sch-item:focus-visible > :first-child,
+.sch-item[aria-pressed="true"] > :first-child {
+  stroke: var(--text);
+  stroke-width: 2;
+}
+.sch-rest {
+  opacity: 0.55;
+}
+.sch-inside {
+  fill: #fff;
+  font-size: 12px;
+  pointer-events: none;
+}
+.sch-beside {
+  fill: var(--text);
+  font-size: 12px;
+}
+.sch-edge {
+  fill: transparent;
+  cursor: ew-resize;
+}
+.sch-edit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+}
+.sch-edit label,
+.sch-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 9rem;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+.sch-edit label.wide {
+  width: 15rem;
+}
+.sch-edit input {
+  width: 100%;
+  color: var(--text);
+}
+.sch-acts {
+  display: flex;
+}
+.sch-hint {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+@media (max-width: 46rem) {
+  .sch-bar .grow {
+    display: none;
+  }
+  .sch-bar .sch-name,
+  .sch-save {
+    flex: 1 0 100%;
+    width: auto;
+  }
+  .sch-save {
+    justify-content: flex-end;
+  }
+  .sch-names {
+    width: 9.5rem;
+  }
+  .sch-names.lanes {
+    width: 5.5rem;
+    font-size: 0.8125rem;
+  }
+  .sch-edit label,
+  .sch-field,
+  .sch-edit label.wide {
+    flex: 1 0 40%;
+    width: auto;
+  }
+}

@@ -24,7 +24,7 @@ const PAGES = [
   "/category/developer",
   "/category/images",
   "/category/convert",
-  "/tools/mind-map", "/tools/flowchart", "/tools/spreadsheet", "/tools/presentation",
+  "/tools/mind-map", "/tools/flowchart", "/tools/spreadsheet", "/tools/presentation", "/tools/gantt-chart", "/tools/roadmap", "/tools/kanban-board",
   "/tools/convert-anything",
   "/tools/png-to-jpg",
   "/tools/json-formatter",
@@ -456,7 +456,7 @@ test("the page of all tools finds tools", async ({ page }) => {
   const rows = page.locator(".tool-list li");
   const headings = page.locator(".tool-group h2");
   await expect(headings).toHaveText(CATEGORIES);
-  await expect(rows).toHaveCount(CATEGORIES.length * 6 - 3);
+  await expect(rows).toHaveCount(CATEGORIES.length * 6 - 2);
   await page.getByRole("searchbox").fill("roman");
   await expect(rows).toHaveCount(1);
   await page.getByRole("searchbox").fill("zzzzzz");
@@ -531,7 +531,7 @@ for (const width of [360, 768, 1280])
           const wide = document.documentElement.scrollWidth > innerWidth ? [`${path}: page scrolls sideways`] : [];
           const lost = [...document.querySelectorAll("button, input, select, a")]
             .filter(
-              (element) => element.checkVisibility({ visibilityProperty: true }) && !element.closest(".tabs, .category-nav, .clip, .output, .editor, .ic-toolbar-container, .sl-list"),
+              (element) => element.checkVisibility({ visibilityProperty: true }) && !element.closest(".tabs, .category-nav, .clip, .output, .editor, .ic-toolbar-container, .sl-list, .kb-board"),
             )
             .filter((element) => {
               const box = element.getBoundingClientRect();
