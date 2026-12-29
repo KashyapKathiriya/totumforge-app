@@ -14,7 +14,7 @@ export const ACCENTS = {
   ocean: { light: "#1546dd", dark: "#8fb4ff", flow: ["#0c2fd6", "#2a86ff", "#7ee3ff", "#c9fbef", "#0a7fb5"] },
   amber: { light: "#9a4a00", dark: "#f9b13c", flow: ["#d9560b", "#f6a623", "#ffe58f", "#8fd6c4", "#12718a"] },
   rose: { light: "#be123c", dark: "#fb8da0", flow: ["#c2184b", "#ff5c8a", "#ffd0da", "#ffb27a", "#e0451f"] },
-  ember: { light: "#c2410c", dark: "#ff8a5c", flow: ["#d9481c", "#ff7a4d", "#ffc9a8", "#c9d4ff", "#7a8cff"] },
+  ember: { light: "#a63a0b", dark: "#ff8a5c", flow: ["#d9481c", "#ff7a4d", "#ffc9a8", "#c9d4ff", "#7a8cff"] },
   graphite: { light: "#263038", dark: "#dfe7ea", flow: ["#4b5560", "#98a3ad", "#e6ebee", "#b9c3ca", "#2b333b"] },
 };
 export type AccentName = keyof typeof ACCENTS;

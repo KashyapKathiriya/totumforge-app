@@ -43,7 +43,7 @@ export function Rail() {
   return (
     <WithPath>
       {(path) => (
-        <nav className="rail" aria-label="Apps">
+        <nav className="app-rail" aria-label="Apps">
           <Link href="/" aria-current={here(path, "/")}>
             <span>
               <House aria-hidden />
@@ -76,7 +76,7 @@ export function TabBar() {
   return (
     <WithPath>
       {(path) => (
-        <nav className="tab-bar" aria-label="Sections">
+        <nav className="site-tabs" aria-label="Sections">
           <Link href="/" aria-current={here(path, "/")}>
             <House aria-hidden />
             Home

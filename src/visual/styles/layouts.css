@@ -4,8 +4,8 @@
  */
 
 /* ---------- Parts hidden unless their layout is on ---------- */
-.rail,
-.tab-bar,
+.app-rail,
+.site-tabs,
 .console-bar,
 .explorer,
 .status-bar,
@@ -36,9 +36,6 @@
 .foot-line a:hover {
   color: var(--text);
 }
-.grow {
-  flex: 1;
-}
 .home-search {
   position: relative;
 }
@@ -52,7 +49,7 @@
   border-radius: var(--radius);
   background: var(--surface);
   box-shadow: var(--raise);
-  backdrop-filter: blur(22px) saturate(1.4);
+  backdrop-filter: var(--frost, blur(20px));
   transition: border-color var(--fast);
 }
 .home-search label:focus-within {
@@ -122,11 +119,9 @@
 :root[data-layout="spotlight"] .topbar nav > a {
   color: var(--muted);
 }
-:root[data-layout="spotlight"][data-surface="glass"] body::before {
-  background:
-    radial-gradient(48vmax 42vmax at 4% -8%, light-dark(#ffb59a99, #7a2b1477), transparent 70%),
-    radial-gradient(44vmax 40vmax at 100% 4%, light-dark(#c9d4ffaa, #1d2a6677), transparent 70%),
-    radial-gradient(40vmax 34vmax at 50% 70%, light-dark(#fde6a866, #4a3a1044), transparent 70%);
+:root[data-layout="spotlight"][data-surface="glass"] {
+  --light-2: light-dark(#f9b48a66, #9a4a1a88);
+  --light-3: light-dark(#a5b4fc55, #3730a388);
 }
 .spot-hero {
   padding: clamp(36px, 9vh, 96px) 0 56px;
@@ -202,7 +197,7 @@
   border-radius: var(--radius);
   background: var(--surface);
   box-shadow: var(--raise);
-  backdrop-filter: blur(22px) saturate(1.4);
+  backdrop-filter: var(--frost, blur(20px));
   transition:
     border-color var(--fast),
     background var(--fast);
@@ -239,7 +234,7 @@
   :root[data-layout="suite"] {
     --side: 88px;
   }
-  :root[data-layout="suite"] .rail {
+  :root[data-layout="suite"] .app-rail {
     position: sticky;
     top: var(--nav);
     display: flex;
@@ -254,7 +249,7 @@
     scrollbar-width: none;
   }
 }
-.rail a {
+.app-rail a {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -267,7 +262,7 @@
   line-height: 1.2;
   text-align: center;
 }
-.rail a > span {
+.app-rail a > span {
   display: grid;
   place-items: center;
   width: 52px;
@@ -275,24 +270,24 @@
   border-radius: var(--radius);
   transition: background var(--fast);
 }
-.rail a svg {
+.app-rail a svg {
   width: 20px;
   height: 20px;
 }
-.rail a:hover {
+.app-rail a:hover {
   color: var(--text);
 }
-.rail a:hover > span {
+.app-rail a:hover > span {
   background: color-mix(in srgb, var(--text) 7%, transparent);
 }
-.rail a[aria-current] {
+.app-rail a[aria-current] {
   color: var(--text);
   font-weight: 600;
 }
-.rail a[aria-current] > span {
+.app-rail a[aria-current] > span {
   background: color-mix(in srgb, var(--accent) 16%, transparent);
 }
-.rail hr {
+.app-rail hr {
   width: 40px;
   margin: 8px 0;
   border: 0;
@@ -447,7 +442,7 @@
   border: 1.5px dashed var(--edge);
   border-radius: var(--radius);
   background: var(--surface);
-  backdrop-filter: blur(22px);
+  backdrop-filter: var(--frost, blur(20px));
   cursor: pointer;
   transition:
     border-color var(--fast),
@@ -540,7 +535,7 @@
   border-radius: var(--radius);
   background: var(--surface);
   box-shadow: var(--raise);
-  backdrop-filter: blur(22px) saturate(1.4);
+  backdrop-filter: var(--frost, blur(20px));
   transition: border-color var(--fast);
 }
 .suite-apps a:hover {
@@ -577,7 +572,7 @@
   font: 500 0.75rem var(--font-code);
 }
 @media (max-width: 760px) {
-  :root[data-layout="suite"] .tab-bar {
+  :root[data-layout="suite"] .site-tabs {
     position: fixed;
     inset: auto 0 0;
     z-index: 30;
@@ -586,12 +581,12 @@
     padding-bottom: env(safe-area-inset-bottom);
     border-top: 1px solid var(--line);
     background: color-mix(in srgb, var(--bg) 82%, transparent);
-    backdrop-filter: blur(20px);
+    backdrop-filter: var(--frost, blur(20px));
   }
   :root[data-layout="suite"] .shell {
     padding-bottom: 64px;
   }
-  .tab-bar :is(a, button) {
+  .site-tabs :is(a, button) {
     flex: 1;
     display: flex;
     flex-direction: column;
@@ -603,11 +598,11 @@
     color: var(--muted);
     font-size: 0.6875rem;
   }
-  .tab-bar svg {
+  .site-tabs svg {
     width: 20px;
     height: 20px;
   }
-  .tab-bar [aria-current] {
+  .site-tabs [aria-current] {
     color: var(--accent);
   }
   :root[data-layout="suite"] .topbar .search-button span {
@@ -649,7 +644,7 @@
   height: var(--nav);
   border-bottom: 1px solid var(--line);
   background: color-mix(in srgb, var(--bg) 88%, transparent);
-  backdrop-filter: blur(18px);
+  backdrop-filter: var(--frost, blur(20px));
 }
 .console-brand {
   display: flex;
@@ -789,7 +784,7 @@
     height: calc(100dvh - var(--nav) - 26px);
     border-right: 1px solid var(--line);
     background: color-mix(in srgb, var(--surface) 60%, transparent);
-    backdrop-filter: blur(18px);
+    backdrop-filter: var(--frost, blur(20px));
     font-size: 0.84375rem;
   }
   :root[data-layout="console"] .status-bar {
@@ -904,10 +899,10 @@
 .status-bar a:hover {
   color: var(--text);
 }
-:root[data-layout="console"][data-surface="glass"] body::before {
-  background:
-    radial-gradient(40vmax 40vmax at 90% -10%, color-mix(in srgb, var(--accent) 20%, transparent), transparent 70%),
-    radial-gradient(45vmax 45vmax at -5% 110%, light-dark(#50aac840, #2896be26), transparent 70%);
+:root[data-layout="console"][data-surface="glass"] {
+  --light-1: light-dark(color-mix(in srgb, var(--accent) 30%, transparent), color-mix(in srgb, var(--accent) 22%, transparent));
+  --light-2: light-dark(#38bdf833, #0e749033);
+  --light-3: transparent;
 }
 :root[data-layout="console"] body {
   background-image: radial-gradient(color-mix(in srgb, var(--text) 6%, transparent) 1px, transparent 1px);
@@ -998,7 +993,7 @@
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--surface);
-  backdrop-filter: blur(18px);
+  backdrop-filter: var(--frost, blur(20px));
 }
 .console-cats a:hover {
   border-color: var(--accent);

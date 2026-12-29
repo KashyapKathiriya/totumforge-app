@@ -1,12 +1,29 @@
-/* The Glass surfaces: see-through panels over a soft wash of color that stays put while the page scrolls. */
+/*
+ * The Glass surfaces, after the glass on apple.com and raycast.com: panels that really blur and
+ * deepen what is behind them (blur plus saturation), a tint strong enough to read on, an even
+ * hairline edge and a soft shadow. Behind them, a few soft lights in hues drawn from the accent,
+ * on a calm base, so the glass has something to frost without the page turning into a rainbow.
+ */
 :root[data-surface="glass"] {
-  --bg: light-dark(#eef2fa, #0b0d15);
-  --surface: light-dark(#ffffff80, #1b1e2b73);
-  --soft: light-dark(#ffffff70, #ffffff12);
-  --line: light-dark(#08211f1a, #ffffff1c);
-  --edge: light-dark(#ffffffe6, #ffffff2e);
-  --sheen: inset 0 0 0 1px light-dark(#ffffffb3, #ffffff14);
-  --raise: var(--sheen), 0 18px 48px -18px light-dark(#1b2a5a40, #000000b3);
+  --bg: light-dark(#e8ecf4, #07080d);
+  --surface: light-dark(#ffffffad, #15171f99);
+  --muted: light-dark(#3d4f5c, #b9bdc7);
+  --soft: light-dark(#ffffff73, #ffffff0d);
+  --line: light-dark(#0f172a17, #ffffff14);
+  --edge: light-dark(#ffffffb8, #ffffff1a);
+  --frost: blur(24px) saturate(180%);
+  --sheen: inset 0 0 0 1px light-dark(#ffffff80, #ffffff0f);
+  --raise: 0 1px 2px light-dark(#0f172a0f, #00000066), 0 16px 40px -16px light-dark(#1e2a5a38, #000000b3);
+  /* The lights behind the glass: the accent and two neighbours of it on the colour wheel. */
+  --light-1: light-dark(color-mix(in srgb, var(--accent) 55%, transparent), color-mix(in srgb, var(--accent) 58%, transparent));
+  --light-2: light-dark(#8b5cf655, #6d28d999);
+  --light-3: light-dark(#06b6d444, #0e749088);
+}
+@supports (color: oklch(from red l c h)) {
+  :root[data-surface="glass"] {
+    --light-2: light-dark(oklch(from var(--accent) 0.74 calc(c * 0.9) calc(h + 55) / 0.45), oklch(from var(--accent) 0.5 calc(c * 0.9) calc(h + 55) / 0.6));
+    --light-3: light-dark(oklch(from var(--accent) 0.82 calc(c * 0.7) calc(h - 50) / 0.4), oklch(from var(--accent) 0.48 calc(c * 0.7) calc(h - 50) / 0.5));
+  }
 }
 :root[data-surface="glass"] body::before {
   content: "";
@@ -15,36 +32,64 @@
   z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(52vmax 44vmax at 8% 6%, color-mix(in srgb, var(--accent) 34%, transparent), transparent 70%),
-    radial-gradient(46vmax 40vmax at 96% 18%, light-dark(#a78bfa66, #6d28d955), transparent 70%),
-    radial-gradient(50vmax 42vmax at 78% 96%, light-dark(#22d3ee55, #0e749055), transparent 70%),
-    radial-gradient(40vmax 36vmax at 12% 92%, light-dark(#f9a8d466, #9d174d44), transparent 70%);
+    radial-gradient(36vmax 32vmax at 10% 4%, var(--light-1), transparent 70%),
+    radial-gradient(32vmax 30vmax at 92% 26%, var(--light-2), transparent 70%),
+    radial-gradient(40vmax 30vmax at 46% 104%, var(--light-3), transparent 70%);
 }
-/* Cards frost what is behind them. */
-:root[data-surface="glass"] :is(.category-tiles a, .settings-group, .looks button, .color-sets label, .action-bar, .site-foot, .side) {
-  backdrop-filter: blur(18px) saturate(1.5);
+
+/* The panels that carry content frost what is behind them. Panels inside them stay plain, so blur never stacks. */
+:root[data-surface="glass"]
+  :is(
+    .bench,
+    .tool-panel,
+    .view-area,
+    .pipeline-editor,
+    .settings-group,
+    .category-tiles a,
+    .looks button,
+    .color-sets label,
+    .arrange-bar,
+    .side,
+    .site-foot
+  ) {
+  -webkit-backdrop-filter: var(--frost);
+  backdrop-filter: var(--frost);
 }
-:root[data-surface="glass"] :is(.category-tiles a, .settings-group) {
-  box-shadow: var(--raise);
+:root[data-surface="glass"] :is(.bench, .tool-panel, .settings-group, .category-tiles a, .pipeline-editor) {
+  border-color: var(--edge);
+  box-shadow: var(--sheen), var(--raise);
+}
+:root[data-surface="glass"] .tool-panel :is(.bench, .view-area, .settings-group) {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 :root[data-surface="glass"] .side {
   background: var(--surface);
+  box-shadow: 1px 0 var(--edge);
+}
+/* The top bar is tinted like apple.com's bar once something scrolls under it. */
+:root[data-surface="glass"] .topbar::before {
+  background: light-dark(#f4f6fbb8, #0a0b10a6);
+  -webkit-backdrop-filter: var(--frost);
+  backdrop-filter: var(--frost);
+  box-shadow: 0 1px var(--line);
 }
 /* What floats over other text has to stay easy to read, so it is nearly solid. */
 :root[data-surface="glass"] :is(.select-list, .dialog, .toast, .tools-menu) {
-  --surface: light-dark(#ffffffe8, #1b1e2be8);
+  --surface: light-dark(#ffffffeb, #15171feb);
   --soft: light-dark(#eef2faa6, #ffffff14);
-  backdrop-filter: blur(24px) saturate(1.5);
+  -webkit-backdrop-filter: blur(30px) saturate(180%);
+  backdrop-filter: blur(30px) saturate(180%);
 }
 /* Without blur, see-through panels only look washed out, so they are nearly solid. */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   :root[data-surface="glass"] {
-    --surface: light-dark(#ffffffee, #1b1e2bee);
+    --surface: light-dark(#ffffffee, #15171fee);
   }
 }
 @media (prefers-reduced-transparency: reduce) {
   :root[data-surface="glass"] {
-    --surface: light-dark(#fff, #1b1e2b);
-    --soft: light-dark(#f1f4fb, #242836);
+    --surface: light-dark(#fff, #15171f);
+    --soft: light-dark(#f1f4fb, #20232d);
   }
 }

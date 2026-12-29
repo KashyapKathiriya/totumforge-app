@@ -9,6 +9,8 @@ const LAYOUTS = [
 ];
 
 async function choose(page: Page, name: string) {
+  // Colors ease between themes; check them where they end.
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await open(page, "/settings");
   await page.getByRole("group", { name: "Layouts" }).getByRole("button", { name: new RegExp(`^${name}`) }).click();
 }
