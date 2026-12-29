@@ -5,7 +5,7 @@ export default defineTool({
   ref: "DSN-30",
   name: "Team whiteboard",
   description: "Sketch ideas and diagrams by hand, alone or together",
-  category: "design",
+  category: "diagram",
   aliases: ["excalidraw", "collaborative whiteboard", "virtual whiteboard", "brainstorm", "shared drawing"],
   layout: "view",
   network: "shared",

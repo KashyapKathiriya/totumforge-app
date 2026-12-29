@@ -1,0 +1,138 @@
+.mm-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.mm-bar .grow {
+  flex: 1;
+}
+.mm-save {
+  display: flex;
+  gap: 6px;
+}
+.mm-body {
+  display: flex;
+  gap: 12px;
+  height: min(68vh, 640px);
+  min-height: 360px;
+}
+.on-bench .mm-body {
+  height: 360px;
+}
+.mm-outline {
+  width: 18rem;
+  resize: none;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  background: var(--surface);
+  color: var(--text);
+  font: 0.875rem/1.6 var(--font-code);
+}
+.mm-canvas {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  background: radial-gradient(var(--line) 1px, transparent 1px) 0 0 / 22px 22px;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.mm-canvas:active {
+  cursor: grabbing;
+}
+.mm-link {
+  fill: none;
+  stroke-width: 2;
+  opacity: 0.75;
+}
+.mm-topic {
+  cursor: pointer;
+}
+.mm-topic rect {
+  fill: var(--surface);
+  stroke: var(--hue);
+  stroke-width: 1.5;
+}
+.mm-topic text {
+  fill: var(--text);
+  text-anchor: middle;
+}
+/* The root and the main branches are filled, so the shape of the map reads at a glance. */
+.mm-topic.d0 rect,
+.mm-topic.d1 rect {
+  fill: var(--hue);
+}
+.mm-topic.d1 text {
+  fill: #fff;
+}
+.mm-topic.d0 text {
+  fill: var(--bg);
+}
+.mm-topic[aria-selected="true"] rect {
+  stroke: var(--accent);
+  stroke-width: 3.5;
+}
+.mm-topic text.mm-count {
+  fill: var(--muted);
+  font-size: 12px;
+}
+.mm-edit {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 16rem;
+  max-width: 90%;
+  min-height: var(--control);
+  padding: 6px 10px;
+  border: 2px solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  text-align: center;
+  box-shadow: var(--raise);
+}
+.mm-zoom {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  display: flex;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  background: var(--surface);
+  cursor: default;
+}
+@media (max-width: 46rem) {
+  /* Icons alone on a phone. The words stay for screen readers. */
+  .mm-word {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .mm-bar .grow {
+    display: none;
+  }
+  /* The format and Save get a row, so the format's name is not cut off. */
+  .mm-save {
+    flex: 1 0 100%;
+    justify-content: flex-end;
+  }
+  .mm-body {
+    flex-direction: column;
+    height: auto;
+  }
+  .mm-outline {
+    width: 100%;
+    height: 12rem;
+  }
+  .mm-canvas {
+    flex: none;
+    height: 60vh;
+  }
+}

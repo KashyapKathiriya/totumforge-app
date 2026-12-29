@@ -2,6 +2,7 @@
   color-scheme: light dark;
   --bg: light-dark(#fff, #0e0f12);
   --cat-convert: light-dark(#8a4a9e, #d29ae6);
+  --cat-diagram: light-dark(#1f7a9c, #6fc6e6);
   --cat-developer: light-dark(#3b5bb5, #8aa2ee);
   --cat-text: light-dark(#177e66, #55c3a5);
   --cat-data: light-dark(#7a55a8, #bd9ae0);

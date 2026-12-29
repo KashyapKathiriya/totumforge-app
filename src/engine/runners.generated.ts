@@ -163,6 +163,7 @@ export const RUNNERS: Record<string, () => Promise<{ run: RunTool; load?: () => 
   "mermaid-editor": () => import("./tools/mermaid-editor/run"),
   "meta-tags": () => import("./tools/meta-tags/run"),
   "metronome": () => import("./tools/metronome/run"),
+  "mind-map": () => import("./tools/mind-map/run"),
   "mock-data": () => import("./tools/mock-data/run"),
   "model-chat": () => import("./tools/model-chat/run"),
   "ndjson-tools": () => import("./tools/ndjson-tools/run"),

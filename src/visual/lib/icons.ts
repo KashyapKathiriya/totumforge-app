@@ -263,11 +263,13 @@ import {
   FileSymlink,
   Mails,
   ArrowLeftRight,
+  Waypoints,
 } from "lucide-react";
 import type { CategoryId } from "@/bridge";
 
 export const CATEGORY_ICONS: Record<CategoryId, LucideIcon> = {
   convert: ArrowLeftRight,
+  diagram: Workflow,
   developer: CodeXml,
   text: Type,
   data: Database,
@@ -284,6 +286,7 @@ export const CATEGORY_ICONS: Record<CategoryId, LucideIcon> = {
 
 /** A tool without an entry gets the icon of its category, so a new tool needs no artwork. */
 export const TOOL_ICONS: Record<string, LucideIcon> = {
+  "mind-map": Waypoints,
   "ad-metrics": Megaphone,
   "ascii-art": Baseline,
   "ascii-image": ImageDown,

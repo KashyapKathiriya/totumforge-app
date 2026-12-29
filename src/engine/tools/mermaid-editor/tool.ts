@@ -5,7 +5,7 @@ export default defineTool({
   ref: "DEV-36",
   name: "Mermaid editor",
   description: "Draw diagrams from text and save them",
-  category: "developer",
+  category: "diagram",
   aliases: ["mermaid", "flowchart", "sequence diagram", "gantt", "diagram as code"],
   layout: "view",
   network: "none",

@@ -4,6 +4,7 @@ import { choose, expect, mainInput, makeImage, open, output, test } from "./setu
 
 const CATEGORIES = [
   "File conversion",
+  "Diagrams and boards",
   "Developer",
   "Text and writing",
   "Data",
@@ -23,6 +24,7 @@ const PAGES = [
   "/category/developer",
   "/category/images",
   "/category/convert",
+  "/tools/mind-map",
   "/tools/convert-anything",
   "/tools/png-to-jpg",
   "/tools/json-formatter",
@@ -454,7 +456,7 @@ test("the page of all tools finds tools", async ({ page }) => {
   const rows = page.locator(".tool-list li");
   const headings = page.locator(".tool-group h2");
   await expect(headings).toHaveText(CATEGORIES);
-  await expect(rows).toHaveCount(CATEGORIES.length * 6 - 2);
+  await expect(rows).toHaveCount(CATEGORIES.length * 6 - 4);
   await page.getByRole("searchbox").fill("roman");
   await expect(rows).toHaveCount(1);
   await page.getByRole("searchbox").fill("zzzzzz");

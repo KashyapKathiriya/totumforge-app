@@ -5,7 +5,7 @@ export default defineTool({
   ref: "DSN-19",
   name: "Whiteboard",
   description: "Draw shapes and connectors, save PNG or SVG",
-  category: "design",
+  category: "diagram",
   aliases: ["diagram", "flowchart", "sketch", "drawing board"],
   layout: "view",
   network: "none",
