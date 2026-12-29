@@ -4,6 +4,7 @@
  */
 import type { EngineFile, FileItem, InputValues, OptionValues, Output, Suggestion, ToolDeclaration } from "@/engine/core/contract";
 import type { Command } from "@/engine/detect";
+import { formatOfName } from "@/engine/convert/formats";
 import { DECLARATIONS } from "@/engine/registry.generated";
 import { WorkerPool } from "./pool";
 import { toSpeech } from "./speech";
@@ -11,6 +12,8 @@ import { toSpeech } from "./speech";
 export { applies, cleanOptions, defaultOptions, sampleInputs, textInputs, ToolError } from "@/engine/core/contract";
 export { formatBytes } from "@/engine/core/files";
 export { parsePages } from "@/engine/core/ranges";
+export { formatOfName, getFormat, type Format } from "@/engine/convert/formats";
+export { targetsOf } from "@/engine/convert/graph";
 export type {
   CategoryId,
   DiffOutput,
@@ -85,8 +88,7 @@ export const sampleFiles = (slug: string): Promise<EngineFile[]> => engine().cal
 
 /** Tools that take every one of these files. The files must be identified first. */
 export const toolsForFiles = (files: EngineFile[]): ToolDeclaration[] =>
-  tools.filter((tool) =>
-    tool.inputs.some((input) =>
+  // A file fits dozens of conversions. The one tool that offers them all stands in for them.
+  tools.filter((tool) => !tool.ref.startsWith("CNV-") && (tool.slug !== "convert-anything" || files.every((file) => formatOfName(file.name))) && (tool.slug === "convert-anything" || tool.inputs.some((input) =>
       input.kind === "files" ? files.every((file) => input.accept.includes(file.type ?? "")) : input.acceptsFile && files.length === 1,
-    ),
-  );
+    )));

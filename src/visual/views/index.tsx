@@ -18,6 +18,7 @@ const loading = () => (
 );
 // Each screen loads when first shown, and only in the browser, because it reads what is saved on this device.
 const VIEWS: Record<string, ComponentType<ViewProps>> = {
+  "convert-anything": dynamic(() => import("./convert-anything"), { ssr: false, loading }),
   "document-editor": dynamic(() => import("./document-editor"), { ssr: false, loading }),
   "geojson-tools": dynamic(() => import("./geojson-tools"), { ssr: false, loading }),
   "log-viewer": dynamic(() => import("./log-viewer"), { ssr: false, loading }),

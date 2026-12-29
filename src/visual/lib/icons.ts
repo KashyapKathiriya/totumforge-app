@@ -11,7 +11,6 @@ import {
   Aperture,
   AppWindow,
   ArrowDownUp,
-  ArrowLeftRight,
   Asterisk,
   AudioLines,
   AudioWaveform,
@@ -263,10 +262,12 @@ import {
   Zap,
   FileSymlink,
   Mails,
+  ArrowLeftRight,
 } from "lucide-react";
 import type { CategoryId } from "@/bridge";
 
 export const CATEGORY_ICONS: Record<CategoryId, LucideIcon> = {
+  convert: ArrowLeftRight,
   developer: CodeXml,
   text: Type,
   data: Database,

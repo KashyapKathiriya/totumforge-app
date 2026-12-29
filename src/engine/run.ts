@@ -6,10 +6,17 @@ import {
   type OptionValues,
   type Output,
   type RunContext,
+  type RunTool,
   type ToolErrorInfo,
 } from "./core/contract";
 import { DECLARATIONS } from "./registry.generated";
 import { RUNNERS, SAMPLE_FILES } from "./runners.generated";
+
+/** A tool in a folder has its own code. The rest are conversions, which share theirs. */
+async function runnerOf(slug: string): Promise<{ run: RunTool; load?: () => Promise<unknown> }> {
+  if (Object.hasOwn(RUNNERS, slug)) return RUNNERS[slug]();
+  return (await import("./convert/route")).routeRunner(slug);
+}
 
 /** Loads a tool's code on first use and runs it. */
 export async function runTool(slug: string, inputs: InputValues, options: OptionValues, context: RunContext): Promise<Output> {
@@ -17,7 +24,7 @@ export async function runTool(slug: string, inputs: InputValues, options: Option
   if (!tool) throw new ToolError("internal", `There is no tool called ${slug}.`);
   let runner;
   try {
-    runner = await RUNNERS[slug]();
+    runner = await runnerOf(slug);
   } catch (error) {
     throw new ToolError("asset_unavailable", `${tool.name} could not be loaded.`, {
       fix: "Check that the app is still running, then reload the page.",
@@ -29,8 +36,11 @@ export async function runTool(slug: string, inputs: InputValues, options: Option
 }
 
 export async function sampleFiles(slug: string): Promise<EngineFile[]> {
-  const load = SAMPLE_FILES[slug];
-  return load ? (await load()).sampleFiles() : [];
+  if (Object.hasOwn(RUNNERS, slug)) {
+    const load = SAMPLE_FILES[slug];
+    return load ? (await load()).sampleFiles() : [];
+  }
+  return (await import("./convert/route")).routeSamples(slug);
 }
 
 /**
@@ -38,8 +48,8 @@ export async function sampleFiles(slug: string): Promise<EngineFile[]> {
  * A module that imports more while it runs exports `load` for that.
  */
 export async function loadTool(slug: string): Promise<null> {
-  const runner = await RUNNERS[slug]?.();
-  await runner?.load?.();
+  const runner = await runnerOf(slug);
+  await runner.load?.();
   await SAMPLE_FILES[slug]?.();
   return null;
 }

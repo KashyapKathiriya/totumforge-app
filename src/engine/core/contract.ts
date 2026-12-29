@@ -4,7 +4,7 @@
  */
 
 export type CategoryId =
-  "developer" | "text" | "data" | "pdf" | "images" | "design" | "security" | "files" | "calculate" | "media" | "everyday" | "ai";
+  "convert" | "developer" | "text" | "data" | "pdf" | "images" | "design" | "security" | "files" | "calculate" | "media" | "everyday" | "ai";
 
 /* ---------- Options ---------- */
 

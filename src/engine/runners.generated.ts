@@ -47,6 +47,7 @@ export const RUNNERS: Record<string, () => Promise<{ run: RunTool; load?: () => 
   "compress-file": () => import("./tools/compress-file/run"),
   "contact-card": () => import("./tools/contact-card/run"),
   "contrast-checker": () => import("./tools/contrast-checker/run"),
+  "convert-anything": () => import("./tools/convert-anything/run"),
   "cooking-converter": () => import("./tools/cooking-converter/run"),
   "create-zip": () => import("./tools/create-zip/run"),
   "cron-helper": () => import("./tools/cron-helper/run"),

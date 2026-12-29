@@ -11,7 +11,11 @@ export const FALLBACK = "word-counter";
 export const fitting = (files: EngineFile[]) => {
   const fits = toolsForFiles(files);
   // Among those, the ones people reach for most come first, so a new tool does not take a drop from them.
-  const made = fits.filter((tool) => tool.inputs[0]?.kind === "files").sort((a, b) => (rank(a) === rank(b) ? 0 : rank(a) - rank(b)));
+  // The converter for any file is the fallback: a tool made for this kind of file does more with it.
+  const general = (slug: string) => Number(slug === "convert-anything");
+  const made = fits
+    .filter((tool) => tool.inputs[0]?.kind === "files")
+    .sort((a, b) => general(a.slug) - general(b.slug) || (rank(a) === rank(b) ? 0 : rank(a) - rank(b)));
   return [...made, ...fits.filter((tool) => !made.includes(tool))];
 };
 

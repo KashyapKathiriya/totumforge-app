@@ -1,0 +1,52 @@
+.ca-files {
+  display: grid;
+  gap: 8px;
+}
+.ca-files li {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+}
+.ca-files li > :last-child {
+  grid-column: 4;
+}
+.ca-kind {
+  font-family: var(--font-code);
+  font-size: 0.875rem;
+  color: var(--cat-convert);
+}
+.ca-note {
+  display: block;
+}
+.ca-targets {
+  display: grid;
+  gap: 12px;
+}
+.ca-targets h3 {
+  margin-bottom: 8px;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+.ca-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+@media (max-width: 36rem) {
+  .ca-files li {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .ca-kind {
+    grid-column: 1 / -1;
+  }
+  .ca-files li > :last-child {
+    grid-column: auto;
+  }
+  .ca-files li > button:not(:last-child) {
+    grid-row: 3;
+  }
+}

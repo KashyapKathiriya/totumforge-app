@@ -6,7 +6,8 @@ import { runTool } from "@/engine/run";
 // Every tool ships its own samples. This suite runs them all, so it grows with the catalogue.
 const modules = import.meta.glob<{ default: Sample[] | (() => Promise<Sample[]>) }>("../../src/engine/tools/*/samples.ts", { eager: true });
 
-for (const tool of DECLARATIONS) {
+// Conversion routes have no folder; convert.test.ts runs those.
+for (const tool of DECLARATIONS.filter((tool) => !tool.ref.startsWith("CNV-"))) {
   const source = modules[`../../src/engine/tools/${tool.slug}/samples.ts`].default;
   const samples = typeof source === "function" ? await source() : source;
   if (!samples.length) continue;

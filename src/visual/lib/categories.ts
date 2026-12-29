@@ -13,6 +13,7 @@ export interface Category {
 
 /** In the order shown. */
 const ALL: Category[] = [
+  { id: "convert", name: "File conversion", title: "File conversion tools", short: "Convert", line: "Turn one kind of file into another" },
   { id: "developer", name: "Developer", title: "Developer tools", short: "Developer", line: "Format, compare, decode and test code" },
   { id: "text", name: "Text and writing", title: "Text and writing tools", short: "Text", line: "Count, clean and reshape words" },
   { id: "data", name: "Data", title: "Data tools", short: "Data", line: "Tables, lists and exports" },
@@ -36,6 +37,7 @@ export const POPULAR = [
   "color-converter",
   "password-generator",
   "qr-code-generator",
+  "convert-anything",
 ];
 export const rank = ({ slug }: ToolDeclaration) => POPULAR.indexOf(slug) + 1 || Infinity;
 const byUse = (a: ToolDeclaration, b: ToolDeclaration) => (rank(a) === rank(b) ? a.name.localeCompare(b.name) : rank(a) - rank(b));
@@ -45,7 +47,18 @@ export const categories = ALL.filter((category) => toolsIn(category.id).length);
 export const getCategory = (id: string) => ALL.find((category) => category.id === id)!;
 
 /** Headings inside a category that has too many tools for one list. */
+const routesFrom = (...formats: string[]) =>
+  tools.filter((tool) => tool.ref.startsWith("CNV-") && formats.some((format) => tool.slug.startsWith(`${format}-to-`))).map((tool) => tool.slug);
+
 export const jobGroups: Partial<Record<CategoryId, { id: string; name: string; tools: string[] }[]>> = {
+  convert: [
+    { id: "any", name: "Any file", tools: ["convert-anything"] },
+    { id: "documents", name: "From documents and PDF", tools: routesFrom("pdf", "word", "odt", "rtf", "powerpoint", "epub", "markdown", "html", "text") },
+    { id: "sheets", name: "From spreadsheets, contacts and calendars", tools: routesFrom("excel", "ods", "csv", "tsv", "vcard", "ics") },
+    { id: "data", name: "From data", tools: routesFrom("json", "yaml", "toml", "xml", "ini", "ndjson") },
+    { id: "pictures", name: "From pictures", tools: routesFrom("png", "jpg", "webp", "avif", "gif", "bmp", "heic", "ico") },
+    { id: "other", name: "From subtitles, maps and archives", tools: routesFrom("srt", "vtt", "ass", "sbv", "lrc", "geojson", "kml", "gpx", "zip", "tar", "tgz") },
+  ],
   developer: [
     { id: "json", name: "JSON", tools: "json-formatter json-diff json-path json-schema json-to-types json-ld-builder" },
     { id: "encode", name: "Encode and decode", tools: "base-encoder base64-converter url-encoder url-parser query-string escape-text html-entities jwt-decoder binary-decoder" },

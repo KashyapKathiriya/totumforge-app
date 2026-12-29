@@ -1,4 +1,4 @@
-import { ToolError } from "../../core/contract";
+import { ToolError } from "../contract";
 
 /** The plain tree that every format is read into and written from. */
 export type Value = null | boolean | number | string | Value[] | { [key: string]: Value };

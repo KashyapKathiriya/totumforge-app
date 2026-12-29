@@ -297,7 +297,8 @@ export async function layoutBlocks(blocks: Block[], options: LayoutOptions): Pro
     } else if (block.type === "table") {
       const columns = Math.max(1, ...block.rows.map((row) => row.length));
       const points = Math.max(5, fontSize * (columns > 6 ? 0.75 : 0.9));
-      const pad = 4;
+      // Wide enough that two cells are not read back as one run of words.
+      const pad = 6;
       // Columns share the width by how much they hold, with a smallest width for each.
       const wants = Array.from({ length: columns }, (_, c) =>
         Math.min(
@@ -307,8 +308,9 @@ export async function layoutBlocks(blocks: Block[], options: LayoutOptions): Pro
             ...block.rows
               .slice(0, 200)
               .map(
-                (row) =>
-                  (row[c] ?? []).reduce((sum, span) => sum + measure(clean(span.text).replace(/\n/g, " "), fonts.normal, points), 0) + pad * 2 + 2,
+                (row, r) =>
+                  // The header row is set in bold, which is wider.
+                  (row[c] ?? []).reduce((sum, span) => sum + measure(clean(span.text).replace(/\n/g, " "), block.header && r === 0 ? fonts.b : fonts.normal, points), 0) + pad * 2 + 2,
               ),
           ),
         ),

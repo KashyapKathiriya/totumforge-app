@@ -1,9 +1,9 @@
 import { ToolError, type RunTool } from "../../core/contract";
 import { isEngineFile } from "../../core/files";
 import { count, textOutput } from "../../core/text";
-import { detect, read, type Format } from "./read";
-import { bad, huge, type Losses } from "./value";
-import { write } from "./write";
+import { detect, read, type Format } from "../../core/data/read";
+import { bad, huge, type Losses } from "../../core/data/value";
+import { write } from "../../core/data/write";
 
 const MOST_BYTES = 5 * 1024 * 1024;
 

@@ -3,6 +3,7 @@ import type { Page } from "@playwright/test";
 import { choose, expect, mainInput, makeImage, open, output, test } from "./setup";
 
 const CATEGORIES = [
+  "File conversion",
   "Developer",
   "Text and writing",
   "Data",
@@ -21,6 +22,9 @@ const PAGES = [
   "/tools",
   "/category/developer",
   "/category/images",
+  "/category/convert",
+  "/tools/convert-anything",
+  "/tools/png-to-jpg",
   "/tools/json-formatter",
   "/tools/pdf-merge",
   "/tools/image-converter",
@@ -92,6 +96,8 @@ test("the menu shows one category's tools at a time, and closes with Escape", as
   const menu = page.locator("#tools-menu");
   await page.getByRole("button", { name: "Tools", exact: true }).click();
   await expect(menu.getByRole("navigation", { name: "Categories" }).getByRole("link")).toHaveText(CATEGORIES.map((name) => new RegExp(`^${name}`)));
+  await expect(menu.getByRole("link", { name: "Convert anything" })).toBeVisible();
+  await menu.getByRole("link", { name: /^Developer/ }).focus();
   await expect(menu.getByRole("link", { name: "JSON formatter" })).toBeVisible();
   await menu.getByRole("link", { name: /^PDF and documents/ }).focus();
   await expect(menu.getByRole("link", { name: "Merge PDF" })).toBeVisible();

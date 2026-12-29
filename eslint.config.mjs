@@ -33,7 +33,7 @@ const boundaries = [
   {
     files: ["src/engine/tools/**/*.ts"],
     rules: engineOnly([
-      { regex: "^(\\.\\./(?!\\.\\./core/)|@/engine/tools/)", message: "Tools must not depend on each other. Put shared code in src/engine/core." },
+      { regex: "^(\\.\\./(?!\\.\\./(core|convert)/)|@/engine/tools/)", message: "Tools must not depend on each other. Put shared code in src/engine/core." },
     ]),
   },
   {

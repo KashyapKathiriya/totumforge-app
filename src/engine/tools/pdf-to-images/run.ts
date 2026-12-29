@@ -5,7 +5,7 @@ import { checkPdf, damagedPdf, lockedPdf } from "../../core/pdf";
 import { parsePages } from "../../core/ranges";
 import { count } from "../../core/text";
 import { packFiles } from "../../core/zip";
-import { openForDrawing } from "./render";
+import { openForDrawing } from "../../core/pdf-draw";
 
 /** PDF sizes are in points, and an inch has 72 of them. */
 const POINTS = 72;

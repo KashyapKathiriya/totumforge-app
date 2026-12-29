@@ -1,7 +1,7 @@
 import { unzipSync } from "fflate";
-import { ToolError } from "../../core/contract";
-import { attribute, child, children, parseXml, textOf, type Node } from "./xml";
-import type { DateKind, Value } from "../../core/xlsx-value";
+import { ToolError } from "./contract";
+import { attribute, child, children, parseXml, textOf, type Node } from "./xlsx-xml";
+import type { DateKind, Value } from "./xlsx-value";
 
 export type { DateKind, Value };
 export interface Sheet {

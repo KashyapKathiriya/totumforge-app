@@ -3,7 +3,7 @@ import { baseName, safeName } from "../../core/files";
 import { parseNumber, parseRecords, readStamp, readTableFile, uniqueNames, widthOf, writeTable } from "../../core/table";
 import { count } from "../../core/text";
 import { packFiles } from "../../core/zip";
-import { cellAt, openWorkbook, type Value } from "./read";
+import { cellAt, openWorkbook, type Value } from "../../core/xlsx-read";
 import { MOST_TEXT, writeWorkbook } from "../../core/xlsx-write";
 
 interface Loaded {

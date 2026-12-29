@@ -76,9 +76,13 @@ function ToolGuide({ tool }: { tool: ToolDeclaration }) {
   const steps = howTo(tool);
   const guides = GUIDES.filter((guide) => guide.tool === tool.slug);
   const near = jobGroups[tool.category]?.find((group) => group.tools.includes(tool.slug))?.tools;
+  // Beside "PNG to JPG" go the other conversions from PNG, then the others that end in JPG.
+  const [source, target] = tool.slug.split("-to-");
+  const closeness = (other: ToolDeclaration) =>
+    target && other.slug.startsWith(`${source}-to-`) ? 3 : target && other.slug.endsWith(`-to-${target}`) ? 2 : Number(near?.includes(other.slug) ?? 0);
   const related = toolsIn(tool.category)
     .filter((other) => other.slug !== tool.slug)
-    .sort((a, b) => Number(near?.includes(b.slug) ?? 0) - Number(near?.includes(a.slug) ?? 0))
+    .sort((a, b) => closeness(b) - closeness(a))
     .slice(0, 5);
   return (
     <div className="tool-guide">

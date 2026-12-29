@@ -52,6 +52,10 @@ src/app       Routes only.
 
 The visual layer draws a tool from its declaration, so a new tool needs no interface code. ESLint fails when one part reaches into another.
 
+## Adding a conversion
+
+`src/engine/convert/formats.ts` lists the formats and `graph.ts` says which can become which: a file is read into a shared shape (document, table, data, picture, cues, places or archive), crosses at most one bridge and is written out. Add a format there with its reader or writer in `convert/io/`, and every route it opens gets a page, a sample and a test.
+
 ## Adding a tool
 
 Create `src/engine/tools/<slug>/` with:

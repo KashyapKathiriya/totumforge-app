@@ -20,9 +20,12 @@ const loaders = (names, file) => names.map((slug) => `  "${slug}": () => import(
 const files = {
   // Plain data only. This is all the interface loads up front.
   "registry.generated.ts": `${NOTE}import type { ToolDeclaration } from "./core/contract";
+import { routeTools } from "./convert/declare";
 ${list(slugs, "tool", "tool")}
 
-export const DECLARATIONS: ToolDeclaration[] = [${slugs.map((_, i) => `tool${i}`).join(", ")}];
+const FOLDERS: ToolDeclaration[] = [${slugs.map((_, i) => `tool${i}`).join(", ")}];
+/** The hand-made tools, then one for each conversion that none of them covers. */
+export const DECLARATIONS: ToolDeclaration[] = [...FOLDERS, ...routeTools(FOLDERS)];
 `,
   "runners.generated.ts": `${NOTE}import type { EngineFile, RunTool } from "./core/contract";
 

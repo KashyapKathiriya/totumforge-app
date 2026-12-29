@@ -2,8 +2,8 @@ import { XMLParser, XMLValidator } from "fast-xml-parser";
 import Papa from "papaparse";
 import { parse as parseToml } from "smol-toml";
 import { parseAllDocuments } from "yaml";
-import { ToolError } from "../../core/contract";
-import { losesPrecision, parseJson } from "../../core/json";
+import { ToolError } from "../contract";
+import { losesPrecision, parseJson } from "../json";
 import { bad, huge, isRecord, plain, typed, type Losses, type Value } from "./value";
 
 export type Format = "json" | "yaml" | "toml" | "csv" | "tsv" | "xml" | "ini";

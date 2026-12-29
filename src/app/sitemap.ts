@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { tools } from "@/bridge";
 import { categories } from "@/visual/lib/categories";
+import { isListed } from "@/visual/lib/indexed";
 import { GUIDES } from "@/visual/lib/guides";
 import { SITE_URL } from "@/visual/lib/site";
 
@@ -10,7 +11,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "",
     "/tools",
     ...categories.map(({ id }) => `/category/${id}`),
-    ...tools.map(({ slug }) => `/tools/${slug}`),
+    ...tools.filter(isListed).map(({ slug }) => `/tools/${slug}`),
     "/guides",
     ...GUIDES.map(({ slug }) => `/guides/${slug}`),
     "/about",
