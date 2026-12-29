@@ -196,7 +196,7 @@
   min-height: 32px;
   padding: 0 12px;
   border: 1px solid var(--edge);
-  border-radius: 999px;
+  border-radius: var(--radius);
   background: none;
   font-size: 0.875rem;
   font-weight: 500;
@@ -283,7 +283,7 @@
   .category-nav a {
     flex: none;
     border: 1px solid var(--edge);
-    border-radius: 999px;
+    border-radius: var(--radius);
   }
   .category-nav a[aria-current] {
     border-color: var(--accent);

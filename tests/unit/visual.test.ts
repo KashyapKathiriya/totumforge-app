@@ -81,6 +81,13 @@ describe("saved settings", () => {
     expect(upgradePrefs({ version: 1, look: "workshop" })).toEqual(DEFAULT_PREFS);
     expect(upgradePrefs({ version: 2, ...DEFAULT_PREFS, accent: "rose" })).toMatchObject({ accent: "rose" });
   });
+  test("untouched corners and home page move to the new defaults, and chosen ones stay", () => {
+    const full = ["headline", "tabs", "categories", "popular", "why", "guides"].map((id) => ({ id, w: 12 }));
+    expect(upgradePrefs({ version: 2, radius: 7, home: full })).toMatchObject({ radius: 2, surface: "solid", home: DEFAULT_HOME });
+    const kept = upgradePrefs({ version: 2, radius: 12, home: full.slice(1) });
+    expect(kept.radius).toBe(12);
+    expect(kept.home).toEqual(full.slice(1));
+  });
   test("bad values fall back", () => {
     expect(cleanPrefs(null)).toEqual({ ...DEFAULT_PREFS, look: "" });
     expect(cleanPrefs({ radius: 900, accent: "red;}", font: "Comic", theme: 4 })).toMatchObject({

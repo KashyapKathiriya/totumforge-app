@@ -40,6 +40,13 @@ const PAGES = [
   "/privacy",
 ];
 
+test("the home page holds only the tools and the categories", async ({ page }) => {
+  await open(page, "/");
+  await expect(page.getByRole("region", { name: "Browse by category" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Popular" })).toHaveCount(0);
+  await expect(page.locator("main").getByRole("heading", { name: "Guides" })).toHaveCount(0);
+});
+
 test("the bench shows an example until something is typed", async ({ page }) => {
   await open(page, "/");
   await expect(output(page)).toContainText('"order": "TF-2041"');
@@ -460,9 +467,15 @@ test("an unknown address says so", async ({ page }) => {
 });
 
 for (const colorScheme of ["light", "dark"] as const)
-  test(`accessibility rules pass, ${colorScheme}`, async ({ page }) => {
+  for (const surface of ["solid", "glass"] as const)
+  test(`accessibility rules pass, ${colorScheme}, ${surface}`, async ({ page }) => {
     test.slow();
     await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
+    if (surface === "glass")
+      await page.addInitScript(() => {
+        if (!localStorage.getItem("totumforge:prefs"))
+          localStorage.setItem("totumforge:prefs", JSON.stringify({ version: 3, look: "glass", accent: "ocean", radius: 4, surface: "glass" }));
+      });
     const problems: string[] = [];
     const check = async (where: string) => {
       const { violations } = await new AxeBuilder({ page })

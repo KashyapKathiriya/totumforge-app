@@ -182,7 +182,7 @@ dialog::backdrop {
   z-index: 50;
   pointer-events: none;
   padding: 4px 8px;
-  border-radius: min(6px, var(--radius));
+  border-radius: var(--radius);
   background: var(--text);
   color: var(--bg);
   font-size: 0.75rem;

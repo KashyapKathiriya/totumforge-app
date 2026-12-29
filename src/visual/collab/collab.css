@@ -110,7 +110,7 @@
 .collab-chip {
   padding: 2px 8px;
   border: 1px solid var(--line-strong);
-  border-radius: 99px;
+  border-radius: var(--radius);
   font-size: 0.75rem;
 }
 .collab-people {
@@ -281,7 +281,7 @@ dialog.collab-dialog[open] {
   font-family: var(--font-code);
   font-size: 0.9em;
   background: var(--soft);
-  border-radius: 4px;
+  border-radius: var(--radius);
   padding: 0.1em 0.3em;
 }
 .doc-content pre {
@@ -351,7 +351,7 @@ dialog.collab-dialog[open] {
   top: -1.45em;
   left: -2px;
   padding: 0 5px;
-  border-radius: 4px 4px 4px 0;
+  border-radius: var(--radius) var(--radius) var(--radius) 0;
   color: #fff;
   font-size: 0.6875rem;
   font-weight: 700;

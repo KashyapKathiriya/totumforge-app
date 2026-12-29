@@ -8,7 +8,7 @@
   border: 1px solid var(--edge);
   padding: 6px;
   background: var(--surface);
-  border-radius: calc(var(--radius) + 3px);
+  border-radius: var(--radius-panel);
   text-align: left;
   font-size: 0.875rem;
   font-weight: 500;
@@ -50,7 +50,7 @@
   gap: 6px;
   padding: 6px 6px 8px;
   border: 1px solid var(--edge);
-  border-radius: calc(var(--radius) + 3px);
+  border-radius: var(--radius-panel);
   background: var(--surface);
   font-size: 0.875rem;
   font-weight: 500;

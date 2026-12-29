@@ -1,0 +1,44 @@
+/* The Glass surfaces: see-through panels over a soft wash of color that stays put while the page scrolls. */
+:root[data-surface="glass"] {
+  --bg: light-dark(#eef2fa, #0b0d15);
+  --surface: light-dark(#ffffffa8, #1b1e2b99);
+  --soft: light-dark(#ffffff70, #ffffff12);
+  --line: light-dark(#08211f1a, #ffffff1c);
+  --edge: light-dark(#ffffffe6, #ffffff2e);
+  --sheen: inset 0 0 0 1px light-dark(#ffffffb3, #ffffff14);
+  --raise: var(--sheen), 0 18px 48px -18px light-dark(#1b2a5a40, #000000b3);
+}
+:root[data-surface="glass"] body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(52vmax 44vmax at 8% 6%, color-mix(in srgb, var(--accent) 34%, transparent), transparent 70%),
+    radial-gradient(46vmax 40vmax at 96% 18%, light-dark(#a78bfa66, #6d28d955), transparent 70%),
+    radial-gradient(50vmax 42vmax at 78% 96%, light-dark(#22d3ee55, #0e749055), transparent 70%),
+    radial-gradient(40vmax 36vmax at 12% 92%, light-dark(#f9a8d466, #9d174d44), transparent 70%);
+}
+/* Cards frost what is behind them. */
+:root[data-surface="glass"] :is(.category-tiles a, .settings-group, .looks button, .color-sets label, .action-bar, .site-foot, .side) {
+  backdrop-filter: blur(18px) saturate(1.5);
+}
+:root[data-surface="glass"] :is(.category-tiles a, .settings-group) {
+  box-shadow: var(--raise);
+}
+:root[data-surface="glass"] .side {
+  background: var(--surface);
+}
+/* What floats over other text has to stay easy to read, so it is nearly solid. */
+:root[data-surface="glass"] :is(.select-list, dialog, .toast, .tools-menu) {
+  --surface: light-dark(#ffffffe8, #1b1e2be8);
+  --soft: light-dark(#eef2faa6, #ffffff14);
+  backdrop-filter: blur(24px) saturate(1.5);
+}
+@media (prefers-reduced-transparency: reduce) {
+  :root[data-surface="glass"] {
+    --surface: light-dark(#fff, #1b1e2b);
+    --soft: light-dark(#f1f4fb, #242836);
+  }
+}

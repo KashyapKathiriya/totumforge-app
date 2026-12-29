@@ -56,8 +56,8 @@ typography:
     fontWeight: 400
     lineHeight: 1.5
 rounded:
-  control: "7px"
-  panel: "14px"
+  control: "2px"
+  panel: "4px"
 components:
   button-primary:
     backgroundColor: "{colors.accent}"
@@ -127,10 +127,11 @@ The user can also pick any one color. The silk is then made from its lighter and
 
 | Look | Theme | Colors | Greys | Text | Density | Corners | Font | Options panel |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Silk (default) | System | Meadow | Cool | Regular | Default | 7px | Hanken Grotesk | Right |
+| Silk (default) | System | Meadow | Cool | Regular | Default | 2px | Hanken Grotesk | Right |
+| Glass | System | Ocean | Cool | Regular | Default | 4px | Hanken Grotesk | Right |
 | Terminal | Dark | Meadow | Cool | Small | Compact | 0 | Fira Code | Left |
-| Paper | Light | Coral | Warm | Regular | Comfortable | 14px | Manrope | Right |
-| Ledger | Light | Graphite | Cool | Small | Compact | 3px | Geist | Top |
+| Paper | Light | Coral | Warm | Regular | Comfortable | 4px | Manrope | Right |
+| Ledger | Light | Graphite | Cool | Small | Compact | 1px | Geist | Top |
 
 ## Silk
 
@@ -164,7 +165,7 @@ The user can also pick any one color. The silk is then made from its lighter and
 - Every drop-down list is `components/Select.tsx` (or `Suggest` where text may also be typed), never the browser's own select. It is a sheet from the bottom on phones.
 - Content is up to 1240px wide. Tool pages use the full width.
 - The home page is a grid of parts that the user arranges: move, resize in twelfths of the width, remove, and give any tool its own panel. The layout below is the default, and a reset always brings it back. Phones show the same order in one column.
-- Home: headline, the bench, the twelve categories, popular tools, three reasons to use the site, then three guides.
+- Home is lean: headline, the bench and the twelve categories as large cards, three to a row and two on narrow screens. Popular tools, the reasons to use the site and the guides are parts the user can add from Arrange. Don't add to the default page.
 - Settings is a page with a list of its sections beside it. Guides, About and Privacy are single readable columns. Facts they state, such as the contact address, are in `lib/site.ts`.
 - History, Pipelines and Custom tools open with a breadcrumb and a small title. History is grouped by day.
 - The bench holds the pinned tools as tabs, and each one works in place. Anything pasted or dropped on the page opens in the tool that fits.
@@ -176,11 +177,13 @@ The user can also pick any one color. The silk is then made from its lighter and
 
 ## Elevation and depth
 
-Working panels and windows with results float on one soft, wide shadow (`--raise`); menus and dialogs use `--float`. Everything else is flat and divided by 1px lines. No glass and no glow.
+Working panels and windows with results float on one soft, wide shadow (`--raise`); menus and dialogs use `--float`. Everything else is flat and divided by 1px lines. No glow.
+
+Surfaces are a setting. Solid is the default. Glass (`styles/glass.css`) makes panels see-through over a fixed, soft wash of color, frosts cards, and keeps menus and dialogs nearly solid so their text stays readable. It turns solid when the system asks for less transparency.
 
 ## Shapes
 
-7px on controls, 14px on panels. When the user changes corners, both follow, and 0 is square. No pills, apart from switches, filter chips and badges.
+Corners are very small: 2px on controls, 4px on panels. Use `var(--radius)` and `var(--radius-panel)`, never a fixed number. When the user changes corners, both follow, and 0 is square. No pills, apart from switches.
 
 ## Components
 

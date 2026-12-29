@@ -95,7 +95,7 @@
 .pf-hex button {
   font: inherit;
   padding: 0 0.3ch;
-  border-radius: 3px;
+  border-radius: var(--radius);
 }
 .pf-hex span.hit,
 .pf-hex button.hit {

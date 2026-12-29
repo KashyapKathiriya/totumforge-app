@@ -564,7 +564,7 @@ details > div {
   width: 44px;
   height: 32px;
   object-fit: cover;
-  border-radius: 4px;
+  border-radius: var(--radius);
   background: var(--soft);
   display: grid;
   place-items: center;
@@ -589,7 +589,7 @@ details > div {
   max-width: 100%;
   max-height: 100%;
   touch-action: none;
-  border-radius: 4px;
+  border-radius: var(--radius);
   overflow: hidden;
 }
 /* A chequered ground shows what is see-through. */
@@ -638,7 +638,7 @@ details > div {
   font: 500 0.75rem/1.5 var(--font-ui);
   background: rgb(8 33 31 / 0.85);
   color: #fff;
-  border-radius: 4px;
+  border-radius: var(--radius);
   pointer-events: none;
 }
 .drop-area {
@@ -905,7 +905,7 @@ details > div {
 
 /* Results that are more than text */
 .output mark {
-  border-radius: 3px;
+  border-radius: var(--radius);
   background: var(--wash);
   color: inherit;
   box-shadow: 0 0 0 1px var(--accent);
@@ -946,7 +946,7 @@ details > div {
 .picture img {
   max-width: 100%;
   max-height: min(56vh, 520px);
-  border-radius: 4px;
+  border-radius: var(--radius);
 }
 .on-bench .picture img {
   max-height: 240px;
@@ -974,7 +974,7 @@ details > div {
   object-fit: contain;
   display: grid;
   place-items: center;
-  border-radius: 4px;
+  border-radius: var(--radius);
   background: var(--surface);
 }
 

@@ -15,6 +15,8 @@
 @import "../visual/styles/customize.css" layer(components);
 @import "../visual/styles/floating.css" layer(components);
 @import "../visual/styles/platform.css" layer(components);
+/* Outside the layers, so that it wins over the plain surfaces above. */
+@import "../visual/styles/glass.css";
 @import "../visual/styles/responsive.css" layer(components);
 
 /* Lets Tailwind utilities, and components added from shadcn/ui, use the same values. */

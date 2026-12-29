@@ -25,7 +25,8 @@ const Looks = ({ current }: { current: Prefs["look"] }) => (
       const { set } = LOOKS[name];
       const [paper, ink] = set.theme === "dark" ? ["#0e0f12", "#f1f2f4"] : set.tone === "warm" ? ["#fbf6ec", "#241f17"] : ["#ffffff", "#08211f"];
       const style = {
-        background: paper,
+        // Glass is shown as what it is: a pale sheet over color.
+        background: set.surface === "glass" ? `linear-gradient(135deg, #9cc4ff, ${paper} 45%, #c9b6ff)` : paper,
         color: ink,
         fontFamily: FONTS[set.font as keyof typeof FONTS],
         "--sample": `linear-gradient(115deg, ${flowOf(set.accent as Prefs["accent"], set.theme === "dark").join(", ")})`,
@@ -213,6 +214,7 @@ export function SettingsPage() {
           <LookControl name="size" prefs={prefs} />
           <LookControl name="density" prefs={prefs} />
           <LookControl name="radius" prefs={prefs} />
+          <LookControl name="surface" prefs={prefs} />
           <LookControl name="motion" prefs={prefs} />
         </Group>
         <Group id="home">

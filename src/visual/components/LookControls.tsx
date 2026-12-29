@@ -56,7 +56,11 @@ const CONTROLS = {
     ["default", "Default"],
     ["comfortable", "Roomy"],
   ]),
-  radius: { type: "range", id: "radius", label: "Corners", default: 7, min: 0, max: MAX_RADIUS, unit: "px" } satisfies Option,
+  surface: choice("surface", "Surfaces", [
+    ["solid", "Solid"],
+    ["glass", "Glass"],
+  ]),
+  radius: { type: "range", id: "radius", label: "Corners", default: 2, min: 0, max: MAX_RADIUS, unit: "px" } satisfies Option,
   options: choice("options", "Options panel", [
     ["left", "Left"],
     ["top", "Top"],

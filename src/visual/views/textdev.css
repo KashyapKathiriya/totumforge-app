@@ -98,7 +98,7 @@
 .td-share {
   max-width: 420px;
   border: 1px solid #d5d9dd;
-  border-radius: 12px;
+  border-radius: var(--radius-panel);
   overflow: hidden;
   font-family: Arial, sans-serif;
   overflow-wrap: anywhere;

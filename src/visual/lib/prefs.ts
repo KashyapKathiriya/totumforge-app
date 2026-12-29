@@ -43,6 +43,8 @@ export interface Prefs {
   size: number;
   density: "compact" | "default" | "comfortable";
   radius: number;
+  /** Plain panels, or frosted ones over a soft wash of color. */
+  surface: "solid" | "glass";
   font: keyof typeof FONTS;
   codeFont: keyof typeof CODE_FONTS;
   options: "left" | "top" | "right";
@@ -60,22 +62,26 @@ export interface Prefs {
 export const LOOKS = {
   silk: {
     name: "Silk",
-    set: { theme: "system", accent: "meadow", tone: "cool", size: 100, density: "default", radius: 7, font: "Hanken", options: "right" },
+    set: { theme: "system", accent: "meadow", tone: "cool", size: 100, density: "default", radius: 2, surface: "solid", font: "Hanken", options: "right" },
+  },
+  glass: {
+    name: "Glass",
+    set: { theme: "system", accent: "ocean", tone: "cool", size: 100, density: "default", radius: 4, surface: "glass", font: "Hanken", options: "right" },
   },
   terminal: {
     name: "Terminal",
-    set: { theme: "dark", accent: "meadow", tone: "cool", size: 94, density: "compact", radius: 0, font: "Fira Code", options: "left" },
+    set: { theme: "dark", accent: "meadow", tone: "cool", size: 94, density: "compact", radius: 0, surface: "solid", font: "Fira Code", options: "left" },
   },
   paper: {
     name: "Paper",
-    set: { theme: "light", accent: "coral", tone: "warm", size: 100, density: "comfortable", radius: 14, font: "Manrope", options: "right" },
+    set: { theme: "light", accent: "coral", tone: "warm", size: 100, density: "comfortable", radius: 4, surface: "solid", font: "Manrope", options: "right" },
   },
   ledger: {
     name: "Ledger",
-    set: { theme: "light", accent: "graphite", tone: "cool", size: 94, density: "compact", radius: 3, font: "Geist", options: "top" },
+    set: { theme: "light", accent: "graphite", tone: "cool", size: 94, density: "compact", radius: 1, surface: "solid", font: "Geist", options: "top" },
   },
 } satisfies Record<string, { name: string; set: Partial<Prefs> }>;
-export type LookName = "silk" | "terminal" | "paper" | "ledger";
+export type LookName = "silk" | "glass" | "terminal" | "paper" | "ledger";
 
 export const DEFAULT_PREFS: Prefs = {
   look: "silk",
@@ -84,7 +90,8 @@ export const DEFAULT_PREFS: Prefs = {
   tone: "cool",
   size: 100,
   density: "default",
-  radius: 7,
+  radius: 2,
+  surface: "solid",
   font: "Hanken",
   codeFont: "Fira Code",
   options: "right",
@@ -121,6 +128,7 @@ export function cleanPrefs(input: unknown): Prefs {
     size: between(NAMED_SIZES[String(given.size)] ?? given.size, TEXT_SIZES, base.size),
     density: oneOf(given.density, ["compact", "default", "comfortable"], base.density),
     radius: between(given.radius, { min: 0, max: MAX_RADIUS }, base.radius),
+    surface: oneOf(given.surface, ["solid", "glass"], base.surface),
     font: oneOf(given.font, Object.keys(FONTS) as (keyof typeof FONTS)[], base.font),
     codeFont: oneOf(given.codeFont, Object.keys(CODE_FONTS) as (keyof typeof CODE_FONTS)[], given.font === "System" ? "System" : base.codeFont),
     options: oneOf(given.options, ["left", "top", "right"], base.options),
@@ -187,6 +195,7 @@ export function describeLook(prefs: Prefs): Applied {
       theme: prefs.theme,
       tone: prefs.tone,
       density: prefs.density,
+      surface: prefs.surface,
       options: prefs.options,
       side: prefs.sidebar,
       home: isDefaultHome(prefs.home) ? "default" : "custom",
@@ -209,7 +218,7 @@ export function describeLook(prefs: Prefs): Applied {
 
 const KEY = "totumforge:prefs";
 const APPLIED = "totumforge:applied";
-const VERSION = 2;
+const VERSION = 3;
 
 /** Runs in the page head before the first paint, so the saved look never flashes. */
 export const BOOT_SCRIPT = `(function(){try{var l=JSON.parse(localStorage.getItem("${APPLIED}")),d=document.documentElement,k;if(!l)return;for(k in l.data)d.dataset[k]=l.data[k];for(k in l.style)d.style.setProperty(k,l.style[k])}catch(e){}})()`;
@@ -224,10 +233,22 @@ function apply(prefs: Prefs) {
 
 export const prefs = createStore<Prefs>(DEFAULT_PREFS);
 
-/** Version 1 had another look. Settings about how someone works carry over, and colors, fonts and corners start fresh. */
+/** What version 2 had by default, which version 3 changed. */
+const OLD_RADIUS = 7;
+const OLD_HOME = ["headline", "tabs", "categories", "popular", "why", "guides"];
+
+/**
+ * Version 1 had another look: settings about how someone works carry over, and colors, fonts and corners start fresh.
+ * Version 2 had rounder corners and a fuller home page: whoever never changed them gets the new ones.
+ */
 export function upgradePrefs(saved: unknown): Prefs {
   const given = (saved && typeof saved === "object" ? saved : {}) as Record<string, unknown>;
   if (given.version === VERSION) return cleanPrefs(given);
+  if (given.version === 2) {
+    const next = cleanPrefs(given);
+    const untouched = next.home.length === OLD_HOME.length && next.home.every((block, i) => block.id === OLD_HOME[i] && block.w === 12 && !block.h);
+    return { ...next, radius: given.radius === OLD_RADIUS ? DEFAULT_PREFS.radius : next.radius, home: untouched ? DEFAULT_HOME : next.home };
+  }
   const { theme, density, options, motion } = given;
   const kept = cleanPrefs({ theme, density, options, motion });
   const { set } = LOOKS.silk;
@@ -270,7 +291,7 @@ export function savePrefs(next: Prefs) {
   }
 }
 
-const PART_OF_LOOK = new Set<keyof Prefs>(["theme", "accent", "tone", "size", "density", "radius", "font", "options"]);
+const PART_OF_LOOK = new Set<keyof Prefs>(["theme", "accent", "tone", "size", "density", "radius", "surface", "font", "options"]);
 export const setPref = <K extends keyof Prefs>(key: K, value: Prefs[K]) =>
   savePrefs({ ...prefs.get(), [key]: value, ...(PART_OF_LOOK.has(key) ? { look: "" } : {}) });
 export const setLook = (look: LookName) => savePrefs({ ...prefs.get(), ...(LOOKS[look].set as Partial<Prefs>), look });

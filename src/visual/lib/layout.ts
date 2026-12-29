@@ -31,7 +31,8 @@ export const isTool = (id: string) => !(id in SECTIONS);
 export const canSetHeight = (id: string) => id === "tabs" || isTool(id);
 
 const full = (id: string): Block => ({ id, w: COLUMNS });
-export const DEFAULT_HOME: Block[] = sectionIds.map(full);
+/** A lean page: the tools and the categories. The other parts can be added from Arrange. */
+export const DEFAULT_HOME: Block[] = ["headline", "tabs", "categories"].map(full);
 
 const within = (value: number, min: number, max: number) => Math.min(max, Math.max(min, Math.round(value)));
 export const fitWidth = (w: number) => within(w, MIN_WIDTH, COLUMNS);

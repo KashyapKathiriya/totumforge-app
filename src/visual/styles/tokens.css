@@ -40,8 +40,8 @@
   --control: max(36px, calc(1.5rem + 12px));
   --options-width: 288px;
   --gap: 18px;
-  --radius: 7px;
-  --radius-panel: 14px;
+  --radius: 2px;
+  --radius-panel: 4px;
   --nav: 68px;
   --side: 0px;
   /* The room left and right of a page, beside the sidebar where there is one. */
