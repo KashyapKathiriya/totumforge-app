@@ -103,7 +103,11 @@ function Toolbar({ editor }: { editor: Editor }) {
       redo: editor.can().redo(),
     }),
   });
-  const chain = () => editor.chain().focus();
+  // Tiptap's own focus() waits for the next frame, and what is typed before then would be lost. So focus now too.
+  const chain = () => {
+    editor.view.focus();
+    return editor.chain().focus();
+  };
   const toggle = (label: string, icon: typeof Bold, on: boolean | undefined, run: () => void, disabled?: boolean) => (
     <IconButton label={label} icon={icon} aria-pressed={on} disabled={disabled} onClick={run} />
   );

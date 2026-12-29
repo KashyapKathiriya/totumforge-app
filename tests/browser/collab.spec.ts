@@ -125,6 +125,12 @@ test("two people draw on one whiteboard", async ({ page, browser }) => {
 test("headings, lists and downloads work", async ({ page }) => {
   await open(page, "/tools/document-editor");
   await page.getByRole("button", { name: "New document" }).click();
+  await expect(body(page)).toBeVisible();
+  // A busy machine draws frames late. Typing straight after picking a style must not depend on one.
+  await page.evaluate(() => {
+    const frame = window.requestAnimationFrame.bind(window);
+    window.requestAnimationFrame = (run) => frame(() => setTimeout(() => frame(run), 300));
+  });
   await page.getByRole("combobox", { name: "Text style" }).selectOption("1");
   await page.keyboard.type("Title here");
   await expect(body(page).getByRole("heading", { level: 1 })).toHaveText("Title here");
