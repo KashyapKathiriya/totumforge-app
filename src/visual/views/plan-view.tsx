@@ -1,7 +1,7 @@
 "use client";
-import { ChevronDown, ChevronUp, Download, FilePlus, Plus, Redo2, Trash2, Undo2, Upload } from "lucide-react";
+import { ChevronDown, ChevronUp, Download, FilePlus, Plus, Redo2, Route, Trash2, Undo2, Upload } from "lucide-react";
 import { useMemo, useRef, useState, type KeyboardEvent as ReactKey, type PointerEvent as ReactPointer } from "react";
-import { BAR, chart, cleanSchedule, DAY_WIDTH, HEAD, isDate, MOST_TASKS, newTask, readSchedule, ROW, scheduleCsv, scheduleMermaid, scheduleSvg, toDate, today, toDay, wouldLoop, type Bar, type Scale, type Schedule, type Task } from "@/bridge/plan";
+import { BAR, chart, cleanSchedule, critical, DAY_WIDTH, HEAD, isDate, MOST_TASKS, newTask, readSchedule, ROW, scheduleCsv, scheduleMermaid, scheduleSvg, toDate, today, toDay, wouldLoop, type Bar, type Scale, type Schedule, type Task } from "@/bridge/plan";
 import { Button, IconButton } from "@/visual/components/controls";
 import { Select } from "@/visual/components/Select";
 import { Input } from "@/visual/components/ui/input";
@@ -53,6 +53,7 @@ export default function ScheduleView({ mode, onBench }: { mode: Mode; onBench?: 
   const [selected, setSelected] = useState<string | null>(null);
   const [drag, setDrag] = useState<{ id: string; kind: "move" | "size"; x: number; days: number } | null>(null);
   const [format, setFormat] = useState("png");
+  const [path, setPath] = useState(false);
   const svg = useRef<SVGSVGElement>(null);
 
   const shown = useMemo(() => {
@@ -63,6 +64,7 @@ export default function ScheduleView({ mode, onBench }: { mode: Mode; onBench?: 
   }, [schedule.tasks, drag, scale, mode]);
   const c = chart(shown, scale, mode, today(), 900);
   const task = schedule.tasks.find((one) => one.id === selected);
+  const urgent = path ? critical(shown) : null;
 
   const set = (tasks: Task[], group = "") => history.change({ ...schedule, tasks }, group);
   const patch = (id: string, part: Partial<Task>, group = "") => set(schedule.tasks.map((one) => (one.id === id ? { ...one, ...part } : one)), group);
@@ -164,6 +166,11 @@ export default function ScheduleView({ mode, onBench }: { mode: Mode; onBench?: 
         </Button>
         <IconButton label="Undo" icon={Undo2} disabled={!history.canUndo} onClick={history.undo} />
         <IconButton label="Redo" icon={Redo2} disabled={!history.canRedo} onClick={history.redo} />
+        {mode === "rows" && (
+          <Button icon={Route} variant={path ? "default" : "ghost"} aria-pressed={path} onClick={() => setPath(!path)}>
+            Critical path
+          </Button>
+        )}
         <span className="grow" />
         <Select aria-label="Scale" value={scale} onChange={(event) => setScale(event.target.value as Scale)}>
           <option value="day">Days</option>
@@ -237,11 +244,11 @@ export default function ScheduleView({ mode, onBench }: { mode: Mode; onBench?: 
             ))}
             {c.bars.map((bar) => {
               const { task: one } = bar;
-              const label = `${one.title || "Task with no name"}, ${toDate(one.from)}, ${one.days ? `${one.days} days` : "milestone"}. Arrows move it, Shift and arrows change how long it takes.`;
+              const label = `${one.title || "Task with no name"}, ${toDate(one.from)}, ${one.days ? `${one.days} days` : "milestone"}${urgent?.has(one.id) ? ", on the critical path" : ""}. Arrows move it, Shift and arrows change how long it takes.`;
               return (
                 <g
                   key={one.id}
-                  className="sch-item"
+                  className={!urgent ? "sch-item" : urgent.has(one.id) ? "sch-item critical" : "sch-item slack"}
                   role="button"
                   tabIndex={0}
                   aria-label={label}

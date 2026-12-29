@@ -134,6 +134,20 @@
 .kb-column form input {
   width: 100%;
 }
+.kb-board.grid {
+  display: grid;
+  grid-template-columns: repeat(var(--across), minmax(0, 1fr));
+  align-items: stretch;
+}
+.kb-board.grid .kb-column {
+  max-width: none;
+}
+.kb-column h2 {
+  flex: 1;
+  margin: 0;
+  color: var(--text);
+  font-size: 0.9375rem;
+}
 .kb-empty {
   color: var(--muted);
 }
@@ -155,5 +169,10 @@
   .kb-column {
     flex-basis: 85%;
     scroll-snap-align: start;
+  }
+  /* The set boards read one under the other. */
+  .kb-board.grid {
+    grid-template-columns: 1fr;
+    max-height: none;
   }
 }

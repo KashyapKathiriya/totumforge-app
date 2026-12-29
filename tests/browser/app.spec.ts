@@ -24,7 +24,7 @@ const PAGES = [
   "/category/developer",
   "/category/images",
   "/category/convert",
-  "/tools/mind-map", "/tools/flowchart", "/tools/spreadsheet", "/tools/presentation", "/tools/gantt-chart", "/tools/roadmap", "/tools/kanban-board",
+  "/tools/mind-map", "/tools/flowchart", "/tools/spreadsheet", "/tools/presentation", "/tools/gantt-chart", "/tools/roadmap", "/tools/kanban-board", "/tools/org-chart", "/tools/swot-analysis", "/tools/eisenhower-matrix", "/tools/retrospective-board",
   "/tools/convert-anything",
   "/tools/png-to-jpg",
   "/tools/json-formatter",

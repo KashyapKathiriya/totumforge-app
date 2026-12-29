@@ -86,6 +86,26 @@ export function place(tasks: Task[]): Placed[] {
   return tasks.map((task) => visit(task, new Set()));
 }
 
+/** The tasks that cannot slip a day without the whole plan ending later. */
+export function critical(tasks: Task[]): Set<string> {
+  const placed = place(tasks);
+  const end = Math.max(...placed.map((task) => task.to));
+  const next = new Map<string, Placed[]>();
+  for (const task of placed) if (task.after) (next.get(task.after) ?? next.set(task.after, []).get(task.after)!).push(task);
+  const latest = new Map<string, number>();
+  /** The latest day after its last that a task may finish. */
+  const finish = (task: Placed, open: Set<string>): number => {
+    const known = latest.get(task.id);
+    if (known !== undefined) return known;
+    open.add(task.id);
+    const out = Math.min(end, ...(next.get(task.id) ?? []).filter((one) => !open.has(one.id)).map((one) => finish(one, open) - one.days));
+    open.delete(task.id);
+    latest.set(task.id, out);
+    return out;
+  };
+  return new Set(placed.filter((task) => finish(task, new Set()) <= task.to).map((task) => task.id));
+}
+
 export type Scale = "day" | "week" | "month" | "quarter";
 export const DAY_WIDTH: Record<Scale, number> = { day: 32, week: 12, month: 4, quarter: 1.5 };
 

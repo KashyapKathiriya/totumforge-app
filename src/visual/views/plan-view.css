@@ -98,6 +98,13 @@
   stroke: var(--text);
   stroke-width: 2;
 }
+.sch-item.slack {
+  opacity: 0.35;
+}
+.sch-item.critical > :first-child {
+  stroke: var(--danger);
+  stroke-width: 2;
+}
 .sch-rest {
   opacity: 0.55;
 }

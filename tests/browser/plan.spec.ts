@@ -59,3 +59,28 @@ test("Kanban board: cards are added, moved by keyboard and by dragging, and kept
   await expect(column("Done").getByRole("button", { name: "Buy glue" })).toBeVisible();
   expect(await saveText(page, "Markdown")).toMatch(/## Done[\s\S]*- Buy glue/);
 });
+
+test("Org chart: built from a table, extended and saved", async ({ page }) => {
+  await open(page, "/tools/org-chart");
+  const chooser = page.waitForEvent("filechooser");
+  await page.getByRole("button", { name: "Open", exact: true }).click();
+  await (await chooser).setFiles({ name: "team.csv", mimeType: "text/csv", buffer: Buffer.from("Name,Title,Manager\nMia,Head,\nNoor,Lead,Mia\n") });
+  const noor = page.getByRole("button", { name: /^Noor Lead/ });
+  await noor.click();
+  await page.getByRole("button", { name: "Add report" }).click();
+  await page.getByRole("group", { name: "Chosen person" }).getByRole("textbox", { name: "Name" }).fill("Oli");
+  await expect(page.getByRole("button", { name: /^Oli/ })).toBeVisible();
+  await page.reload();
+  expect(await saveText(page, "CSV table")).toContain("Oli,,Noor");
+});
+
+test("SWOT: a card is added to its box and saved as a picture", async ({ page }) => {
+  await open(page, "/tools/swot-analysis");
+  await page.getByRole("textbox", { name: "New card in Threats" }).fill("A new rival");
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("region", { name: "Threats" }).getByRole("button", { name: "A new rival" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Add column" })).toHaveCount(0);
+  const waiting = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  expect((await waiting).suggestedFilename()).toBe("SWOT analysis.png");
+});

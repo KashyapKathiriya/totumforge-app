@@ -1,22 +1,33 @@
 "use client";
 import { ChevronLeft, ChevronRight, Download, FilePlus, Plus, Redo2, Trash2, Undo2, Upload } from "lucide-react";
 import { useState, type CSSProperties, type KeyboardEvent as ReactKey } from "react";
-import { boardCsv, boardMarkdown, cleanBoard, MOST_CARDS, MOST_COLUMNS, moveCard, newCard, newId, readBoard, type Board, type Card } from "@/bridge/plan";
+import { boardCsv, boardMarkdown, boardSvg, cleanBoard, MOST_CARDS, MOST_COLUMNS, moveCard, newCard, newId, readBoard, type Board, type Card } from "@/bridge/plan";
 import { Button, IconButton } from "@/visual/components/controls";
 import { Select } from "@/visual/components/Select";
 import { Input } from "@/visual/components/ui/input";
 import { Textarea } from "@/visual/components/ui/textarea";
 import { downloadFile } from "@/visual/lib/output";
+import type { Store } from "@/visual/lib/store";
 import { toast } from "@/visual/lib/ui";
 import type { ViewProps } from ".";
 import { useHistory } from "./history";
+import { toPng } from "./picture";
 import { savedStore } from "./saved";
 import "./kanban-board.css";
 
 const sample = (): Board =>
   readBoard("# Workshop\n\n## To do\n- Order wood\n  Oak for the stool, pine to practise on\n- Fix the vice\n\n## Doing\n- Sharpen chisels\n\n## Done\n- Clear the bench\n")!;
 
-const saved = savedStore<Board>("totumforge.kanban", (value) => cleanBoard(value) ?? sample());
+/** A board with a set shape, such as the four boxes of a SWOT analysis. Its columns are not added, renamed or removed. */
+export interface Preset {
+  store: Store<Board>;
+  /** How many boxes go side by side. */
+  across: number;
+  /** A board with the right columns and no cards. */
+  empty: () => Board;
+}
+
+const kanban = savedStore<Board>("totumforge.kanban", (value) => cleanBoard(value) ?? sample());
 
 const TINTS = [
   { name: "No", hex: "transparent" },
@@ -27,13 +38,13 @@ const TINTS = [
   { name: "Purple", hex: "#7a55a8" },
 ];
 
-export default function KanbanBoard({ onBench }: ViewProps) {
-  const history = useHistory(saved);
+export default function KanbanBoard({ onBench, preset }: ViewProps & { preset?: Preset }) {
+  const history = useHistory(preset?.store ?? kanban);
   const board = history.value;
   const [open, setOpen] = useState<string | null>(null);
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [dragged, setDragged] = useState<string | null>(null);
-  const [format, setFormat] = useState("md");
+  const [format, setFormat] = useState(preset ? "png" : "md");
 
   const cards = board.columns.reduce((sum, column) => sum + column.cards.length, 0);
   const patch = (id: string, part: Partial<Card>, group = "") =>
@@ -70,13 +81,23 @@ export default function KanbanBoard({ onBench }: ViewProps) {
       if (!file) return;
       const read = file.size <= 2 * 1024 * 1024 ? readBoard(await file.text(), file.name) : null;
       if (!read) return toast("That file holds no board this can read. Try Markdown with ## columns, a CSV with Column and Card, or JSON.");
-      history.change(read);
+      if (preset) {
+        // Cards go to the box of the same name, and those from any other column to the first.
+        const shape = preset.empty();
+        const same = (title: string) => shape.columns.find((one) => one.title.toLowerCase() === title.trim().toLowerCase()) ?? shape.columns[0];
+        for (const column of read.columns) same(column.title).cards.push(...column.cards);
+        history.change({ ...shape, name: read.name });
+      } else history.change(read);
       setOpen(null);
     };
     input.click();
   };
   const save = () => {
     const name = board.name.replace(/[\\/:*?"<>|\n]+/g, " ").trim().slice(0, 60) || "board";
+    if (format === "png") return void toPng(boardSvg(board, preset?.across ?? board.columns.length)).then(
+      (blob) => downloadFile({ name: `${name}.png`, blob }),
+      () => toast("This board is too large for a PNG. Save it as Markdown."),
+    );
     const [text, type] = format === "md" ? [boardMarkdown(board), "text/markdown"] : format === "csv" ? [`\uFEFF${boardCsv(board)}`, "text/csv"] : [JSON.stringify(board, null, 2), "application/json"];
     downloadFile({ name: `${name}.${format}`, blob: new Blob([text], { type }) });
   };
@@ -97,13 +118,11 @@ export default function KanbanBoard({ onBench }: ViewProps) {
     >
       <div className="kb-bar" role="toolbar" aria-label="Board">
         <Input className="kb-name" aria-label="Board name" maxLength={200} value={board.name} onChange={(event) => history.change({ ...board, name: event.target.value }, "name")} />
-        <Button
-          icon={Plus}
-          disabled={board.columns.length >= MOST_COLUMNS}
-          onClick={() => history.change({ ...board, columns: [...board.columns, { id: newId(), title: "New column", cards: [] }] })}
-        >
-          Add column
-        </Button>
+        {!preset && (
+          <Button icon={Plus} disabled={board.columns.length >= MOST_COLUMNS} onClick={() => history.change({ ...board, columns: [...board.columns, { id: newId(), title: "New column", cards: [] }] })}>
+            Add column
+          </Button>
+        )}
         <IconButton label="Undo" icon={Undo2} disabled={!history.canUndo} onClick={history.undo} />
         <IconButton label="Redo" icon={Redo2} disabled={!history.canRedo} onClick={history.redo} />
         <span className="grow" />
@@ -115,7 +134,7 @@ export default function KanbanBoard({ onBench }: ViewProps) {
           variant="ghost"
           onClick={() => {
             const before = board;
-            history.change({ name: "Untitled board", columns: ["To do", "Doing", "Done"].map((title) => ({ id: newId(), title, cards: [] })) });
+            history.change(preset ? preset.empty() : { name: "Untitled board", columns: ["To do", "Doing", "Done"].map((title) => ({ id: newId(), title, cards: [] })) });
             setOpen(null);
             toast("New board", () => history.change(before));
           }}
@@ -124,6 +143,7 @@ export default function KanbanBoard({ onBench }: ViewProps) {
         </Button>
         <div className="kb-save">
           <Select aria-label="Save as" value={format} onChange={(event) => setFormat(event.target.value)}>
+            <option value="png">PNG picture</option>
             <option value="md">Markdown</option>
             <option value="csv">CSV table</option>
             <option value="json">JSON</option>
@@ -134,7 +154,7 @@ export default function KanbanBoard({ onBench }: ViewProps) {
         </div>
       </div>
 
-      <div className="kb-board">
+      <div className={preset ? "kb-board grid" : "kb-board"} style={preset && ({ "--across": preset.across } as CSSProperties)}>
         {board.columns.map((column, c) => (
           <section
             key={column.id}
@@ -155,10 +175,11 @@ export default function KanbanBoard({ onBench }: ViewProps) {
             }}
           >
             <header>
-              <Input aria-label="Column name" maxLength={200} value={column.title} onChange={(event) => history.change({ ...board, columns: board.columns.map((one) => (one === column ? { ...one, title: event.target.value } : one)) }, `column ${column.id}`)} />
+              {preset ? <h2>{column.title}</h2> : <Input aria-label="Column name" maxLength={200} value={column.title} onChange={(event) => history.change({ ...board, columns: board.columns.map((one) => (one === column ? { ...one, title: event.target.value } : one)) }, `column ${column.id}`)} />}
               <span aria-label={`${column.cards.length} cards`} role="img">
                 {column.cards.length}
               </span>
+              {!preset && (
               <IconButton
                 label={`Delete column ${column.title}`}
                 icon={Trash2}
@@ -168,6 +189,7 @@ export default function KanbanBoard({ onBench }: ViewProps) {
                   if (column.cards.length) toast("Column deleted", () => history.change(before));
                 }}
               />
+              )}
             </header>
             <ul>
               {column.cards.map((card, i) => (

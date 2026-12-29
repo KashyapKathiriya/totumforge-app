@@ -1,0 +1,121 @@
+.oc-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.oc-bar .grow {
+  flex: 1;
+}
+.oc-bar .oc-name {
+  width: 13rem;
+  max-width: 100%;
+  font-weight: 600;
+}
+.oc-save {
+  display: flex;
+  gap: 6px;
+}
+.oc-stage {
+  position: relative;
+}
+.oc-scroll {
+  height: min(60vh, 600px);
+  min-height: 360px;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  text-align: center;
+}
+.oc-scroll svg {
+  display: inline-block;
+  vertical-align: top;
+}
+.oc-link {
+  fill: none;
+  stroke: var(--line-strong);
+}
+.oc-card {
+  cursor: pointer;
+}
+.oc-card:focus {
+  outline: none;
+}
+.oc-card rect {
+  fill: var(--surface);
+  stroke: var(--edge);
+  stroke-width: 1.5;
+}
+.oc-card.open rect {
+  stroke-dasharray: 5 4;
+}
+.oc-card:hover rect,
+.oc-card:focus-visible rect,
+.oc-card[aria-pressed="true"] rect {
+  stroke: var(--accent);
+  stroke-width: 2.5;
+}
+.oc-who {
+  fill: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  text-anchor: middle;
+}
+.oc-title {
+  fill: var(--muted);
+  font-size: 11px;
+  text-anchor: middle;
+}
+.oc-zoom {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  display: flex;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  background: var(--surface);
+}
+.oc-empty,
+.oc-hint {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+.oc-empty {
+  padding: 24px;
+}
+.oc-edit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+}
+.oc-edit label,
+.oc-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 14rem;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+.oc-edit input {
+  width: 100%;
+  color: var(--text);
+}
+@media (max-width: 46rem) {
+  .oc-bar .grow {
+    display: none;
+  }
+  .oc-bar .oc-name,
+  .oc-save {
+    flex: 1 0 100%;
+    width: auto;
+  }
+  .oc-save {
+    justify-content: flex-end;
+  }
+  .oc-edit label,
+  .oc-field {
+    width: 100%;
+  }
+}

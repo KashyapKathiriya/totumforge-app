@@ -1,5 +1,6 @@
 /** A kanban board: columns of cards. */
 import Papa from "papaparse";
+import { xmlText } from "../core/xml-text";
 
 export const MOST_COLUMNS = 20;
 export const MOST_CARDS = 1000;
@@ -62,6 +63,35 @@ export function boardMarkdown(board: Board): string {
   const line = (text: string) => text.replace(/\s*\n\s*/g, " ");
   const columns = board.columns.map((column) => [`## ${line(column.title)}`, "", ...column.cards.flatMap((card) => [`- ${line(card.title)}`, ...card.note.split("\n").filter((l) => l.trim()).map((l) => `  ${l.trim()}`)]), ""].join("\n"));
   return `# ${line(board.name)}\n\n${columns.join("\n")}`;
+}
+
+/** The board as a standalone picture, on white paper, with so many columns side by side. */
+export function boardSvg(board: Board, across: number): string {
+  const width = 280;
+  const gap = 16;
+  /** Card titles, broken at about 36 letters. */
+  const lines = (text: string) => text.match(/.{1,36}(\s|$)|.{1,36}/g)?.map((line) => line.trim()) ?? [""];
+  const tints = ["#c5d0d4", "#2f6fb5", "#177a5b", "#a66a00", "#b4453c", "#7a55a8"];
+  const tall = board.columns.map((column) => 44 + column.cards.reduce((sum, card) => sum + lines(card.title).length * 18 + 22, 0) + 8);
+  const rows: number[] = [];
+  tall.forEach((height, i) => (rows[Math.floor(i / across)] = Math.max(rows[Math.floor(i / across)] ?? 120, height)));
+  const columns = Math.min(across, board.columns.length) || 1;
+  const total = columns * (width + gap) + gap;
+  const height = 56 + rows.reduce((sum, row) => sum + row + gap, 0);
+  const parts = board.columns.map((column, i) => {
+    const x = gap + (i % across) * (width + gap);
+    const y = 56 + rows.slice(0, Math.floor(i / across)).reduce((sum, row) => sum + row + gap, 0);
+    let at = y + 44;
+    const cards = column.cards.map((card) => {
+      const words = lines(card.title);
+      const h = words.length * 18 + 14;
+      const out = `<rect x="${x + 10}" y="${at}" width="${width - 20}" height="${h}" rx="5" fill="#fff" stroke="#d5dee0"/><rect x="${x + 10}" y="${at}" width="4" height="${h}" fill="${tints[card.tint]}"/>${words.map((word, n) => `<text x="${x + 22}" y="${at + 20 + n * 18}">${xmlText(word)}</text>`).join("")}`;
+      at += h + 8;
+      return out;
+    });
+    return `<rect x="${x}" y="${y}" width="${width}" height="${rows[Math.floor(i / across)]}" rx="8" fill="#f3f6f6"/><text x="${x + 12}" y="${y + 28}" font-weight="700" font-size="15">${xmlText(column.title)}</text>${cards.join("")}`;
+  });
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${total}" height="${height}" font-family="system-ui, sans-serif" font-size="13" fill="#14212a"><rect width="100%" height="100%" fill="#fff"/><text x="${gap}" y="36" font-weight="700" font-size="20">${xmlText(board.name)}</text>${parts.join("")}</svg>`;
 }
 
 const harmless = (cell: string) => (/^[=+\-@\t\r]/.test(cell) ? `'${cell}` : cell);
