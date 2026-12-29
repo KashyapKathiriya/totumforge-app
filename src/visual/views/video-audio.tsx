@@ -58,7 +58,7 @@ function Sound({ file, meta }: VideoProps) {
       )}
       <p className="caption">{REAL_TIME}</p>
       <div className="row">
-        <Button variant="primary" icon={Volume2} disabled={job.busy} onClick={go}>
+        <Button variant="default" icon={Volume2} disabled={job.busy} onClick={go}>
           Make video
         </Button>
       </div>

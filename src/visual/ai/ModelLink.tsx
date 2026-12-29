@@ -1,4 +1,5 @@
 "use client";
+import { Input } from "@/visual/components/ui/input";
 import { Pencil, Plus } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { Button } from "@/visual/components/controls";
@@ -109,8 +110,7 @@ function Editor({ start, saved, onClose }: { start: Connection; saved: boolean; 
           <label className="field-label" htmlFor={`${id}-model`}>
             Model
           </label>
-          <input
-            className="input"
+          <Input
             id={`${id}-model`}
             list={`${id}-models`}
             value={draft.model}
@@ -127,14 +127,7 @@ function Editor({ start, saved, onClose }: { start: Connection; saved: boolean; 
           <label className="field-label" htmlFor={`${id}-key`}>
             API key, if it needs one
           </label>
-          <input
-            className="input"
-            id={`${id}-key`}
-            type="password"
-            autoComplete="off"
-            value={draft.key}
-            onChange={(event) => change({ key: event.target.value })}
-          />
+          <Input id={`${id}-key`} type="password" autoComplete="off" value={draft.key} onChange={(event) => change({ key: event.target.value })} />
         </div>
       </div>
       {draft.key && (
@@ -152,7 +145,7 @@ function Editor({ start, saved, onClose }: { start: Connection; saved: boolean; 
         <Button onClick={test} disabled={busy}>
           {busy ? "Testing" : "Test connection"}
         </Button>
-        <Button variant="primary" onClick={save}>
+        <Button variant="default" onClick={save}>
           Save connection
         </Button>
         {onClose && (
@@ -202,7 +195,7 @@ function Notice({ connection }: { connection: Connection }) {
         <li>Models make mistakes and can state them with confidence. Check anything that matters.</li>
       </ul>
       <div className="row wrap">
-        <Button variant="primary" onClick={() => agreeTo(connection.url)}>
+        <Button variant="default" onClick={() => agreeTo(connection.url)}>
           I understand, continue
         </Button>
       </div>

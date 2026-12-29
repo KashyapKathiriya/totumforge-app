@@ -1,4 +1,6 @@
 "use client";
+import { Slider } from "@/visual/components/ui/slider";
+import { Input } from "@/visual/components/ui/input";
 import { Copy, ImagePlus, RotateCcw, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Button } from "@/visual/components/controls";
@@ -93,7 +95,7 @@ export default function CssFilters() {
           {unit}
         </span>
       </span>
-      <input type="range" min={min} max={max} value={value} onChange={(event) => onChange(event.target.valueAsNumber)} />
+      <Slider min={min} max={max} value={value} onValueChange={(next) => onChange(next)} />
     </label>
   );
   const select = (label: string, value: string, choices: string[], onChange: (value: string) => void) => (
@@ -157,7 +159,7 @@ export default function CssFilters() {
         {select("Blend property", kind, ["mix-blend-mode", "background-blend-mode"], setKind)}
         <label className="field">
           <span className="field-label">Blend color</span>
-          <input type="color" className="input color-input" value={color} onChange={(event) => setColor(event.target.value)} />
+          <Input type="color" className="color-input" value={color} onChange={(event) => setColor(event.target.value)} />
         </label>
       </div>
 
@@ -170,9 +172,9 @@ export default function CssFilters() {
         {slider("Shadow blur", shadow.blur, 0, 50, "px", (blur) => setShadow({ ...shadow, blur }))}
         <label className="field">
           <span className="field-label">Shadow color</span>
-          <input
+          <Input
             type="color"
-            className="input color-input"
+            className="color-input"
             value={shadow.color}
             onChange={(event) => setShadow({ ...shadow, color: event.target.value })}
           />

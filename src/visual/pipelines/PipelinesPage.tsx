@@ -1,4 +1,6 @@
 "use client";
+import { Input } from "@/visual/components/ui/input";
+import { Textarea } from "@/visual/components/ui/textarea";
 import { ChevronDown, ChevronUp, Copy, Download, FileDown, FileUp, Play, Plus, TriangleAlert, Undo2, X } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { applies, cleanOptions, defaultOptions, getTool, run, sampleInputs, textInputs, type OptionValues } from "@/bridge";
@@ -301,8 +303,8 @@ export function PipelinesPage() {
               save();
             }}
           >
-            <input
-              className="input grow pipeline-name"
+            <Input
+              className="grow pipeline-name"
               aria-label="Pipeline name"
               placeholder="Name this pipeline"
               maxLength={60}
@@ -325,7 +327,7 @@ export function PipelinesPage() {
               </Button>
             </div>
             {long.pager}
-            <textarea
+            <Textarea
               className="input pipeline-text"
               id={`${id}-input`}
               placeholder="Paste or type the text for the first step"
@@ -385,7 +387,7 @@ export function PipelinesPage() {
             {running ? (
               <Button onClick={stop}>Cancel</Button>
             ) : (
-              <Button variant="primary" icon={Play} disabled={!draft.steps.length} onClick={start}>
+              <Button variant="default" icon={Play} disabled={!draft.steps.length} onClick={start}>
                 Run
               </Button>
             )}
@@ -399,7 +401,7 @@ export function PipelinesPage() {
                   Copy
                 </Button>
                 <IconButton
-                  variant="plain"
+                  variant="outline"
                   icon={Download}
                   label="Download"
                   onClick={() => downloadText(output.value, `pipeline.${textExtension(output)}`)}

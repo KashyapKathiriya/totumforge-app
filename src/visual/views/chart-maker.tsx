@@ -1,4 +1,7 @@
 "use client";
+import { Checkbox } from "@/visual/components/ui/checkbox";
+import { Input } from "@/visual/components/ui/input";
+import { Textarea } from "@/visual/components/ui/textarea";
 import { Copy, Download, FileUp, ImageDown } from "lucide-react";
 import { useId, useMemo } from "react";
 import { useLongText } from "@/visual/components/useLongText";
@@ -115,7 +118,7 @@ export default function ChartMaker() {
           Table, as CSV or cells from a spreadsheet
         </label>
         {long.pager}
-        <textarea className="view-area short mono" id={`${id}-in`} {...long.box} wrap="off" />
+        <Textarea className="view-area short mono" id={`${id}-in`} {...long.box} wrap="off" />
         <div className="row">
           <Button icon={FileUp} onClick={() => chooseFiles({ accept: ".csv,.tsv,.txt,text/csv,text/plain" }, addFiles)}>
             Open a file
@@ -147,8 +150,7 @@ export default function ChartMaker() {
             </label>
             <label className="field narrow">
               <span className="field-label">Bins</span>
-              <input
-                className="input"
+              <Input
                 type="number"
                 min={1}
                 max={100}
@@ -172,7 +174,7 @@ export default function ChartMaker() {
         )}
         <label className="field wide">
           <span className="field-label">Title</span>
-          <input className="input" value={title} maxLength={80} onChange={(event) => set({ title: event.target.value })} />
+          <Input value={title} maxLength={80} onChange={(event) => set({ title: event.target.value })} />
         </label>
       </div>
       {type !== "histogram" && (
@@ -180,11 +182,10 @@ export default function ChartMaker() {
           <legend className="caption">Draw, up to {mostSeries(type)}</legend>
           {usable.map((i) => (
             <label key={i}>
-              <input
-                type="checkbox"
+              <Checkbox
                 checked={y.includes(i)}
                 disabled={!y.includes(i) && y.length >= mostSeries(type)}
-                onChange={(event) => set({ y: event.target.checked ? [...y, i].sort((a, b) => a - b) : y.filter((other) => other !== i) })}
+                onCheckedChange={(checked) => set({ y: checked ? [...y, i].sort((a, b) => a - b) : y.filter((other) => other !== i) })}
               />
               {table.data?.header[i] || `Column ${i + 1}`}
             </label>
@@ -203,7 +204,7 @@ export default function ChartMaker() {
         </p>
       ))}
       <div className="row wrap">
-        <Button variant="primary" icon={Download} disabled={!chart} onClick={download}>
+        <Button variant="default" icon={Download} disabled={!chart} onClick={download}>
           Download SVG
         </Button>
         <Button icon={ImageDown} disabled={!chart} onClick={() => chart && savePng(chart.svg)}>

@@ -1,4 +1,15 @@
-dialog {
+.dialog-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgb(8 33 31 / 0.35);
+}
+.dialog {
+  position: fixed;
+  top: 12vh;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 61;
   border: 0;
   border-radius: var(--radius-panel);
   background: var(--surface);
@@ -7,16 +18,12 @@ dialog {
   padding: 0;
   width: min(640px, calc(100vw - 24px));
   max-height: min(560px, calc(100dvh - 48px));
-  margin: 12vh auto auto;
   overflow: hidden;
-}
-dialog::backdrop {
-  background: rgb(8 33 31 / 0.35);
 }
 .palette {
   flex-direction: column;
 }
-.palette[open] {
+.dialog.palette {
   display: flex;
 }
 .palette .q {
@@ -91,7 +98,7 @@ dialog::backdrop {
 .shortcuts {
   padding: 0;
 }
-.shortcuts[open] {
+.dialog.shortcuts {
   display: flex;
   flex-direction: column;
 }

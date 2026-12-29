@@ -101,7 +101,7 @@ export default function RobotsSitemap() {
         </div>
       )}
       <div className="row wrap">
-        <Button variant="primary" icon={Download} disabled={!result} onClick={download}>
+        <Button variant="default" icon={Download} disabled={!result} onClick={download}>
           Download {name}
         </Button>
         <Button icon={Copy} disabled={!result} onClick={copy}>

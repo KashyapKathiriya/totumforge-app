@@ -1,4 +1,6 @@
 "use client";
+import { Input } from "@/visual/components/ui/input";
+import { Textarea } from "@/visual/components/ui/textarea";
 import { Download, FileUp, Plus, Trash2 } from "lucide-react";
 import { useId, useState } from "react";
 import { useLongText } from "@/visual/components/useLongText";
@@ -66,22 +68,17 @@ function Import({ onDone }: { onDone: () => void }) {
         <label className="field-label" htmlFor={`${id}-name`}>
           Deck name
         </label>
-        <input className="input" id={`${id}-name`} value={name} maxLength={80} onChange={(event) => setName(event.target.value)} />
+        <Input id={`${id}-name`} value={name} maxLength={80} onChange={(event) => setName(event.target.value)} />
       </div>
       <div className="field">
         <label className="field-label" htmlFor={`${id}-cards`}>
           Cards: front, back on each line (CSV or pasted cells)
         </label>
         {long.pager}
-        <textarea
-          className="view-area short mono"
-          id={`${id}-cards`}
-          {...long.box}
-          placeholder={EXAMPLE}
-        />
+        <Textarea className="view-area short mono" id={`${id}-cards`} {...long.box} placeholder={EXAMPLE} />
       </div>
       <div className="row wrap">
-        <Button variant="primary" icon={Plus} disabled={!text.trim()} onClick={add}>
+        <Button variant="default" icon={Plus} disabled={!text.trim()} onClick={add}>
           Make deck
         </Button>
         <Button icon={FileUp} onClick={open}>
@@ -174,13 +171,13 @@ export default function FlashcardsView() {
               GRADES.map(([value, label]) => {
                 const days = nextInterval(card, value);
                 return (
-                  <Button key={value} variant={value === "good" ? "primary" : "plain"} onClick={() => grade(value)}>
+                  <Button key={value} variant={value === "good" ? "default" : "outline"} onClick={() => grade(value)}>
                     {label} · {days ? `${days} d` : "1 min"}
                   </Button>
                 );
               })
             ) : (
-              <Button variant="primary" onClick={() => setFlipped(true)}>
+              <Button variant="default" onClick={() => setFlipped(true)}>
                 Show answer
               </Button>
             )}

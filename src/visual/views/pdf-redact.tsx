@@ -1,4 +1,6 @@
 "use client";
+import { Input } from "@/visual/components/ui/input";
+import { Textarea } from "@/visual/components/ui/textarea";
 import { Download, Eraser, Search, Undo2 } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/visual/components/controls";
@@ -88,7 +90,7 @@ export default function PdfRedact({ onBench }: ViewProps) {
             >
               <label>
                 Password, if the file is locked
-                <input className="input" type="password" autoComplete="off" value={password} onChange={(e) => setPassword(e.target.value)} />
+                <Input type="password" autoComplete="off" value={password} onChange={(e) => setPassword(e.target.value)} />
               </label>
               <Button type="submit">Open</Button>
             </form>
@@ -105,7 +107,7 @@ export default function PdfRedact({ onBench }: ViewProps) {
               >
                 <label className="grow">
                   Words to remove everywhere, one on each line
-                  <textarea className="input" rows={2} value={terms} onChange={(e) => (setTerms(e.target.value), setMatches([]))} />
+                  <Textarea className="input" rows={2} value={terms} onChange={(e) => (setTerms(e.target.value), setMatches([]))} />
                 </label>
                 <Button type="submit" icon={Search} disabled={!terms.trim()}>
                   Show matches
@@ -164,8 +166,7 @@ export default function PdfRedact({ onBench }: ViewProps) {
                   {(["page", "x", "y", "w", "h"] as const).map((key) => (
                     <label key={key}>
                       {{ page: "Page", x: "From left", y: "From top", w: "Width", h: "Height" }[key]}
-                      <input
-                        className="input"
+                      <Input
                         type="number"
                         min={key === "page" ? 1 : 0}
                         max={key === "page" ? pages : 100}
@@ -187,7 +188,7 @@ export default function PdfRedact({ onBench }: ViewProps) {
                 <Button icon={Eraser} disabled={!areas.length} onClick={() => setAreas([])}>
                   Clear areas
                 </Button>
-                <Button variant="primary" icon={Download} disabled={!areas.length && !terms.trim()} onClick={redact}>
+                <Button variant="default" icon={Download} disabled={!areas.length && !terms.trim()} onClick={redact}>
                   Redact and download
                 </Button>
               </div>

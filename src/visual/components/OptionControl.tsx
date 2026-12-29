@@ -1,7 +1,11 @@
 "use client";
+import { Input } from "@/visual/components/ui/input";
 import { useCallback, useId, useMemo, useState } from "react";
 import type { Option, OptionValue } from "@/bridge";
 import { cn } from "@/visual/lib/cn";
+import { RadioGroup, RadioGroupItem } from "@/visual/components/ui/radio-group";
+import { Slider } from "@/visual/components/ui/slider";
+import { Switch } from "@/visual/components/ui/switch";
 import { useHydrated } from "@/visual/lib/useHydrated";
 import { Select, Suggest } from "@/visual/components/Select";
 
@@ -20,8 +24,8 @@ function useStacked() {
     if (!row) return;
     const measure = () => {
       delete row.dataset.stacked;
-      const [first, ...rest] = row.querySelectorAll("label");
-      if (first && rest.some((label) => label.offsetTop !== first.offsetTop)) row.dataset.stacked = "";
+      const [first, ...rest] = row.querySelectorAll<HTMLElement>(":scope > [role=radio]");
+      if (first && rest.some((item) => item.offsetTop !== first.offsetTop)) row.dataset.stacked = "";
     };
     let width = -1;
     let frame = 0;
@@ -53,18 +57,23 @@ function Choice({ option, value, onChange }: Props<Extract<Option, { type: "choi
   const described = option.hint ? `${id}-hint` : undefined;
   if (fitsInRow(option.choices.map((choice) => choice.label)))
     return (
-      <div className="field" role="radiogroup" aria-labelledby={`${id}-label`} aria-describedby={described}>
+      <div className="field">
         <div className="field-label" id={`${id}-label`}>
           {option.label}
         </div>
-        <div className="segmented" ref={row}>
+        <RadioGroup
+          ref={row}
+          value={String(value)}
+          onValueChange={(next) => onChange(next as string)}
+          aria-labelledby={`${id}-label`}
+          aria-describedby={described}
+        >
           {option.choices.map((choice) => (
-            <label key={choice.value}>
-              <input type="radio" name={id} value={choice.value} checked={choice.value === value} onChange={() => onChange(choice.value)} />
+            <RadioGroupItem key={choice.value} value={String(choice.value)}>
               {choice.label}
-            </label>
+            </RadioGroupItem>
           ))}
-        </div>
+        </RadioGroup>
         {hint}
       </div>
     );
@@ -85,14 +94,14 @@ function Choice({ option, value, onChange }: Props<Extract<Option, { type: "choi
   );
 }
 
-function Switch({ option, value, onChange }: Props<Extract<Option, { type: "switch" }>>) {
+function SwitchOption({ option, value, onChange }: Props<Extract<Option, { type: "switch" }>>) {
   return (
     <label className="switch">
       <span>
         {option.label}
         {option.hint && <span className="caption block">{option.hint}</span>}
       </span>
-      <input type="checkbox" role="switch" checked={Boolean(value)} onChange={(event) => onChange(event.target.checked)} />
+      <Switch checked={Boolean(value)} onCheckedChange={(checked) => onChange(checked)} />
     </label>
   );
 }
@@ -109,8 +118,7 @@ function Range({ option, value, onChange }: Props<Extract<Option, { type: "range
   };
   const box = (
     <span className="number-field">
-      <input
-        className="input"
+      <Input
         type="number"
         id={option.typed ? id : undefined}
         aria-label={option.typed ? undefined : `${option.label} value`}
@@ -127,19 +135,18 @@ function Range({ option, value, onChange }: Props<Extract<Option, { type: "range
   return (
     <div className="field">
       <div className="field-label">
-        <label htmlFor={id}>{option.label}</label>
+        {option.typed ? <label htmlFor={id}>{option.label}</label> : <span>{option.label}</span>}
         {box}
       </div>
       {!option.typed && (
-        <input
-          type="range"
-          id={id}
+        <Slider
+          aria-label={option.label}
           min={option.min}
           max={option.max}
           value={Number(value)}
-          onChange={(event) => {
+          onValueChange={(next) => {
             setDraft(null);
-            onChange(event.target.valueAsNumber);
+            onChange(next);
           }}
         />
       )}
@@ -167,8 +174,8 @@ function Text({ option, value, onChange }: Props<Extract<Option, { type: "text" 
       <label className="field-label" htmlFor={id}>
         {option.label}
       </label>
-      <input
-        className={cn("input", color && "color-input", !color && option.mono && "mono")}
+      <Input
+        className={cn(color && "color-input", !color && option.mono && "mono")}
         id={id}
         type={color ? "color" : option.secret ? "password" : "text"}
         value={String(value)}
@@ -205,7 +212,7 @@ export function OptionControl({ option, ...props }: Props) {
     case "choice":
       return <Choice option={option} {...props} />;
     case "switch":
-      return <Switch option={option} {...props} />;
+      return <SwitchOption option={option} {...props} />;
     case "range":
       return <Range option={option} {...props} />;
     default:

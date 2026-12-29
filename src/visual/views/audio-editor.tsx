@@ -95,7 +95,7 @@ function Editor({ sound: original, file }: { sound: Sound; file: Picked }) {
       <p className="caption">Fades and volume apply to the selection, or to everything when nothing is selected.</p>
       {panel}
       <div className="row wrap">
-        <Button variant="primary" icon={Download} onClick={() => save([["-edited", sound]])}>
+        <Button variant="default" icon={Download} onClick={() => save([["-edited", sound]])}>
           Export WAV
         </Button>
         <Button

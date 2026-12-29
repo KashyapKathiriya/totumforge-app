@@ -47,7 +47,7 @@ export default function AudioJoinerView({ onBench }: ViewProps) {
       <OrderList files={files} />
       {panel}
       <div className="row">
-        <Button variant="primary" icon={Combine} disabled={job.busy || files.files.length < 2} onClick={go}>
+        <Button variant="default" icon={Combine} disabled={job.busy || files.files.length < 2} onClick={go}>
           Join audio
         </Button>
       </div>

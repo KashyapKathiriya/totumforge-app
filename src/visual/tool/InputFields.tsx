@@ -1,4 +1,5 @@
 "use client";
+import { Input } from "@/visual/components/ui/input";
 import { ImagePlus, X } from "lucide-react";
 import { useId } from "react";
 import { type EngineFile, type TextInput } from "@/bridge";
@@ -41,16 +42,16 @@ function Field({ input, value, onChange, placeholder, swatch }: FieldProps) {
       </label>
       <div className="row">
         {input.field === "color" && (
-          <input
+          <Input
             type="color"
-            className="input color-input"
+            className="color-input"
             aria-label="Pick a color"
             value={swatch?.slice(0, 7) ?? "#000000"}
             onChange={(event) => onChange(event.target.value)}
           />
         )}
-        <input
-          className={cn("input grow", input.format === "code" && "mono")}
+        <Input
+          className={cn("grow", input.format === "code" && "mono")}
           id={id}
           type={input.field === "datetime-local" ? "datetime-local" : "text"}
           value={text}

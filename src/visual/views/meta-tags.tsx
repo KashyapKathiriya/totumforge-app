@@ -121,7 +121,7 @@ export default function MetaTags() {
       </div>
       <pre className="td-out">{code}</pre>
       <div className="row wrap">
-        <Button variant="primary" icon={Copy} disabled={!code} onClick={copy}>
+        <Button variant="default" icon={Copy} disabled={!code} onClick={copy}>
           Copy tags
         </Button>
         <Button icon={Download} disabled={!code} onClick={download}>

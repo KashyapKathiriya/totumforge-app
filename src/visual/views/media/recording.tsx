@@ -127,7 +127,7 @@ export function RecordingControls({ tape }: { tape: ReturnType<typeof useRecordi
       <Button icon={paused ? Play : Pause} onClick={paused ? tape.resume : tape.pause}>
         {paused ? "Resume" : "Pause"}
       </Button>
-      <Button variant="primary" icon={Square} onClick={tape.stop}>
+      <Button variant="default" icon={Square} onClick={tape.stop}>
         Stop and save
       </Button>
     </div>

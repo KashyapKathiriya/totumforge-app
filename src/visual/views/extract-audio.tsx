@@ -13,7 +13,7 @@ function Extract({ file }: { file: Picked }) {
     <>
       {panel}
       <div className="row">
-        <Button variant="primary" icon={AudioLines} disabled={job.busy} onClick={go}>
+        <Button variant="default" icon={AudioLines} disabled={job.busy} onClick={go}>
           Extract audio
         </Button>
       </div>

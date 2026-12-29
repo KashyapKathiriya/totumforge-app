@@ -74,7 +74,7 @@ function Gif({ file, meta, playerRef }: VideoProps) {
       <StretchPicker value={part} onChange={setPart} meta={meta} playerRef={playerRef} />
       {panel}
       <div className="row wrap">
-        <Button variant="primary" icon={ImagePlay} disabled={job.busy} onClick={go}>
+        <Button variant="default" icon={ImagePlay} disabled={job.busy} onClick={go}>
           Make GIF
         </Button>
         <Button icon={Ruler} disabled={job.busy} onClick={estimate}>

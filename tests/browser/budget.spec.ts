@@ -2,10 +2,11 @@ import { devices } from "@playwright/test";
 import { expect, open, test } from "./setup";
 
 /**
- * How much script a page may load, unpacked. It was about 1.3 MB when this was written. A library that
+ * How much script a page may load, unpacked. It was about 1.3 MB when this was written, and the shadcn
+ * controls added about 65 kB. A library that
  * slips into every page shows up here: the PDF library once added half a megabyte.
  */
-const MOST_SCRIPT = 1_450_000;
+const MOST_SCRIPT = 1_550_000;
 
 for (const path of ["/", "/tools", "/tools/json-formatter", "/tools/pdf-merge", "/pipelines"])
   test(`${path} stays within its script budget`, async ({ page, browserName }) => {

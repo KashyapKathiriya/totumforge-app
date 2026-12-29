@@ -1,4 +1,5 @@
 "use client";
+import { Input } from "@/visual/components/ui/input";
 import { Copy } from "lucide-react";
 import { useId, useState, type KeyboardEvent } from "react";
 import { Button } from "@/visual/components/controls";
@@ -66,8 +67,8 @@ export default function KeycodeViewer() {
         <label className="field-label" htmlFor={id}>
           Click here, then press any key
         </label>
-        <input
-          className="input keys-catch"
+        <Input
+          className="keys-catch"
           id={id}
           value=""
           onChange={() => {}}

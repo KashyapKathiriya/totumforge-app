@@ -1,4 +1,6 @@
 "use client";
+import { Input } from "@/visual/components/ui/input";
+import { Textarea } from "@/visual/components/ui/textarea";
 import { FolderOpen } from "lucide-react";
 import { useEffect, useId, useState } from "react";
 import { run, ToolError, type EngineFile, type InputValues, type Output, type ToolErrorInfo } from "@/bridge";
@@ -60,14 +62,7 @@ export function Field({ label, value, onChange, placeholder }: FieldProps) {
       <label className="field-label" htmlFor={id}>
         {label}
       </label>
-      <input
-        className="input"
-        id={id}
-        value={value}
-        placeholder={placeholder}
-        spellCheck={false}
-        onChange={(event) => onChange(event.target.value)}
-      />
+      <Input id={id} value={value} placeholder={placeholder} spellCheck={false} onChange={(event) => onChange(event.target.value)} />
     </div>
   );
 }
@@ -79,7 +74,7 @@ export function Area({ label, value, onChange, placeholder, rows = 6 }: FieldPro
       <label className="field-label" htmlFor={id}>
         {label}
       </label>
-      <textarea
+      <Textarea
         className="view-area td-code"
         id={id}
         rows={rows}

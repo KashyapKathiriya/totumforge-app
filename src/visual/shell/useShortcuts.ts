@@ -8,7 +8,12 @@ import { toggleSidebar } from "./toggleSidebar";
 
 const SEQUENCE_TIME = 900;
 const isTyping = (target: EventTarget | null) =>
-  target instanceof Element && Boolean(target.closest("input:not([type=checkbox], [type=radio], [type=range]), textarea, select, [contenteditable]:not([contenteditable=false]), [data-own-input]"));
+  target instanceof Element &&
+  Boolean(
+    target.closest(
+      "input:not([type=checkbox], [type=radio], [type=range]), textarea, select, [contenteditable]:not([contenteditable=false]), [data-own-input]",
+    ),
+  );
 
 export function useShortcuts() {
   const router = useRouter();
@@ -31,7 +36,7 @@ export function useShortcuts() {
       if (event.defaultPrevented || event.isComposing || event.repeat) return;
       const combo = readCombo(event);
       const { keys, bench } = currentLibrary();
-      if (document.querySelector("dialog[open]")) {
+      if (document.querySelector("[data-slot=dialog-content]")) {
         if (palette.get() && combo === keys.palette) {
           event.preventDefault();
           palette.set(false);

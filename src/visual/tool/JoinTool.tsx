@@ -1,4 +1,5 @@
 "use client";
+import { Input } from "@/visual/components/ui/input";
 import { getSession } from "@/visual/lib/sessions";
 import { ChevronDown, ChevronUp, Download, ExternalLink, FileText, Plus, X } from "lucide-react";
 import { useState } from "react";
@@ -102,8 +103,7 @@ export function JoinTool({ tool, onBench = false }: ToolBodyProps) {
                         .map((field) => (
                           <label key={field.id} className="join-field">
                             <span className="caption">{field.label}</span>
-                            <input
-                              className="input"
+                            <Input
                               type={field.secret ? "password" : "text"}
                               autoComplete="off"
                               placeholder={field.placeholder}
@@ -193,12 +193,12 @@ export function JoinTool({ tool, onBench = false }: ToolBodyProps) {
                   <Button icon={ExternalLink} onClick={open}>
                     Open
                   </Button>
-                  <Button variant="primary" icon={Download} onClick={download}>
+                  <Button variant="default" icon={Download} onClick={download}>
                     Download
                   </Button>
                 </>
               ) : (
-                <Button variant="primary" disabled={missing > 0} onClick={run}>
+                <Button variant="default" disabled={missing > 0} onClick={run}>
                   {tool.name}
                 </Button>
               )}

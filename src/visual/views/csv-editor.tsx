@@ -1,4 +1,6 @@
 "use client";
+import { Input } from "@/visual/components/ui/input";
+import { Textarea } from "@/visual/components/ui/textarea";
 import { ArrowDown, ArrowUp, ArrowUpDown, ChevronLeft, ChevronRight, Copy, Download, FileUp, Plus, Redo2, Undo2, X } from "lucide-react";
 import { useId, useState, type KeyboardEvent } from "react";
 import { useLongText } from "@/visual/components/useLongText";
@@ -108,8 +110,7 @@ export default function CsvEditor() {
       <div className="view-form">
         <label className="field wide">
           <span className="field-label">Filter</span>
-          <input
-            className="input"
+          <Input
             type="search"
             value={grid.query}
             onChange={(event) => {
@@ -166,8 +167,7 @@ export default function CsvEditor() {
                       }
                     />
                   </div>
-                  <input
-                    className="input"
+                  <Input
                     aria-label={`Heading of column ${c + 1}`}
                     value={name}
                     onChange={(event) => store.set((now) => type(now, -1, c, event.target.value))}
@@ -242,7 +242,7 @@ export default function CsvEditor() {
             ))}
           </Select>
         </label>
-        <Button variant="primary" icon={Download} onClick={download}>
+        <Button variant="default" icon={Download} onClick={download}>
           Download
         </Button>
         <Button icon={Copy} onClick={copy}>
@@ -273,7 +273,7 @@ export default function CsvEditor() {
             CSV or cells from a spreadsheet, with headings first
           </label>
           {long.pager}
-          <textarea className="view-area short mono" id={`${id}-in`} {...long.box} wrap="off" />
+          <Textarea className="view-area short mono" id={`${id}-in`} {...long.box} wrap="off" />
           <div className="row">
             <Button
               disabled={!source.trim()}

@@ -35,7 +35,7 @@ function Pitch({ sound, file }: { sound: Sound; file: Picked }) {
         <Button icon={playing ? Square : Play} onClick={() => (playing ? stopper.current?.() : listen())}>
           {playing ? "Stop" : "Play first 10 seconds"}
         </Button>
-        <Button variant="primary" icon={AudioWaveform} disabled={job.busy} onClick={go}>
+        <Button variant="default" icon={AudioWaveform} disabled={job.busy} onClick={go}>
           Shift pitch
         </Button>
       </div>

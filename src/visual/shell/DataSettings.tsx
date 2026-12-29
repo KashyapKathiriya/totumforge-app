@@ -62,7 +62,7 @@ export function DataSettings() {
             ))}
           </ul>
           <div className="row">
-            <Button variant="primary" onClick={replace}>
+            <Button variant="default" onClick={replace}>
               Replace
             </Button>
             <Button autoFocus onClick={() => setFound(null)}>

@@ -1,4 +1,5 @@
 "use client";
+import { Input } from "@/visual/components/ui/input";
 import { Flag, Pause, Play, Plus, RotateCcw, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { Button, IconButton } from "@/visual/components/controls";
@@ -35,7 +36,7 @@ function Card({ timer, now }: { timer: Timer; now: number }) {
         {shown}
       </p>
       <div className="row wrap">
-        <Button variant="primary" icon={running ? Pause : Play} onClick={() => (running ? pause(timer) : start(timer))}>
+        <Button variant="default" icon={running ? Pause : Play} onClick={() => (running ? pause(timer) : start(timer))}>
           {running ? "Pause" : timer.done ? "Start again" : elapsed ? "Resume" : "Start"}
         </Button>
         {!countdown && (
@@ -98,13 +99,13 @@ export default function TimerView() {
       >
         <label className="field wide">
           <span className="field-label">Name</span>
-          <input className="input" value={name} maxLength={40} placeholder="Optional" onChange={(event) => setName(event.target.value)} />
+          <Input value={name} maxLength={40} placeholder="Optional" onChange={(event) => setName(event.target.value)} />
         </label>
         {(["hours", "minutes", "seconds"] as const).map((part) => (
           <label className="field narrow" key={part}>
             <span className="field-label">{part[0].toUpperCase() + part.slice(1)}</span>
-            <input
-              className="input num"
+            <Input
+              className="num"
               type="number"
               inputMode="numeric"
               min={0}
@@ -114,10 +115,10 @@ export default function TimerView() {
             />
           </label>
         ))}
-        <button type="submit" className="button primary" disabled={!(duration > 0)}>
+        <Button type="submit" variant="default" disabled={!(duration > 0)}>
           <Play aria-hidden />
           Start timer
-        </button>
+        </Button>
         <Button icon={Plus} onClick={() => add("stopwatch")}>
           Stopwatch
         </Button>

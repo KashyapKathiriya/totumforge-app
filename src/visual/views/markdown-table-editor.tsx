@@ -1,4 +1,6 @@
 "use client";
+import { Input } from "@/visual/components/ui/input";
+import { Textarea } from "@/visual/components/ui/textarea";
 import { Copy, Download, Plus, X } from "lucide-react";
 import { useId, useRef, useState, type ClipboardEvent, type KeyboardEvent } from "react";
 import { useLongText } from "@/visual/components/useLongText";
@@ -141,8 +143,7 @@ export default function MarkdownTableEditor() {
                 </th>
                 {row.map((cell, c) => (
                   <td key={c}>
-                    <input
-                      className="input"
+                    <Input
                       data-cell={`${r}-${c}`}
                       aria-label={r ? `Row ${r}, column ${c + 1}` : `Header, column ${c + 1}`}
                       style={{ textAlign: align[c] === "none" ? undefined : (align[c] as "left" | "center" | "right") }}
@@ -190,9 +191,9 @@ export default function MarkdownTableEditor() {
         <label className="field-label" htmlFor={`${id}-out`}>
           Markdown
         </label>
-        <textarea className="view-area short mono" id={`${id}-out`} readOnly wrap="off" value={markdown} />
+        <Textarea className="view-area short mono" id={`${id}-out`} readOnly wrap="off" value={markdown} />
         <div className="row wrap">
-          <Button variant="primary" icon={Copy} onClick={copy}>
+          <Button variant="default" icon={Copy} onClick={copy}>
             Copy Markdown
           </Button>
           <Button icon={Download} onClick={download}>
@@ -204,7 +205,7 @@ export default function MarkdownTableEditor() {
         <summary>Import a Markdown table or CSV</summary>
         <div>
           {long.pager}
-          <textarea className="view-area short mono" aria-label="Table to import" {...long.box} />
+          <Textarea className="view-area short mono" aria-label="Table to import" {...long.box} />
           <div className="row">
             <Button
               disabled={!source.trim()}

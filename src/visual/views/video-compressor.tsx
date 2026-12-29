@@ -77,7 +77,7 @@ function Compress({ file, meta }: VideoProps) {
       {panel}
       <p className="caption">{REAL_TIME} Browsers only aim at a bit rate, so the size is close to the target and not exact.</p>
       <div className="row">
-        <Button variant="primary" icon={Minimize2} disabled={job.busy} onClick={go}>
+        <Button variant="default" icon={Minimize2} disabled={job.busy} onClick={go}>
           Compress video
         </Button>
       </div>

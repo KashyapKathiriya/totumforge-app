@@ -1,4 +1,6 @@
 "use client";
+import { Slider } from "@/visual/components/ui/slider";
+import { Checkbox } from "@/visual/components/ui/checkbox";
 import { Pause, Play, Square } from "lucide-react";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Button } from "@/visual/components/controls";
@@ -138,21 +140,20 @@ export default function TextToSpeech({ onBench }: ViewProps) {
         />
         <label className="field">
           <span className="field-label">Speed {rate.toFixed(1)}×</span>
-          <input type="range" min={0.5} max={2} step={0.1} value={rate} onChange={(event) => setRate(Number(event.target.value))} />
+          <Slider min={0.5} max={2} step={0.1} value={rate} onValueChange={(next) => setRate(next)} />
         </label>
         <label className="field">
           <span className="field-label">Pitch {pitch.toFixed(1)}</span>
-          <input type="range" min={0} max={2} step={0.1} value={pitch} onChange={(event) => setPitch(Number(event.target.value))} />
+          <Slider min={0} max={2} step={0.1} value={pitch} onValueChange={(next) => setPitch(next)} />
         </label>
       </div>
       <label className="switch">
         Offer online voices
-        <input
-          type="checkbox"
+        <Checkbox
           checked={online}
-          onChange={(event) => {
+          onCheckedChange={(checked) => {
             stop();
-            setOnline(event.target.checked);
+            setOnline(checked);
           }}
         />
       </label>
@@ -170,7 +171,7 @@ export default function TextToSpeech({ onBench }: ViewProps) {
         </p>
       )}
       <div className="row wrap">
-        <Button variant="primary" icon={Play} disabled={!voice || !text.trim()} onClick={speak}>
+        <Button variant="default" icon={Play} disabled={!voice || !text.trim()} onClick={speak}>
           Speak
         </Button>
         <Button icon={Pause} disabled={state === "idle"} onClick={pause}>

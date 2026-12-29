@@ -55,7 +55,7 @@ function Speed({ file, meta, playerRef }: VideoProps) {
         The result will last {clock(meta.duration / speed)}. {REAL_TIME}
       </p>
       <div className="row">
-        <Button variant="primary" icon={Gauge} disabled={job.busy} onClick={go}>
+        <Button variant="default" icon={Gauge} disabled={job.busy} onClick={go}>
           Change speed
         </Button>
       </div>

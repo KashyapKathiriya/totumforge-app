@@ -1,4 +1,5 @@
 "use client";
+import { Input } from "@/visual/components/ui/input";
 import { Camera, Copy, Mic, MonitorUp, Square } from "lucide-react";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { Button } from "@/visual/components/controls";
@@ -72,8 +73,7 @@ function Keyboard() {
   };
   return (
     <>
-      <input
-        className="input"
+      <Input
         aria-label="Keyboard test"
         placeholder="Click here and press every key you want to test"
         value=""

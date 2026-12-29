@@ -1,4 +1,5 @@
 "use client";
+import { Input } from "@/visual/components/ui/input";
 import { Code, Copy, Download } from "lucide-react";
 import { useId } from "react";
 import { Button } from "@/visual/components/controls";
@@ -67,8 +68,7 @@ export default function EmailSignatureView() {
             <label className="field-label" htmlFor={`${id}-${key}`}>
               {label}
             </label>
-            <input
-              className="input"
+            <Input
               id={`${id}-${key}`}
               type={type}
               value={saved[key]}
@@ -97,7 +97,7 @@ export default function EmailSignatureView() {
           <label className="field-label" htmlFor={`${id}-color`}>
             Accent
           </label>
-          <input className="input color-input" id={`${id}-color`} type="color" value={saved.color} onChange={(e) => set({ color: e.target.value })} />
+          <Input className="color-input" id={`${id}-color`} type="color" value={saved.color} onChange={(e) => set({ color: e.target.value })} />
         </div>
       </div>
       <p className="caption">{example ? "An example. Your details are saved on this device as you type." : "Light"}</p>
@@ -105,7 +105,7 @@ export default function EmailSignatureView() {
       <p className="caption">Dark, as mail apps that recolor text show it</p>
       <iframe className="day-frame dark" title="Preview on dark" sandbox="" srcDoc={page(signatureHtml(shown, true), "#1f1f1f")} />
       <div className="row wrap">
-        <Button variant="primary" icon={Copy} disabled={example} onClick={copy}>
+        <Button variant="default" icon={Copy} disabled={example} onClick={copy}>
           Copy signature
         </Button>
         <Button icon={Code} disabled={example} onClick={() => copyText(html, "HTML copied")}>

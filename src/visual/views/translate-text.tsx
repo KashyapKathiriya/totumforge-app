@@ -1,4 +1,5 @@
 "use client";
+import { Input } from "@/visual/components/ui/input";
 import { useId, useState } from "react";
 import { AiText } from "@/visual/ai/AiText";
 import { translate } from "@/visual/lib/model";
@@ -26,15 +27,7 @@ function Language({
       <label className="field-label" htmlFor={id}>
         {label}
       </label>
-      <input
-        className="input"
-        id={id}
-        list={`${id}-list`}
-        value={value}
-        maxLength={60}
-        placeholder={placeholder}
-        onChange={(event) => onChange(event.target.value)}
-      />
+      <Input id={id} list={`${id}-list`} value={value} maxLength={60} placeholder={placeholder} onChange={(event) => onChange(event.target.value)} />
       <datalist id={`${id}-list`}>
         {LANGUAGES.map((name) => (
           <option key={name} value={name} />

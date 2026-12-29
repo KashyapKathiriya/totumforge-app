@@ -1,4 +1,5 @@
 "use client";
+import { Input } from "@/visual/components/ui/input";
 import { Copy, Minus, Plus, RotateCcw } from "lucide-react";
 import { useId, useState, type CSSProperties } from "react";
 import { Button } from "@/visual/components/controls";
@@ -54,8 +55,8 @@ function Num({ label, value, max, min = 0, onChange }: { label: string; value: n
   return (
     <label className="field">
       <span className="field-label">{label}</span>
-      <input
-        className="input p4-num"
+      <Input
+        className="p4-num"
         type="number"
         min={min}
         max={max}
@@ -193,8 +194,8 @@ export default function FlexGridBuilder() {
             {(["columns", "rows"] as const).map((key) => (
               <label className="field wide" key={key}>
                 <span className="field-label">{key === "columns" ? "Columns" : "Rows"}</span>
-                <input
-                  className="input mono"
+                <Input
+                  className="mono"
                   value={box[key]}
                   placeholder={key === "rows" ? "Automatic" : "200px 1fr"}
                   aria-invalid={usable(box[key]) ? undefined : true}
@@ -269,7 +270,7 @@ export default function FlexGridBuilder() {
             <Num label="Shrink" value={item.shrink} max={12} onChange={(shrink) => change({ shrink })} />
             <label className="field narrow">
               <span className="field-label">Basis</span>
-              <input className="input mono" value={item.basis} onChange={(event) => change({ basis: event.target.value })} />
+              <Input className="mono" value={item.basis} onChange={(event) => change({ basis: event.target.value })} />
             </label>
           </>
         ) : (

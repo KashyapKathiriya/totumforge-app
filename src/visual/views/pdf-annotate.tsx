@@ -1,4 +1,6 @@
 "use client";
+import { Input } from "@/visual/components/ui/input";
+import { Textarea } from "@/visual/components/ui/textarea";
 import { Download, Trash2, Undo2 } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/visual/components/controls";
@@ -111,7 +113,7 @@ export default function PdfAnnotate({ onBench }: ViewProps) {
             >
               <label>
                 Password, if the file is locked
-                <input className="input" type="password" autoComplete="off" value={password} onChange={(e) => setPassword(e.target.value)} />
+                <Input type="password" autoComplete="off" value={password} onChange={(e) => setPassword(e.target.value)} />
               </label>
               <Button type="submit">Open</Button>
             </form>
@@ -145,7 +147,7 @@ export default function PdfAnnotate({ onBench }: ViewProps) {
                 {needsWords && (
                   <label className="grow">
                     Words, then click the page
-                    <textarea className="input" rows={2} value={words} onChange={(e) => setWords(e.target.value)} />
+                    <Textarea className="input" rows={2} value={words} onChange={(e) => setWords(e.target.value)} />
                   </label>
                 )}
               </div>
@@ -197,7 +199,7 @@ export default function PdfAnnotate({ onBench }: ViewProps) {
                 <Button icon={Trash2} disabled={!marks.length} onClick={() => setMarks([])}>
                   Clear
                 </Button>
-                <Button variant="primary" icon={Download} disabled={!marks.length} onClick={save}>
+                <Button variant="default" icon={Download} disabled={!marks.length} onClick={save}>
                   Save and download
                 </Button>
               </div>

@@ -1,4 +1,6 @@
 "use client";
+import { Slider } from "@/visual/components/ui/slider";
+import { Input } from "@/visual/components/ui/input";
 import { Check, Circle, CircleAlert, Copy, Download, FileArchive, FileText, LoaderCircle, Pause, Play, Plus, X } from "lucide-react";
 import { useCallback, useEffect, useState, type CSSProperties } from "react";
 import { formatBytes, type EngineFile, type FileOutput, type OptionValues } from "@/bridge";
@@ -83,14 +85,7 @@ function Compare({ entry, output }: { entry: FileEntry; output?: FileOutput }) {
           <span className="tag num" style={{ right: 8 }}>
             After · {formatBytes(output.file.blob.size)}
           </span>
-          <input
-            type="range"
-            min={0}
-            max={100}
-            value={at}
-            aria-label="Compare before and after"
-            onChange={(event) => setAt(event.target.valueAsNumber)}
-          />
+          <Slider min={0} max={100} value={at} aria-label="Compare before and after" onValueChange={(next) => setAt(next)} />
         </>
       )}
     </div>
@@ -278,7 +273,7 @@ export function BatchTool({ tool, onBench = false }: ToolBodyProps) {
           </p>
           <div className="row">
             <Button
-              variant="primary"
+              variant="default"
               autoFocus
               onClick={() => {
                 agree(tool.slug);
@@ -352,8 +347,7 @@ export function BatchTool({ tool, onBench = false }: ToolBodyProps) {
                 {results.length > 1 && (
                   <label className="name-pattern">
                     <span className="caption">Name results</span>
-                    <input
-                      className="input"
+                    <Input
                       value={pattern}
                       placeholder="{name}.{ext}"
                       title="{name}, {ext}, {n}, {width} and {height} are filled in for each file."
@@ -387,16 +381,16 @@ export function BatchTool({ tool, onBench = false }: ToolBodyProps) {
               ) : (
                 <>
                   {failed.length > 0 && <Button onClick={() => start(failed)}>Retry failed</Button>}
-                  <Button variant={outputs.length && !left.length ? "plain" : "primary"} onClick={run}>
+                  <Button variant={outputs.length && !left.length ? "outline" : "default"} onClick={run}>
                     {!left.length ? "Run again" : left.length === 1 ? "Run" : `Run all ${left.length}`}
                   </Button>
                   {texts.length > 0 && (
-                    <Button variant={left.length ? "plain" : "primary"} icon={Copy} onClick={copy}>
+                    <Button variant={left.length ? "outline" : "default"} icon={Copy} onClick={copy}>
                       Copy text
                     </Button>
                   )}
                   {results.length > 0 && (
-                    <Button variant={left.length ? "plain" : "primary"} icon={Download} onClick={download}>
+                    <Button variant={left.length ? "outline" : "default"} icon={Download} onClick={download}>
                       Download{results.length > 1 && ` ${results.length} files`}
                     </Button>
                   )}

@@ -64,7 +64,7 @@ export default function ScreenRecorderView() {
       {preview && <video ref={video} className="media-shot" autoPlay muted playsInline aria-label="What is being recorded" />}
       {tape.phase === "idle" ? (
         <div className="row">
-          <Button variant="primary" icon={MonitorUp} onClick={start}>
+          <Button variant="default" icon={MonitorUp} onClick={start}>
             Choose what to record
           </Button>
         </div>

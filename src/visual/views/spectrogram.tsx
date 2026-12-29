@@ -117,7 +117,7 @@ function Picture({ sound, file }: { sound: Sound; file: Picked }) {
       {panel}
       <div className="row">
         <Button
-          variant="primary"
+          variant="default"
           icon={Download}
           onClick={async () => downloadFile({ name: `${stem(file.file.name)}-spectrogram.png`, blob: await canvasBlob(canvas.current!) })}
         >

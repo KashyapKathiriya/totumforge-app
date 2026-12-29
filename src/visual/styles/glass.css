@@ -31,7 +31,7 @@
   background: var(--surface);
 }
 /* What floats over other text has to stay easy to read, so it is nearly solid. */
-:root[data-surface="glass"] :is(.select-list, dialog, .toast, .tools-menu) {
+:root[data-surface="glass"] :is(.select-list, .dialog, .toast, .tools-menu) {
   --surface: light-dark(#ffffffe8, #1b1e2be8);
   --soft: light-dark(#eef2faa6, #ffffff14);
   backdrop-filter: blur(24px) saturate(1.5);

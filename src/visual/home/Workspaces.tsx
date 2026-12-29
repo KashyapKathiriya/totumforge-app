@@ -1,4 +1,5 @@
 "use client";
+import { Input } from "@/visual/components/ui/input";
 import { Save, X } from "lucide-react";
 import { useEffect, useId, useState } from "react";
 import { Button, IconButton } from "@/visual/components/controls";
@@ -40,8 +41,8 @@ export function Workspaces({ home }: { home: Block[] }) {
           setNaming(false);
         }}
       >
-        <input className="input" name="name" aria-label="Workspace name" placeholder="Workspace name" maxLength={40} required autoFocus />
-        <Button type="submit" variant="primary">
+        <Input name="name" aria-label="Workspace name" placeholder="Workspace name" maxLength={40} required autoFocus />
+        <Button type="submit" variant="default">
           Save
         </Button>
         <Button variant="ghost" onClick={() => setNaming(false)}>

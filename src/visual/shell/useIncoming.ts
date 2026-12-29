@@ -53,7 +53,7 @@ export function useIncoming(): boolean {
       void openFiles(toEngineFiles(event.dataTransfer!.files), panel?.dataset.tool);
     };
     const onPaste = (event: ClipboardEvent) => {
-      if (document.querySelector("dialog[open]") || event.defaultPrevented || ownsInput(event.target)) return;
+      if (document.querySelector("[data-slot=dialog-content]") || event.defaultPrevented || ownsInput(event.target)) return;
       const files = toEngineFiles(event.clipboardData?.files ?? []);
       if (files.length) {
         event.preventDefault();

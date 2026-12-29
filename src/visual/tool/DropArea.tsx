@@ -20,7 +20,7 @@ export function DropArea({ input, limits, onFiles, onSample }: Props) {
         <p>{input.hint}. You can also paste.</p>
         {limits && <p className="caption">{limits}.</p>}
         <div className="row">
-          <Button variant="primary" onClick={() => chooseFiles({ multiple: true, accept: input.accept.join() }, onFiles)}>
+          <Button variant="default" onClick={() => chooseFiles({ multiple: true, accept: input.accept.join() }, onFiles)}>
             Choose files
           </Button>
           <Button

@@ -65,7 +65,7 @@ export default function AudioNormalizerView({ onBench }: ViewProps) {
       {panel}
       <p className="caption">Loudness is measured as in ITU-R BS.1770. Only the level changes, with no compression. Results are 24-bit WAV.</p>
       <div className="row">
-        <Button variant="primary" icon={Activity} disabled={job.busy || !files.files.length} onClick={go}>
+        <Button variant="default" icon={Activity} disabled={job.busy || !files.files.length} onClick={go}>
           Normalize
         </Button>
       </div>

@@ -1,4 +1,5 @@
 "use client";
+import { Textarea } from "@/visual/components/ui/textarea";
 import { Code, Download, FileDown, FolderOpen } from "lucide-react";
 import { useCallback, useDeferredValue, useEffect, useId, useMemo, useRef, useState } from "react";
 import type { EngineFile } from "@/bridge";
@@ -147,7 +148,7 @@ export default function MarkdownEditor({ onBench }: ViewProps) {
             Markdown
           </label>
           {long.pager}
-          <textarea className="view-area mono" id={id} {...long.box} spellCheck />
+          <Textarea className="view-area mono" id={id} {...long.box} spellCheck />
         </div>
         <div className="md-pane">
           <span className="field-label" aria-hidden>

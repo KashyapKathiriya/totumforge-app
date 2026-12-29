@@ -105,7 +105,7 @@ export default function ToneGeneratorView() {
         Start with your device turned down, above all with headphones. High and low tones can harm ears and speakers before they sound loud.
       </p>
       <div className="row wrap">
-        <Button variant="primary" icon={playing ? Square : Play} onClick={playing ? stop : start}>
+        <Button variant="default" icon={playing ? Square : Play} onClick={playing ? stop : start}>
           {playing ? "Stop" : "Play"}
         </Button>
         <Button

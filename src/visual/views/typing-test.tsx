@@ -1,4 +1,5 @@
 "use client";
+import { Textarea } from "@/visual/components/ui/textarea";
 import { RotateCcw } from "lucide-react";
 import { useEffect, useId, useState } from "react";
 import { Button } from "@/visual/components/controls";
@@ -101,7 +102,7 @@ export default function TypingTestView() {
         </div>
       </div>
       {passage < 0 && (
-        <textarea
+        <Textarea
           className="view-area short"
           aria-label="Your own text"
           placeholder="Paste the text to practice with"
@@ -123,7 +124,7 @@ export default function TypingTestView() {
           </span>
         ))}
       </p>
-      <textarea
+      <Textarea
         className="view-area short mono"
         aria-label="Type the text above"
         aria-describedby={`${id}-passage`}

@@ -117,7 +117,9 @@ export function CollabScreen({ kind, onBench, extra, children }: Props) {
     collab
       .list(kind)
       .then((all) => live && setDocuments(all))
-      .catch(() => live && setProblem("This browser is not letting the site save anything, so documents cannot be kept. Private windows often do this."));
+      .catch(
+        () => live && setProblem("This browser is not letting the site save anything, so documents cannot be kept. Private windows often do this."),
+      );
     return () => {
       live = false;
     };
@@ -146,7 +148,7 @@ export function CollabScreen({ kind, onBench, extra, children }: Props) {
   return (
     <div className="collab collab-home">
       <div className="row">
-        <Button variant="primary" icon={FilePlus2} onClick={create}>
+        <Button variant="default" icon={FilePlus2} onClick={create}>
           {words.new}
         </Button>
         {!onBench && extra?.(show)}
@@ -189,7 +191,7 @@ export function CollabScreen({ kind, onBench, extra, children }: Props) {
           </p>
           <div className="row">
             <Button onClick={() => setDoomed(null)}>Keep it</Button>
-            <Button variant="primary" onClick={() => void erase()}>
+            <Button variant="default" onClick={() => void erase()}>
               Delete
             </Button>
           </div>

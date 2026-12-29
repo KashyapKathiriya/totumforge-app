@@ -78,7 +78,7 @@ export default function VideoJoinerView({ onBench }: ViewProps) {
       {panel}
       <p className="caption">{REAL_TIME}</p>
       <div className="row">
-        <Button variant="primary" icon={Combine} disabled={job.busy || files.files.length < 2} onClick={go}>
+        <Button variant="default" icon={Combine} disabled={job.busy || files.files.length < 2} onClick={go}>
           Join videos
         </Button>
       </div>

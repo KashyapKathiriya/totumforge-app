@@ -1,4 +1,5 @@
 "use client";
+import { Checkbox } from "@/visual/components/ui/checkbox";
 import { Download } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/visual/components/controls";
@@ -56,7 +57,7 @@ export default function FolderOrganizer({ onBench }: ViewProps) {
           </Select>
         </label>
         <label className="check">
-          <input type="checkbox" checked={rule.keep} onChange={(e) => preview(files, { ...rule, keep: e.target.checked })} /> Keep existing subfolders
+          <Checkbox checked={rule.keep} onCheckedChange={(checked) => preview(files, { ...rule, keep: checked })} /> Keep existing subfolders
         </label>
       </div>
       <Status job={job} />
@@ -66,7 +67,7 @@ export default function FolderOrganizer({ onBench }: ViewProps) {
             <span className="grow" role="status">
               Plan for {moves.length} files. Nothing has been changed yet.
             </span>
-            <Button variant="primary" icon={Download} onClick={save}>
+            <Button variant="default" icon={Download} onClick={save}>
               Download sorted ZIP
             </Button>
           </div>

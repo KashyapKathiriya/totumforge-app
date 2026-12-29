@@ -32,7 +32,7 @@ export function ArrangeBar({ home }: { home: Block[] }) {
         >
           Reset layout
         </Button>
-        <Button variant="primary" icon={Check} onClick={() => arranging.set(false)}>
+        <Button variant="default" icon={Check} onClick={() => arranging.set(false)}>
           Done
         </Button>
       </div>

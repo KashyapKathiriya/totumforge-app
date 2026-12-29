@@ -1,4 +1,6 @@
 "use client";
+import { Switch } from "@/visual/components/ui/switch";
+import { Input } from "@/visual/components/ui/input";
 import { Pause, Play, RotateCcw, SkipForward } from "lucide-react";
 import { useId } from "react";
 import { Button } from "@/visual/components/controls";
@@ -20,9 +22,9 @@ function NumberBox({ label, value, min, max, onChange }: { label: string; value:
   return (
     <label className="field narrow">
       <span className="field-label">{label}</span>
-      <input
+      <Input
         key={value}
-        className="input num"
+        className="num"
         type="number"
         inputMode="numeric"
         min={min}
@@ -72,7 +74,7 @@ export default function FocusTimer() {
         <i style={{ transform: `scaleX(${Math.min(1, 1 - left / full)})` }} />
       </span>
       <div className="row wrap center">
-        <Button variant="primary" icon={running ? Pause : Play} onClick={toggle}>
+        <Button variant="default" icon={running ? Pause : Play} onClick={toggle}>
           {running ? "Pause" : state.left === null ? "Start" : "Resume"}
         </Button>
         <Button icon={RotateCcw} onClick={() => focus.set((s) => ({ ...s, endsAt: null, left: null }))}>
@@ -104,22 +106,15 @@ export default function FocusTimer() {
           </div>
           <label className="switch">
             Start the next phase by itself
-            <input
-              type="checkbox"
-              role="switch"
-              checked={state.auto}
-              onChange={(event) => focus.set((s) => ({ ...s, auto: event.target.checked }))}
-            />
+            <Switch checked={state.auto} onCheckedChange={(checked) => focus.set((s) => ({ ...s, auto: checked }))} />
           </label>
           <label className="switch">
             Sound at the end
-            <input
-              type="checkbox"
-              role="switch"
+            <Switch
               checked={state.sound}
-              onChange={(event) => {
+              onCheckedChange={(checked) => {
                 unlockSound();
-                focus.set((s) => ({ ...s, sound: event.target.checked }));
+                focus.set((s) => ({ ...s, sound: checked }));
               }}
             />
           </label>

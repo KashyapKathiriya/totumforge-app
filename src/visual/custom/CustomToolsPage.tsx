@@ -1,4 +1,6 @@
 "use client";
+import { Input } from "@/visual/components/ui/input";
+import { Textarea } from "@/visual/components/ui/textarea";
 import { Copy, Download, Play, Plus, Square, X } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import type { OptionValue } from "@/bridge";
@@ -66,8 +68,8 @@ function FieldRow<T extends CustomInput>({ kind, field, onChange, onRemove }: Ro
       <div className="row wrap field-row">
         <label className="field grow">
           <span className="field-label">Name in code</span>
-          <input
-            className="input grow pipeline-name mono"
+          <Input
+            className="grow pipeline-name mono"
             aria-label={`Name in code of ${name}`}
             placeholder="Name in code"
             maxLength={40}
@@ -79,8 +81,8 @@ function FieldRow<T extends CustomInput>({ kind, field, onChange, onRemove }: Ro
         </label>
         <label className="field grow">
           <span className="field-label">Label</span>
-          <input
-            className="input grow pipeline-name"
+          <Input
+            className="grow pipeline-name"
             aria-label={`Label of ${name}`}
             placeholder="Label"
             maxLength={60}
@@ -109,8 +111,8 @@ function FieldRow<T extends CustomInput>({ kind, field, onChange, onRemove }: Ro
           </label>
           <label className="field grow">
             <span className="field-label">Default</span>
-            <input
-              className="input grow pipeline-name"
+            <Input
+              className="grow pipeline-name"
               aria-label={`Default of ${name}`}
               placeholder={option.type === "switch" ? "true or false" : "Default"}
               maxLength={1000}
@@ -121,8 +123,8 @@ function FieldRow<T extends CustomInput>({ kind, field, onChange, onRemove }: Ro
           {option.type === "choice" && (
             <label className="field grow">
               <span className="field-label">Choices</span>
-              <input
-                className="input grow pipeline-name"
+              <Input
+                className="grow pipeline-name"
                 aria-label={`Choices of ${name}`}
                 placeholder="Choices, separated by commas"
                 maxLength={1000}
@@ -282,8 +284,8 @@ export function CustomToolsPage() {
               save();
             }}
           >
-            <input
-              className="input grow pipeline-name"
+            <Input
+              className="grow pipeline-name"
               aria-label="Tool name"
               placeholder="Name this tool"
               maxLength={60}
@@ -292,8 +294,7 @@ export function CustomToolsPage() {
             />
             <Button type="submit">Save</Button>
           </form>
-          <input
-            className="input"
+          <Input
             aria-label="Description"
             placeholder="What it does"
             maxLength={200}
@@ -312,7 +313,7 @@ export function CustomToolsPage() {
             <label className="field-label" htmlFor={`${id}-code`}>
               JavaScript
             </label>
-            <textarea
+            <Textarea
               className="input pipeline-text"
               id={`${id}-code`}
               style={{ height: 260 }}
@@ -334,7 +335,7 @@ export function CustomToolsPage() {
                 <label className="field-label" htmlFor={`${id}-in-${input.id}`}>
                   {input.label || input.id}
                 </label>
-                <textarea
+                <Textarea
                   className="input pipeline-text"
                   id={`${id}-in-${input.id}`}
                   spellCheck={false}
@@ -367,7 +368,7 @@ export function CustomToolsPage() {
                 Stop
               </Button>
             )}
-            <Button variant="primary" icon={Play} disabled={running || Boolean(error)} onClick={start} title="Ctrl or Cmd and Enter">
+            <Button variant="default" icon={Play} disabled={running || Boolean(error)} onClick={start} title="Ctrl or Cmd and Enter">
               Run
             </Button>
           </div>
@@ -384,7 +385,7 @@ export function CustomToolsPage() {
                 <Button icon={Copy} onClick={() => copyText(result.text, "Output copied")}>
                   Copy
                 </Button>
-                <IconButton variant="plain" icon={Download} label="Download" onClick={() => downloadText(result.text, "output.txt")} />
+                <IconButton variant="outline" icon={Download} label="Download" onClick={() => downloadText(result.text, "output.txt")} />
               </div>
               <div className="output" tabIndex={0} role="region" aria-label="Output text">
                 <pre className="step-preview">{result.text}</pre>

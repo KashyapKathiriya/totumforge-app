@@ -1,4 +1,5 @@
 "use client";
+import { Switch } from "@/visual/components/ui/switch";
 import { Trash2, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
@@ -92,12 +93,10 @@ export function HistoryPage() {
       <div className="history-bar">
         <label className="switch">
           Keep history
-          <input
-            type="checkbox"
-            role="switch"
+          <Switch
             checked={saved?.enabled ?? true}
             disabled={!saved}
-            onChange={(event) => history.update((current) => ({ ...current, enabled: event.target.checked }))}
+            onCheckedChange={(checked) => history.update((current) => ({ ...current, enabled: checked }))}
           />
         </label>
         <Button icon={Trash2} disabled={!saved?.entries.length} onClick={clear}>

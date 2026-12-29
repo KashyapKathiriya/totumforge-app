@@ -1,4 +1,5 @@
 "use client";
+import { Input } from "@/visual/components/ui/input";
 import { ArrowUpRight, Circle, Copy, Diamond, Download, MousePointer2, Pencil, Redo2, Square, Trash2, Type, Undo2, X } from "lucide-react";
 import { useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { Button, IconButton } from "@/visual/components/controls";
@@ -216,9 +217,9 @@ export default function Whiteboard() {
             onClick={() => setTool(name)}
           />
         ))}
-        <input
+        <Input
           type="color"
-          className="input color-input"
+          className="color-input"
           aria-label="Line color"
           value={selected?.color ?? color}
           onChange={(event) => {
@@ -226,9 +227,9 @@ export default function Whiteboard() {
             edit({ color: event.target.value });
           }}
         />
-        <input
+        <Input
           type="color"
-          className="input color-input"
+          className="color-input"
           aria-label="Fill color"
           value={(selected ? selected.fill : fill) || "#ffffff"}
           onChange={(event) => {
@@ -262,9 +263,9 @@ export default function Whiteboard() {
       </div>
       <label className="field">
         <span className="field-label">Label of the selected shape</span>
-        <input
+        <Input
           ref={label}
-          className="input"
+
           value={selected?.text ?? ""}
           disabled={!selected || selected.type === "pen"}
           onChange={(event) => edit({ text: event.target.value.slice(0, 500) })}

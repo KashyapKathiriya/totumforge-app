@@ -1,4 +1,5 @@
 "use client";
+import { Input } from "@/visual/components/ui/input";
 import { ChevronDown, SlidersHorizontal, X } from "lucide-react";
 import { useId, useState } from "react";
 import { applies, cleanOptions, defaultOptions, type Option, type OptionValue, type OptionValues, type ToolDeclaration } from "@/bridge";
@@ -45,8 +46,8 @@ function Presets({ tool, options, onChange }: Props) {
           setNaming(false);
         }}
       >
-        <input className="input" name="name" aria-label="Preset name" placeholder="Preset name" maxLength={40} required autoFocus />
-        <Button type="submit" variant="primary">
+        <Input name="name" aria-label="Preset name" placeholder="Preset name" maxLength={40} required autoFocus />
+        <Button type="submit" variant="default">
           Save
         </Button>
       </form>

@@ -62,7 +62,7 @@ function Silence({ sound, file }: { sound: Sound; file: Picked }) {
         >
           {playing ? "Stop" : "Play result"}
         </Button>
-        <Button variant="primary" icon={Scissors} disabled={job.busy || !cuts.length} onClick={go}>
+        <Button variant="default" icon={Scissors} disabled={job.busy || !cuts.length} onClick={go}>
           Remove silence
         </Button>
       </div>

@@ -1,4 +1,5 @@
 "use client";
+import { buttonVariants } from "@/visual/components/ui/button";
 import { ArrowRight, ChevronDown, LayoutList, Pin } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type ClipboardEvent, type KeyboardEvent } from "react";
@@ -172,7 +173,7 @@ export function Bench({ own }: { own: string[] }) {
             Arrange
           </Button>
         )}
-        <Link className="button ghost" href={`/tools/${slug}`}>
+        <Link className={buttonVariants({ variant: "ghost" })} href={`/tools/${slug}`}>
           All options
           <ArrowRight aria-hidden />
         </Link>

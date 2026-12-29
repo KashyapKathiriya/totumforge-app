@@ -1,4 +1,6 @@
 "use client";
+import { Checkbox } from "@/visual/components/ui/checkbox";
+import { Input } from "@/visual/components/ui/input";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Button } from "@/visual/components/controls";
@@ -104,7 +106,7 @@ export default function HexViewer({ onBench }: ViewProps) {
           >
             <label>
               Search
-              <input className="input mono" value={query.search} onChange={(e) => setQuery({ ...query, search: e.target.value })} />
+              <Input className="mono" value={query.search} onChange={(e) => setQuery({ ...query, search: e.target.value })} />
             </label>
             <label>
               As
@@ -114,15 +116,10 @@ export default function HexViewer({ onBench }: ViewProps) {
               </Select>
             </label>
             <label className="check">
-              <input
-                type="checkbox"
-                checked={query.nocase}
-                disabled={query.as === "hex"}
-                onChange={(e) => setQuery({ ...query, nocase: e.target.checked })}
-              />{" "}
+              <Checkbox checked={query.nocase} disabled={query.as === "hex"} onCheckedChange={(checked) => setQuery({ ...query, nocase: checked })} />{" "}
               Ignore case
             </label>
-            <Button type="submit" variant="primary">
+            <Button type="submit" variant="default">
               Find
             </Button>
           </form>
@@ -136,7 +133,7 @@ export default function HexViewer({ onBench }: ViewProps) {
           >
             <label>
               Go to offset
-              <input className="input mono" placeholder="256 or 0x100" value={jump} onChange={(e) => setJump(e.target.value)} />
+              <Input className="mono" placeholder="256 or 0x100" value={jump} onChange={(e) => setJump(e.target.value)} />
             </label>
             <Button type="submit">Go</Button>
           </form>
@@ -203,7 +200,7 @@ export default function HexViewer({ onBench }: ViewProps) {
             </Button>
           </div>
           <label className="row">
-            <input type="checkbox" checked={little} onChange={(e) => setLittle(e.target.checked)} /> Little endian
+            <Checkbox checked={little} onCheckedChange={(checked) => setLittle(checked)} /> Little endian
           </label>
           <dl className="view-facts">
             {inspect(bytes.subarray(at - page, at - page + 8), little).map(([label, value]) => (

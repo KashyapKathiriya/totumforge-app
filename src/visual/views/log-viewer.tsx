@@ -1,4 +1,6 @@
 "use client";
+import { Checkbox } from "@/visual/components/ui/checkbox";
+import { Input } from "@/visual/components/ui/input";
 import { ChevronLeft, ChevronRight, Copy } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/visual/components/controls";
@@ -23,7 +25,12 @@ const LEVELS = [
   ["other", "Other"],
 ];
 // A syslog line gives no year, so the year 2000 stands in for it and is left out.
-const stamp = (time: number) => new Date(time).toISOString().slice(0, 19).replace("T", " ").replace(/^2000-/, "");
+const stamp = (time: number) =>
+  new Date(time)
+    .toISOString()
+    .slice(0, 19)
+    .replace("T", " ")
+    .replace(/^2000-/, "");
 const START = { search: "", regex: false, levels: "", from: "", to: "", page: 0 };
 
 export default function LogViewer({ onBench }: ViewProps) {
@@ -62,20 +69,20 @@ export default function LogViewer({ onBench }: ViewProps) {
           >
             <label>
               Search
-              <input className="input" value={filter.search} onChange={(e) => set({ search: e.target.value })} />
+              <Input value={filter.search} onChange={(e) => set({ search: e.target.value })} />
             </label>
             <label className="check">
-              <input type="checkbox" checked={filter.regex} onChange={(e) => set({ regex: e.target.checked })} /> Regular expression
+              <Checkbox checked={filter.regex} onCheckedChange={(checked) => set({ regex: checked })} /> Regular expression
             </label>
             <label>
               From
-              <input className="input" placeholder="2026-03-14 09:00" value={filter.from} onChange={(e) => set({ from: e.target.value })} />
+              <Input placeholder="2026-03-14 09:00" value={filter.from} onChange={(e) => set({ from: e.target.value })} />
             </label>
             <label>
               To
-              <input className="input" placeholder="2026-03-14 10:00" value={filter.to} onChange={(e) => set({ to: e.target.value })} />
+              <Input placeholder="2026-03-14 10:00" value={filter.to} onChange={(e) => set({ to: e.target.value })} />
             </label>
-            <Button type="submit" variant="primary">
+            <Button type="submit" variant="default">
               Filter
             </Button>
           </form>
@@ -83,10 +90,9 @@ export default function LogViewer({ onBench }: ViewProps) {
             <div className="row pf-controls" role="group" aria-label="Levels">
               {LEVELS.map(([value, label]) => (
                 <label key={value} className="check">
-                  <input
-                    type="checkbox"
+                  <Checkbox
                     checked={wanted.has(value)}
-                    onChange={() => {
+                    onCheckedChange={() => {
                       const next = new Set(wanted);
                       if (!next.delete(value)) next.add(value);
                       void show(file, { ...filter, levels: [...next].join(), page: 0 });

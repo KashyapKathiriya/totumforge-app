@@ -79,7 +79,7 @@ function Frames({ file, meta, playerRef }: VideoProps) {
     <>
       {panel}
       <div className="row">
-        <Button variant="primary" icon={Images} disabled={job.busy} onClick={go}>
+        <Button variant="default" icon={Images} disabled={job.busy} onClick={go}>
           Extract
         </Button>
       </div>

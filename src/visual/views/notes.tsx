@@ -1,4 +1,6 @@
 "use client";
+import { Input } from "@/visual/components/ui/input";
+import { Textarea } from "@/visual/components/ui/textarea";
 import { Copy, Download, Plus, Trash2 } from "lucide-react";
 import { useId, useRef, type KeyboardEvent } from "react";
 import { useLongText } from "@/visual/components/useLongText";
@@ -80,7 +82,7 @@ export default function NotesView({ onBench }: ViewProps) {
       <div className="row">
         <div className="view-tabs grow" role="tablist" aria-label="Notes" ref={tabs} onKeyDown={onTabKey}>
           {list.map((other) => (
-            <button
+            <Button
               key={other.id}
               type="button"
               role="tab"
@@ -88,11 +90,11 @@ export default function NotesView({ onBench }: ViewProps) {
               aria-selected={other === note}
               aria-controls={`${id}-panel`}
               tabIndex={other === note ? 0 : -1}
-              className="button ghost"
+              variant="ghost"
               onClick={() => show(other.id)}
             >
               <span className="clip">{other.title || "Untitled"}</span>
-            </button>
+            </Button>
           ))}
         </div>
         <Button icon={Plus} onClick={() => add()}>
@@ -100,8 +102,7 @@ export default function NotesView({ onBench }: ViewProps) {
         </Button>
       </div>
       <div className="notes-panel" role="tabpanel" id={`${id}-panel`} aria-labelledby={`${id}-${note.id}`}>
-        <input
-          className="input"
+        <Input
           aria-label="Note title"
           placeholder="Untitled"
           value={note.title}
@@ -109,12 +110,7 @@ export default function NotesView({ onBench }: ViewProps) {
           onChange={(event) => change(note.id, { title: event.target.value })}
         />
         {long.pager}
-        <textarea
-          className="view-area"
-          aria-label="Note"
-          placeholder="Write here. It saves as you type."
-          {...long.box}
-        />
+        <Textarea className="view-area" aria-label="Note" placeholder="Write here. It saves as you type." {...long.box} />
       </div>
       <div className="row wrap">
         <span className="caption grow num">

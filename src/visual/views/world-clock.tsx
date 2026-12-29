@@ -1,4 +1,5 @@
 "use client";
+import { Input } from "@/visual/components/ui/input";
 import { ChevronDown, ChevronUp, Moon, Plus, Sun, X } from "lucide-react";
 import { useId, useState } from "react";
 import { Button, IconButton } from "@/visual/components/controls";
@@ -114,8 +115,7 @@ export default function WorldClock() {
       >
         <label className="field wide">
           <span className="field-label">City</span>
-          <input
-            className="input"
+          <Input
             list={`${id}-cities`}
             value={name}
             placeholder="Type a city"
@@ -134,10 +134,10 @@ export default function WorldClock() {
             </option>
           ))}
         </datalist>
-        <button type="submit" className="button primary" disabled={!name.trim()}>
+        <Button type="submit" variant="default" disabled={!name.trim()}>
           <Plus aria-hidden />
           Add city
-        </button>
+        </Button>
       </form>
       <p className="danger caption" id={`${id}-problem`} role="alert">
         {problem}

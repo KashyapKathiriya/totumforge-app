@@ -46,7 +46,7 @@ function Trim({ file, meta, playerRef }: VideoProps) {
       {panel}
       <p className="caption">{REAL_TIME}</p>
       <div className="row">
-        <Button variant="primary" icon={Scissors} disabled={job.busy} onClick={go}>
+        <Button variant="default" icon={Scissors} disabled={job.busy} onClick={go}>
           Trim video
         </Button>
       </div>

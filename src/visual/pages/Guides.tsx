@@ -1,3 +1,4 @@
+import { buttonVariants } from "@/visual/components/ui/button";
 import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { getTool } from "@/bridge";
@@ -63,7 +64,7 @@ export function GuidePage({ guide }: { guide: Guide }) {
           <b>{tool.name}</b>
           <span className="tool-description">{tool.description}</span>
         </span>
-        <Link className="button primary" href={`/tools/${tool.slug}`}>
+        <Link className={buttonVariants({ variant: "default" })} href={`/tools/${tool.slug}`}>
           Open tool
         </Link>
       </div>

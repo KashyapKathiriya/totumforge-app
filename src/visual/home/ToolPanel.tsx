@@ -1,4 +1,5 @@
 "use client";
+import { buttonVariants } from "@/visual/components/ui/button";
 import { Maximize2 } from "lucide-react";
 import Link from "next/link";
 import type { ToolDeclaration } from "@/bridge";
@@ -14,7 +15,12 @@ export function ToolPanel({ tool }: { tool: ToolDeclaration }) {
       <header>
         <Glyph tool={tool.slug} />
         <h2 className="clip">{tool.name}</h2>
-        <Link className="button ghost square" href={`/tools/${tool.slug}`} aria-label={`Open ${tool.name} with all options`} data-tip="All options">
+        <Link
+          className={buttonVariants({ variant: "ghost", size: "icon" })}
+          href={`/tools/${tool.slug}`}
+          aria-label={`Open ${tool.name} with all options`}
+          data-tip="All options"
+        >
           <Maximize2 aria-hidden />
         </Link>
       </header>

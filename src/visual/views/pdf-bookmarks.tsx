@@ -1,4 +1,5 @@
 "use client";
+import { Input } from "@/visual/components/ui/input";
 import { ChevronDown, ChevronUp, Download, IndentDecrease, IndentIncrease, Plus, Trash2, WandSparkles } from "lucide-react";
 import { useState } from "react";
 import { Button, IconButton } from "@/visual/components/controls";
@@ -71,7 +72,7 @@ export default function PdfBookmarks({ onBench }: ViewProps) {
             >
               <label>
                 Password, if the file is locked
-                <input className="input" type="password" autoComplete="off" value={password} onChange={(e) => setPassword(e.target.value)} />
+                <Input type="password" autoComplete="off" value={password} onChange={(e) => setPassword(e.target.value)} />
               </label>
               <Button type="submit">Open</Button>
             </form>
@@ -90,21 +91,20 @@ export default function PdfBookmarks({ onBench }: ViewProps) {
                 <span className="grow caption num" role="status">
                   {marks.length} bookmarks · {pages} pages
                 </span>
-                <Button variant="primary" icon={Download} onClick={save}>
+                <Button variant="default" icon={Download} onClick={save}>
                   Save and download
                 </Button>
               </div>
               <ol className="pf-marks" aria-label="Bookmarks">
                 {marks.map((mark, i) => (
                   <li key={mark.id} style={{ paddingInlineStart: mark.depth * 20 }}>
-                    <input
-                      className="input"
+                    <Input
                       aria-label={`Title of bookmark ${i + 1}`}
                       value={mark.title}
                       onChange={(e) => change(mark.id, { title: e.target.value })}
                     />
-                    <input
-                      className="input num"
+                    <Input
+                      className="num"
                       type="number"
                       min={1}
                       max={pages}

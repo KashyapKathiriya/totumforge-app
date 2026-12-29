@@ -1,4 +1,5 @@
 "use client";
+import { buttonVariants } from "@/visual/components/ui/button";
 import { ChevronDown, Menu as MenuIcon, Moon, Search, Settings, Sun } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -62,17 +63,19 @@ export function TopNav() {
           <kbd aria-hidden>{showKeys(keys.palette, mac)}</kbd>
         </Button>
         {/* Both icons are here and CSS shows one, because the server cannot know the theme. */}
-        <button
+        <Button
           type="button"
-          className="button square ghost theme-button"
+          variant="ghost"
+          size="icon"
+          className="theme-button"
           aria-label="Switch light and dark"
           data-tip="Switch light and dark"
           onClick={toggleTheme}
         >
           <Moon aria-hidden />
           <Sun aria-hidden />
-        </button>
-        <Link href="/settings" className="button square ghost" aria-label="Settings" data-tip="Settings">
+        </Button>
+        <Link href="/settings" className={buttonVariants({ variant: "ghost", size: "icon" })} aria-label="Settings" data-tip="Settings">
           <Settings aria-hidden />
         </Link>
       </div>

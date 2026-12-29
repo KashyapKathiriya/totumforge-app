@@ -105,7 +105,7 @@ export default function MediaRecorderView() {
       {stream && <Level stream={stream} />}
       {tape.phase === "idle" ? (
         <div className="row">
-          <Button variant="primary" icon={Video} onClick={start}>
+          <Button variant="default" icon={Video} onClick={start}>
             Start recording
           </Button>
         </div>

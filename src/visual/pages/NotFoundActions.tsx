@@ -1,4 +1,5 @@
 "use client";
+import { buttonVariants } from "@/visual/components/ui/button";
 import { Search } from "lucide-react";
 import Link from "next/link";
 import { getTool, tools } from "@/bridge";
@@ -17,7 +18,7 @@ export function NotFoundActions() {
         <Button icon={Search} onClick={() => palette.set(true)}>
           Search {tools.length} tools
         </Button>
-        <Link className="button primary" href="/tools">
+        <Link className={buttonVariants({ variant: "default" })} href="/tools">
           See all tools
         </Link>
       </div>

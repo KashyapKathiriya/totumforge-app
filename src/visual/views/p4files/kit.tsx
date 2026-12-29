@@ -128,11 +128,11 @@ export function Picker({ slug, title, hint, onFiles, folder = false, multiple = 
       <p className="caption">{hint}</p>
       <div className="row center">
         {folder && (
-          <Button variant="primary" icon={FolderOpen} onClick={() => pick(true, true, "", give)}>
+          <Button variant="default" icon={FolderOpen} onClick={() => pick(true, true, "", give)}>
             Choose folder
           </Button>
         )}
-        <Button variant={folder ? "plain" : "primary"} icon={Upload} onClick={() => pick(false, multiple || folder, accept, give)}>
+        <Button variant={folder ? "outline" : "default"} icon={Upload} onClick={() => pick(false, multiple || folder, accept, give)}>
           {multiple || folder ? "Choose files" : "Choose file"}
         </Button>
         {sample && (

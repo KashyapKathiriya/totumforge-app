@@ -1,4 +1,5 @@
 "use client";
+import { Input } from "@/visual/components/ui/input";
 import Collaboration from "@tiptap/extension-collaboration";
 import CollaborationCaret from "@tiptap/extension-collaboration-caret";
 import Highlight from "@tiptap/extension-highlight";
@@ -202,11 +203,11 @@ function Toolbar({ editor }: { editor: Editor }) {
             }}
           >
             <h2 id="link-title">Link</h2>
-            <input className="input" name="address" aria-label="Address" placeholder="https://example.com" defaultValue={linking} autoFocus />
+            <Input name="address" aria-label="Address" placeholder="https://example.com" defaultValue={linking} autoFocus />
             <p className="caption">Leave it empty to remove the link.</p>
             <div className="row">
               <Button onClick={() => setLinking(null)}>Cancel</Button>
-              <Button variant="primary" type="submit">
+              <Button variant="default" type="submit">
                 Apply
               </Button>
             </div>

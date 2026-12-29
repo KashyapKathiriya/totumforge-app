@@ -93,7 +93,7 @@ export function AiText({
             Stop
           </Button>
         ) : (
-          <Button variant="primary" icon={Sparkles} disabled={!ready} onClick={run}>
+          <Button variant="default" icon={Sparkles} disabled={!ready} onClick={run}>
             {verb}
           </Button>
         )}

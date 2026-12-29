@@ -20,7 +20,7 @@ export async function copyText(text: string, message = "Copied") {
     // Pages opened over plain http have no clipboard access. The older command still works there.
     const area = document.createElement("textarea");
     area.value = text;
-    (document.querySelector("dialog[open]") ?? document.body).append(area);
+    (document.querySelector("[data-slot=dialog-content]") ?? document.body).append(area);
     area.select();
     const copied = document.execCommand("copy");
     area.remove();

@@ -1,4 +1,5 @@
 "use client";
+import { Input } from "@/visual/components/ui/input";
 import { Code, Copy, Download, ImageDown } from "lucide-react";
 import katex from "katex";
 import "katex/dist/katex.min.css";
@@ -169,13 +170,7 @@ export default function LatexEditor() {
           <label className="field-label" htmlFor="latex-color">
             Color
           </label>
-          <input
-            id="latex-color"
-            type="color"
-            className="input color-input"
-            value={values.color}
-            onChange={(event) => set("color")(event.target.value)}
-          />
+          <Input id="latex-color" type="color" className="color-input" value={values.color} onChange={(event) => set("color")(event.target.value)} />
         </div>
       </div>
       {result.error && (
@@ -189,7 +184,7 @@ export default function LatexEditor() {
         <span hidden={Boolean(result.html)}>{result.error ? "" : "Type an equation above."}</span>
       </div>
       <div className="row wrap">
-        <Button variant="primary" icon={ImageDown} disabled={!result.html} onClick={savePng}>
+        <Button variant="default" icon={ImageDown} disabled={!result.html} onClick={savePng}>
           Save PNG
         </Button>
         <Button icon={Download} disabled={!result.html} onClick={saveSvg}>

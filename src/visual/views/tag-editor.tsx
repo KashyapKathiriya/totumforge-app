@@ -1,4 +1,5 @@
 "use client";
+import { Input } from "@/visual/components/ui/input";
 import { ImagePlus, Save, Trash2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Button, IconButton } from "@/visual/components/controls";
@@ -43,7 +44,7 @@ function TagFields({ tags, fields, onChange }: { tags: Partial<Tags>; fields: re
       {fields.map((field) => (
         <label className="field" key={field}>
           <span className="field-label">{LABELS[field]}</span>
-          <input className="input" value={tags[field] ?? ""} onChange={(event) => onChange(field, event.target.value)} />
+          <Input value={tags[field] ?? ""} onChange={(event) => onChange(field, event.target.value)} />
         </label>
       ))}
     </div>
@@ -137,7 +138,7 @@ export default function TagEditorView({ onBench }: ViewProps) {
       </ul>
       {files.files.length > 0 && (
         <div className="row">
-          <Button variant="primary" icon={Save} disabled={job.busy || files.files.some(({ id }) => !entries[id])} onClick={save}>
+          <Button variant="default" icon={Save} disabled={job.busy || files.files.some(({ id }) => !entries[id])} onClick={save}>
             Save tags
           </Button>
         </div>

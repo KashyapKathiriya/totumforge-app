@@ -90,7 +90,7 @@ export default function CodePlayground() {
       }}
     >
       <div className="row wrap">
-        <Button variant="primary" icon={Play} onClick={start} title="Ctrl or Cmd and Enter">
+        <Button variant="default" icon={Play} onClick={start} title="Ctrl or Cmd and Enter">
           Run
         </Button>
         <Button icon={Square} disabled={!running} onClick={() => setRunning(null)}>

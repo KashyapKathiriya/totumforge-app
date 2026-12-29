@@ -1,5 +1,6 @@
 "use client";
 /** The parts that the media screens share. */
+import { Input } from "@/visual/components/ui/input";
 import { Download, FileUp, TriangleAlert, X } from "lucide-react";
 import { useEffect, useRef, useState, type ClipboardEvent, type DragEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { applies, cleanOptions, defaultOptions, formatBytes, type Option, type OptionValues } from "@/bridge";
@@ -102,7 +103,7 @@ export function FileBar({ files, label, note }: { files: Files; label: string; n
   const one = files.files.length === 1 ? files.files[0].file : null;
   return (
     <div className={files.files.length ? "media-pick" : "media-pick empty"}>
-      <Button variant={files.files.length ? "plain" : "primary"} icon={FileUp} onClick={files.choose}>
+      <Button variant={files.files.length ? "outline" : "default"} icon={FileUp} onClick={files.choose}>
         {label}
       </Button>
       <span className="caption">{one ? `${one.name}, ${formatBytes(one.size)}` : (note ?? "Or drop a file here. It stays on this device.")}</span>
@@ -213,11 +214,7 @@ export function JobPanel({ job }: { job: JobState }) {
         </div>
       )}
       {job.error && <Problem {...job.error} />}
-      {job.note && !job.busy && (
-        <p className="caption media-note">
-          {job.note}
-        </p>
-      )}
+      {job.note && !job.busy && <p className="caption media-note">{job.note}</p>}
       {job.results.length > 0 && <Results results={job.results} />}
     </>
   );
@@ -235,7 +232,7 @@ export function Results({ results }: { results: Result[] }) {
     <section className="media-results" aria-label="Results">
       {results.length > 1 && (
         <div className="row wrap">
-          <Button variant="primary" icon={Download} onClick={() => void zipped(results)}>
+          <Button variant="default" icon={Download} onClick={() => void zipped(results)}>
             Download all as ZIP
           </Button>
           <Button onClick={() => void downloadFiles(results)}>Download each</Button>
@@ -251,7 +248,7 @@ export function Results({ results }: { results: Result[] }) {
             {results.length > 1 ? (
               <IconButton icon={Download} label={`Download ${result.name}`} onClick={() => downloadFile(result)} />
             ) : (
-              <Button variant="primary" icon={Download} onClick={() => downloadFile(result)}>
+              <Button variant="default" icon={Download} onClick={() => downloadFile(result)}>
                 Download
               </Button>
             )}
@@ -332,8 +329,8 @@ export function Seconds({ label, value, max, onChange }: { label: string; value:
   return (
     <label className="field">
       <span className="field-label">{label}</span>
-      <input
-        className="input num"
+      <Input
+        className="num"
         type="number"
         min={0}
         max={Math.round(max * 1000) / 1000}

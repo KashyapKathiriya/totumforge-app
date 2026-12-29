@@ -1,22 +1,22 @@
 "use client";
-import type { ComponentProps, ReactNode } from "react";
+import type { ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
-import { cn } from "@/visual/lib/cn";
+import { Button as Primitive, type ButtonProps } from "@/visual/components/ui/button";
 
-type ButtonProps = ComponentProps<"button"> & { variant?: "plain" | "primary" | "ghost"; icon?: LucideIcon };
+type IconProps = ButtonProps & { icon?: LucideIcon };
 
-export const Button = ({ variant = "plain", icon: Icon, className, children, ...props }: ButtonProps) => (
-  <button type="button" className={cn("button", variant !== "plain" && variant, className)} {...props}>
+export const Button = ({ icon: Icon, children, ...props }: IconProps) => (
+  <Primitive {...props}>
     {Icon && <Icon aria-hidden />}
     {children}
-  </button>
+  </Primitive>
 );
 
 /** The label is read by screen readers and shown as a tooltip. */
-export const IconButton = ({ label, icon: Icon, variant = "ghost", className, ...props }: ButtonProps & { label: string; icon: LucideIcon }) => (
-  <button type="button" className={cn("button square", variant !== "plain" && variant, className)} aria-label={label} data-tip={label} {...props}>
+export const IconButton = ({ label, icon: Icon, variant = "ghost", ...props }: ButtonProps & { label: string; icon: LucideIcon }) => (
+  <Primitive variant={variant} size="icon" aria-label={label} data-tip={label} {...props}>
     <Icon aria-hidden />
-  </button>
+  </Primitive>
 );
 
 export const EmptyState = ({ title, children, actions }: { title: string; children?: ReactNode; actions?: ReactNode }) => (

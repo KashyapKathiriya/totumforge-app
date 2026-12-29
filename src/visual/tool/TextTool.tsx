@@ -286,17 +286,17 @@ export function TextTool({ tool, onBench = false }: ToolBodyProps) {
             </Button>
           )}
           {generator && !calculator && (
-            <Button variant="primary" icon={RotateCw} onClick={run}>
+            <Button variant="default" icon={RotateCw} onClick={run}>
               Generate again
             </Button>
           )}
           {file ? (
-            <Button variant="primary" icon={Download} onClick={download}>
+            <Button variant="default" icon={Download} onClick={download}>
               Download
             </Button>
           ) : (
             <>
-              <Button variant={generator && !calculator ? "plain" : "primary"} icon={Copy} disabled={!text} onClick={copy}>
+              <Button variant={generator && !calculator ? "outline" : "default"} icon={Copy} disabled={!text} onClick={copy}>
                 Copy
               </Button>
               {!tool.sensitive && (
@@ -304,7 +304,7 @@ export function TextTool({ tool, onBench = false }: ToolBodyProps) {
                   Send to
                 </Button>
               )}
-              <IconButton variant="plain" icon={Download} label="Download" disabled={!text} onClick={download} />
+              <IconButton variant="outline" icon={Download} label="Download" disabled={!text} onClick={download} />
             </>
           )}
         </div>

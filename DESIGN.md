@@ -221,3 +221,7 @@ One style everywhere (`styles/base.css`): a slim thumb in `line-strong` on a cle
 2. Forms, tables and tool panels: no-slop-ui.
 3. Review and polish: Impeccable.
 4. Motion, last: Emil Kowalski's skills.
+
+## Components
+
+Buttons, inputs, switches, checkboxes, sliders, choice groups and dialogs are shadcn/ui components (`src/visual/components/ui`). Their look comes from the tokens above, through the classes in `src/visual/styles`, so a change of theme, corner size or Glass applies to all of them.

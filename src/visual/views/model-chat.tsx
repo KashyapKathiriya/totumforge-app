@@ -1,4 +1,5 @@
 "use client";
+import { Textarea } from "@/visual/components/ui/textarea";
 import { Copy, Download, RotateCcw, Send, Square } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { asProblem, ModelLink, Problem, useModel } from "@/visual/ai/ModelLink";
@@ -93,7 +94,7 @@ export default function ModelChat({ onBench }: ViewProps) {
         <label className="field-label" htmlFor={id}>
           Message
         </label>
-        <textarea
+        <Textarea
           className="view-area short"
           id={id}
           rows={3}
@@ -114,7 +115,7 @@ export default function ModelChat({ onBench }: ViewProps) {
             Stop
           </Button>
         ) : (
-          <Button variant="primary" icon={Send} disabled={!model || !draft.trim()} onClick={send}>
+          <Button variant="default" icon={Send} disabled={!model || !draft.trim()} onClick={send}>
             Send
           </Button>
         )}

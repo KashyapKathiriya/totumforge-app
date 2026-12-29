@@ -1,4 +1,5 @@
 "use client";
+import { Checkbox } from "@/visual/components/ui/checkbox";
 import { Download, X } from "lucide-react";
 import { useMemo, useState } from "react";
 import { run, ToolError, type EngineFile, type ToolErrorInfo } from "@/bridge";
@@ -185,14 +186,14 @@ export default function HarViewer({ onBench }: ViewProps) {
           <p className="caption">Bars: grey waiting to start, blue DNS, yellow connecting, green waiting for the server, dark blue receiving.</p>
           <label className="switch">
             Keep request and response bodies in the copy
-            <input type="checkbox" checked={bodies} onChange={(event) => setBodies(event.target.checked)} />
+            <Checkbox checked={bodies} onCheckedChange={(checked) => setBodies(checked)} />
           </label>
           <p className="caption">
             The cleaned copy drops cookies and hides credentials it recognizes. Names, emails and unusual secrets can remain, so read it before you
             share it.
           </p>
           <div>
-            <Button variant="primary" icon={Download} onClick={save}>
+            <Button variant="default" icon={Download} onClick={save}>
               Save cleaned copy
             </Button>
           </div>

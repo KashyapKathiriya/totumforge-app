@@ -281,8 +281,8 @@
   .palette footer {
     display: none;
   }
-  dialog {
-    margin-top: 12px;
+  .dialog {
+    top: 12px;
   }
 }
 @media (max-width: 420px) {

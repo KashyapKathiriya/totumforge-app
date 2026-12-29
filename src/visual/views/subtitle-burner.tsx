@@ -150,7 +150,7 @@ function Burn({ video: file, subtitles }: { video: Picked; subtitles: Picked }) 
           {panel}
           <p className="caption">{REAL_TIME}</p>
           <div className="row">
-            <Button variant="primary" icon={Captions} disabled={job.busy} onClick={go}>
+            <Button variant="default" icon={Captions} disabled={job.busy} onClick={go}>
               Burn in subtitles
             </Button>
           </div>

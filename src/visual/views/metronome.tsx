@@ -100,7 +100,7 @@ export default function MetronomeView() {
         {Array.from({ length: meter }, (_, i) => (i === beat ? "●" : "○")).join(" ")}
       </p>
       <div className="row center wrap">
-        <Button variant="primary" icon={playing ? Square : Play} onClick={() => setPlaying(!playing)}>
+        <Button variant="default" icon={playing ? Square : Play} onClick={() => setPlaying(!playing)}>
           {playing ? "Stop" : "Start"}
         </Button>
         <Button icon={Hand} onClick={(event) => tap(event.timeStamp)}>

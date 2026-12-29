@@ -1,4 +1,8 @@
 "use client";
+import { Slider } from "@/visual/components/ui/slider";
+import { Checkbox } from "@/visual/components/ui/checkbox";
+import { Input } from "@/visual/components/ui/input";
+import { Textarea } from "@/visual/components/ui/textarea";
 import {
   ArrowDown,
   ArrowUp,
@@ -384,7 +388,7 @@ export default function PhotoEditor({ onBench }: ViewProps) {
       <span className="caption">
         {label} <span className="num">{value}</span>
       </span>
-      <input type="range" min={min} max={max} value={value} onChange={(event) => set(event.target.valueAsNumber)} />
+      <Slider min={min} max={max} value={value} onValueChange={(next) => set(next)} />
     </label>
   );
   const selection = layer && layer.type !== "paint" && tool === "move" ? shown.layers.find((l) => l.id === layer.id) : undefined;
@@ -428,7 +432,7 @@ export default function PhotoEditor({ onBench }: ViewProps) {
         <Button icon={Download} onClick={() => exportAs("jpeg")}>
           JPEG
         </Button>
-        <Button variant="primary" icon={Download} onClick={() => exportAs("png")}>
+        <Button variant="default" icon={Download} onClick={() => exportAs("png")}>
           PNG
         </Button>
       </div>
@@ -453,12 +457,12 @@ export default function PhotoEditor({ onBench }: ViewProps) {
         {!["move", "crop", "text"].includes(tool) && slider(tool === "brush" || tool === "eraser" ? "Size" : "Line", size, 1, 200, setSize)}
         {(tool === "rect" || tool === "ellipse") && (
           <label className="row caption">
-            <input type="checkbox" checked={filled} onChange={(event) => setFilled(event.target.checked)} /> Filled
+            <Checkbox checked={filled} onCheckedChange={(checked) => setFilled(checked)} /> Filled
           </label>
         )}
         {tool === "crop" && (
           <>
-            <Button variant="primary" disabled={!crop?.width || !crop.height} onClick={applyCrop}>
+            <Button variant="default" disabled={!crop?.width || !crop.height} onClick={applyCrop}>
               Crop
             </Button>
             <span className="caption num">{crop?.width ? `${crop.width} × ${crop.height}` : "Drag over the part to keep"}</span>
@@ -497,9 +501,9 @@ export default function PhotoEditor({ onBench }: ViewProps) {
                   label={`${l.visible ? "Hide" : "Show"} ${l.name}`}
                   onClick={() => change(l.id, { visible: !l.visible })}
                 />
-                <button type="button" className="button ghost grow" aria-pressed={l.id === chosen} onClick={() => setChosen(l.id)}>
+                <Button type="button" variant="ghost" className="grow" aria-pressed={l.id === chosen} onClick={() => setChosen(l.id)}>
                   <span className="clip">{l.name}</span>
-                </button>
+                </Button>
               </li>
             ))}
             {!doc.layers.length && <li className="caption">Add a picture, or draw on the blank page.</li>}
@@ -531,7 +535,7 @@ export default function PhotoEditor({ onBench }: ViewProps) {
               )}
               {layer.type === "text" && (
                 <>
-                  <textarea
+                  <Textarea
                     className="input"
                     rows={2}
                     aria-label="Words"
@@ -559,8 +563,8 @@ export default function PhotoEditor({ onBench }: ViewProps) {
                 {(["width", "height"] as const).map((key) => (
                   <label key={key} className="photo-field">
                     <span className="caption">Page {key}</span>
-                    <input
-                      className="input num"
+                    <Input
+                      className="num"
                       type="number"
                       min={1}
                       max={MAX_SIDE}
@@ -571,11 +575,7 @@ export default function PhotoEditor({ onBench }: ViewProps) {
                 ))}
               </div>
               <label className="row caption">
-                <input
-                  type="checkbox"
-                  checked={!doc.background}
-                  onChange={(event) => commit({ ...doc, background: event.target.checked ? "" : "#ffffff" })}
-                />{" "}
+                <Checkbox checked={!doc.background} onCheckedChange={(checked) => commit({ ...doc, background: checked ? "" : "#ffffff" })} />{" "}
                 See-through page
               </label>
               {doc.background && (

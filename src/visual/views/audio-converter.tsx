@@ -31,7 +31,7 @@ export default function AudioConverterView({ onBench }: ViewProps) {
       {panel}
       <p className="caption">WAV is written at once. The compressed formats are recorded in real time, and the choice depends on the browser.</p>
       <div className="row">
-        <Button variant="primary" icon={Repeat} disabled={job.busy || !files.files.length} onClick={go}>
+        <Button variant="default" icon={Repeat} disabled={job.busy || !files.files.length} onClick={go}>
           Convert
         </Button>
       </div>

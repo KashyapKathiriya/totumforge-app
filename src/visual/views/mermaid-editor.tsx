@@ -134,7 +134,7 @@ export default function MermaidEditor() {
   return (
     <div className="view">
       <div className="row wrap">
-        <Button variant="primary" icon={Download} disabled={!drawing} onClick={saveSvg}>
+        <Button variant="default" icon={Download} disabled={!drawing} onClick={saveSvg}>
           Save SVG
         </Button>
         <Button icon={ImageDown} disabled={!drawing} onClick={savePng}>

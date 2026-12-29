@@ -1,4 +1,6 @@
 "use client";
+import { Slider } from "@/visual/components/ui/slider";
+import { Input } from "@/visual/components/ui/input";
 import { Copy, Download, icons } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
 import { Button } from "@/visual/components/controls";
@@ -42,29 +44,23 @@ export default function IconBrowser() {
       <div className="view-form">
         <label className="field wide">
           <span className="field-label">Search by name</span>
-          <input
-            className="input"
-            type="search"
-            value={query}
-            placeholder="arrow up, file, circle"
-            onChange={(event) => setQuery(event.target.value)}
-          />
+          <Input type="search" value={query} placeholder="arrow up, file, circle" onChange={(event) => setQuery(event.target.value)} />
         </label>
         <label className="field">
           <span className="field-label">
             Size <span className="num">{size}px</span>
           </span>
-          <input type="range" min={12} max={96} value={size} onChange={(event) => setSize(event.target.valueAsNumber)} />
+          <Slider min={12} max={96} value={size} onValueChange={(next) => setSize(next)} />
         </label>
         <label className="field">
           <span className="field-label">
             Stroke <span className="num">{stroke}</span>
           </span>
-          <input type="range" min={0.5} max={4} step={0.25} value={stroke} onChange={(event) => setStroke(event.target.valueAsNumber)} />
+          <Slider min={0.5} max={4} step={0.25} value={stroke} onValueChange={(next) => setStroke(next)} />
         </label>
         <label className="field">
           <span className="field-label">Color</span>
-          <input type="color" className="input color-input" value={color || "#000000"} onChange={(event) => setColor(event.target.value)} />
+          <Input type="color" className="color-input" value={color || "#000000"} onChange={(event) => setColor(event.target.value)} />
         </label>
         {color && <Button onClick={() => setColor("")}>Use currentColor</Button>}
       </div>
@@ -74,7 +70,7 @@ export default function IconBrowser() {
       </div>
       <div className="row wrap">
         <b className="grow">{picked}</b>
-        <Button variant="primary" icon={Copy} onClick={() => copyText(svg(), "SVG copied")}>
+        <Button variant="default" icon={Copy} onClick={() => copyText(svg(), "SVG copied")}>
           Copy SVG
         </Button>
         <Button icon={Copy} onClick={() => copyText(jsx(), "JSX copied")}>
@@ -92,17 +88,18 @@ export default function IconBrowser() {
         {found.slice(0, MOST).map(({ name, words: label }) => {
           const Icon = icons[name];
           return (
-            <button
+            <Button
               key={name}
               type="button"
-              className="button ghost square"
+              variant="ghost"
+              size="icon"
               aria-label={label}
               title={label}
               aria-pressed={name === picked}
               onClick={() => setPicked(name)}
             >
               <Icon aria-hidden />
-            </button>
+            </Button>
           );
         })}
       </div>

@@ -108,7 +108,7 @@ function Resize({ file, meta, playerRef }: VideoProps) {
       <canvas ref={preview} className="media-shot" width={p.out.width} height={p.out.height} role="img" aria-label="Preview of the result" />
       <p className="caption">{REAL_TIME}</p>
       <div className="row">
-        <Button variant="primary" icon={Crop} disabled={job.busy} onClick={go}>
+        <Button variant="default" icon={Crop} disabled={job.busy} onClick={go}>
           Make video
         </Button>
       </div>

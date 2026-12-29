@@ -1,4 +1,5 @@
 "use client";
+import { Textarea } from "@/visual/components/ui/textarea";
 import { File as FileIcon, Upload, X } from "lucide-react";
 import { useId, useMemo, useRef, type Ref } from "react";
 import { formatBytes, type EngineFile, type TextInput } from "@/bridge";
@@ -55,7 +56,7 @@ export function TextPane({ input, value, onChange, errorLine, onSample, onFiles,
         </label>
         {example && <span className="badge">Example</span>}
         {example && (
-          <Button variant="primary" onClick={paste}>
+          <Button variant="default" onClick={paste}>
             Paste your own
           </Button>
         )}
@@ -85,7 +86,7 @@ export function TextPane({ input, value, onChange, errorLine, onSample, onFiles,
                 ))}
               </div>
             )}
-            <textarea
+            <Textarea
               id={id}
               ref={areaRef}
               {...long.box}

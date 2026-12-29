@@ -842,7 +842,7 @@ details > div {
 .inline-options .switch {
   flex-direction: row-reverse;
 }
-.inline-options input[type="range"] {
+.inline-options .slider {
   width: 150px;
 }
 .inline-options :is(.select, input:not([type])).input {
@@ -868,7 +868,7 @@ details > div {
 .inputs .inline-options .switch {
   flex-direction: row;
 }
-.inputs .inline-options :is(input[type="range"], .input:not([type="number"])) {
+.inputs .inline-options :is(.slider, .input:not([type="number"])) {
   width: 100%;
 }
 

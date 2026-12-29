@@ -1,4 +1,5 @@
 "use client";
+import { Input } from "@/visual/components/ui/input";
 import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight } from "lucide-react";
 import { useMemo, useState } from "react";
 import { plural } from "@/visual/lib/plural";
@@ -92,8 +93,7 @@ export function JsonTable({ name, rows }: { name: string; rows: Row[] }) {
   return (
     <>
       <div className="table-tools">
-        <input
-          className="input"
+        <Input
           type="search"
           aria-label="Filter rows"
           placeholder="Filter rows"

@@ -62,7 +62,7 @@ export function Home() {
   useEffect(() => {
     if (!editing) return;
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && !document.querySelector("dialog[open]")) arranging.set(false);
+      if (event.key === "Escape" && !document.querySelector("[data-slot=dialog-content]")) arranging.set(false);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);

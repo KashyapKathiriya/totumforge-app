@@ -1,27 +1,12 @@
 "use client";
-import { useLayoutEffect, useRef, type ComponentProps } from "react";
+import type { ReactNode } from "react";
+import { Dialog as Root, DialogContent } from "@/visual/components/ui/dialog";
 
-/** The browser's own dialog. It traps focus, closes on Escape and gives focus back. Mount it to open it. */
-export function Dialog({ onClose, children, ...props }: ComponentProps<"dialog"> & { onClose: () => void }) {
-  const dialog = useRef<HTMLDialogElement>(null);
-  // Closing before the element leaves the page is what gives focus back.
-  useLayoutEffect(() => {
-    const element = dialog.current!;
-    if (!element.open) element.showModal();
-    return () => element.close();
-  }, []);
-  return (
-    <dialog
-      ref={dialog}
-      // Escape reaches the page as "cancel". The parent decides, so React stays in charge of what is open.
-      onCancel={(event) => {
-        event.preventDefault();
-        onClose();
-      }}
-      onMouseDown={(event) => event.target === event.currentTarget && onClose()}
-      {...props}
-    >
-      {children}
-    </dialog>
-  );
-}
+type Props = Omit<Parameters<typeof DialogContent>[0], "children"> & { onClose: () => void; children: ReactNode };
+
+/** A shadcn dialog that is open while it is mounted. The parent decides what closing means. */
+export const Dialog = ({ onClose, ...props }: Props) => (
+  <Root open onOpenChange={(open) => !open && onClose()}>
+    <DialogContent {...props} />
+  </Root>
+);

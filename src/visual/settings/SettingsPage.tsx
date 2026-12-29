@@ -1,4 +1,6 @@
 "use client";
+import { Switch } from "@/visual/components/ui/switch";
+import { Textarea } from "@/visual/components/ui/textarea";
 import { ChevronRight, Copy, Database, Keyboard, LayoutDashboard, Palette, PanelRight, Sparkles, Trash2, Undo2, Upload } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -74,11 +76,11 @@ function LoadSettings({ onDone }: { onDone: () => void }) {
       <label className="field-label" htmlFor="settings-json">
         Paste settings JSON
       </label>
-      <textarea className="input settings-json" id="settings-json" name="settings" required autoFocus />
+      <Textarea className="input settings-json" id="settings-json" name="settings" required autoFocus />
       <p className="caption danger" role="alert">
         {error}
       </p>
-      <Button type="submit" variant="primary">
+      <Button type="submit" variant="default">
         Load
       </Button>
     </form>
@@ -107,12 +109,7 @@ function HistorySwitch() {
     <div className="field">
       <label className="switch">
         Keep history
-        <input
-          type="checkbox"
-          role="switch"
-          checked={saved?.enabled ?? true}
-          onChange={(event) => history.update((all) => ({ ...all, enabled: event.target.checked }))}
-        />
+        <Switch checked={saved?.enabled ?? true} onCheckedChange={(checked) => history.update((all) => ({ ...all, enabled: checked }))} />
       </label>
       <p className="caption">
         What you ran, never what you put in. Sensitive tools are never recorded. <Link href="/history">See history</Link>
@@ -170,7 +167,7 @@ function Erase() {
             <Button autoFocus onClick={() => setAsking(false)}>
               Cancel
             </Button>
-            <Button variant="primary" onClick={() => void eraseEverything()}>
+            <Button variant="default" onClick={() => void eraseEverything()}>
               Erase
             </Button>
           </div>

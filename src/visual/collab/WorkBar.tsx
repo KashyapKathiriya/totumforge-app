@@ -1,4 +1,5 @@
 "use client";
+import { Input } from "@/visual/components/ui/input";
 import { ArrowLeft, Cloud, CloudOff, Copy, HardDrive, Loader, Maximize2, Minimize2, Share2, Users } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import type { Session } from "@/bridge/collab";
@@ -16,7 +17,7 @@ export function useExpand(target: RefObject<HTMLElement | null>, initially: bool
     element.setAttribute("popover", "manual");
     element.showPopover();
     const onKey = (event: KeyboardEvent) =>
-      event.key === "Escape" && !event.defaultPrevented && !document.querySelector("dialog[open]") && setExpanded(false);
+      event.key === "Escape" && !event.defaultPrevented && !document.querySelector("[data-slot=dialog-content]") && setExpanded(false);
     window.addEventListener("keydown", onKey);
     return () => {
       window.removeEventListener("keydown", onKey);
@@ -94,7 +95,7 @@ export function WorkBar({ session, slug, expanded, onExpand, onBack, actions }: 
       )}
       <div className="collab-actions">
         {actions}
-        <Button variant="primary" icon={info.secret ? Users : Share2} onClick={() => setSharing(true)}>
+        <Button variant="default" icon={info.secret ? Users : Share2} onClick={() => setSharing(true)}>
           <span className="label">Share</span>
         </Button>
         <IconButton label={expanded ? "Exit full window" : "Full window"} icon={expanded ? Minimize2 : Maximize2} onClick={onExpand} />
@@ -126,7 +127,12 @@ function ShareDialog({ session, slug, onClose }: { session: Session; slug: strin
         <strong>{label}</strong>
         <p className="caption">{hint}</p>
       </div>
-      <Button icon={Copy} aria-label={`Copy link: ${label.toLowerCase()}`} data-link={link(secret)} onClick={() => void copyText(link(secret), "Link copied")}>
+      <Button
+        icon={Copy}
+        aria-label={`Copy link: ${label.toLowerCase()}`}
+        data-link={link(secret)}
+        onClick={() => void copyText(link(secret), "Link copied")}
+      >
         Copy link
       </Button>
     </div>
@@ -138,7 +144,7 @@ function ShareDialog({ session, slug, onClose }: { session: Session; slug: strin
       <p>Anyone with the link can join. What you make is encrypted on your device, so the server cannot read it.</p>
       <label className="field">
         <span className="field-label">Your name</span>
-        <input className="input" value={name} maxLength={40} onChange={(event) => rename(event.target.value)} />
+        <Input value={name} maxLength={40} onChange={(event) => rename(event.target.value)} />
       </label>
       {links ? (
         <>
@@ -167,7 +173,7 @@ function ShareDialog({ session, slug, onClose }: { session: Session; slug: strin
         )}
         <span className="spacer" />
         {!links && !shared && (
-          <Button variant="primary" icon={Share2} onClick={share}>
+          <Button variant="default" icon={Share2} onClick={share}>
             Create link
           </Button>
         )}

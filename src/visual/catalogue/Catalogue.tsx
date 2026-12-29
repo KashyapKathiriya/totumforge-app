@@ -1,4 +1,5 @@
 "use client";
+import { Input } from "@/visual/components/ui/input";
 import { ChevronRight, LayoutGrid, LayoutList, Search } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
@@ -66,7 +67,8 @@ export function Catalogue({ id }: { id?: CategoryId }) {
       const list = found.filter((tool) => tool.category === c.id);
       return { id: c.id, name: c.name, list: filtering ? list : list.slice(0, PREVIEW), more: `All ${toolsIn(c.id).length}` };
     });
-  else if (!filtering && jobGroups[id]) groups = jobGroups[id]!.map((g) => ({ id: g.id, name: g.name, list: g.tools.flatMap((slug) => all.filter((t) => t.slug === slug)) }));
+  else if (!filtering && jobGroups[id])
+    groups = jobGroups[id]!.map((g) => ({ id: g.id, name: g.name, list: g.tools.flatMap((slug) => all.filter((t) => t.slug === slug)) }));
   else groups = [{ id: "all", list: found }];
   groups = groups.filter((group) => group.list.length);
   const tiles = listView !== "details";
@@ -103,8 +105,8 @@ export function Catalogue({ id }: { id?: CategoryId }) {
         <div className="filters">
           <div className="filter-box">
             <Search aria-hidden />
-            <input
-              className="input q"
+            <Input
+              className="q"
               type="search"
               placeholder={id ? "Filter these tools" : "Find by name or by what it does"}
               aria-label="Filter tools"
@@ -122,17 +124,28 @@ export function Catalogue({ id }: { id?: CategoryId }) {
           />
           <div className="chips" role="group" aria-label="Kind of input">
             {Object.entries(KINDS).map(([key, { label }]) => (
-              <button key={key} type="button" className="chip" aria-pressed={kind === key} onClick={() => {
-                setTaskId("");
-                setKind(key);
-              }}>
+              <button
+                key={key}
+                type="button"
+                className="chip"
+                aria-pressed={kind === key}
+                onClick={() => {
+                  setTaskId("");
+                  setKind(key);
+                }}
+              >
                 {label}
               </button>
             ))}
-            <button type="button" className="chip" aria-pressed={onlyPinned} onClick={() => {
-              setTaskId("");
-              setOnlyPinned((v) => !v);
-            }}>
+            <button
+              type="button"
+              className="chip"
+              aria-pressed={onlyPinned}
+              onClick={() => {
+                setTaskId("");
+                setOnlyPinned((v) => !v);
+              }}
+            >
               On my bench
             </button>
           </div>
@@ -169,11 +182,7 @@ export function Catalogue({ id }: { id?: CategoryId }) {
         )}
         {ready && (
           <p className="ready">
-            <Link
-              className="chip"
-              href={`/tools/${ready.tool.slug}`}
-              onClick={() => prepare(ready.tool.slug, { options: ready.options })}
-            >
+            <Link className="chip" href={`/tools/${ready.tool.slug}`} onClick={() => prepare(ready.tool.slug, { options: ready.options })}>
               <Glyph tool={ready.tool.slug} />
               {ready.tool.name}: {ready.label}
             </Link>
