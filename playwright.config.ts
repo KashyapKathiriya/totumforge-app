@@ -14,5 +14,5 @@ export default defineConfig({
     { name: "firefox", use: { ...devices["Desktop Firefox"], viewport: { width: 1440, height: 900 } } },
     { name: "webkit", use: { ...devices["Desktop Safari"], viewport: { width: 1440, height: 900 } } },
   ],
-  webServer: { command: "pnpm build && pnpm start -p 3100", url: "http://localhost:3100", reuseExistingServer: true, timeout: 180_000 },
+  webServer: { command: "pnpm build && node scripts/serve-collab.mjs -p 3100", url: "http://localhost:3100", reuseExistingServer: true, timeout: 180_000 },
 });

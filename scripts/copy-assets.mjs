@@ -28,7 +28,13 @@ const ort = dirname(here.resolve("onnxruntime-web"));
 const runtime = ["ort-wasm-simd-threaded", "ort-wasm-simd-threaded.asyncify"].flatMap((name) =>
   ["mjs", "wasm"].map((type) => [join(ort, `${name}.${type}`), `ort/${name}.${type}`]),
 );
+// The handwriting and label fonts of the team whiteboard.
+const boardFonts = join(root, "node_modules/@excalidraw/excalidraw/dist/prod/fonts");
+const whiteboard = readdirSync(boardFonts, { recursive: true })
+  .filter((name) => name.endsWith(".woff2"))
+  .map((name) => [join(boardFonts, name), `excalidraw/fonts/${name.replaceAll("\\", "/")}`]);
 const files = [
+  ...whiteboard,
   ...runtime,
   [join(tesseract, "dist/worker.min.js"), "tesseract/worker.min.js"],
   ...["eng", "hin", "spa"].map((lang) => [

@@ -8,7 +8,7 @@ import { toggleSidebar } from "./toggleSidebar";
 
 const SEQUENCE_TIME = 900;
 const isTyping = (target: EventTarget | null) =>
-  target instanceof Element && Boolean(target.closest("input:not([type=checkbox], [type=radio], [type=range]), textarea, select"));
+  target instanceof Element && Boolean(target.closest("input:not([type=checkbox], [type=radio], [type=range]), textarea, select, [contenteditable]:not([contenteditable=false]), [data-own-input]"));
 
 export function useShortcuts() {
   const router = useRouter();

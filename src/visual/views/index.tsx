@@ -18,6 +18,7 @@ const loading = () => (
 );
 // Each screen loads when first shown, and only in the browser, because it reads what is saved on this device.
 const VIEWS: Record<string, ComponentType<ViewProps>> = {
+  "document-editor": dynamic(() => import("./document-editor"), { ssr: false, loading }),
   "geojson-tools": dynamic(() => import("./geojson-tools"), { ssr: false, loading }),
   "log-viewer": dynamic(() => import("./log-viewer"), { ssr: false, loading }),
   "epub-reader": dynamic(() => import("./epub-reader"), { ssr: false, loading }),
@@ -31,6 +32,7 @@ const VIEWS: Record<string, ComponentType<ViewProps>> = {
   "pdf-bookmarks": dynamic(() => import("./pdf-bookmarks"), { ssr: false, loading }),
   "pdf-compare": dynamic(() => import("./pdf-compare"), { ssr: false, loading }),
   "flex-grid-builder": dynamic(() => import("./flex-grid-builder"), { ssr: false, loading }),
+  "collaborative-whiteboard": dynamic(() => import("./collaborative-whiteboard"), { ssr: false, loading }),
   "css-filters": dynamic(() => import("./css-filters"), { ssr: false, loading }),
   "icon-browser": dynamic(() => import("./icon-browser"), { ssr: false, loading }),
   whiteboard: dynamic(() => import("./whiteboard"), { ssr: false, loading }),

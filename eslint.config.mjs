@@ -41,7 +41,12 @@ const boundaries = [
     rules: {
       "no-restricted-imports": [
         "error",
-        { patterns: [{ group: ["@/engine*", "@/engine/**", "**/engine/**", "@/bridge/*"], message: "Use @/bridge to reach the engine." }] },
+        {
+          patterns: [
+            // The collaboration engine has its own door, so that only the screens that share load it.
+            { group: ["@/engine*", "@/engine/**", "**/engine/**", "@/bridge/*", "!@/bridge/collab", "!@/bridge/collab-server"], message: "Use @/bridge to reach the engine." },
+          ],
+        },
       ],
     },
   },

@@ -1,6 +1,6 @@
 # TotumForge
 
-**290 browser tools that run on your own device.** Format code, merge PDFs, convert images, make passwords and more, without uploading your files.
+**292 browser tools that run on your own device.** Format code, merge PDFs, convert images, make passwords and more, without uploading your files.
 
 **[Open the live app →](https://totumforge-app.vercel.app)**
 
@@ -11,13 +11,14 @@
 
 | A tool page | All tools |
 | --- | --- |
-| ![JSON formatter with input, output and options](docs/screenshots/json-dark.png) | ![All 290 tools in 12 categories](docs/screenshots/tools-dark.png) |
+| ![JSON formatter with input, output and options](docs/screenshots/json-dark.png) | ![All 292 tools in 12 categories](docs/screenshots/tools-dark.png) |
 
 ## What it does
 
-- **290 tools in 12 categories**: developer, text, data, PDF, images, color, security, files, calculators, media, everyday and AI.
+- **292 tools in 12 categories**: developer, text, data, PDF, images, color, security, files, calculators, media, everyday and AI.
 - **Local first**: tools run in web workers in your browser, and the pages' security headers stop them sending data to another site.
 - **Works offline** for pages you have already opened.
+- **Documents and whiteboards you can work on together**, through an end-to-end encrypted link.
 - **Pipelines, run history and custom tools** to chain and reuse work.
 - **Your layout**: move and resize the home page, pick a look, light or dark.
 - **Optional AI**: chat, summarize and translate with a model you connect, such as Ollama or a cloud service with your own key. Nothing is sent until you agree.
@@ -62,6 +63,12 @@ Create `src/engine/tools/<slug>/` with:
 - `sample-files.ts` (optional): files for "Try a sample"
 
 `pnpm dev`, `build` and `test` find the folder by themselves. Search, categories, the menu, the home page and the page at `/tools/<slug>` follow from the declaration.
+
+## Working together
+
+The document editor (Tiptap) and the team whiteboard (Excalidraw) use one engine, `src/engine/collab`, which has no React or page code and can be used by another site. It keeps each document as Yjs data in IndexedDB. Nothing connects until you share. A link holds its key after the `#`, which is never sent to a server: changes are sealed with AES-256-GCM, edits are signed with a key that only the edit link has, and `/api/collab` only passes the sealed frames on. It stores nothing, so a link opens while someone who has the document is online.
+
+On Vercel the route is a WebSocket function, and Vercel Queues links its instances. Set `COLLAB_DISABLED=1` to turn sharing off. Away from Vercel, `node scripts/serve-collab.mjs` serves the built site with its own relay; `pnpm dev` has none.
 
 ## What is saved, and what is downloaded
 

@@ -1,0 +1,451 @@
+/* The document editor and the team whiteboard. */
+.collab {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 460px;
+  background: var(--surface);
+  container: collab / inline-size;
+}
+.collab:popover-open {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: var(--text);
+}
+.collab-home {
+  gap: 14px;
+  padding: var(--gap);
+  overflow: auto;
+}
+.collab-note {
+  margin: auto;
+}
+.collab-problem {
+  color: var(--danger);
+}
+.collab-list li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border-bottom: 1px solid var(--line);
+}
+.collab-open {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  align-items: center;
+  gap: 12px;
+  min-height: calc(var(--control) + 12px);
+  text-align: left;
+  border-radius: var(--radius);
+}
+.collab-open:hover .collab-name {
+  color: var(--accent);
+}
+.collab-open svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  color: var(--muted);
+}
+.collab-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.collab-empty {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  margin: auto;
+  color: var(--muted);
+  text-align: center;
+}
+.collab-empty svg {
+  width: 28px;
+  height: 28px;
+}
+
+.collab-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line);
+}
+.collab-title {
+  flex: 1 1 160px;
+  min-width: 0;
+  height: var(--control);
+  padding: 0 8px;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: none;
+  font-weight: 600;
+  text-overflow: ellipsis;
+}
+.collab-title:hover:not([readonly]),
+.collab-title:focus {
+  border-color: var(--line-strong);
+}
+.collab-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.collab-status svg {
+  width: 15px;
+  height: 15px;
+}
+.collab-chip {
+  padding: 2px 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: 99px;
+  font-size: 0.75rem;
+}
+.collab-people {
+  display: flex;
+}
+.collab-people li {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin-left: -6px;
+  border: 2px solid var(--surface);
+  border-radius: 50%;
+  color: #fff;
+  font-size: 0.6875rem;
+  font-weight: 700;
+}
+.collab-people li.more {
+  background: var(--soft);
+  color: var(--text);
+}
+.collab-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+
+dialog.collab-dialog[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: min(480px, calc(100vw - 24px));
+  max-height: calc(100dvh - 48px);
+  padding: 22px;
+  overflow: auto;
+}
+.collab-dialog h2 {
+  font-size: 1.375rem;
+  font-weight: var(--thin);
+  overflow-wrap: anywhere;
+}
+.collab-dialog .row {
+  justify-content: flex-end;
+}
+.collab-dialog .spacer {
+  flex: 1;
+}
+.collab-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.collab-waiting {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 8px;
+  flex: 1;
+  padding: var(--gap);
+  text-align: center;
+}
+
+/* The editor */
+.doc-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--line);
+}
+.doc-toolbar .select {
+  width: auto;
+  margin-right: 4px;
+}
+.doc-toolbar .button[aria-pressed="true"] {
+  background: var(--wash);
+  color: var(--accent);
+}
+.doc-divider {
+  width: 1px;
+  height: 20px;
+  margin: 0 6px;
+  background: var(--line);
+}
+.doc-color {
+  width: var(--control);
+  height: var(--control);
+  padding: 7px;
+  border: 0;
+  background: none;
+}
+.doc-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  background: var(--soft);
+  padding: var(--gap);
+}
+.doc-page {
+  max-width: 760px;
+  min-height: 100%;
+  margin: 0 auto;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.doc-content {
+  min-height: 360px;
+  padding: clamp(18px, 6cqi, 56px);
+  outline: 0;
+  font-size: 1rem;
+  line-height: 1.65;
+  overflow-wrap: break-word;
+}
+.doc-content > * + * {
+  margin-top: 0.75em;
+}
+.doc-content h1,
+.doc-content h2,
+.doc-content h3 {
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+.doc-content h1 {
+  font-size: 2rem;
+}
+.doc-content h2 {
+  font-size: 1.5rem;
+}
+.doc-content h3 {
+  font-size: 1.2rem;
+}
+.doc-content ul {
+  list-style: disc;
+  padding-left: 1.5em;
+}
+.doc-content ol {
+  list-style: decimal;
+  padding-left: 1.5em;
+}
+.doc-content ul[data-type="taskList"] {
+  list-style: none;
+  padding-left: 0;
+}
+.doc-content ul[data-type="taskList"] li {
+  display: flex;
+  gap: 8px;
+}
+.doc-content ul[data-type="taskList"] li > div {
+  flex: 1;
+}
+.doc-content a {
+  color: var(--accent);
+  text-decoration: underline;
+}
+.doc-content blockquote {
+  padding-left: 1em;
+  border-left: 3px solid var(--edge);
+  color: var(--muted);
+}
+.doc-content code {
+  font-family: var(--font-code);
+  font-size: 0.9em;
+  background: var(--soft);
+  border-radius: 4px;
+  padding: 0.1em 0.3em;
+}
+.doc-content pre {
+  padding: 12px 14px;
+  border-radius: var(--radius);
+  background: var(--soft);
+  overflow-x: auto;
+}
+.doc-content pre code {
+  padding: 0;
+  background: none;
+}
+.doc-content mark {
+  color: #08211f;
+}
+.doc-content hr {
+  border: 0;
+  border-top: 1px solid var(--edge);
+}
+.doc-content img {
+  max-width: 100%;
+  height: auto;
+}
+.doc-content img.ProseMirror-selectednode {
+  outline: 2px solid var(--accent);
+}
+.doc-content .tableWrapper {
+  overflow-x: auto;
+}
+.doc-content table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.doc-content th,
+.doc-content td {
+  position: relative;
+  min-width: 60px;
+  padding: 6px 8px;
+  border: 1px solid var(--edge);
+  text-align: left;
+  vertical-align: top;
+}
+.doc-content th {
+  background: var(--soft);
+}
+.doc-content .selectedCell {
+  background: var(--wash);
+}
+.doc-content p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  color: var(--muted);
+  pointer-events: none;
+}
+/* Other people's cursors and selections */
+.collaboration-carets__caret {
+  position: relative;
+  margin-left: -1px;
+  margin-right: -1px;
+  border-left: 2px solid;
+  pointer-events: none;
+}
+.collaboration-carets__label {
+  position: absolute;
+  top: -1.45em;
+  left: -2px;
+  padding: 0 5px;
+  border-radius: 4px 4px 4px 0;
+  color: #fff;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  line-height: 1.45;
+  white-space: nowrap;
+  user-select: none;
+}
+.doc-foot {
+  padding: 4px 12px;
+  border-top: 1px solid var(--line);
+}
+
+@container collab (width < 560px) {
+  .collab-title {
+    flex-basis: 0;
+  }
+  .collab-actions {
+    gap: 4px;
+  }
+  /* Status and people share the second line. */
+  .collab-status,
+  .collab-chip,
+  .collab-people {
+    order: 5;
+  }
+  /* Wide enough to take the second line to itself, apart from the faces. */
+  .collab-status {
+    flex: 1 0 calc(100% - 130px);
+  }
+  .collab-actions .label {
+    display: none;
+  }
+  .doc-toolbar {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+  .doc-toolbar > * {
+    flex: none;
+  }
+  .doc-scroll {
+    padding: 0;
+  }
+  .doc-page {
+    border: 0;
+  }
+}
+
+@media print {
+  body:has(.doc-page) * {
+    visibility: hidden;
+  }
+  body:has(.doc-page) .doc-page,
+  body:has(.doc-page) .doc-page * {
+    visibility: visible;
+  }
+  body:has(.doc-page) .collab,
+  body:has(.doc-page) .collab:popover-open,
+  body:has(.doc-page) .doc-scroll,
+  body:has(.doc-page) .tool-panel {
+    position: static;
+    display: block;
+    height: auto;
+    max-height: none;
+    overflow: visible;
+    border: 0;
+    padding: 0;
+    background: #fff;
+  }
+  body:has(.doc-page) .doc-page {
+    position: absolute;
+    inset: 0 0 auto;
+    max-width: none;
+    border: 0;
+    color: #000;
+  }
+  .collaboration-carets__caret {
+    display: none;
+  }
+}
+
+/* The whiteboard */
+.board-canvas {
+  position: relative;
+  flex: 1;
+  min-height: 420px;
+  isolation: isolate;
+}
+.board-canvas > .excalidraw {
+  position: absolute;
+  inset: 0;
+  --color-primary: var(--accent);
+  --ui-font: var(--font-ui);
+}
+/* The public shape library lives on another site, which pages here do not reach. */
+.board-canvas :is(.default-sidebar-trigger, .sidebar-trigger) {
+  display: none;
+}

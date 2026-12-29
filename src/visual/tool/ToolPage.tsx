@@ -24,6 +24,7 @@ import { TextTool } from "./TextTool";
 const NETWORK = {
   none: { icon: Laptop, label: "Runs on this device", tip: "Your input never leaves this browser" },
   assets: { icon: Download, label: "One download, then local", tip: "Downloads its engine the first time. Your input never leaves this browser" },
+  shared: { icon: Laptop, label: "Private until you share", tip: "Saved in this browser. Shared copies are encrypted before they leave it" },
   data: { icon: Download, label: "Sends your input", tip: "This tool sends your input to an address you choose" },
 };
 

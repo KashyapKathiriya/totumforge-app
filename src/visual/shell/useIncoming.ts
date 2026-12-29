@@ -40,17 +40,20 @@ export function useIncoming(): boolean {
         setDragging(false);
       }
     };
+    // Editors and boards take what is pasted or dropped on them themselves.
+    const ownsInput = (target: EventTarget | null) => target instanceof Element && Boolean(target.closest("[data-own-input]"));
     const onOver = (event: DragEvent) => hasFiles(event) && event.preventDefault();
     const onDrop = (event: DragEvent) => {
       if (!hasFiles(event)) return;
-      event.preventDefault();
       depth = 0;
       setDragging(false);
+      if (ownsInput(event.target)) return;
+      event.preventDefault();
       const panel = event.target instanceof Element ? event.target.closest<HTMLElement>("[data-tool]") : null;
       void openFiles(toEngineFiles(event.dataTransfer!.files), panel?.dataset.tool);
     };
     const onPaste = (event: ClipboardEvent) => {
-      if (document.querySelector("dialog[open]")) return;
+      if (document.querySelector("dialog[open]") || event.defaultPrevented || ownsInput(event.target)) return;
       const files = toEngineFiles(event.clipboardData?.files ?? []);
       if (files.length) {
         event.preventDefault();

@@ -46,6 +46,7 @@ export function DataSettings() {
       <Button icon={FileUp} onClick={choose}>
         Import from a file
       </Button>
+      <p className="caption">Documents and team whiteboards are not in this file. Download those from their editors.</p>
       <p className="caption danger" role="alert">
         {error}
       </p>

@@ -220,8 +220,8 @@ export interface ToolDeclaration {
   layout: "transform" | "generator" | "files" | "view";
   inputs: ToolInput[];
   options: Option[];
-  /** "none": nothing leaves or arrives. "assets": downloads an engine. "data": sends the input out. */
-  network: "none" | "assets" | "data";
+  /** "none": nothing leaves or arrives. "assets": downloads an engine. "data": sends the input out. "shared": syncs with people you invite. */
+  network: "none" | "assets" | "data" | "shared";
   asset?: { name: string; size: string; from: string };
   /** The most it takes, in words, shown before a file is chosen. */
   limits?: string;

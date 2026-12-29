@@ -562,6 +562,8 @@ export const TOOL_ICONS: Record<string, LucideIcon> = {
   "video-to-gif": ImagePlay,
   "video-trim": Scissors,
   "whiteboard": Presentation,
+  "document-editor": FileText,
+  "collaborative-whiteboard": Presentation,
   "word-counter": TextInitial,
   "word-to-markdown": FileType2,
   "world-clock": Globe2,
