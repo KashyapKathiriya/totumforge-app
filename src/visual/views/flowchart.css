@@ -1,0 +1,272 @@
+.fc-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.fc-bar .grow {
+  flex: 1;
+}
+.fc-save {
+  display: flex;
+  gap: 6px;
+}
+.fc-body {
+  display: flex;
+  gap: 12px;
+  height: min(70vh, 700px);
+  min-height: 420px;
+}
+.on-bench .fc-body {
+  height: 420px;
+}
+.fc-text {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 20rem;
+}
+.fc-text textarea {
+  flex: 1;
+  resize: none;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  background: var(--surface);
+  color: var(--text);
+  font: 0.8125rem/1.6 var(--font-code);
+  white-space: pre;
+}
+.fc-text p {
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+.fc-stage {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  min-height: 0;
+}
+.fc-shapes {
+  display: grid;
+  flex: none;
+  grid-template-columns: repeat(auto-fit, minmax(44px, 1fr));
+  gap: 4px;
+}
+.fc-shapes button {
+  display: grid;
+  place-items: center;
+  height: var(--control);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  cursor: pointer;
+}
+.fc-shapes button:hover {
+  border-color: var(--accent);
+}
+.fc-shapes path {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 2.5;
+}
+.fc-canvas {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+}
+.fc-canvas .react-flow {
+  --xy-background-color: transparent;
+  --xy-background-pattern-color: var(--line);
+  --xy-edge-stroke: var(--muted);
+  --xy-edge-stroke-width: 1.5;
+  --xy-edge-stroke-selected: var(--accent);
+  --xy-connectionline-stroke: var(--accent);
+  --xy-attribution-background-color: transparent;
+  --xy-selection-background-color: color-mix(in srgb, var(--accent) 10%, transparent);
+  --xy-selection-border: 1px dashed var(--accent);
+}
+.fc-canvas .react-flow__attribution a {
+  color: var(--muted);
+}
+.fc-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+.fc-defs path {
+  fill: var(--muted);
+}
+.fc-step {
+  position: relative;
+  display: grid;
+  place-items: center;
+  color: var(--text);
+  font-size: 14px;
+}
+.fc-step svg {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+.fc-outline {
+  fill: var(--surface);
+  stroke: var(--tint);
+  stroke-width: 1.5;
+}
+.fc-wash {
+  fill: var(--tint);
+  opacity: 0.16;
+}
+.fc-inner {
+  fill: none;
+  stroke: var(--tint);
+  stroke-width: 1.5;
+}
+.react-flow__node.selected .fc-outline,
+.react-flow__node:focus-visible .fc-outline {
+  stroke: var(--accent);
+  stroke-width: 3;
+}
+.fc-words {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  white-space: pre;
+}
+.fc-step .react-flow__handle {
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--accent);
+  background: var(--surface);
+  opacity: 0;
+}
+.react-flow__node:hover .react-flow__handle,
+.react-flow__node.selected .react-flow__handle,
+.react-flow__handle.connectingfrom {
+  opacity: 1;
+}
+.fc-edit {
+  position: relative;
+  z-index: 1;
+  width: max(100%, 12rem);
+  resize: none;
+  padding: 6px 8px;
+  border: 2px solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  text-align: center;
+}
+.fc-label {
+  position: absolute;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 12px;
+  pointer-events: none;
+  white-space: pre;
+  text-align: center;
+}
+.fc-label.selected {
+  outline: 2px solid var(--accent);
+}
+.fc-label:has(textarea) {
+  padding: 0;
+  pointer-events: all;
+  z-index: 10;
+}
+.fc-empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  color: var(--muted);
+  text-align: center;
+  pointer-events: none;
+}
+.fc-chosen,
+.fc-zoom {
+  position: absolute;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  background: var(--surface);
+}
+.fc-chosen {
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  flex-wrap: wrap;
+  justify-content: center;
+  width: max-content;
+  max-width: calc(100% - 16px);
+  gap: 4px;
+  padding: 4px;
+  box-shadow: var(--raise);
+}
+.fc-tint {
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--muted);
+  border-radius: 50%;
+  background: var(--tint);
+  cursor: pointer;
+}
+.fc-tint[aria-pressed="true"] {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.fc-zoom {
+  left: 8px;
+  bottom: 8px;
+}
+@media (max-width: 46rem) {
+  /* Icons alone on a phone. The words stay for screen readers. */
+  .fc-word {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .fc-bar {
+    gap: 2px;
+  }
+  .fc-bar .grow {
+    display: none;
+  }
+  /* Under the thumb, and clear of the top of the chart. */
+  .fc-chosen {
+    top: auto;
+    bottom: 60px;
+  }
+  /* The format and Save get a row, so the format's name is not cut off. */
+  .fc-save {
+    flex: 1 0 100%;
+    justify-content: flex-end;
+  }
+  .fc-body {
+    flex-direction: column;
+    height: auto;
+  }
+  .fc-text {
+    width: 100%;
+    height: 14rem;
+  }
+  .fc-stage {
+    flex: none;
+    height: 66vh;
+  }
+}

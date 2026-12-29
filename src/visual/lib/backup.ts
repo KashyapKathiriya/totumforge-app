@@ -42,6 +42,7 @@ export const SCREEN_DATA: Record<string, { name: string; valid: (value: unknown)
   "totumforge.markdown": { name: "Markdown draft", valid: isText },
   "totumforge.playground": { name: "code playground draft", valid: isObject },
   "totumforge.mermaid": { name: "diagram draft", valid: isObject },
+  "totumforge.flowchart": { name: "flowchart", valid: (value) => isObject(value) && Array.isArray(value.steps) && Array.isArray(value.arrows) },
   "totumforge.mindmap": { name: "mind map", valid: (value) => isObject(value) && isText(value.text) && Array.isArray(value.children) },
   "totumforge.latex": { name: "equation draft", valid: isObject },
   "totumforge.meta-tags": { name: "meta tag draft", valid: isObject },

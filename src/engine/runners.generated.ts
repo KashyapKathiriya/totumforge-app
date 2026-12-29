@@ -82,6 +82,7 @@ export const RUNNERS: Record<string, () => Promise<{ run: RunTool; load?: () => 
   "find-replace": () => import("./tools/find-replace/run"),
   "flashcards": () => import("./tools/flashcards/run"),
   "flex-grid-builder": () => import("./tools/flex-grid-builder/run"),
+  "flowchart": () => import("./tools/flowchart/run"),
   "focus-timer": () => import("./tools/focus-timer/run"),
   "folder-organizer": () => import("./tools/folder-organizer/run"),
   "folder-size": () => import("./tools/folder-size/run"),

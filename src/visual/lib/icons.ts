@@ -287,6 +287,7 @@ export const CATEGORY_ICONS: Record<CategoryId, LucideIcon> = {
 /** A tool without an entry gets the icon of its category, so a new tool needs no artwork. */
 export const TOOL_ICONS: Record<string, LucideIcon> = {
   "mind-map": Waypoints,
+  flowchart: Network,
   "ad-metrics": Megaphone,
   "ascii-art": Baseline,
   "ascii-image": ImageDown,
