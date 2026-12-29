@@ -10,7 +10,7 @@ import { downloadFile } from "@/visual/lib/output";
 import { createStore } from "@/visual/lib/store";
 import { toast } from "@/visual/lib/ui";
 import type { ViewProps } from ".";
-import { loadBook, storeBook } from "./sheet-store";
+import { bookStore } from "./book-store";
 import "./spreadsheet.css";
 
 interface Book {
@@ -19,6 +19,8 @@ interface Book {
   /** Goes up when another workbook takes its place, so that the grid starts afresh. */
   turn: number;
 }
+
+const books = bookStore<{ name: string; bytes: Uint8Array }>("totumforge-sheet");
 
 /** One workbook serves every copy of the screen, so two copies never save over each other. */
 const current = createStore<Book | null>(null);
@@ -53,7 +55,7 @@ let warned = false;
 function save(book: Book) {
   const bytes = book.model.toBytes();
   saving = saving
-    .then(() => storeBook({ name: book.name, bytes }))
+    .then(() => books.save({ name: book.name, bytes }))
     .then(
       () => void (warned = false),
       () => {
@@ -76,7 +78,7 @@ function start() {
     let model: Model | null = null;
     let name = "Budget";
     try {
-      const stored = await loadBook();
+      const stored = await books.load();
       if (stored) [model, name] = [Model.fromBytes(stored.bytes, "en"), stored.name];
     } catch {
       toast("The saved workbook could not be read, so a new one was opened.");

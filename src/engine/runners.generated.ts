@@ -220,6 +220,7 @@ export const RUNNERS: Record<string, () => Promise<{ run: RunTool; load?: () => 
   "pitch-shifter": () => import("./tools/pitch-shifter/run"),
   "pivot-table": () => import("./tools/pivot-table/run"),
   "placeholder-image": () => import("./tools/placeholder-image/run"),
+  "presentation": () => import("./tools/presentation/run"),
   "prime-factors": () => import("./tools/prime-factors/run"),
   "printable-paper": () => import("./tools/printable-paper/run"),
   "qr-code-generator": () => import("./tools/qr-code-generator/run"),

@@ -289,6 +289,7 @@ export const TOOL_ICONS: Record<string, LucideIcon> = {
   "mind-map": Waypoints,
   flowchart: Network,
   spreadsheet: Sheet,
+  presentation: Presentation,
   "ad-metrics": Megaphone,
   "ascii-art": Baseline,
   "ascii-image": ImageDown,
