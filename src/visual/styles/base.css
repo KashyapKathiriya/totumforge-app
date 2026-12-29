@@ -11,6 +11,35 @@ html {
     scroll-behavior: smooth;
   }
 }
+/* Scrollbars: a slim square thumb that takes the accent when reached for. Forced colors keep the system's. */
+@media (forced-colors: none) {
+  /* Firefox. Chromium and Safari are styled below, and these two properties would switch that off. */
+  @supports not selector(::-webkit-scrollbar) {
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: color-mix(in srgb, var(--line-strong) 75%, transparent) transparent;
+    }
+  }
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track,
+  ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    /* The see-through border keeps the thumb slim and easy to catch. */
+    border: 2px solid transparent;
+    border-radius: calc(var(--radius) + 2px);
+    background: color-mix(in srgb, var(--line-strong) 75%, transparent) padding-box;
+    min-height: 40px;
+  }
+  ::-webkit-scrollbar-thumb:hover,
+  ::-webkit-scrollbar-thumb:active {
+    background-color: var(--accent);
+  }
+}
 body {
   margin: 0;
   min-height: 100dvh;

@@ -35,7 +35,6 @@
   flex: 1;
   overflow: hidden auto;
   padding: 4px 8px 16px;
-  scrollbar-width: thin;
 }
 .side ul {
   display: grid;
@@ -108,5 +107,39 @@
   /* Two classes: catalogue.css comes later and would otherwise keep its two columns. */
   .shell .catalogue {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+/*
+ * Beside a sidebar the foot is one quiet line. The categories and the other places are already in the sidebar,
+ * and a second, taller list next to it read as two menus colliding.
+ */
+@media (min-width: 1024px) {
+  .shell .site-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 24px;
+    padding-block: 18px;
+    background: none;
+  }
+  .shell .site-foot nav:not([aria-label="Site"]),
+  .shell .site-foot nav h2,
+  .shell .site-foot .about p:not(.local) {
+    display: none;
+  }
+  .shell .site-foot .about {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 20px;
+  }
+  .shell .site-foot .about p {
+    max-width: none;
+    margin: 0;
+  }
+  .shell .site-foot nav {
+    display: flex;
+    gap: 22px;
   }
 }

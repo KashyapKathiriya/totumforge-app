@@ -160,8 +160,8 @@ The user can also pick any one color. The silk is then made from its lighter and
 
 ## Layout
 
-- Navigation is a 68px bar at the top: logo, Tools, Guides, Pipelines, search, theme and Settings. The Tools menu has the categories on the left and one category's tools on the right; on phones it is a full-screen list. There is no sidebar.
-- Every page ends with the footer: the categories and the other pages.
+- Navigation is a 68px bar at the top: logo, Tools, Guides, Pipelines, search, theme and Settings. The Tools menu has the categories on the left and one category's tools on the right; on phones it is a full-screen list. 
+- Every page ends with the footer. Where there is a sidebar (1024px and up) it is one quiet line: logo, the privacy note and the site pages. Narrower screens get the categories and the other pages too.
 - Every drop-down list is `components/Select.tsx` (or `Suggest` where text may also be typed), never the browser's own select. It is a sheet from the bottom on phones.
 - Content is up to 1240px wide. Tool pages use the full width.
 - The home page is a grid of parts that the user arranges: move, resize in twelfths of the width, remove, and give any tool its own panel. The layout below is the default, and a reset always brings it back. Phones show the same order in one column.
@@ -184,6 +184,10 @@ Surfaces are a setting. Solid is the default. Glass (`styles/glass.css`) makes p
 ## Shapes
 
 Corners are very small: 2px on controls, 4px on panels. Use `var(--radius)` and `var(--radius-panel)`, never a fixed number. When the user changes corners, both follow, and 0 is square. No pills, apart from switches.
+
+## Scrollbars
+
+One style everywhere (`styles/base.css`): a slim thumb in `line-strong` on a clear track, accent on hover. Don't restyle them per component; hide one only where the content scrolls by another control, such as tab strips.
 
 ## Components
 

@@ -309,8 +309,10 @@ test("a phone shows one column and can be arranged by touch buttons", async ({ p
   await expect.poll(async () => (await layout(page))[0]).toBe("image-converter 5");
   await page.getByRole("button", { name: "Done", exact: true }).click();
   const widths = await page.locator("[data-block]").evaluateAll((blocks) => [...new Set(blocks.map((block) => block.clientWidth))]);
-  expect(widths).toEqual([358]);
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+  // A desktop browser's scrollbar takes some of the width, and a phone's does not.
+  const room = await page.evaluate(() => document.documentElement.clientWidth);
+  expect(widths).toEqual([room - 32]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(room);
 });
 
 test("settings change the look, keep it, and can undo a reset", async ({ page }) => {
@@ -548,7 +550,8 @@ test.describe("the page that is not found", () => {
         .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"])
         .analyze();
       expect(violations.map(({ id, nodes }) => `${id}: ${nodes.map((node) => node.target.join(" ")).join(" | ")}`)).toEqual([]);
-      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
+      // Nothing runs off to the side, whether or not the scrollbar takes room.
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
     });
 });
 

@@ -1,7 +1,7 @@
 /* The Glass surfaces: see-through panels over a soft wash of color that stays put while the page scrolls. */
 :root[data-surface="glass"] {
   --bg: light-dark(#eef2fa, #0b0d15);
-  --surface: light-dark(#ffffffa8, #1b1e2b99);
+  --surface: light-dark(#ffffff80, #1b1e2b73);
   --soft: light-dark(#ffffff70, #ffffff12);
   --line: light-dark(#08211f1a, #ffffff1c);
   --edge: light-dark(#ffffffe6, #ffffff2e);
@@ -35,6 +35,12 @@
   --surface: light-dark(#ffffffe8, #1b1e2be8);
   --soft: light-dark(#eef2faa6, #ffffff14);
   backdrop-filter: blur(24px) saturate(1.5);
+}
+/* Without blur, see-through panels only look washed out, so they are nearly solid. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root[data-surface="glass"] {
+    --surface: light-dark(#ffffffee, #1b1e2bee);
+  }
 }
 @media (prefers-reduced-transparency: reduce) {
   :root[data-surface="glass"] {
