@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { expect, open, test } from "./setup";
+import { expect, open, test, savedAs } from "./setup";
 
 const saveText = async (page: import("@playwright/test").Page, format: string) => {
   await page.getByRole("combobox", { name: "Save as" }).click();
@@ -74,7 +74,7 @@ test("Org chart: built from a table, extended and saved", async ({ page }) => {
   expect(await saveText(page, "CSV table")).toContain("Oli,,Noor");
 });
 
-test("SWOT: a card is added to its box and saved as a picture", async ({ page }) => {
+test("SWOT: a card is added to its box and saved as a picture", async ({ page, browserName }) => {
   await open(page, "/tools/swot-analysis");
   await page.getByRole("textbox", { name: "New card in Threats" }).fill("A new rival");
   await page.keyboard.press("Enter");
@@ -82,5 +82,5 @@ test("SWOT: a card is added to its box and saved as a picture", async ({ page })
   await expect(page.getByRole("button", { name: "Add column" })).toHaveCount(0);
   const waiting = page.waitForEvent("download");
   await page.getByRole("button", { name: "Save", exact: true }).click();
-  expect((await waiting).suggestedFilename()).toBe("SWOT analysis.png");
+  expect((await waiting).suggestedFilename()).toBe(savedAs("SWOT analysis.png", browserName));
 });

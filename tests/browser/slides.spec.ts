@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
-import { expect, open, test } from "./setup";
+import { expect, open, test, savedAs } from "./setup";
 
-test("Slides: typed into, kept, presented, and saved as PowerPoint", async ({ page }) => {
+test("Slides: typed into, kept, presented, and saved as PowerPoint", async ({ page, browserName }) => {
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await open(page, "/tools/presentation");
@@ -36,7 +36,7 @@ test("Slides: typed into, kept, presented, and saved as PowerPoint", async ({ pa
   const waiting = page.waitForEvent("download");
   await page.getByRole("button", { name: "Save", exact: true }).click();
   const file = await waiting;
-  expect(file.suggestedFilename()).toBe("Workshop plan.pptx");
+  expect(file.suggestedFilename()).toBe(savedAs("Workshop plan.pptx", browserName));
   const bytes = await readFile(await file.path());
 
   const chooser = page.waitForEvent("filechooser");

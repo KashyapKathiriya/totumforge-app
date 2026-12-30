@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getTool } from "@/bridge";
 import { categories } from "@/visual/lib/categories";
-import { GUIDES } from "@/visual/lib/guides";
+import { GUIDE_LIST } from "@/visual/lib/guides/list";
 
 /**
  * A page that does not exist must answer 404. The route itself cannot, because the page is already on its way
@@ -10,7 +10,7 @@ import { GUIDES } from "@/visual/lib/guides";
 const KNOWN: Record<string, (name: string) => boolean> = {
   tools: (name) => Boolean(getTool(name)),
   category: (name) => categories.some((category) => category.id === name),
-  guides: (name) => GUIDES.some((guide) => guide.slug === name),
+  guides: (name) => GUIDE_LIST.some((guide) => guide.slug === name),
 };
 
 export function proxy(request: NextRequest) {

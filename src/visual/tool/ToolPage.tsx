@@ -7,7 +7,7 @@ import { ViewTool } from "@/visual/views";
 import { ToolList } from "@/visual/catalogue/ToolList";
 import { Button } from "@/visual/components/controls";
 import { Glyph } from "@/visual/components/Glyph";
-import { GUIDES } from "@/visual/lib/guides";
+import { GUIDE_LIST } from "@/visual/lib/guides/list";
 import { getCategory, jobGroups, toolsIn } from "@/visual/lib/categories";
 import { DEFAULT_LIBRARY, isPinned, library, pin, unpin } from "@/visual/lib/library";
 import { useEarlyInput } from "@/visual/lib/earlyInput";
@@ -74,7 +74,7 @@ function ToolHeader({ tool }: { tool: ToolDeclaration }) {
 function ToolGuide({ tool }: { tool: ToolDeclaration }) {
   const category = getCategory(tool.category);
   const steps = howTo(tool);
-  const guides = GUIDES.filter((guide) => guide.tool === tool.slug);
+  const guides = GUIDE_LIST.filter((guide) => guide.tool === tool.slug);
   const near = jobGroups[tool.category]?.find((group) => group.tools.includes(tool.slug))?.tools;
   // Beside "PNG to JPG" go the other conversions from PNG, then the others that end in JPG.
   const [source, target] = tool.slug.split("-to-");

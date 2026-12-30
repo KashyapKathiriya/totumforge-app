@@ -5,8 +5,8 @@ import { getTool, tools } from "@/bridge";
 import { ToolList } from "@/visual/catalogue/ToolList";
 import { Glyph } from "@/visual/components/Glyph";
 import { categories, toolsIn } from "@/visual/lib/categories";
-import { GUIDES } from "@/visual/lib/guides";
-import { GuideCards } from "@/visual/pages/Guides";
+import { GUIDE_LIST } from "@/visual/lib/guides/list";
+import { GuideCards } from "@/visual/pages/GuideCards";
 
 export const Categories = () => (
   <section className="home-section" aria-labelledby="browse-title">
@@ -86,6 +86,6 @@ export const GuideTeasers = () => (
         <ArrowRight aria-hidden />
       </Link>
     </header>
-    <GuideCards guides={GUIDES.filter((guide) => FEATURED.includes(guide.slug))} />
+    <GuideCards guides={GUIDE_LIST.filter((guide) => FEATURED.includes(guide.slug))} />
   </section>
 );
