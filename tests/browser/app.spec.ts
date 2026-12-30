@@ -480,8 +480,8 @@ for (const colorScheme of ["light", "dark"] as const)
   for (const surface of ["solid", "glass"] as const)
   test(`accessibility rules pass, ${colorScheme}, ${surface}`, async ({ page, browserName }) => {
     test.slow();
-    // The same sweep takes far longer in WebKit on the CI runners.
-    if (browserName === "webkit") test.setTimeout(300_000);
+    // The same sweep takes far longer in Firefox and WebKit on the CI runners.
+    if (browserName !== "chromium") test.setTimeout(300_000);
     await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
     if (surface === "glass")
       await page.addInitScript(() => {

@@ -74,15 +74,30 @@ async function act(item: Item, run: () => Promise<unknown>) {
   changed(item.id);
 }
 
-export function FileRows({ items, folders = [], label, compact }: { items: Item[]; folders?: string[]; label: string; compact?: boolean }) {
+export function FileRows({ items, folders = [], label, compact, grid }: { items: Item[]; folders?: string[]; label: string; compact?: boolean; grid?: boolean }) {
   const [ask, setAsk] = useState<Ask | null>(null);
   const trash = (item: Item) =>
     act(item, () => workspace.trash(item.id)).then(() => toast(`${item.name} moved to the trash`, () => void act(item, () => workspace.restore(item.id))));
   return (
     <>
-      <ul className="ws-rows" data-compact={compact || undefined} aria-label={label}>
+      {!compact && !grid && (
+        // Each row says these for itself to a screen reader.
+        <div className="ws-head" aria-hidden="true">
+          <span>Name</span>
+          <span>App</span>
+          <span>Folder</span>
+          <span>Edited</span>
+          <span className="ws-size">Size</span>
+        </div>
+      )}
+      <ul className={grid ? "ws-rows ws-grid" : "ws-rows"} data-compact={compact || undefined} aria-label={label}>
         {items.map((item) => (
-          <li key={item.id}>
+          <li key={item.id} data-app={item.app}>
+            {grid && (
+              <span className="ws-thumb" aria-hidden="true">
+                <AppIcon app={item.app} />
+              </span>
+            )}
             {item.trashed ? (
               <span className="ws-name">
                 <AppIcon app={item.app} />

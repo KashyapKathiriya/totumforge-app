@@ -34,9 +34,9 @@ test("a new file is named, listed, found, trashed and brought back", async ({ pa
   await act(page, "Signup flow", "Move to trash");
   await page.getByRole("searchbox", { name: "Search inside files" }).fill("");
   await expect(names(page)).toHaveText(["Untitled flowchart"]);
-  await page.getByRole("button", { name: "Trash", exact: true }).click();
+  await page.getByRole("button", { name: /^Trash/ }).click();
   await act(page, "Signup flow", "Restore");
-  await page.getByRole("button", { name: "All files" }).click();
+  await page.getByRole("button", { name: /^All files/ }).click();
   await expect(names(page)).toHaveCount(2);
 });
 
@@ -128,4 +128,29 @@ test("opening a file from the device makes a new file and leaves the open one al
   await page.getByRole("combobox", { name: "Sort by" }).click();
   await page.getByRole("option", { name: "Name" }).click();
   await expect(names(page)).toHaveText(["Mine", "prices"]);
+});
+
+test("files are imported from the device, shown as a list or a grid, and each empty part says what to do", async ({ page }) => {
+  await page.goto("/files");
+  await expect(page.getByRole("heading", { name: "Nothing here yet" })).toBeVisible();
+
+  const chosen = page.waitForEvent("filechooser");
+  await page.getByRole("button", { name: "Import a file" }).click();
+  await (await chosen).setFiles([
+    { name: "costs.csv", mimeType: "text/csv", buffer: Buffer.from("item,cost\nrail,40\n") },
+    { name: "notes.md", mimeType: "text/markdown", buffer: Buffer.from("# Hello\n") },
+  ]);
+  await expect(page.locator(".ws-rows .ws-name > span")).toHaveText(["notes", "costs"]);
+
+  await page.getByRole("button", { name: "Grid view" }).click();
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Grid view" })).toHaveAttribute("aria-pressed", "true");
+
+  await page.getByRole("button", { name: /^Trash/ }).click();
+  await expect(page.getByRole("heading", { name: "The trash is empty" })).toBeVisible();
+  await page.getByRole("button", { name: "Back to all files" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("All files");
+
+  // The list scrolls inside the window, so the bar above it cannot be scrolled away.
+  expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBe(0);
 });

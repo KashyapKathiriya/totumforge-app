@@ -39,7 +39,7 @@ import {
   Upload,
 } from "lucide-react";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
-import { collab, docxToHtml, toDocx, toMarkdown, type Session } from "@/bridge/collab";
+import { toDocx, toMarkdown, type Session } from "@/bridge/collab";
 import { CollabScreen } from "@/visual/collab/CollabScreen";
 import { me } from "@/visual/collab/person";
 import { useExpand, WorkBar } from "@/visual/collab/WorkBar";
@@ -47,7 +47,8 @@ import { Button, IconButton } from "@/visual/components/controls";
 import { Dialog } from "@/visual/shell/Dialog";
 import { chooseFiles, downloadFile, downloadText } from "@/visual/lib/output";
 import { toast } from "@/visual/lib/ui";
-import { htmlPage, markdownToSafeHtml, PAGE_CSS } from "./markdown-html";
+import { importDocument, takeImport } from "./doc-import";
+import { htmlPage, PAGE_CSS } from "./markdown-html";
 import { FindBar } from "./doc-find-bar";
 import type { ViewProps } from "./index";
 
@@ -277,9 +278,6 @@ function Downloads({ editor, title, onClose }: { editor: Editor; title: string; 
   );
 }
 
-/** Content waiting for its new document's editor, which knows how to read HTML. */
-const pending = new Map<string, string>();
-
 interface Frame {
   session: Session;
   back: () => void;
@@ -326,9 +324,8 @@ function Writing({ session, back, expanded, expand }: Frame) {
         attributes: { class: "doc-content", role: "textbox", "aria-label": "Document", "aria-multiline": "true" },
       },
       onCreate: ({ editor }) => {
-        const html = pending.get(session.id);
+        const html = takeImport(session.id);
         if (html === undefined) return;
-        pending.delete(session.id);
         editor.commands.setContent(html);
       },
     },
@@ -396,27 +393,9 @@ function Document({ session, back }: { session: Session; back: () => void }) {
   );
 }
 
-/** Text from a file, as a new document. */
 function openFile(show: (id: string) => void) {
   chooseFiles({ accept: ".docx,.md,.markdown,.html,.htm,.txt" }, ([file]) => {
-    void (async () => {
-      const ending = file.name.split(".").pop()!.toLowerCase();
-      const text = ending === "docx" ? "" : await file.blob.text();
-      const html =
-        ending === "docx"
-          ? await docxToHtml(file)
-          : ending === "md" || ending === "markdown"
-            ? markdownToSafeHtml(text)
-            : ending === "html" || ending === "htm"
-              ? text
-              : text
-                  .split(/\r?\n/)
-                  .map((line) => `<p>${line.replaceAll("&", "&amp;").replaceAll("<", "&lt;")}</p>`)
-                  .join("");
-      const made = await collab.create("document", file.name.replace(/\.[^.]+$/, ""));
-      pending.set(made.id, html);
-      show(made.id);
-    })().catch((error: Error) => toast(error.message || "That file could not be opened"));
+    importDocument(file).then(show, (error: Error) => toast(error.message || "That file could not be opened"));
   });
 }
 export default function DocumentEditor({ onBench }: ViewProps) {

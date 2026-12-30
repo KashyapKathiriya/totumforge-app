@@ -23,8 +23,8 @@ These are not built, and cannot be while files stay in one browser with no sign-
 | Sort by name or time | Yes |
 | Version history | Sheets, slides, diagrams and plans. Not documents or whiteboards. |
 | Back up and restore everything | Yes, except documents and whiteboards |
-| Upload any file and preview it | No |
-| Grid view with thumbnails, multi-select | No |
+| Upload any file and preview it | No. Import opens Excel, CSV, PowerPoint, Word, Markdown, HTML and text files as workspace files. |
+| Grid view with thumbnails, multi-select | A grid view with an icon for each file. No thumbnails or multi-select. |
 
 ## Docs
 
