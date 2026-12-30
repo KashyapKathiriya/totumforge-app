@@ -1,12 +1,14 @@
 import { CODE_GUIDES } from "./code";
 import { DOCUMENT_GUIDES } from "./documents";
 import { PICTURE_GUIDES } from "./pictures";
+import { GUIDE_LIST } from "./list";
 import type { Guide, GuideBlock } from "./types";
 import { WORK_GUIDES } from "./work";
 
-export type { Guide, GuideBlock, GuideSection } from "./types";
+export type { Guide, GuideBlock, GuideSection, GuideSummary } from "./types";
 
-export const GUIDES: Guide[] = [...CODE_GUIDES, ...DOCUMENT_GUIDES, ...PICTURE_GUIDES, ...WORK_GUIDES];
+const BODIES = { ...CODE_GUIDES, ...DOCUMENT_GUIDES, ...PICTURE_GUIDES, ...WORK_GUIDES };
+export const GUIDES: Guide[] = GUIDE_LIST.map((guide) => ({ ...guide, ...BODIES[guide.slug] }));
 
 const words = (block: GuideBlock): string =>
   "p" in block

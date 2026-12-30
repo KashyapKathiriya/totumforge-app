@@ -6,22 +6,7 @@ import { Glyph } from "@/visual/components/Glyph";
 import { Ready } from "@/visual/components/Ready";
 import { categories, getCategory } from "@/visual/lib/categories";
 import { GUIDES, readingTime, type Guide, type GuideBlock } from "@/visual/lib/guides";
-
-export const GuideCards = ({ guides }: { guides: Guide[] }) => (
-  <ul className="guide-cards">
-    {guides.map((guide) => (
-      <li key={guide.slug}>
-        <Link href={`/guides/${guide.slug}`}>
-          <Glyph tool={guide.tool} />
-          <span className="tool-text">
-            <h3>{guide.title}</h3>
-            <span className="tool-description">{guide.summary}</span>
-          </span>
-        </Link>
-      </li>
-    ))}
-  </ul>
-);
+import { GuideCards } from "./GuideCards";
 
 export function GuidesPage() {
   return (

@@ -20,14 +20,20 @@ export interface GuideSection {
   blocks: GuideBlock[];
 }
 
-export interface Guide {
+export interface GuideSummary {
   slug: string;
   title: string;
   /** The tool the guide uses. Its category is the guide's category. */
   tool: string;
   summary: string;
+}
+
+/** The article itself, filed under its slug. */
+export interface GuideBody {
   /** One or two sentences on when this is the job to do. */
   intro: string;
   sections: GuideSection[];
   related: string[];
 }
+
+export type Guide = GuideSummary & GuideBody;

@@ -1,11 +1,7 @@
-import type { Guide } from "./types";
+import type { GuideBody } from "./types";
 
-export const CODE_GUIDES: Guide[] = [
-  {
-    slug: "format-and-check-json",
-    title: "Format and check JSON",
-    tool: "json-formatter",
-    summary: "Make a one-line response readable, find what breaks it, and compare two versions.",
+export const CODE_GUIDES: Record<string, GuideBody> = {
+  "format-and-check-json": {
     intro:
       "An API answers with one long line, or a config file refuses to load. The formatter lays the text out again without turning it into objects first, so key order and long numbers survive exactly as written.",
     sections: [
@@ -71,11 +67,7 @@ export const CODE_GUIDES: Guide[] = [
     ],
     related: ["read-a-jwt", "test-a-regular-expression", "clean-a-csv-file"],
   },
-  {
-    slug: "read-a-jwt",
-    title: "Read a JWT without sending it anywhere",
-    tool: "jwt-decoder",
-    summary: "See what a token claims, when it expires and whether its signature holds, on your own device.",
+  "read-a-jwt": {
     intro:
       "A request returns 401 and you need to know why. A JSON Web Token is readable by anyone who holds it, so the answer is usually inside. Decoding it here means a live credential never leaves your computer.",
     sections: [
@@ -147,11 +139,7 @@ export const CODE_GUIDES: Guide[] = [
     ],
     related: ["format-and-check-json", "test-a-regular-expression", "make-a-strong-password"],
   },
-  {
-    slug: "test-a-regular-expression",
-    title: "Test a regular expression",
-    tool: "regex-tester",
-    summary: "Build a pattern on real text, read its groups and try a replacement before it reaches your code.",
+  "test-a-regular-expression": {
     intro:
       "A pattern that works on one example often fails on the next. Test it against a real sample, including lines that should not match, and see exactly what each group captures.",
     sections: [
@@ -233,4 +221,4 @@ export const CODE_GUIDES: Guide[] = [
     ],
     related: ["format-and-check-json", "tidy-messy-text", "rename-many-files"],
   },
-];
+};

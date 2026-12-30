@@ -29,3 +29,7 @@ for (const guide of GUIDES) {
     });
   });
 }
+
+test("every listed guide has an article", () => {
+  expect(GUIDES.filter((guide) => !guide.intro || !guide.sections?.length)).toEqual([]);
+});

@@ -1,11 +1,7 @@
-import type { Guide } from "./types";
+import type { GuideBody } from "./types";
 
-export const WORK_GUIDES: Guide[] = [
-  {
-    slug: "tidy-messy-text",
-    title: "Tidy text pasted from anywhere",
-    tool: "text-cleaner",
-    summary: "Fix stray spaces, blank lines, curly quotes and invisible characters in one pass.",
+export const WORK_GUIDES: Record<string, GuideBody> = {
+  "tidy-messy-text": {
     intro:
       "Text copied from a PDF, an email or a chat brings baggage: doubled spaces, runs of empty lines and characters you cannot see that break searches and code.",
     sections: [
@@ -61,11 +57,7 @@ export const WORK_GUIDES: Guide[] = [
     ],
     related: ["clean-a-csv-file", "test-a-regular-expression", "read-text-from-an-image"],
   },
-  {
-    slug: "clean-a-csv-file",
-    title: "Clean a CSV before you import it",
-    tool: "csv-cleaner",
-    summary: "Trim cells, drop duplicates and empty rows, and make every date look the same.",
+  "clean-a-csv-file": {
     intro: "Imports fail on the small things: a space before a name, the same customer twice, dates written three ways. Fix them all at once and see exactly what changed.",
     sections: [
       {
@@ -121,11 +113,7 @@ export const WORK_GUIDES: Guide[] = [
     ],
     related: ["format-and-check-json", "tidy-messy-text", "turn-any-file-into-another"],
   },
-  {
-    slug: "make-a-strong-password",
-    title: "Make a strong password",
-    tool: "password-generator",
-    summary: "Random passwords made on your device, with a length that actually holds up.",
+  "make-a-strong-password": {
     intro: "A password you invent is easier to guess than it feels. Let the device's secure random generator choose, and keep the result in a password manager.",
     sections: [
       {
@@ -176,11 +164,7 @@ export const WORK_GUIDES: Guide[] = [
     ],
     related: ["read-a-jwt", "remove-location-from-photos", "rename-many-files"],
   },
-  {
-    slug: "rename-many-files",
-    title: "Rename many files at once",
-    tool: "bulk-rename",
-    summary: "Number, date and rewrite a whole folder's names, with a list to undo it.",
+  "rename-many-files": {
     intro: "Three hundred files called IMG_something are hard to search. Give them a pattern once. You get renamed copies in a ZIP, and your originals are not touched.",
     sections: [
       {
@@ -222,11 +206,7 @@ export const WORK_GUIDES: Guide[] = [
     ],
     related: ["test-a-regular-expression", "merge-and-reorder-pages", "pick-an-image-format"],
   },
-  {
-    slug: "plan-a-meeting-across-time-zones",
-    title: "Plan a meeting across time zones",
-    tool: "time-zones",
-    summary: "Convert a time for everyone and find the hours when all of them are at work.",
+  "plan-a-meeting-across-time-zones": {
     intro: "Clock changes start on different weeks in different countries, so mental arithmetic goes wrong exactly when it matters. Let the zone rules do it.",
     sections: [
       {
@@ -268,11 +248,7 @@ export const WORK_GUIDES: Guide[] = [
     ],
     related: ["make-an-invoice", "tidy-messy-text", "clean-a-csv-file"],
   },
-  {
-    slug: "compress-a-video",
-    title: "Make a video small enough to send",
-    tool: "video-compressor",
-    summary: "Aim for a file size or a quality, and choose what to give up first.",
+  "compress-a-video": {
     intro: "Phone videos run to hundreds of megabytes. Most of that can go before anyone notices, if you lower the right thing.",
     sections: [
       {
@@ -312,11 +288,7 @@ export const WORK_GUIDES: Guide[] = [
     ],
     related: ["shrink-a-pdf-for-email", "turn-any-file-into-another", "pick-an-image-format"],
   },
-  {
-    slug: "make-an-invoice",
-    title: "Make a clean PDF invoice",
-    tool: "invoice-maker",
-    summary: "Type the items one per line and get a numbered invoice with tax and totals.",
+  "make-an-invoice": {
     intro: "For a freelancer or a small shop, an invoice needs to be clear, complete and quick. No account and no template to fight.",
     sections: [
       {
@@ -359,11 +331,7 @@ export const WORK_GUIDES: Guide[] = [
     ],
     related: ["plan-a-meeting-across-time-zones", "merge-and-reorder-pages", "clean-a-csv-file"],
   },
-  {
-    slug: "read-text-from-an-image",
-    title: "Copy the text out of a picture",
-    tool: "ocr-extract",
-    summary: "Turn a photo, scan or screenshot into text you can edit, with recognition that runs in your browser.",
+  "read-text-from-an-image": {
     intro: "A screenshot of an error, a photographed receipt, a scanned page: the words are there, but you cannot select them. Text recognition reads them without the picture leaving your device.",
     sections: [
       {
@@ -403,11 +371,7 @@ export const WORK_GUIDES: Guide[] = [
     ],
     related: ["remove-text-from-a-pdf", "tidy-messy-text", "turn-any-file-into-another"],
   },
-  {
-    slug: "draw-a-flowchart",
-    title: "Draw a flowchart",
-    tool: "flowchart",
-    summary: "Sketch a process by dragging shapes or typing Mermaid, then save it as a picture or for draw.io.",
+  "draw-a-flowchart": {
     intro: "A chart shows the branch that a paragraph hides. Start by dragging shapes, or write a few lines of text and let the layout draw itself.",
     sections: [
       {
@@ -457,4 +421,4 @@ export const WORK_GUIDES: Guide[] = [
     ],
     related: ["format-and-check-json", "plan-a-meeting-across-time-zones", "make-a-social-picture"],
   },
-];
+};

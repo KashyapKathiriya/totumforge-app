@@ -1,11 +1,7 @@
-import type { Guide } from "./types";
+import type { GuideBody } from "./types";
 
-export const DOCUMENT_GUIDES: Guide[] = [
-  {
-    slug: "shrink-a-pdf-for-email",
-    title: "Shrink a PDF for email",
-    tool: "pdf-compress",
-    summary: "Get a heavy PDF under an attachment or upload limit while keeping the text sharp.",
+export const DOCUMENT_GUIDES: Record<string, GuideBody> = {
+  "shrink-a-pdf-for-email": {
     intro:
       "Most PDFs are heavy because of their pictures: scans and photos saved far sharper than any screen needs. Shrinking those is where the savings are. The text stays as text.",
     sections: [
@@ -59,11 +55,7 @@ export const DOCUMENT_GUIDES: Guide[] = [
     ],
     related: ["merge-and-reorder-pages", "remove-text-from-a-pdf", "compress-a-video"],
   },
-  {
-    slug: "merge-and-reorder-pages",
-    title: "Merge PDF files",
-    tool: "pdf-merge",
-    summary: "Join several PDFs in your order, take only some pages and keep the result easy to navigate.",
+  "merge-and-reorder-pages": {
     intro:
       "An application wants one file, or a report lives in five. Merge them on your own device, choosing pages as you go, with no page limit from a server and no watermark.",
     sections: [
@@ -122,11 +114,7 @@ export const DOCUMENT_GUIDES: Guide[] = [
     ],
     related: ["shrink-a-pdf-for-email", "remove-text-from-a-pdf", "rename-many-files"],
   },
-  {
-    slug: "remove-text-from-a-pdf",
-    title: "Remove text from a PDF for good",
-    tool: "pdf-redact",
-    summary: "A black box on top hides nothing. Redact so the words are really gone, then prove it.",
+  "remove-text-from-a-pdf": {
     intro:
       "Drawing a rectangle over an account number in a PDF editor leaves the number in the file, ready to be copied out. Real redaction removes the content itself.",
     sections: [
@@ -172,11 +160,7 @@ export const DOCUMENT_GUIDES: Guide[] = [
     ],
     related: ["merge-and-reorder-pages", "remove-location-from-photos", "read-text-from-an-image"],
   },
-  {
-    slug: "turn-any-file-into-another",
-    title: "Turn one kind of file into another",
-    tool: "convert-anything",
-    summary: "Documents, sheets, data, pictures, subtitles, maps and archives, converted without an upload.",
+  "turn-any-file-into-another": {
     intro:
       "Someone sends a .heic, a .docx or a .geojson and you need something else. You do not need to know which converter does it: drop the file and only the formats it can become are offered.",
     sections: [
@@ -217,4 +201,4 @@ export const DOCUMENT_GUIDES: Guide[] = [
     ],
     related: ["pick-an-image-format", "clean-a-csv-file", "shrink-a-pdf-for-email"],
   },
-];
+};

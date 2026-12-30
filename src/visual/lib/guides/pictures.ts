@@ -1,11 +1,7 @@
-import type { Guide } from "./types";
+import type { GuideBody } from "./types";
 
-export const PICTURE_GUIDES: Guide[] = [
-  {
-    slug: "remove-location-from-photos",
-    title: "Remove location data from photos",
-    tool: "image-metadata-remover",
-    summary: "Photos can record where and when they were taken. Strip that before you share them.",
+export const PICTURE_GUIDES: Record<string, GuideBody> = {
+  "remove-location-from-photos": {
     intro:
       "A phone photo of something you are selling can carry the coordinates of your home. Marketplaces and chat apps do not all remove it, so clean the file yourself.",
     sections: [
@@ -53,11 +49,7 @@ export const PICTURE_GUIDES: Guide[] = [
     ],
     related: ["pick-an-image-format", "remove-text-from-a-pdf", "make-a-social-picture"],
   },
-  {
-    slug: "pick-an-image-format",
-    title: "Pick the right image format",
-    tool: "image-converter",
-    summary: "WebP, JPEG or PNG: which to use, at what quality, and how to convert.",
+  "pick-an-image-format": {
     intro: "The wrong format makes a page slow or a logo fuzzy. The choice depends on what is in the picture and where it has to open.",
     sections: [
       {
@@ -102,11 +94,7 @@ export const PICTURE_GUIDES: Guide[] = [
     ],
     related: ["remove-location-from-photos", "turn-any-file-into-another", "make-a-social-picture"],
   },
-  {
-    slug: "make-a-social-picture",
-    title: "Make a picture for a social post",
-    tool: "social-image",
-    summary: "A titled card at the right size for each platform, readable even as a thumbnail.",
+  "make-a-social-picture": {
     intro: "Links with a picture get noticed. Make one from a title and three colors, at the exact size the platform expects.",
     sections: [
       {
@@ -154,11 +142,7 @@ export const PICTURE_GUIDES: Guide[] = [
     ],
     related: ["check-color-contrast", "pick-an-image-format", "remove-location-from-photos"],
   },
-  {
-    slug: "check-color-contrast",
-    title: "Check that text is readable",
-    tool: "contrast-checker",
-    summary: "Test two colors against WCAG, read the APCA score and get the nearest color that passes.",
+  "check-color-contrast": {
     intro: "Pale grey text looks elegant on a good monitor and vanishes on a phone in sunlight. A contrast ratio tells you before your readers do.",
     sections: [
       {
@@ -203,4 +187,4 @@ export const PICTURE_GUIDES: Guide[] = [
     ],
     related: ["make-a-social-picture", "pick-an-image-format", "tidy-messy-text"],
   },
-];
+};
