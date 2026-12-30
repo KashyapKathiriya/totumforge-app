@@ -1,0 +1,35 @@
+# Tells Bing and the other IndexNow search engines which pages exist, after main is deployed.
+# Google does not use IndexNow. The key is public by design: public/f1681291cd733d63de74c578b0ec9fe9.txt proves we own the site.
+name: IndexNow
+on:
+  push:
+    branches: [main]
+    paths: ["src/**", "public/**", ".github/workflows/indexnow.yml"]
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: indexnow
+  cancel-in-progress: true
+jobs:
+  submit:
+    runs-on: ubuntu-latest
+    env:
+      SITE: https://totumforge-app.vercel.app
+      KEY: f1681291cd733d63de74c578b0ec9fe9
+    steps:
+      - name: Wait for the deployment
+        if: github.event_name == 'push'
+        run: sleep 300
+      - name: Check the key file is served
+        run: test "$(curl -fsS --retry 5 --retry-delay 30 --retry-all-errors "$SITE/$KEY.txt")" = "$KEY"
+      - name: Submit the sitemap
+        run: |
+          set -euo pipefail
+          curl -fsS "$SITE/sitemap.xml" | grep -o '<loc>[^<]*</loc>' | sed -E 's#</?loc>##g' > urls.txt
+          echo "$(wc -l < urls.txt) URLs"
+          jq -R . urls.txt | jq -s --arg key "$KEY" --arg site "$SITE" \
+            '{host: ($site | ltrimstr("https://")), key: $key, keyLocation: "\($site)/\($key).txt", urlList: .}' > body.json
+          curl -sS -o response.txt -w '%{http_code}' -H 'Content-Type: application/json; charset=utf-8' \
+            --data @body.json https://api.indexnow.org/indexnow > code.txt
+          cat code.txt; echo; cat response.txt
+          grep -qE '^20[02]$' code.txt
