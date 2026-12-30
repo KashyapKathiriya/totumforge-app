@@ -173,3 +173,205 @@
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
   text-align: left;
 }
+
+/* One guide: the article, with its contents beside it where there is room. */
+.guide {
+  width: 100%;
+  max-width: calc(980px + 2 * var(--edge-space));
+  margin: 0 auto;
+  padding: 0 var(--edge-space);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "article" "related";
+}
+.guide > .prose {
+  grid-area: article;
+  max-width: 720px;
+  padding: 0;
+}
+/* On a narrow screen the guides are short enough to scroll, and the contents would push the title down. */
+.guide-toc {
+  display: none;
+  grid-area: toc;
+  font-size: 0.875rem;
+}
+.guide-toc ul {
+  margin-top: 6px;
+  border-left: 1px solid var(--line);
+}
+.guide-toc a {
+  display: block;
+  padding: 5px 0 5px 12px;
+  color: var(--muted);
+}
+.guide-toc a:hover {
+  color: var(--accent);
+}
+@media (min-width: 1024px) {
+  .guide {
+    grid-template-columns: minmax(0, 720px) 200px;
+    grid-template-areas: "article toc" "related related";
+    justify-content: space-between;
+    column-gap: 40px;
+  }
+  .guide-toc {
+    display: block;
+    position: sticky;
+    top: 88px;
+    align-self: start;
+    margin-top: 72px;
+  }
+}
+.guide section[id] {
+  scroll-margin-top: 80px;
+}
+.guide-intro {
+  margin-top: 24px;
+  font-size: 1.0625rem;
+  line-height: 1.65;
+}
+.guide .prose h2 {
+  margin-top: 40px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+.guide-steps {
+  counter-reset: step;
+}
+.prose ol.guide-steps {
+  padding-left: 0;
+  list-style: none;
+}
+.guide-steps li {
+  counter-increment: step;
+  position: relative;
+  padding-left: 38px;
+  min-height: 26px;
+}
+.guide-steps li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--edge);
+  border-radius: 50%;
+  color: var(--accent);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+.callout {
+  display: flex;
+  gap: 12px;
+  margin: 14px 0;
+  padding: 12px 14px;
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--soft);
+}
+.callout[data-tone="warning"] {
+  border-left-color: var(--danger);
+}
+.callout svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 3px;
+  color: var(--accent);
+}
+.callout[data-tone="warning"] svg {
+  color: var(--danger);
+}
+.guide-table {
+  overflow-x: auto;
+  margin: 14px 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+}
+.guide-table table {
+  width: 100%;
+  margin: 0;
+  border-collapse: collapse;
+  text-align: left;
+}
+.guide-table :is(th, td) {
+  padding: 9px 12px;
+  vertical-align: top;
+  border-top: 1px solid var(--line);
+}
+.guide-table thead th {
+  border-top: 0;
+  background: var(--soft);
+  font-weight: 600;
+}
+.guide-table tbody th {
+  font-weight: 500;
+}
+/* Names and claims stay whole on a phone. The table scrolls sideways if it must. */
+.guide-table :is(th, td):first-child {
+  overflow-wrap: normal;
+  word-break: keep-all;
+  min-width: 6.5rem;
+}
+.guide figure {
+  margin: 14px 0;
+}
+.guide figcaption {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+.guide-example {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+  gap: 10px;
+}
+.guide-example figcaption {
+  grid-column: 1 / -1;
+}
+.guide-example > div {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.guide-example span {
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+.guide-example pre {
+  flex: 1;
+  margin: 4px 0 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.guide-related {
+  grid-area: related;
+  margin-top: 48px;
+}
+.guide-related h2 {
+  margin-bottom: 12px;
+  font-size: 1.25rem;
+}
+
+/* A category with one guide takes half the width, so the index does not run down one side. */
+@media (min-width: 900px) {
+  .guides-page {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-flow: row dense;
+    align-content: start;
+    column-gap: 12px;
+  }
+  .guides-page > * {
+    grid-column: 1 / -1;
+  }
+  .guides-page > .tool-group:not(:has(li:nth-child(2))) {
+    grid-column: auto;
+  }
+  .guides-page > .tool-group:not(:has(li:nth-child(2))) .guide-cards {
+    grid-template-columns: minmax(0, 1fr);
+    height: 100%;
+  }
+}
