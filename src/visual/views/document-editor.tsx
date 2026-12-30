@@ -349,7 +349,7 @@ function Writing({ session, back, expanded, expand }: Frame) {
           editor && (
             <>
               <Button icon={MessageSquare} aria-label={waiting ? `Comments, ${waiting} open` : "Comments"} aria-pressed={talking} onClick={() => setTalking((now) => !now)}>
-                <span className="label">{waiting || "Comment"}</span>
+                <span className="label">{waiting || "Comments"}</span>
               </Button>
               <Button icon={Search} onClick={() => setFinding((times) => times + 1)}>
                 <span className="label">Find</span>
