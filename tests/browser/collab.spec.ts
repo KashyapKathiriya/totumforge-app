@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Browser, Page } from "@playwright/test";
-import { expect, open, test } from "./setup";
+import { expect, open, test, savedAs } from "./setup";
 
 const HARMLESS = /unload is not allowed|was interrupted while the page was loading|can’t establish a connection to the server at ws:/;
 
@@ -122,7 +122,7 @@ test("two people draw on one whiteboard", async ({ page, browser }) => {
   expect(problems).toEqual([]);
 });
 
-test("headings, lists and downloads work", async ({ page }) => {
+test("headings, lists and downloads work", async ({ page, browserName }) => {
   await open(page, "/tools/document-editor");
   await page.getByRole("button", { name: "New document" }).click();
   await expect(body(page)).toBeVisible();
@@ -138,7 +138,7 @@ test("headings, lists and downloads work", async ({ page }) => {
     await page.getByRole("button", { name: "Download", exact: true }).click();
     const download = page.waitForEvent("download");
     await page.getByRole("button", { name: `Download as ${format}` }).click();
-    expect((await download).suggestedFilename()).toBe(`Untitled document${ending}`);
+    expect((await download).suggestedFilename()).toBe(savedAs(`Untitled document${ending}`, browserName));
   }
   // A saved Word file opens again with its heading.
   await page.getByRole("button", { name: "Download", exact: true }).click();

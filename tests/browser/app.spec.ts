@@ -478,8 +478,10 @@ test("an unknown address says so", async ({ page }) => {
 
 for (const colorScheme of ["light", "dark"] as const)
   for (const surface of ["solid", "glass"] as const)
-  test(`accessibility rules pass, ${colorScheme}, ${surface}`, async ({ page }) => {
+  test(`accessibility rules pass, ${colorScheme}, ${surface}`, async ({ page, browserName }) => {
     test.slow();
+    // The same sweep takes far longer in WebKit on the CI runners.
+    if (browserName === "webkit") test.setTimeout(300_000);
     await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
     if (surface === "glass")
       await page.addInitScript(() => {
@@ -518,6 +520,8 @@ for (const colorScheme of ["light", "dark"] as const)
 
 for (const width of [360, 768, 1280])
   test(`nothing is cut off at ${width} px`, async ({ page }) => {
+    // Every page in one test, which does not fit the usual limit in WebKit on the CI runners.
+    test.slow();
     await page.setViewportSize({ width, height: 800 });
     const problems: string[] = [];
     for (const path of PAGES) {

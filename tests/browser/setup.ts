@@ -94,3 +94,6 @@ export async function choose(page: Page, list: string, option: string) {
   await page.getByRole("combobox", { name: list }).click();
   await page.getByRole("option", { name: option, exact: true }).click();
 }
+
+/** Playwright's WebKit on Linux reports a space in a download's name as "_" (microsoft/playwright#44130). Safari keeps it. */
+export const savedAs = (name: string, browserName: string) => (browserName === "webkit" ? name.replace(/ /g, "_") : name);
