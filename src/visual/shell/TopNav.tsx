@@ -17,30 +17,27 @@ import { Logo } from "./Logo";
 import { PowerButton } from "./PowerButton";
 import { ToolsMenu } from "./ToolsMenu";
 
+const isAt = (path: string | undefined, href: string) => (path === href || path?.startsWith(`${href}/`) ? "page" : undefined);
+
 /** Reading the address needs a boundary on routes that are not known in advance. */
-function Links() {
-  const path = usePathname();
-  return <PageLinks path={path} />;
+function Here({ href, name, className }: { href: string; name: string; className?: string }) {
+  return (
+    <Link href={href} className={className} aria-current={isAt(usePathname(), href)}>
+      {name}
+    </Link>
+  );
 }
 
-const PageLinks = ({ path }: { path?: string }) => (
-  <>
-    {[
-      ["/", "Home"],
-      ["/files", "Files"],
-      ["/guides", "Guides"],
-      ["/pipelines", "Pipelines"],
-    ].map(([href, name]) => (
-      <Link
-        key={href}
-        href={href}
-        className={href === "/pipelines" ? "power-only" : href === "/" ? "home-link" : undefined}
-        aria-current={path === href || path?.startsWith(`${href}/`) ? "page" : undefined}
-      >
-        {name}
+const PageLink = (link: { href: string; name: string; className?: string }) => (
+  <Suspense
+    fallback={
+      <Link href={link.href} className={link.className}>
+        {link.name}
       </Link>
-    ))}
-  </>
+    }
+  >
+    <Here {...link} />
+  </Suspense>
 );
 
 export function TopNav() {
@@ -56,14 +53,15 @@ export function TopNav() {
         <span>TotumForge</span>
       </Link>
       <nav aria-label="Main">
+        <Launcher named />
+        <PageLink href="/files" name="Files" />
         <button type="button" id="menu-button" aria-label="Tools" aria-expanded={open} aria-controls="tools-menu" onClick={() => setOpen(!open)}>
           <MenuIcon className="phone-only" aria-hidden />
           <span>Tools</span>
           <ChevronDown aria-hidden />
         </button>
-        <Suspense fallback={<PageLinks />}>
-          <Links />
-        </Suspense>
+        <PageLink href="/guides" name="Guides" />
+        <PageLink href="/pipelines" name="Pipelines" className="power-only" />
         {open && <ToolsMenu onClose={close} />}
       </nav>
       <div className="row">

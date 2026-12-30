@@ -96,11 +96,8 @@
     border-top: 1px solid var(--line);
   }
 }
-/* The sidebar already lists the categories and these pages, so they are not shown twice. */
+/* The sidebar already lists the categories, so they are not shown twice. */
 @media (min-width: 1024px) {
-  .topbar nav > a {
-    display: none;
-  }
   .catalogue .category-nav {
     display: none;
   }

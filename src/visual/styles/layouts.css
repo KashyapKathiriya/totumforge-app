@@ -246,16 +246,6 @@
 :root:root body:has(.editor-frame) .shell {
   padding-bottom: 0;
 }
-/* The workspace has no sidebar, so the top bar holds the way around. */
-.topbar nav > a.home-link {
-  display: none;
-}
-@media (min-width: 1024px) {
-  :root[data-layout="suite"] .topbar nav > a:not(.power-only),
-  :root[data-layout="suite"][data-power="on"] .topbar nav > a {
-    display: flex;
-  }
-}
 /* The home page has its own large search. */
 :root[data-layout="suite"] body:has(.ws-home) .topbar .search-button {
   visibility: hidden;
