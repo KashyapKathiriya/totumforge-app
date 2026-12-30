@@ -2,11 +2,11 @@ import { PenTool, Presentation, FileText, SquareKanban, Table, Workflow, type Lu
 import type { AppId } from "@/bridge/workspace";
 
 /** The apps by name. Kept apart from the file kinds, so that the launcher on every page stays light. */
-export const APP_LIST: { id: AppId; name: string; create: string; icon: LucideIcon; newHref: string }[] = [
-  { id: "docs", name: "Docs", create: "Document", icon: FileText, newHref: "/edit/document#new" },
-  { id: "sheets", name: "Sheets", create: "Spreadsheet", icon: Table, newHref: "/edit/sheet#f=new" },
-  { id: "slides", name: "Slides", create: "Presentation", icon: Presentation, newHref: "/edit/deck#f=new" },
-  { id: "board", name: "Whiteboard", create: "Whiteboard", icon: PenTool, newHref: "/edit/board#new" },
-  { id: "diagrams", name: "Diagrams", create: "Diagram", icon: Workflow, newHref: "/edit/flowchart#f=new" },
-  { id: "planner", name: "Planner", create: "Plan", icon: SquareKanban, newHref: "/edit/kanban#f=new" },
+export const APP_LIST: { id: AppId; name: string; create: string; line: string; icon: LucideIcon; newHref: string }[] = [
+  { id: "docs", name: "Docs", create: "Document", line: "Write with headings, tables and comments", icon: FileText, newHref: "/edit/document#new" },
+  { id: "sheets", name: "Sheets", create: "Spreadsheet", line: "Formulas, charts and .xlsx files", icon: Table, newHref: "/edit/sheet#f=new" },
+  { id: "slides", name: "Slides", create: "Presentation", line: "Slides you can present or export", icon: Presentation, newHref: "/edit/deck#f=new" },
+  { id: "board", name: "Whiteboard", create: "Whiteboard", line: "Sketch and plan together", icon: PenTool, newHref: "/edit/board#new" },
+  { id: "diagrams", name: "Diagrams", create: "Diagram", line: "Flowcharts, mind maps and org charts", icon: Workflow, newHref: "/edit/flowchart#f=new" },
+  { id: "planner", name: "Planner", create: "Plan", line: "Boards, Gantt charts and roadmaps", icon: SquareKanban, newHref: "/edit/kanban#f=new" },
 ];

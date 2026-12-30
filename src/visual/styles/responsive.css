@@ -1,5 +1,6 @@
 @media (max-width: 760px) {
-  .topbar nav > a {
+  .topbar nav > a,
+  .topbar nav > .workspace-button {
     display: none;
   }
 }
@@ -314,5 +315,24 @@
   .tool.tool .tool-panel .action-bar,
   .arrange-bar {
     position: static;
+  }
+}
+
+/* Four links need the room, so search and Power are their icons until the window is wider. */
+@media (min-width: 761px) and (max-width: 999px) {
+  .topbar > .row .search-button,
+  .topbar > .row .power-button {
+    width: max(38px, var(--control));
+    padding: 0;
+  }
+  .topbar .search-button kbd {
+    display: none;
+  }
+  .topbar :is(.search-button, .power-button) span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 }

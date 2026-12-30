@@ -1,5 +1,5 @@
 "use client";
-import { Files, Grip, LayoutGrid } from "lucide-react";
+import { ChevronDown, Files, Grip, LayoutGrid } from "lucide-react";
 import Link from "next/link";
 import type { MouseEvent } from "react";
 import { AppIcon } from "./AppIcon";
@@ -14,15 +14,30 @@ function stay(event: MouseEvent, href: string) {
   location.hash = hash!;
 }
 
-/** Every app one tap away, from any page. */
-export function Launcher() {
+/** Every app one tap away, from any page. Named, it is the top bar's Workspace list and says what each app is for. */
+export function Launcher({ named }: { named?: boolean }) {
   return (
-    <Menu label="Apps" className="button ghost square launcher-button" popup="launcher" trigger={<Grip aria-hidden />}>
+    <Menu
+      label={named ? "Workspace" : "Apps"}
+      className={named ? "workspace-button" : "button ghost square launcher-button"}
+      popup={named ? "launcher named" : "launcher"}
+      trigger={
+        named ? (
+          <>
+            Workspace
+            <ChevronDown aria-hidden />
+          </>
+        ) : (
+          <Grip aria-hidden />
+        )
+      }
+    >
       <div className="launcher-apps">
         {APP_LIST.map((app) => (
           <Link key={app.id} className="launcher-app" href={`/files#app=${app.id}`} onClick={(event) => stay(event, `/files#app=${app.id}`)}>
             <AppIcon app={app.id} />
             <span>{app.name}</span>
+            {named && <small>{app.line}</small>}
           </Link>
         ))}
       </div>
