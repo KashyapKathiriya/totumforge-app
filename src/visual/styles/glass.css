@@ -93,3 +93,14 @@
     --soft: light-dark(#f1f4fb, #20232d);
   }
 }
+/* Phones: blur costs too much on every card, so only the bars frost and panels are nearly solid. */
+@media (max-width: 760px), (pointer: coarse) {
+  :root[data-surface="glass"] {
+    --surface: light-dark(#ffffffe0, #15171fe0);
+    --frost: blur(14px) saturate(160%);
+  }
+  :root[data-surface="glass"] :is(.bench, .tool-panel, .view-area, .pipeline-editor, .settings-group, .category-tiles a, .looks button, .color-sets label, .arrange-bar, .spot-cards a, .suite-apps a, .console-cats a, .drop-any, .layouts button, .modes button) {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+}

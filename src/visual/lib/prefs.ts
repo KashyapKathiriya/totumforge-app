@@ -417,7 +417,8 @@ export const setLook = (look: LookName) => savePrefs({ ...prefs.get(), ...(LOOKS
 /** A new layout brings the look made for it. The look can be changed afterwards, and the layout stays. */
 export const setLayout = (layout: LayoutName) => {
   const look = LAYOUTS[layout].look;
-  reveal(() => savePrefs({ ...prefs.get(), ...(look ? { ...(LOOKS[look].set as Partial<Prefs>), look } : {}), layout }), "layout");
+  // No view transition here: a snapshot of a whole page with frosted panels is slow on phones, and the page rises in anyway.
+  savePrefs({ ...prefs.get(), ...(look ? { ...(LOOKS[look].set as Partial<Prefs>), look } : {}), layout });
 };
 
 export const isDark = (theme: Prefs["theme"]) => (theme === "system" ? window.matchMedia("(prefers-color-scheme: dark)").matches : theme === "dark");
@@ -432,18 +433,14 @@ export const togglePower = () => {
   return power;
 };
 /** Runs a change of look inside a view transition when motion is welcome. */
-export function reveal(change: () => void, kind: "theme" | "layout") {
+export function reveal(change: () => void, kind: "theme") {
   const calm = !prefs.get().motion || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (calm || !document.startViewTransition) return change();
   const root = document.documentElement;
   root.dataset.transition = kind;
   root.style.setProperty("--reveal-x", `${lastPointer.x}px`);
   root.style.setProperty("--reveal-y", `${lastPointer.y}px`);
-  // React draws what depends on the setting a frame later, so the new picture waits for it.
-  const transition = document.startViewTransition(async () => {
-    change();
-    if (kind === "layout") await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
-  });
+  const transition = document.startViewTransition(change);
   void transition.finished.finally(() => delete root.dataset.transition);
 }
 const lastPointer = { x: 0, y: 0 };

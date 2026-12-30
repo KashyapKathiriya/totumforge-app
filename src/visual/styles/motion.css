@@ -1,6 +1,6 @@
 /*
  * Motion. Short and calm: pages and cards rise into place, cards lift under the pointer, light and dark
- * trade places in a growing circle, and a new layout cross-fades in. Nothing here moves for someone who
+ * trade places in a growing circle. Nothing here moves for someone who
  * asked for less motion, in the system or in Settings.
  */
 :root {
@@ -113,18 +113,6 @@ a > svg.lucide-arrow-right {
       animation: grow-circle 620ms var(--ease) both;
     }
   }
-  /* A new layout cross-fades in, settling from slightly larger. */
-  :root[data-transition="layout"] {
-    & * {
-      view-transition-name: none !important;
-    }
-    &::view-transition-old(root) {
-      animation: fade-away 260ms var(--ease) both;
-    }
-    &::view-transition-new(root) {
-      animation: settle 520ms var(--ease) both;
-    }
-  }
 }
 
 @keyframes rise {
@@ -139,18 +127,5 @@ a > svg.lucide-arrow-right {
   }
   to {
     clip-path: circle(150vmax at var(--reveal-x, 50%) var(--reveal-y, 0));
-  }
-}
-@keyframes fade-away {
-  to {
-    opacity: 0;
-    scale: 0.985;
-  }
-}
-@keyframes settle {
-  from {
-    opacity: 0;
-    scale: 1.015;
-    filter: blur(6px);
   }
 }

@@ -220,7 +220,7 @@ One style everywhere (`styles/base.css`): a slim thumb in `line-strong` on a cle
 - Animate opacity and transform. Every animation can be interrupted.
 - Nothing waits for an animation, and content is never hidden until one runs.
 - Reduced motion, and the switch in Customize, stop the silk and all movement.
-- `styles/motion.css`: a page rises 10px into place as it opens (420ms), cards follow 28ms apart, cards lift 2px under a mouse and press to 97.5%, light and dark trade places in a circle growing from the button, and a new layout cross-fades in. Entrances fill backwards only, so nothing keeps a transform that would trap fixed children.
+- `styles/motion.css`: a page rises 10px into place as it opens (420ms), cards follow 28ms apart, cards lift 2px under a mouse and press to 97.5%, light and dark trade places in a circle growing from the button. Switching layouts has no view transition, because snapshotting a whole frosted page is slow on phones. Entrances fill backwards only, so nothing keeps a transform that would trap fixed children.
 
 ## Do's and don'ts
 

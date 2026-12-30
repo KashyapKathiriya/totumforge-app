@@ -11,7 +11,7 @@ import {
   LayoutTemplate,
   Palette,
   PanelRight,
-  Sparkles,
+  Bot,
   Trash2,
   Undo2,
   Upload,
@@ -166,7 +166,7 @@ const SECTIONS: { id: string; name: string; icon: typeof Zap; power?: true }[] =
   { id: "home", name: "Home page", icon: LayoutDashboard, power: true },
   { id: "tools", name: "Tool pages", icon: PanelRight, power: true },
   { id: "data", name: "History and data", icon: Database },
-  { id: "ai", name: "AI connections", icon: Sparkles },
+  { id: "ai", name: "AI connections", icon: Bot },
   { id: "keys", name: "Shortcuts", icon: Keyboard },
 ];
 const Group = ({ id, children }: { id: string; children: ReactNode }) => {

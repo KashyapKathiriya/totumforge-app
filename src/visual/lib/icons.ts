@@ -285,7 +285,7 @@ export const CATEGORY_ICONS: Record<CategoryId, LucideIcon> = {
   calculate: Calculator,
   media: Play,
   everyday: Sun,
-  ai: Sparkles,
+  ai: Bot,
 };
 
 /** A tool without an entry gets the icon of its category, so a new tool needs no artwork. */
@@ -529,7 +529,7 @@ export const TOOL_ICONS: Record<string, LucideIcon> = {
   "regex-tester": Regex,
   "resistor-calculator": Zap,
   "resume-builder": FileUser,
-  "robots-sitemap": Bot,
+  "robots-sitemap": Network,
   "roman-numerals": Columns4,
   "screen-density": Monitor,
   "screen-recorder": Cast,
