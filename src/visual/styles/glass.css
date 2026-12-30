@@ -32,9 +32,9 @@
   z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(36vmax 32vmax at 10% 4%, var(--light-1), transparent 70%),
-    radial-gradient(32vmax 30vmax at 92% 26%, var(--light-2), transparent 70%),
-    radial-gradient(40vmax 30vmax at 46% 104%, var(--light-3), transparent 70%);
+    radial-gradient(36vmax 32vmax at 58% 24%, var(--light-1), transparent 70%),
+    radial-gradient(32vmax 30vmax at 100% 78%, var(--light-2), transparent 70%),
+    radial-gradient(40vmax 30vmax at 42% 106%, var(--light-3), transparent 70%);
 }
 
 /* The panels that carry content frost what is behind them. Panels inside them stay plain, so blur never stacks. */
@@ -91,4 +91,23 @@
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
   }
+}
+
+/*
+ * The frame: the top bar and the side panels are one piece of glass, with the same tint and blur and a
+ * hairline between them and the page, so nothing glows behind one part and not the next. The lights sit
+ * behind the content, away from the frame.
+ */
+:root[data-surface="glass"] {
+  --chrome: light-dark(#f5f7fbdb, #0c0d13e0);
+}
+:root[data-surface="glass"] :is(.side, .app-rail, .explorer, .console-bar, .status-bar, .site-tabs) {
+  background: var(--chrome);
+  box-shadow: none;
+  -webkit-backdrop-filter: var(--frost);
+  backdrop-filter: var(--frost);
+}
+:root[data-surface="glass"] .topbar::before {
+  background: var(--chrome);
+  animation: none;
 }

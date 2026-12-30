@@ -152,7 +152,7 @@ The user can also pick any one color. The silk is then made from its lighter and
 
 ## Typography
 
-- Hanken Grotesk for the interface; monospace only for code, data and shortcuts. Geist, Manrope, Roboto, Fira Code and the system font are user choices. The app serves all fonts itself.
+- Hanken Grotesk for the interface; monospace only for code, data and shortcuts. Geist, Manrope, Roboto, Instrument Sans, Space Grotesk, Rubik, Fira Code and the system font are user choices. The app serves all fonts itself.
 - Headlines have two tones: a short statement in `text`, then the detail in `muted`.
 - Sizes are in rem, so the user's text size setting, 80% to 150%, scales everything. The code font is a choice of its own.
 - Sentence case. No tracked capitals and no small label above a heading.
