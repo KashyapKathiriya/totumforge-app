@@ -33,6 +33,8 @@ export const metadata: Metadata = {
   // The picture is app/opengraph-image.png.
   openGraph: { type: "website", siteName: "TotumForge" },
   twitter: { card: "summary_large_image" },
+  // Proves to Google Search Console that we own the site. Removing it loses that access.
+  verification: { google: "kgouuhYNoiE7f4sNjS0l0kG_d8wBVFiKOzRoFZZvJ1o" },
 };
 export const viewport: Viewport = {
   colorScheme: "light dark",
