@@ -36,7 +36,8 @@ These are not built, and cannot be while files stay in one browser with no sign-
 | Open and save Word, Markdown, HTML; print to PDF | Yes |
 | Word count | Yes |
 | Live co-editing | Yes |
-| Comments and suggested edits | No |
+| Comments and replies, resolve and reopen | Yes. Not carried into Word files. |
+| Suggested edits, mentions | No |
 | Outline, headers, footers, page numbers, page setup | No |
 | Spelling | The browser's own |
 
@@ -64,5 +65,4 @@ These are not built, and cannot be while files stay in one browser with no sign-
 ## Next, by how often people would miss them
 
 1. Folders, trash and version history for documents and whiteboards.
-2. Comments in Docs.
-3. Speaker notes in .pptx, and an outline for Docs.
+2. Speaker notes in .pptx, and an outline for Docs.

@@ -212,3 +212,40 @@ test("shapes on a slide can be dragged, resized from the keyboard and removed", 
   await box.press("Delete");
   await expect(box).toHaveCount(0);
 });
+
+test("words in a document can be commented on, answered and resolved, and it is all still there later", async ({ page }) => {
+  await open(page, "/edit/document#new");
+  const text = page.getByRole("textbox", { name: "Document" });
+  await text.click();
+  await page.keyboard.type("Sand the legs");
+  await page.keyboard.press("ControlOrMeta+a");
+  await page.getByRole("button", { name: "Comments", exact: true }).click();
+  const panel = page.getByRole("complementary", { name: "Comments" });
+  await panel.getByRole("textbox", { name: "Comment on the selected words" }).fill("Which grit?");
+  await panel.getByRole("button", { name: "Comment", exact: true }).click();
+  await expect(panel.getByRole("button", { name: "Sand the legs" })).toBeVisible();
+  await expect(text.locator(".doc-comment")).toHaveText("Sand the legs");
+
+  // The words are still the ones commented on after more is written on either side of them.
+  await text.click();
+  await page.keyboard.press("ControlOrMeta+a");
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.type(" again");
+  await expect(text.locator(".doc-comment")).toHaveText("Sand the legs");
+  await text.locator("p").click({ position: { x: 1, y: 8 } });
+  await page.keyboard.type("Then ");
+  await expect(text).toHaveText("Then Sand the legs again");
+  await expect(text.locator(".doc-comment")).toHaveText("Sand the legs");
+  await panel.getByRole("textbox", { name: /^Reply to/ }).fill("120");
+  await panel.getByRole("button", { name: "Reply", exact: true }).click();
+  expect(await audit(page)).toEqual([]);
+
+  await page.reload();
+  await page.getByRole("button", { name: "Comments, 1 open" }).click();
+  await expect(panel.getByRole("listitem")).toContainText(["Which grit?"]);
+  await expect(panel.getByRole("listitem")).toContainText(["120"]);
+  await panel.getByRole("button", { name: "Resolve", exact: true }).click();
+  await expect(text.locator(".doc-comment")).toHaveCount(0);
+  await panel.getByRole("button", { name: "Resolved (1)" }).click();
+  await expect(panel.getByRole("button", { name: "Reopen" })).toBeVisible();
+});
