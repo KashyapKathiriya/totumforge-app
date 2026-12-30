@@ -1,6 +1,6 @@
 "use client";
 import { buttonVariants } from "@/visual/components/ui/button";
-import { ChevronRight, House, LayoutGrid, Moon, Search, Settings, Sun, Terminal, X } from "lucide-react";
+import { ChevronRight, Clock, Files, House, LayoutGrid, Moon, Search, Settings, Sun, Terminal, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
@@ -44,41 +44,9 @@ function ThemeButton({ className }: { className?: string }) {
   );
 }
 
-/* ---------- Suite: a rail of apps ---------- */
+/* ---------- Workspace ---------- */
 
-export function Rail() {
-  return (
-    <WithPath>
-      {(path) => (
-        <nav className="app-rail" aria-label="Apps">
-          <Link href="/" aria-current={here(path, "/")}>
-            <span>
-              <House aria-hidden />
-            </span>
-            Home
-          </Link>
-          <Link href="/tools" aria-current={here(path, "/tools")}>
-            <span>
-              <LayoutGrid aria-hidden />
-            </span>
-            All apps
-          </Link>
-          <hr />
-          {categories.map(({ id, short }) => (
-            <Link key={id} href={`/category/${id}`} aria-current={here(path, `/category/${id}`)}>
-              <span>
-                <Glyph category={id} />
-              </span>
-              {short}
-            </Link>
-          ))}
-        </nav>
-      )}
-    </WithPath>
-  );
-}
-
-/** On phones the Suite rail becomes four tabs at the bottom. */
+/** On phones the workspace layout has four tabs at the bottom. */
 export function TabBar() {
   return (
     <WithPath>
@@ -88,17 +56,17 @@ export function TabBar() {
             <House aria-hidden />
             Home
           </Link>
-          <button type="button" onClick={() => palette.set(true)}>
-            <Search aria-hidden />
-            Search
-          </button>
+          <Link href="/files" aria-current={here(path, "/files")}>
+            <Files aria-hidden />
+            Files
+          </Link>
           <Link href="/tools" aria-current={here(path, "/tools")}>
             <LayoutGrid aria-hidden />
-            Apps
+            Tools
           </Link>
-          <Link href="/settings" aria-current={here(path, "/settings")}>
-            <Settings aria-hidden />
-            Settings
+          <Link href="/history" aria-current={here(path, "/history")}>
+            <Clock aria-hidden />
+            History
           </Link>
         </nav>
       )}
@@ -151,7 +119,7 @@ export function ConsoleBar() {
               </button>
               <PowerButton className="layout-icon" />
               <ThemeButton />
-              <Link href="/settings" className={buttonVariants({ variant: "ghost", size: "icon" })} aria-label="Settings" data-tip="Settings">
+              <Link href="/settings" prefetch={false} className={buttonVariants({ variant: "ghost", size: "icon" })} aria-label="Settings" data-tip="Settings">
                 <Settings aria-hidden />
               </Link>
             </div>

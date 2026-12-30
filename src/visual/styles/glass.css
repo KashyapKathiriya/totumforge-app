@@ -39,19 +39,7 @@
 
 /* The panels that carry content frost what is behind them. Panels inside them stay plain, so blur never stacks. */
 :root[data-surface="glass"]
-  :is(
-    .bench,
-    .tool-panel,
-    .view-area,
-    .pipeline-editor,
-    .settings-group,
-    .category-tiles a,
-    .looks button,
-    .color-sets label,
-    .arrange-bar,
-    .side,
-    .site-foot
-  ) {
+  :is(.bench, .tool-panel, .view-area, .pipeline-editor, .settings-group, .category-tiles a, .looks button, .color-sets label, .arrange-bar, .side, .site-foot) {
   -webkit-backdrop-filter: var(--frost);
   backdrop-filter: var(--frost);
 }
@@ -99,7 +87,7 @@
     --surface: light-dark(#ffffffe0, #15171fe0);
     --frost: blur(14px) saturate(160%);
   }
-  :root[data-surface="glass"] :is(.bench, .tool-panel, .view-area, .pipeline-editor, .settings-group, .category-tiles a, .looks button, .color-sets label, .arrange-bar, .spot-cards a, .suite-apps a, .console-cats a, .drop-any, .layouts button, .modes button) {
+  :root[data-surface="glass"] :is(.bench, .tool-panel, .view-area, .pipeline-editor, .settings-group, .category-tiles a, .looks button, .color-sets label, .arrange-bar, .spot-cards a, .console-cats a, .drop-any, .layouts button, .modes button) {
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
   }

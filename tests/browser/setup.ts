@@ -19,7 +19,7 @@ export const test = base.extend<{ clean: void; refused: RegExp | null; power: bo
         if (window !== window.top) return;
         const saved = JSON.parse(localStorage.getItem("totumforge:prefs") ?? "null");
         if (saved && typeof saved.power === "boolean") return;
-        localStorage.setItem("totumforge:prefs", JSON.stringify({ version: 3, ...saved, power }));
+        localStorage.setItem("totumforge:prefs", JSON.stringify({ version: 4, layout: "classic", ...saved, power }));
         const applied = JSON.parse(localStorage.getItem("totumforge:applied") ?? '{"data":{},"style":{}}');
         applied.data.power = power ? "on" : "off";
         localStorage.setItem("totumforge:applied", JSON.stringify(applied));

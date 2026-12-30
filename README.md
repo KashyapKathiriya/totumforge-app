@@ -16,6 +16,7 @@
 ## What it does
 
 - **305 tools in 12 categories**: developer, text, data, PDF, images, color, security, files, calculators, media, everyday and AI.
+- **A workspace**: documents, spreadsheets, slides, whiteboards, diagrams and plans, kept as files in your browser with folders, search, trash, versions and backup. [How it compares with Google Workspace](docs/parity.md).
 - **Local first**: tools run in web workers in your browser, and the pages' security headers stop them sending data to another site.
 - **Works offline** for pages you have already opened.
 - **Documents and whiteboards you can work on together**, through an end-to-end encrypted link.
@@ -52,6 +53,10 @@ src/app       Routes only.
 
 The visual layer draws a tool from its declaration, so a new tool needs no interface code. ESLint fails when one part reaches into another.
 
+## Files
+
+`src/engine/workspace` keeps the files: names, folders, stars, trash, versions, search and backup, over a small storage interface with an IndexedDB and a memory version. It has no React or page code. The screens reach it through `src/bridge/workspace.ts`, and `src/visual/workspace` holds Home, Files, the launcher and the frame around every editor. A new kind of file is a line in `engine/workspace/kinds.ts` and a screen that reads and writes it with `fileStore`. Documents and whiteboards are kept by the collaboration engine below, and are listed beside the others.
+
 ## Adding a conversion
 
 `src/engine/convert/formats.ts` lists the formats and `graph.ts` says which can become which: a file is read into a shared shape (document, table, data, picture, cues, places or archive), crosses at most one bridge and is written out. Add a format there with its reader or writer in `convert/io/`, and every route it opens gets a page, a sample and a test.
@@ -76,7 +81,7 @@ On Vercel the route is a WebSocket function, and Vercel Queues links its instanc
 
 ## What is saved, and what is downloaded
 
-The look and the home page layout are saved in localStorage. The bench, recent tools, presets and shortcuts are saved in IndexedDB. Favorites from the first version become the bench. Run history, pipelines, custom tools, workspaces, notes, timers and drafts are saved in localStorage, and Customize can export all of it to one file. History never records sensitive tools or input contents.
+The look and the home page layout are saved in localStorage. The bench, recent tools, presets and shortcuts are saved in IndexedDB. Favorites from the first version become the bench. Run history, pipelines, custom tools, workspaces, notes, timers and drafts are saved in localStorage, the workspace's files are saved in IndexedDB, and Settings can export all of it to one file. History never records sensitive tools or input contents.
 
 Chat, summarize and translate send text to a model that you connect, such as Ollama or LM Studio on your computer or a cloud service with your key. It uses the OpenAI format. Nothing is sent until you agree for that address. The pages cannot contact other sites; for these tools only `public/model-worker.js` can. A server may need to allow the app's address, for Ollama with `OLLAMA_ORIGINS`. Connections and keys stay in this browser and are not exported.
 

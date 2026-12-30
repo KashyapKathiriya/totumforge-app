@@ -8,7 +8,7 @@
 }
 
 /* What can move under the pointer, and how quickly it answers. */
-:is(.category-tiles, .spot-cards, .suite-apps, .console-cats, .suite-start) a,
+:is(.category-tiles, .spot-cards, .console-cats, .ws-create) a,
 .layouts button,
 .looks button {
   transition:
@@ -18,7 +18,7 @@
     translate var(--panel) var(--ease),
     scale var(--fast) var(--ease);
 }
-:is(.category-tiles a, .spot-cards a, .suite-apps a, .console-cats a, .suite-start a) .glyph,
+:is(.category-tiles a, .spot-cards a, .console-cats a) .glyph,
 .more svg,
 a > svg.lucide-arrow-right {
   transition:

@@ -6,9 +6,9 @@ export async function eraseEverything() {
   sessionStorage.clear();
   // A blocked delete goes ahead as soon as the page is left, which happens just below.
   indexedDB.deleteDatabase(DATABASE);
-  // Documents and boards, one database each and one that lists them.
+  // The workspace, and the documents and boards with one database each.
   const others = (await indexedDB.databases?.()) ?? [];
-  for (const { name } of others) if (name?.startsWith("totumforge-collab")) indexedDB.deleteDatabase(name);
+  for (const { name } of others) if (name?.startsWith("totumforge")) indexedDB.deleteDatabase(name);
   if ("caches" in window) await Promise.all((await caches.keys()).map((name) => caches.delete(name)));
   // A full load, so that nothing held in memory is written back.
   // eslint-disable-next-line @next/next/no-location-assign-relative-destination

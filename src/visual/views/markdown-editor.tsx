@@ -1,4 +1,5 @@
 "use client";
+import { fileStore } from "@/visual/workspace/files";
 import { Textarea } from "@/visual/components/ui/textarea";
 import { Code, Download, FileDown, FolderOpen } from "lucide-react";
 import { useCallback, useDeferredValue, useEffect, useId, useMemo, useRef, useState } from "react";
@@ -12,7 +13,6 @@ import { useStore } from "@/visual/lib/useStore";
 import { useActiveTool } from "@/visual/tool/useActiveTool";
 import type { ViewProps } from ".";
 import { htmlPage, markdownToSafeHtml } from "./markdown-html";
-import { savedStore } from "./saved";
 
 const START = `# Release notes
 
@@ -25,7 +25,7 @@ Write **Markdown** on one side and read it on the other.
 | :--- | :--- |
 | Editor | This device |
 `;
-const draft = savedStore("totumforge.markdown", (value) => (typeof value === "string" ? value : START));
+const draft = fileStore("markdown", (value) => (typeof value === "string" ? value : START), () => "");
 const MAX_FILE = 2 * 1024 * 1024;
 // The preview has no scripts, and may not load anything from anywhere.
 const FRAME = htmlPage(

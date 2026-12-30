@@ -6,10 +6,9 @@ import { cleanDeck, deckPptx, fitSize, HEIGHT, LAYOUTS, LINE, MOST_SLIDES, newSl
 import { Button, IconButton } from "@/visual/components/controls";
 import { Select } from "@/visual/components/Select";
 import { downloadFile } from "@/visual/lib/output";
-import { createStore } from "@/visual/lib/store";
 import { toast } from "@/visual/lib/ui";
 import type { ViewProps } from ".";
-import { bookStore } from "./book-store";
+import { fileStore, onRename, openAsNew, slot } from "@/visual/workspace/files";
 import "./presentation.css";
 
 const sample = (): Deck => ({
@@ -23,40 +22,20 @@ const sample = (): Deck => ({
   ],
 });
 
-const books = bookStore<Deck>("totumforge-slides");
-/** One deck serves every copy of the screen, so two copies never save over each other. */
-const current = createStore<Deck | null>(null);
-let loading: Promise<void> | null = null;
-let saving = Promise.resolve();
-let timer: ReturnType<typeof setTimeout> | undefined;
-let warned = false;
+const files = fileStore<Deck>(
+  "deck",
+  (value) => cleanDeck(value) ?? sample(),
+  () => ({ name: "Untitled presentation", theme: "paper", slides: [newSlide("title")] }),
+);
+onRename.set("deck", (name) => {
+  if (slot("deck").get()) store({ ...files.get(), name });
+});
 
-function write() {
-  clearTimeout(timer);
-  timer = undefined;
-  const deck = current.get();
-  if (!deck) return;
-  saving = saving
-    .then(() => books.save(deck))
-    .then(
-      () => void (warned = false),
-      () => {
-        if (!warned) toast("This browser could not save. Its storage may be full or turned off.");
-        warned = true;
-      },
-    );
-}
+/** The deck's title is the file's name. */
 function store(deck: Deck) {
-  current.set(deck);
-  clearTimeout(timer);
-  timer = setTimeout(write, 300);
-}
-function start() {
-  loading ??= books
-    .load()
-    .catch(() => undefined)
-    .then((saved) => current.set(cleanDeck(saved) ?? sample()));
-  return loading;
+  const open = slot("deck").get();
+  if (open) open.name = deck.name;
+  files.set(deck);
 }
 
 const style = (at: Place, theme: Theme, text: string): CSSProperties => ({
@@ -284,21 +263,7 @@ function choose(accept: string, then: (file: File) => void) {
 }
 
 export default function Presentation(props: ViewProps) {
-  const deck = useSyncExternalStore(current.subscribe, current.get, current.get);
-  useEffect(() => {
-    void start();
-    window.addEventListener("pagehide", write);
-    return () => {
-      window.removeEventListener("pagehide", write);
-      if (timer) write();
-    };
-  }, []);
-  if (!deck)
-    return (
-      <p className="view" role="status">
-        Opening your slides…
-      </p>
-    );
+  const deck = useSyncExternalStore(files.subscribe, files.get, files.get);
   return <Editor deck={deck} {...props} />;
 }
 
@@ -318,13 +283,13 @@ function Editor({ deck, onBench }: ViewProps & { deck: Deck }) {
 
   /** `group` joins a run of typing into one thing to undo. */
   const change = (next: Deck, group = "") => {
-    const before = current.get()!;
+    const before = files.get();
     if (!group || lastTyped.current !== group) setPast((list) => [...list.slice(-59), before]);
     lastTyped.current = group;
     setFuture([]);
     store(next);
   };
-  const patch = (part: Partial<Slide>, group = "") => change({ ...current.get()!, slides: current.get()!.slides.map((one) => (one.id === slide.id ? { ...one, ...part } : one)) }, group);
+  const patch = (part: Partial<Slide>, group = "") => change({ ...files.get(), slides: files.get().slides.map((one) => (one.id === slide.id ? { ...one, ...part } : one)) }, group);
   const travel = (from: Deck[], setFrom: (list: Deck[]) => void, setTo: (update: (list: Deck[]) => Deck[]) => void) => {
     const next = from.at(-1);
     if (!next) return;
@@ -378,8 +343,13 @@ function Editor({ deck, onBench }: ViewProps & { deck: Deck }) {
       if (file.size > 20 * 1024 * 1024) return toast("That file is over 20 MB.");
       const read = await readDeck({ name: file.name, type: file.type, blob: file });
       if (!read) return toast("That file holds no slides this can read. Try .pptx, Markdown or JSON.");
-      replace(await measured(read));
-      toast(`Opened ${file.name}`, () => replace(deck));
+      const next = await measured(read);
+      try {
+        await openAsNew("deck", next.name || file.name.replace(/\.[^.]+$/, ""), next);
+        toast(`Opened ${file.name}`);
+      } catch {
+        toast("This browser could not save. Its storage may be full or turned off.");
+      }
     });
 
   const name = () => deck.name.replace(/[\\/:*?"<>|\n]+/g, " ").trim() || "slides";

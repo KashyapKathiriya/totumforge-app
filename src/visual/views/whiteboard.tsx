@@ -1,4 +1,5 @@
 "use client";
+import { fileStore } from "@/visual/workspace/files";
 import { Input } from "@/visual/components/ui/input";
 import { ArrowUpRight, Circle, Copy, Diamond, Download, MousePointer2, Pencil, Redo2, Square, Trash2, Type, Undo2, X } from "lucide-react";
 import { useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
@@ -6,13 +7,14 @@ import { Button, IconButton } from "@/visual/components/controls";
 import { downloadFile, downloadText } from "@/visual/lib/output";
 import { toast } from "@/visual/lib/ui";
 import { useStore } from "@/visual/lib/useStore";
-import { isRecord, newId, savedStore } from "./saved";
+import { isRecord, newId } from "./saved";
 import { bounds, boardSvg, clean, shapeAt, shapeSvg, type Point, type Shape } from "./whiteboard-shapes";
 import "./p4calc.css";
 
-const board = savedStore(
-  "totumforge.whiteboard",
+const board = fileStore(
+  "sketch",
   (value): Shape[] => (Array.isArray(value) ? value.filter((s) => isRecord(s) && clean(s)) : []) as Shape[],
+  (): Shape[] => [],
 );
 
 const TOOLS = [

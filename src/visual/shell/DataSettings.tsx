@@ -6,7 +6,7 @@ import { applyBackup, currentBackup, describeBackup, MAX_BACKUP_BYTES, readBacku
 import { chooseFiles, downloadText } from "@/visual/lib/output";
 import { Dialog } from "./Dialog";
 
-const exportEverything = () => downloadText(writeBackup(currentBackup()), `totumforge-${new Date().toISOString().slice(0, 10)}.json`);
+const exportEverything = async () => downloadText(writeBackup(await currentBackup()), `totumforge-${new Date().toISOString().slice(0, 10)}.json`);
 
 /** Moves everything saved to another browser and back, as one file. */
 export function DataSettings() {

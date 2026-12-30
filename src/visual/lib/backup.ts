@@ -1,3 +1,4 @@
+import { KINDS, readExported, type Exported } from "@/bridge/workspace-kinds";
 import { areCustomTools } from "./customTools";
 import { cleanHistory, history, type History } from "./history";
 import { cleanLibrary, currentLibrary, librarySaved, updateLibrary, type Library } from "./library";
@@ -10,7 +11,7 @@ import { cleanWorkspaces, workspaces, type Workspace } from "./workspaces";
  * Agreements to download an engine are left out, because they are given per browser.
  */
 export const BACKUP_VERSION = 1;
-export const MAX_BACKUP_BYTES = 20 * 1024 * 1024;
+export const MAX_BACKUP_BYTES = 100 * 1024 * 1024;
 
 const isObject = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
 const isText = (value: unknown): value is string => typeof value === "string";
@@ -68,6 +69,8 @@ export interface Backup {
   pipelines?: Pipeline[];
   history?: History;
   data?: Record<string, unknown>;
+  /** The workspace: every document, sheet, diagram and plan. */
+  files?: Exported;
 }
 
 export function screenData(storage: Pick<Storage, "getItem">): Record<string, unknown> {
@@ -84,7 +87,7 @@ export function screenData(storage: Pick<Storage, "getItem">): Record<string, un
 }
 
 export function writeBackup(backup: Backup, at = new Date()): string {
-  const { prefs, library, workspaces, pipelines, history, data } = backup;
+  const { prefs, library, workspaces, pipelines, history, data, files } = backup;
   return JSON.stringify(
     {
       app: "totumforge",
@@ -97,6 +100,7 @@ export function writeBackup(backup: Backup, at = new Date()): string {
       pipelines: pipelines && cleanPipelines(pipelines),
       history: history && cleanHistory(history),
       data,
+      files,
     },
     null,
     2,
@@ -140,12 +144,17 @@ export function readBackup(text: string): Backup {
     }
     backup.data = data;
   }
+  if (given.files !== undefined) {
+    const files = readExported(given.files);
+    if (!files) throw new Error("The “files” part of this file is damaged.");
+    backup.files = files;
+  }
   if (!Object.keys(backup).length) throw new Error("There is nothing in this file to load.");
   return backup as Backup;
 }
 
 /** What a file holds, in a few words, for the question before it replaces anything. */
-export function describeBackup({ prefs, library, workspaces, pipelines, history, data }: Backup): string[] {
+export function describeBackup({ prefs, library, workspaces, pipelines, history, data, files }: Backup): string[] {
   const count = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
   return [
     ...(prefs ? ["Look and home page layout"] : []),
@@ -154,25 +163,45 @@ export function describeBackup({ prefs, library, workspaces, pipelines, history,
     ...(pipelines ? [count(pipelines.length, "pipeline")] : []),
     ...(history ? [`History with ${history.entries.length === 1 ? "1 entry" : `${history.entries.length} entries`}`] : []),
     ...Object.keys(data ?? {}).map((key) => `Saved ${SCREEN_DATA[key].name}`),
+    ...(files?.files.length ? [count(files.files.length, "file")] : []),
   ];
 }
 
 /* ---------- The browser ---------- */
 
-export const currentBackup = (): Backup => ({
-  prefs: prefs.get(),
-  library: currentLibrary(),
-  workspaces: workspaces.read(),
-  pipelines: pipelines.read(),
-  history: history.read(),
-  data: screenData(localStorage),
-});
+/** Keys that became files. Old exports still hold them, and they are read into files. */
+const FILE_KEYS = new Map(Object.entries(KINDS).flatMap(([kind, { legacy }]) => (legacy && "storage" in legacy ? [[legacy.storage, kind] as const] : [])));
+
+/** The file store is loaded only when a backup is made or read, so that no page carries it. */
+async function store() {
+  const [{ workspace }, { bringOldSaves, legacyId }, { changed }] = await Promise.all([
+    import("@/bridge/workspace"),
+    import("@/visual/workspace/migrate"),
+    import("@/visual/workspace/files"),
+  ]);
+  return { workspace, bringOldSaves, legacyId, changed };
+}
+
+export async function currentBackup(): Promise<Backup> {
+  const { workspace, bringOldSaves } = await store();
+  await bringOldSaves();
+  return {
+    prefs: prefs.get(),
+    library: currentLibrary(),
+    workspaces: workspaces.read(),
+    pipelines: pipelines.read(),
+    history: history.read(),
+    data: Object.fromEntries(Object.entries(screenData(localStorage)).filter(([key]) => !FILE_KEYS.has(key))),
+    files: await workspace.exportAll(),
+  };
+}
 
 /**
  * Replaces what is saved with what the file holds. The caller reloads the page afterwards,
  * because open screens keep their own copy of what they saved.
  */
 export async function applyBackup(backup: Backup) {
+  const { workspace, legacyId, changed } = await store();
   // The only writes that report a full storage, so they go first and are put back if one fails.
   const before = Object.keys(backup.data ?? {}).map((key) => [key, localStorage.getItem(key)] as const);
   try {
@@ -190,4 +219,13 @@ export async function applyBackup(backup: Backup) {
   if (backup.history) history.update(() => backup.history!);
   if (backup.library) updateLibrary(() => backup.library!);
   await librarySaved();
+  if (backup.files) await workspace.importAll(backup.files);
+  for (const [key, content] of Object.entries(backup.data ?? {})) {
+    const kind = FILE_KEYS.get(key);
+    if (!kind || backup.files) continue;
+    const id = legacyId(kind);
+    if (await workspace.get(id)) await workspace.write(id, content);
+    else await workspace.create(kind, { id, name: `My ${KINDS[kind]!.label.toLowerCase()}`, content });
+  }
+  changed();
 }

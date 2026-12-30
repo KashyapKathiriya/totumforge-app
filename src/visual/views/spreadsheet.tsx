@@ -10,7 +10,7 @@ import { downloadFile } from "@/visual/lib/output";
 import { createStore } from "@/visual/lib/store";
 import { toast } from "@/visual/lib/ui";
 import type { ViewProps } from ".";
-import { bookStore } from "./book-store";
+import { keep, onRename, openAsNew, slot, type Active } from "@/visual/workspace/files";
 import "./spreadsheet.css";
 
 interface Book {
@@ -19,8 +19,6 @@ interface Book {
   /** Goes up when another workbook takes its place, so that the grid starts afresh. */
   turn: number;
 }
-
-const books = bookStore<{ name: string; bytes: Uint8Array }>("totumforge-sheet");
 
 /** One workbook serves every copy of the screen, so two copies never save over each other. */
 const current = createStore<Book | null>(null);
@@ -48,51 +46,65 @@ function sample(): Model {
   return model;
 }
 
-let loading: Promise<void> | null = null;
-let saving = Promise.resolve();
-let warned = false;
-
 function save(book: Book) {
-  const bytes = book.model.toBytes();
-  saving = saving
-    .then(() => books.save({ name: book.name, bytes }))
-    .then(
-      () => void (warned = false),
-      () => {
-        if (!warned) toast("This browser could not save. Its storage may be full or turned off.");
-        warned = true;
-      },
-    );
+  const active = slot("sheet").get();
+  if (!active) return;
+  active.content = { name: book.name, bytes: book.model.toBytes(), text: words(book.model) };
+  active.name = book.name;
+  keep("sheet", active);
+}
+
+/** The words in the cells, so that search can find a workbook by them. Only the first rows of each sheet are read. */
+function words(model: Model): string {
+  const found: string[] = [];
+  model.getWorksheetsProperties().forEach((_, sheet) => {
+    for (let row = 1; row <= 500; row++) {
+      const last = Math.min(model.getLastNonEmptyInRowBeforeColumn(sheet, row, 16_385) ?? 0, 50);
+      for (let column = 1; column <= last; column++) found.push(model.getFormattedCellValue(sheet, row, column));
+    }
+  });
+  return found.filter(Boolean).join(" ").slice(0, 100_000);
 }
 
 /** Saves when something has changed since the last look. */
-function keep() {
+function check() {
   const book = current.get();
   // An empty queue is a single byte.
   if (book && book.model.flushSendQueue().length > 1) save(book);
 }
 
-function start() {
-  loading ??= (async () => {
-    await init();
-    let model: Model | null = null;
-    let name = "Budget";
-    try {
-      const stored = await books.load();
-      if (stored) [model, name] = [Model.fromBytes(stored.bytes, "en"), stored.name];
-    } catch {
-      toast("The saved workbook could not be read, so a new one was opened.");
-    }
-    current.set({ model: model ?? sample(), name, turn: 0 });
-  })().catch((error) => {
-    loading = null;
-    throw error;
-  });
-  return loading;
+onRename.set("sheet", (name) => {
+  const book = current.get();
+  // While another file is still being read, its name is on the file and is taken from there.
+  if (!book || holding !== slot("sheet").get()) return;
+  const next = { ...book, name };
+  current.set(next);
+  save(next);
+});
+
+/** The file the current workbook was read from. */
+let holding: Active | null = null;
+let turns = 0;
+
+async function start(active: Active) {
+  await init();
+  if (holding === active) return;
+  let model: Model | null = null;
+  let name = active.name ?? (active.fresh ? "Untitled spreadsheet" : "Budget");
+  const stored = active.content as { name: string; bytes: Uint8Array } | null | undefined;
+  try {
+    if (stored) [model, name] = [Model.fromBytes(stored.bytes, "en"), active.name ?? stored.name];
+  } catch {
+    toast("The saved workbook could not be read, so a new one was opened.");
+  }
+  holding = active;
+  const book = { model: model ?? (active.fresh ? blank(name) : sample()), name, turn: ++turns };
+  current.set(book);
+  if (active.fresh && !active.id) save(book);
 }
 
 function replace(model: Model, name: string) {
-  const book = { model, name, turn: (current.get()?.turn ?? 0) + 1 };
+  const book = { model, name, turn: ++turns };
   current.set(book);
   save(book);
 }
@@ -102,19 +114,23 @@ const MOST_BYTES = 10 * 1024 * 1024;
 async function openFile(file: File) {
   if (file.size > MOST_BYTES) return toast("That file is over 10 MB, which is more than this screen handles.");
   const name = file.name.replace(/\.[^.]+$/, "") || "Untitled";
-  const before = current.get()!;
+  let model: Model;
   try {
-    if (/\.xlsx$/i.test(file.name)) replace(Model.fromXlsx(new Uint8Array(await file.arrayBuffer()), name, "en", zone(), "en"), name);
+    if (/\.xlsx$/i.test(file.name)) model = Model.fromXlsx(new Uint8Array(await file.arrayBuffer()), name, "en", zone(), "en");
     else {
       const rows = readRows(await file.text(), file.name);
       if (!rows) return toast(`That table has over ${MOST_CELLS.toLocaleString()} cells, which is more than this screen handles.`);
-      const model = blank(name);
+      model = blank(name);
       fill(model, rows);
-      replace(model, name);
     }
-    toast(`Opened ${file.name}`, () => replace(before.model, before.name));
   } catch {
-    toast("That file could not be read. Try an .xlsx, .csv or .tsv file.");
+    return toast("That file could not be read. Try an .xlsx, .csv or .tsv file.");
+  }
+  try {
+    await openAsNew("sheet", name, { name, bytes: model.toBytes(), text: words(model) });
+    toast(`Opened ${file.name}`);
+  } catch {
+    toast("This browser could not save. Its storage may be full or turned off.");
   }
 }
 
@@ -237,14 +253,20 @@ export default function Spreadsheet({ onBench }: ViewProps) {
   const theme = useTheme();
   const mended = useMended();
 
+  const file = slot("sheet");
+  const active = useSyncExternalStore(file.subscribe, file.get, () => null);
+
   useEffect(() => {
-    start().catch(() => setFailed(true));
-    const timer = setInterval(keep, 1000);
-    window.addEventListener("pagehide", keep);
+    if (active) start(active).catch(() => setFailed(true));
+  }, [active]);
+
+  useEffect(() => {
+    const timer = setInterval(check, 1000);
+    window.addEventListener("pagehide", check);
     return () => {
       clearInterval(timer);
-      window.removeEventListener("pagehide", keep);
-      keep();
+      window.removeEventListener("pagehide", check);
+      check();
     };
   }, []);
 
@@ -282,6 +304,7 @@ export default function Spreadsheet({ onBench }: ViewProps) {
         <Button
           icon={FilePlus}
           variant="ghost"
+          className="ss-new"
           onClick={() => {
             const before = book;
             replace(blank(), "Untitled");

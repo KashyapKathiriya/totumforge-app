@@ -4,7 +4,7 @@ import { expect, makeImage, open, test } from "./setup";
 
 const LAYOUTS = [
   { name: "Spotlight", heading: /Any file job/, nav: null },
-  { name: "Suite", heading: /Start something/, nav: "Apps" },
+  { name: "Workspace", heading: /Start working/, nav: "Main" },
   { name: "Console", heading: /Run any tool/, nav: "Explorer" },
 ];
 
@@ -29,8 +29,8 @@ for (const { name, heading, nav } of LAYOUTS) {
     await expect(page.getByRole("navigation", { name: "Sidebar" })).toBeHidden();
     if (nav) await expect(page.getByRole(nav === "Explorer" ? "complementary" : "navigation", { name: nav })).toBeVisible();
 
-    if (name === "Suite") {
-      // Suite searches from the bar at the top.
+    if (name === "Workspace") {
+      // The workspace searches from the bar at the top.
       await page.keyboard.press("Control+k");
       await page.keyboard.type("merge pdf");
       await page.keyboard.press("Enter");
@@ -62,8 +62,8 @@ for (const { name, heading, nav } of LAYOUTS) {
   });
 }
 
-test("Suite: a chosen file lists what can be done with it", async ({ page }) => {
-  await choose(page, "Suite");
+test("Workspace: a chosen file lists what can be done with it", async ({ page }) => {
+  await choose(page, "Workspace");
   await open(page, "/");
   const buffer = (await makeImage(page, "image/png"))!;
   await page.locator(".drop-any input[type=file]").setInputFiles({ name: "photo.png", mimeType: "image/png", buffer });
@@ -81,7 +81,7 @@ test("Console: the open tool has a tab that closes", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1, name: /Run any tool/ })).toBeVisible();
 });
 
-test("Classic stays the default, and picking it again brings the sidebar back", async ({ page }) => {
+test("picking Classic again brings the sidebar back", async ({ page }) => {
   await choose(page, "Console");
   await choose(page, "Classic");
   await open(page, "/");

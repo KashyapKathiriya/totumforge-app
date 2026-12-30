@@ -49,7 +49,7 @@ export function Footer() {
         <nav key={title as string} aria-label={title as string}>
           <h2>{title as string}</h2>
           {(pages as string[][]).map(([href, name]) => (
-            <Link key={href} href={href}>
+            <Link key={href} href={href} prefetch={href === "/settings" ? false : undefined}>
               {name}
             </Link>
           ))}

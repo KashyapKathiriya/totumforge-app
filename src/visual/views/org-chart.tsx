@@ -1,4 +1,5 @@
 "use client";
+import { fileStore } from "@/visual/workspace/files";
 import { Download, FilePlus, Maximize, Redo2, Trash2, Undo2, Upload, UserPlus, Users, ZoomIn, ZoomOut } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKey } from "react";
 import { CARD_H, CARD_W, cardText, cleanOrg, layoutOrg, MOST_PEOPLE, newPerson, orgCsv, orgSvg, readOrg, reportsLoop, type Org, type Person } from "@/bridge/org";
@@ -10,7 +11,6 @@ import { toast } from "@/visual/lib/ui";
 import type { ViewProps } from ".";
 import { useHistory } from "./history";
 import { toPng } from "./picture";
-import { savedStore } from "./saved";
 import "./org-chart.css";
 
 const sample = (): Org => {
@@ -21,7 +21,7 @@ const sample = (): Org => {
   })!;
 };
 
-const saved = savedStore<Org>("totumforge.orgchart", (value) => cleanOrg(value) ?? sample());
+const saved = fileStore<Org>("orgchart", (value) => cleanOrg(value) ?? sample(), () => ({ name: "Organisation", people: [] }));
 
 export default function OrgChart({ onBench }: ViewProps) {
   const history = useHistory(saved);

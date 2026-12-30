@@ -39,7 +39,7 @@ export const CODE_FONTS = {
 export const LAYOUTS = {
   classic: { name: "Classic", line: "Sidebar, top menu and an arrangeable home page", look: null },
   spotlight: { name: "Spotlight", line: "Search first, big category cards, no sidebar", look: "spotlight" },
-  suite: { name: "Suite", line: "Apps on a rail, start a document or drop any file", look: "suite" },
+  suite: { name: "Workspace", line: "Your files and apps first, tools one tap away", look: null },
   console: { name: "Console", line: "Explorer tree, tools in tabs and a status bar", look: "console" },
 } as const;
 export type LayoutName = keyof typeof LAYOUTS;
@@ -192,7 +192,7 @@ export const LOOKS = {
 export type LookName = keyof typeof LOOKS;
 
 export const DEFAULT_PREFS: Prefs = {
-  layout: "classic",
+  layout: "suite",
   look: "silk",
   theme: "system",
   accent: "meadow",
@@ -332,7 +332,7 @@ export function describeLook(prefs: Prefs): Applied {
 
 const KEY = "totumforge:prefs";
 const APPLIED = "totumforge:applied";
-const VERSION = 3;
+const VERSION = 4;
 
 /** Runs in the page head before the first paint, so the saved look never flashes. */
 export const BOOT_SCRIPT = `(function(){try{var l=JSON.parse(localStorage.getItem("${APPLIED}")),d=document.documentElement,k;if(!l)return;for(k in l.data)d.dataset[k]=l.data[k];for(k in l.style)d.style.setProperty(k,l.style[k])}catch(e){}})()`;
@@ -357,6 +357,11 @@ const OLD_HOME = ["headline", "tabs", "categories", "popular", "why", "guides"];
  */
 export function upgradePrefs(saved: unknown): Prefs {
   const given = (saved && typeof saved === "object" ? saved : {}) as Record<string, unknown>;
+  // Version 4 made the workspace the home page. Whoever arranged the classic one keeps it.
+  if (given.version === 3) {
+    const next = upgradePrefs({ ...given, version: VERSION });
+    return next.layout === "classic" && isDefaultHome(next.home) ? { ...next, layout: "suite" } : next;
+  }
   if (given.version === VERSION) {
     const next = cleanPrefs(given);
     // Whoever already made the site their own before there were modes keeps seeing everything.

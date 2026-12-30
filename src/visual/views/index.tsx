@@ -1,6 +1,7 @@
 "use client";
 import dynamic from "next/dynamic";
 import type { ComponentType } from "react";
+import { FILE_TOOLS } from "@/visual/workspace/fileTools";
 import type { ToolBodyProps } from "@/visual/tool/ToolPage";
 
 export interface ViewProps {
@@ -98,8 +99,13 @@ const VIEWS: Record<string, ComponentType<ViewProps>> = {
   "translate-text": dynamic(() => import("./translate-text"), { ssr: false, loading }),
 };
 
+// The workspace engine loads with the first screen that keeps files.
+const FileGate = dynamic(() => import("@/visual/workspace/FileGate").then((module) => module.FileGate), { ssr: false, loading });
+
 /** The body of a tool that is a screen of its own. */
 export function ViewTool({ tool, onBench }: ToolBodyProps) {
   const View = VIEWS[tool.slug];
-  return View ? <View onBench={onBench} /> : null;
+  if (!View) return null;
+  const kind = FILE_TOOLS[tool.slug];
+  return kind ? <FileGate kind={kind}>{(file) => <View key={file} onBench={onBench} />}</FileGate> : <View onBench={onBench} />;
 }

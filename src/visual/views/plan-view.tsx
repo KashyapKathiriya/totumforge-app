@@ -1,4 +1,5 @@
 "use client";
+import { fileStore } from "@/visual/workspace/files";
 import { ChevronDown, ChevronUp, Download, FilePlus, Plus, Redo2, Route, Trash2, Undo2, Upload } from "lucide-react";
 import { useMemo, useRef, useState, type KeyboardEvent as ReactKey, type PointerEvent as ReactPointer } from "react";
 import { BAR, chart, cleanSchedule, critical, DAY_WIDTH, HEAD, isDate, MOST_TASKS, newTask, readSchedule, ROW, scheduleCsv, scheduleMermaid, scheduleSvg, toDate, today, toDay, wouldLoop, type Bar, type Scale, type Schedule, type Task } from "@/bridge/plan";
@@ -9,7 +10,6 @@ import { downloadFile } from "@/visual/lib/output";
 import { toast } from "@/visual/lib/ui";
 import { useHistory } from "./history";
 import { toPng } from "./picture";
-import { savedStore } from "./saved";
 import "./plan-view.css";
 
 type Mode = "rows" | "lanes";
@@ -42,8 +42,8 @@ function sample(mode: Mode): Schedule {
 }
 
 const stores = {
-  rows: savedStore<Schedule>("totumforge.gantt", (value) => cleanSchedule(value) ?? sample("rows")),
-  lanes: savedStore<Schedule>("totumforge.roadmap", (value) => cleanSchedule(value) ?? sample("lanes")),
+  rows: fileStore<Schedule>("gantt", (value) => cleanSchedule(value) ?? sample("rows"), () => ({ ...sample("rows"), tasks: [] })),
+  lanes: fileStore<Schedule>("roadmap", (value) => cleanSchedule(value) ?? sample("lanes"), () => ({ ...sample("lanes"), tasks: [] })),
 };
 
 export default function ScheduleView({ mode, onBench }: { mode: Mode; onBench?: boolean }) {
