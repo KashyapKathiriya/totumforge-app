@@ -236,6 +236,13 @@
 :root:root body:has(.editor-frame) :is(.topbar, .side, .console-bar, .explorer, .status-bar, .site-tabs, .site-foot, .foot-line) {
   display: none;
 }
+
+/* Files fills the window, so the page's footer would only push the bar out of view. */
+@media (min-width: 761px) and (min-height: 521px) {
+  :root:root body:has(.ws-files) :is(.site-foot, .foot-line) {
+    display: none;
+  }
+}
 :root:root body:has(.editor-frame) .shell {
   padding-bottom: 0;
 }

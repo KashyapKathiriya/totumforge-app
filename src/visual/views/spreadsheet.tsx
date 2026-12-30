@@ -3,7 +3,7 @@ import { darkThemeVariables, init, IronCalc, Model } from "@ironcalc/workbook";
 import "@ironcalc/workbook/style.css";
 import { Download, FilePlus, Upload } from "lucide-react";
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
-import { MOST_CELLS, readRows, writeCsv } from "@/bridge/sheet";
+import { MOST_CELLS, writeCsv } from "@/bridge/sheet";
 import { Button } from "@/visual/components/controls";
 import { Select } from "@/visual/components/Select";
 import { downloadFile } from "@/visual/lib/output";
@@ -11,6 +11,7 @@ import { createStore } from "@/visual/lib/store";
 import { toast } from "@/visual/lib/ui";
 import type { ViewProps } from ".";
 import { keep, onRename, openAsNew, slot, type Active } from "@/visual/workspace/files";
+import { blank, fill, readWorkbook, words } from "./sheet-import";
 import "./spreadsheet.css";
 
 interface Book {
@@ -23,16 +24,6 @@ interface Book {
 /** One workbook serves every copy of the screen, so two copies never save over each other. */
 const current = createStore<Book | null>(null);
 
-const zone = () => Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
-const blank = (name = "Untitled") => new Model(name, "en", zone(), "en");
-
-function fill(model: Model, rows: string[][]) {
-  // One calculation at the end, not one per cell.
-  model.pauseEvaluation();
-  rows.forEach((row, r) => row.forEach((cell, c) => cell !== "" && model.setUserInput(0, r + 1, c + 1, cell)));
-  model.resumeEvaluation();
-  model.evaluate();
-}
 
 function sample(): Model {
   const model = blank("Budget");
@@ -52,18 +43,6 @@ function save(book: Book) {
   active.content = { name: book.name, bytes: book.model.toBytes(), text: words(book.model) };
   active.name = book.name;
   keep("sheet", active);
-}
-
-/** The words in the cells, so that search can find a workbook by them. Only the first rows of each sheet are read. */
-function words(model: Model): string {
-  const found: string[] = [];
-  model.getWorksheetsProperties().forEach((_, sheet) => {
-    for (let row = 1; row <= 500; row++) {
-      const last = Math.min(model.getLastNonEmptyInRowBeforeColumn(sheet, row, 16_385) ?? 0, 50);
-      for (let column = 1; column <= last; column++) found.push(model.getFormattedCellValue(sheet, row, column));
-    }
-  });
-  return found.filter(Boolean).join(" ").slice(0, 100_000);
 }
 
 /** Saves when something has changed since the last look. */
@@ -109,28 +88,13 @@ function replace(model: Model, name: string) {
   save(book);
 }
 
-const MOST_BYTES = 10 * 1024 * 1024;
-
 async function openFile(file: File) {
-  if (file.size > MOST_BYTES) return toast("That file is over 10 MB, which is more than this screen handles.");
-  const name = file.name.replace(/\.[^.]+$/, "") || "Untitled";
-  let model: Model;
   try {
-    if (/\.xlsx$/i.test(file.name)) model = Model.fromXlsx(new Uint8Array(await file.arrayBuffer()), name, "en", zone(), "en");
-    else {
-      const rows = readRows(await file.text(), file.name);
-      if (!rows) return toast(`That table has over ${MOST_CELLS.toLocaleString()} cells, which is more than this screen handles.`);
-      model = blank(name);
-      fill(model, rows);
-    }
-  } catch {
-    return toast("That file could not be read. Try an .xlsx, .csv or .tsv file.");
-  }
-  try {
-    await openAsNew("sheet", name, { name, bytes: model.toBytes(), text: words(model) });
+    const { name, content } = await readWorkbook(file);
+    await openAsNew("sheet", name, content);
     toast(`Opened ${file.name}`);
-  } catch {
-    toast("This browser could not save. Its storage may be full or turned off.");
+  } catch (error) {
+    toast(error instanceof Error ? error.message : "That file could not be opened.");
   }
 }
 

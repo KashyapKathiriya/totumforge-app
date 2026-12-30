@@ -9,6 +9,7 @@ import { downloadFile } from "@/visual/lib/output";
 import { toast } from "@/visual/lib/ui";
 import type { ViewProps } from ".";
 import { fileStore, onRename, openAsNew, slot } from "@/visual/workspace/files";
+import { measured } from "./slide-measure";
 import "./presentation.css";
 
 const sample = (): Deck => ({
@@ -234,24 +235,6 @@ async function readPicture(file: File): Promise<Slide["picture"]> {
   bitmap.close();
   // PNG keeps see-through parts. A photograph is far smaller as JPEG.
   return { src: canvas.toDataURL(file.type === "image/jpeg" ? "image/jpeg" : "image/png", 0.85), width: canvas.width, height: canvas.height };
-}
-
-/** Pictures that came from a file without their size. */
-async function measured(deck: Deck): Promise<Deck> {
-  const slides = await Promise.all(
-    deck.slides.map(async (slide) => {
-      if (!slide.picture) return slide;
-      const image = new Image();
-      image.src = slide.picture.src;
-      try {
-        await image.decode();
-      } catch {
-        return { ...slide, picture: undefined };
-      }
-      return { ...slide, picture: { src: slide.picture.src, width: image.naturalWidth, height: image.naturalHeight } };
-    }),
-  );
-  return { ...deck, slides };
 }
 
 function choose(accept: string, then: (file: File) => void) {
