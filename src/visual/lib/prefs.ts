@@ -27,6 +27,7 @@ export const FONTS = {
   Roboto: `var(--font-roboto), ${SANS}`,
   "Instrument Sans": `var(--font-instrument), ${SANS}`,
   "Space Grotesk": `var(--font-space), ${SANS}`,
+  Rubik: `var(--font-rubik), ${SANS}`,
   "Fira Code": "var(--font-fira-code), ui-monospace, monospace",
   System: SANS,
 };
