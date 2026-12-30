@@ -1,5 +1,5 @@
 "use client";
-import { BookOpen, History, House, LayoutGrid, PanelLeft, SquareCode, Workflow, type LucideIcon } from "lucide-react";
+import { BookOpen, Files, History, House, LayoutGrid, PanelLeft, SquareCode, Workflow, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
@@ -12,6 +12,7 @@ import { toggleSidebar } from "./toggleSidebar";
 
 const PAGES: [string, string, LucideIcon][] = [
   ["/", "Home", House],
+  ["/files", "Files", Files],
   ["/tools", "All tools", LayoutGrid],
   ["/pipelines", "Pipelines", Workflow],
   ["/custom-tools", "Custom tools", SquareCode],

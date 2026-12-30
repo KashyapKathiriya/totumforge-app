@@ -449,3 +449,38 @@ dialog.collab-dialog[open] {
 .board-canvas :is(.default-sidebar-trigger, .sidebar-trigger) {
   display: none;
 }
+
+.doc-toolbar .doc-size {
+  inline-size: 4.75rem;
+}
+.doc-find {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.4rem 0.6rem;
+  border-block-end: 1px solid var(--line);
+}
+.doc-find input {
+  flex: 1 1 10rem;
+  inline-size: auto;
+  max-inline-size: 16rem;
+}
+.doc-find .caption {
+  min-inline-size: 5rem;
+}
+.doc-match {
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+}
+.doc-match.current {
+  outline: 2px solid var(--accent);
+}
+@media print {
+  .doc-match {
+    background: none;
+    outline: 0;
+  }
+  .doc-find {
+    display: none;
+  }
+}

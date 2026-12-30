@@ -15,6 +15,7 @@
 @import "../visual/styles/customize.css" layer(components);
 @import "../visual/styles/floating.css" layer(components);
 @import "../visual/styles/platform.css" layer(components);
+@import "../visual/styles/workspace.css" layer(components);
 /* Outside the layers, so that it wins over the plain surfaces above. */
 @import "../visual/styles/glass.css";
 /* Outside the layers too: the layouts change the shell and the Glass wash. */

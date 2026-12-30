@@ -1,4 +1,5 @@
 "use client";
+import { fileStore } from "@/visual/workspace/files";
 import { Copy, Download, ImageDown } from "lucide-react";
 import { useDeferredValue, useEffect, useState } from "react";
 import { Button } from "@/visual/components/controls";
@@ -7,7 +8,7 @@ import { copyText, downloadFile } from "@/visual/lib/output";
 import { toast } from "@/visual/lib/ui";
 import { useStore } from "@/visual/lib/useStore";
 import { useActiveTool } from "@/visual/tool/useActiveTool";
-import { isRecord, savedStore } from "./saved";
+import { isRecord } from "./saved";
 import { Area, Select } from "./textdev-common";
 
 const EXAMPLES = [
@@ -29,13 +30,16 @@ const THEMES = [
   ["base", "Warm"],
 ] as const;
 const START = { source: EXAMPLES[0][1] as string, theme: "default" };
-const draft = savedStore("totumforge.mermaid", (value): typeof START =>
+const draft = fileStore(
+  "mermaid",
+  (value): typeof START =>
   isRecord(value)
     ? {
         source: typeof value.source === "string" ? value.source : START.source,
         theme: THEMES.some(([id]) => id === value.theme) ? String(value.theme) : "default",
       }
     : START,
+  (): typeof START => ({ ...START, source: "flowchart LR\n  A[Start] --> B[Next step]" }),
 );
 
 interface Drawing {

@@ -1,4 +1,5 @@
 "use client";
+import { fileStore } from "@/visual/workspace/files";
 import { ChevronLeft, ChevronRight, Download, FilePlus, Plus, Redo2, Trash2, Undo2, Upload } from "lucide-react";
 import { useState, type CSSProperties, type KeyboardEvent as ReactKey } from "react";
 import { boardCsv, boardMarkdown, boardSvg, cleanBoard, MOST_CARDS, MOST_COLUMNS, moveCard, newCard, newId, readBoard, type Board, type Card } from "@/bridge/plan";
@@ -12,7 +13,6 @@ import { toast } from "@/visual/lib/ui";
 import type { ViewProps } from ".";
 import { useHistory } from "./history";
 import { toPng } from "./picture";
-import { savedStore } from "./saved";
 import "./kanban-board.css";
 
 const sample = (): Board =>
@@ -27,7 +27,7 @@ export interface Preset {
   empty: () => Board;
 }
 
-const kanban = savedStore<Board>("totumforge.kanban", (value) => cleanBoard(value) ?? sample());
+const kanban = fileStore<Board>("kanban", (value) => cleanBoard(value) ?? sample(), () => ({ name: "Untitled board", columns: ["To do", "Doing", "Done"].map((title) => ({ id: newId(), title, cards: [] })) }));
 
 const TINTS = [
   { name: "No", hex: "transparent" },

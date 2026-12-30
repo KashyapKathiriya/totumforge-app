@@ -8,6 +8,7 @@ import { Button } from "@/visual/components/controls";
 import { showKeys } from "@/visual/lib/keys";
 import { DEFAULT_LIBRARY, library } from "@/visual/lib/library";
 import { toggleTheme } from "@/visual/lib/prefs";
+import { Launcher } from "@/visual/workspace/Launcher";
 import { palette } from "@/visual/lib/ui";
 import { useIsMac } from "@/visual/lib/useIsMac";
 import { useStore } from "@/visual/lib/useStore";
@@ -25,13 +26,15 @@ function Links() {
 const PageLinks = ({ path }: { path?: string }) => (
   <>
     {[
+      ["/", "Home"],
+      ["/files", "Files"],
       ["/guides", "Guides"],
       ["/pipelines", "Pipelines"],
     ].map(([href, name]) => (
       <Link
         key={href}
         href={href}
-        className={href === "/pipelines" ? "power-only" : undefined}
+        className={href === "/pipelines" ? "power-only" : href === "/" ? "home-link" : undefined}
         aria-current={path === href || path?.startsWith(`${href}/`) ? "page" : undefined}
       >
         {name}
@@ -47,6 +50,7 @@ export function TopNav() {
   const [close] = useState(() => () => setOpen(false));
   return (
     <header className="topbar" data-open={open || undefined}>
+      <Launcher />
       <Link href="/" className="logo">
         <Logo />
         <span>TotumForge</span>
@@ -82,7 +86,7 @@ export function TopNav() {
           <Moon aria-hidden />
           <Sun aria-hidden />
         </Button>
-        <Link href="/settings" className={buttonVariants({ variant: "ghost", size: "icon" })} aria-label="Settings" data-tip="Settings">
+        <Link href="/settings" prefetch={false} className={buttonVariants({ variant: "ghost", size: "icon" })} aria-label="Settings" data-tip="Settings">
           <Settings aria-hidden />
         </Link>
       </div>

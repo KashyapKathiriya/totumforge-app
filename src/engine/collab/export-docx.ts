@@ -29,6 +29,16 @@ export interface DocNode {
 const HEADINGS = [HeadingLevel.HEADING_1, HeadingLevel.HEADING_2, HeadingLevel.HEADING_3];
 const hex = (color: unknown) => (typeof color === "string" && /^#[\da-f]{6}$/i.test(color) ? color.slice(1) : undefined);
 
+/** The first name in a CSS font list. */
+const family = (value: unknown) => (typeof value === "string" ? value.split(",")[0]!.replace(/["']/g, "").trim() || undefined : undefined);
+/** Word counts size in half points. Sizes are set in points here, or in pixels by text that was pasted. */
+function halfPoints(value: unknown) {
+  const found = typeof value === "string" ? /^([\d.]+)(pt|px)$/.exec(value) : null;
+  if (!found) return undefined;
+  const points = Number(found[1]) * (found[2] === "px" ? 0.75 : 1);
+  return points >= 1 && points <= 400 ? Math.round(points * 2) : undefined;
+}
+
 function run(node: DocNode): ParagraphChild {
   if (node.type === "hardBreak") return new TextRun({ break: 1 });
   if (node.type === "image") return picture(node) ?? new TextRun("");
@@ -39,7 +49,8 @@ function run(node: DocNode): ParagraphChild {
     italics: Boolean(mark("italic")),
     underline: mark("underline") || mark("link") ? {} : undefined,
     strike: Boolean(mark("strike")),
-    font: mark("code") ? "Consolas" : undefined,
+    font: mark("code") ? "Consolas" : family(mark("textStyle")?.attrs?.fontFamily),
+    size: halfPoints(mark("textStyle")?.attrs?.fontSize),
     color: hex(mark("textStyle")?.attrs?.color) ?? (mark("link") ? "0563C1" : undefined),
     shading: mark("highlight") ? { fill: hex(mark("highlight")?.attrs?.color) ?? "FFF3A3" } : undefined,
   });

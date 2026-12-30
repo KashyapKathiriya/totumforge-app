@@ -486,7 +486,7 @@ for (const colorScheme of ["light", "dark"] as const)
     if (surface === "glass")
       await page.addInitScript(() => {
         const saved = JSON.parse(localStorage.getItem("totumforge:prefs") ?? "{}");
-        if (!saved.look) localStorage.setItem("totumforge:prefs", JSON.stringify({ ...saved, version: 3, look: "glass", accent: "ocean", radius: 4, surface: "glass" }));
+        if (!saved.look) localStorage.setItem("totumforge:prefs", JSON.stringify({ ...saved, version: 4, look: "glass", accent: "ocean", radius: 4, surface: "glass" }));
       });
     const problems: string[] = [];
     const check = async (where: string) => {

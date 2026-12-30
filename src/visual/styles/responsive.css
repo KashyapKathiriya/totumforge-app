@@ -164,7 +164,7 @@
 }
 @media (max-width: 760px) {
   .topbar {
-    grid-template-columns: 1fr auto auto;
+    grid-template-columns: auto 1fr auto auto;
   }
   .topbar > .row {
     gap: 2px;

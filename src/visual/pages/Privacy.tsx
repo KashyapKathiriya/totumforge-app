@@ -33,7 +33,8 @@ export function PrivacyPage() {
       <ul>
         <li>Your settings, home page layout and pinned tools.</li>
         <li>History of what you ran, never what you put in. Sensitive tools are left out, and you can turn it off.</li>
-        <li>Presets, and work you save in tools such as notes, boards and flashcards.</li>
+        <li>Presets, and work you save in tools such as notes and flashcards.</li>
+        <li>Your files: spreadsheets, presentations, diagrams and plans, with their earlier versions and the trash. Exported backups include them.</li>
         <li>Documents from the document editor and boards from the team whiteboard. They are not part of exported backups, so download the ones you want to keep.</li>
         <li>AI connections, including any key you enter. They are left out of exported backups.</li>
         <li>A copy of pages you have opened, so that they work without a connection.</li>

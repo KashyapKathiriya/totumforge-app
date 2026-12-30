@@ -7,7 +7,7 @@ import Image from "@tiptap/extension-image";
 import { TaskItem, TaskList } from "@tiptap/extension-list";
 import { TableKit } from "@tiptap/extension-table";
 import TextAlign from "@tiptap/extension-text-align";
-import { Color, TextStyle } from "@tiptap/extension-text-style";
+import { Color, FontFamily, FontSize, TextStyle } from "@tiptap/extension-text-style";
 import { Placeholder } from "@tiptap/extensions";
 import { EditorContent, useEditor, useEditorState, type Editor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
@@ -30,6 +30,7 @@ import {
   Quote,
   Redo2,
   Rows3,
+  Search,
   Strikethrough,
   Table,
   Trash2,
@@ -37,7 +38,7 @@ import {
   Undo2,
   Upload,
 } from "lucide-react";
-import { useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { collab, docxToHtml, toDocx, toMarkdown, type Session } from "@/bridge/collab";
 import { CollabScreen } from "@/visual/collab/CollabScreen";
 import { me } from "@/visual/collab/person";
@@ -47,9 +48,13 @@ import { Dialog } from "@/visual/shell/Dialog";
 import { chooseFiles, downloadFile, downloadText } from "@/visual/lib/output";
 import { toast } from "@/visual/lib/ui";
 import { htmlPage, markdownToSafeHtml, PAGE_CSS } from "./markdown-html";
+import { FindBar } from "./doc-find-bar";
 import type { ViewProps } from "./index";
 
 const PICTURE_SIDE = 1600;
+/** Fonts every system has a match for, so a shared document looks alike everywhere and in Word. */
+const FONTS = ["Arial", "Courier New", "Georgia", "Times New Roman", "Trebuchet MS", "Verdana"];
+const SIZES = [8, 9, 10, 11, 12, 14, 18, 24, 30, 36, 48];
 const fileName = (title: string, ending: string) => `${title.replace(/[\\/:*?"<>|]+/g, " ").trim() || "document"}.${ending}`;
 
 /** The pictures travel inside the document, so they are made small enough to share. */
@@ -100,6 +105,8 @@ function Toolbar({ editor }: { editor: Editor }) {
       right: editor.isActive({ textAlign: "right" }),
       table: editor.isActive("table"),
       color: (editor.getAttributes("textStyle").color as string | undefined) ?? "",
+      font: (editor.getAttributes("textStyle").fontFamily as string | undefined) ?? "",
+      size: (editor.getAttributes("textStyle").fontSize as string | undefined) ?? "",
       undo: editor.can().undo(),
       redo: editor.can().redo(),
     }),
@@ -158,6 +165,23 @@ function Toolbar({ editor }: { editor: Editor }) {
         <option value={2}>Heading 2</option>
         <option value={3}>Heading 3</option>
         <option value="code">Code block</option>
+      </select>
+      <select className="select input" aria-label="Font" value={is.font} onChange={(event) => (event.target.value ? chain().setFontFamily(event.target.value) : chain().unsetFontFamily()).run()}>
+        <option value="">Default font</option>
+        {/* A font that arrived with an opened file is still listed. */}
+        {(is.font && !FONTS.includes(is.font) ? [is.font, ...FONTS] : FONTS).map((font) => (
+          <option key={font} value={font}>
+            {font}
+          </option>
+        ))}
+      </select>
+      <select className="select input doc-size" aria-label="Font size" value={is.size} onChange={(event) => (event.target.value ? chain().setFontSize(event.target.value) : chain().unsetFontSize()).run()}>
+        <option value="">Size</option>
+        {(is.size && !SIZES.some((size) => `${size}pt` === is.size) ? [is.size, ...SIZES.map((size) => `${size}pt`)] : SIZES.map((size) => `${size}pt`)).map((size) => (
+          <option key={size} value={size}>
+            {size.replace(/pt$/, "")}
+          </option>
+        ))}
       </select>
       {toggle("Bold", Bold, is.bold, () => chain().toggleBold().run())}
       {toggle("Italic", Italic, is.italic, () => chain().toggleItalic().run())}
@@ -266,6 +290,18 @@ interface Frame {
 function Writing({ session, back, expanded, expand }: Frame) {
   const editable = session.role === "edit";
   const [downloading, setDownloading] = useState(false);
+  // Counts the times it was asked for, so that asking again selects the field.
+  const [finding, setFinding] = useState(0);
+  // The browser's own find cannot replace, so its keys open this one.
+  useEffect(() => {
+    const keys = (event: globalThis.KeyboardEvent) => {
+      if (!(event.ctrlKey || event.metaKey) || event.altKey || !["f", "h"].includes(event.key.toLowerCase())) return;
+      event.preventDefault();
+      setFinding((times) => times + 1);
+    };
+    window.addEventListener("keydown", keys);
+    return () => window.removeEventListener("keydown", keys);
+  }, []);
   const editor = useEditor(
     {
       immediatelyRender: false,
@@ -281,6 +317,8 @@ function Writing({ session, back, expanded, expand }: Frame) {
         TextAlign.configure({ types: ["heading", "paragraph"] }),
         TextStyle,
         Color,
+        FontFamily,
+        FontSize,
         Highlight,
         Placeholder.configure({ placeholder: "Start writing" }),
       ],
@@ -307,15 +345,21 @@ function Writing({ session, back, expanded, expand }: Frame) {
         onBack={back}
         actions={
           editor && (
-            <Button icon={Download} onClick={() => setDownloading(true)}>
-              <span className="label">Download</span>
-            </Button>
+            <>
+              <Button icon={Search} onClick={() => setFinding((times) => times + 1)}>
+                <span className="label">Find</span>
+              </Button>
+              <Button icon={Download} onClick={() => setDownloading(true)}>
+                <span className="label">Download</span>
+              </Button>
+            </>
           )
         }
       />
       {editor && (
         <>
           {editable && <Toolbar editor={editor} />}
+          {finding > 0 && <FindBar editor={editor} editable={editable} focus={finding} close={() => setFinding(0)} />}
           <div className="doc-scroll">
             <div className="doc-page">
               <EditorContent editor={editor} />

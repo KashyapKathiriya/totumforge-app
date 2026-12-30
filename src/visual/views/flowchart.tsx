@@ -1,4 +1,5 @@
 "use client";
+import { fileStore } from "@/visual/workspace/files";
 import {
   Background,
   BaseEdge,
@@ -48,7 +49,6 @@ import { downloadFile } from "@/visual/lib/output";
 import { toast } from "@/visual/lib/ui";
 import type { ViewProps } from ".";
 import { toPng } from "./picture";
-import { savedStore } from "./saved";
 import "./flowchart.css";
 
 const sample = (): Flow =>
@@ -56,7 +56,7 @@ const sample = (): Flow =>
     'flowchart TD\n a(["Order arrives"]) --> b{"In stock?"}\n b -->|"yes"| c["Pack it"]\n b -->|"no"| d["Order more"]\n d -.-> b\n c --> e(["Send it"])',
   )!.flow;
 
-const saved = savedStore<Flow>("totumforge.flowchart", (value) => cleanFlow(value) ?? sample());
+const saved = fileStore<Flow>("flowchart", (value) => cleanFlow(value) ?? sample(), () => ({ ...sample(), steps: [], arrows: [] }));
 
 function useMeasure(): Measure | undefined {
   return useMemo(() => {

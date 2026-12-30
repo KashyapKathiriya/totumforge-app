@@ -1,4 +1,5 @@
 "use client";
+import { fileStore } from "@/visual/workspace/files";
 import { ChevronDown, ChevronUp, CornerDownRight, Download, FilePlus, FoldHorizontal, List, Maximize, Plus, Redo2, Trash2, Undo2, Upload, ZoomIn, ZoomOut } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent as ReactKey, type PointerEvent as ReactPointer } from "react";
 import {
@@ -32,13 +33,12 @@ import { downloadFile } from "@/visual/lib/output";
 import { toast } from "@/visual/lib/ui";
 import type { ViewProps } from ".";
 import { toPng } from "./picture";
-import { savedStore } from "./saved";
 import "./mind-map.css";
 
 const sample = (): Topic =>
   fromOutline("# Plan the workshop\n- Space\n  - Clear the bench\n  - Better light\n- Tools\n  - Sharpen chisels\n  - Buy a plane\n- First project\n  - Stool\n  - Sketch it\n- Budget\n  - Wood\n  - Finish")!;
 
-const saved = savedStore<Topic>("totumforge.mindmap", (value) => cleanTree(value) ?? sample());
+const saved = fileStore<Topic>("mindmap", (value) => cleanTree(value) ?? sample(), () => ({ ...sample(), text: "Central idea", children: [] }));
 
 function useMeasure(): Measure | undefined {
   return useMemo(() => {
