@@ -177,7 +177,7 @@ input.ws-title:hover { border-color: var(--line-strong); }
 .ws-body > .ss { display: flex; flex: 1; flex-direction: column; gap: 8px; min-height: 0; }
 .ws-body .ss-grid { flex: 1; height: auto; min-height: 320px; }
 /* The frame holds the name and "new", so the screens inside leave theirs out. */
-.editor-frame .ss-name, .editor-frame .ss-new, .editor-frame .view button:has(svg.lucide-file-plus) { display: none; }
+.editor-frame .sl-name, .editor-frame .ss-name, .editor-frame .ss-new, .editor-frame .view button:has(svg.lucide-file-plus) { display: none; }
 /* Documents and boards have their own bar, whose "back" would lead to a second list. */
 .editor-frame .collab-bar > :first-child { display: none; }
 

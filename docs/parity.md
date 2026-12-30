@@ -57,12 +57,12 @@ These are not built, and cannot be while files stay in one browser with no sign-
 | --- | --- |
 | Layouts, themes, pictures, speaker notes, show full screen | Yes |
 | Open .pptx, save .pptx and PDF | Yes. Notes are not written to .pptx. |
-| Free placement, shapes, text boxes, charts, tables | No |
+| Text boxes, rectangles and ovals placed freely | Yes. Opening a .pptx does not keep their places. |
+| Arrows and lines, moving the layout's own boxes, charts, tables | No |
 | Transitions and animation | No |
 
 ## Next, by how often people would miss them
 
-1. Text boxes, shapes and free placement in Slides.
-2. Folders, trash and version history for documents and whiteboards.
-3. Comments in Docs.
-4. Speaker notes in .pptx, and an outline for Docs.
+1. Folders, trash and version history for documents and whiteboards.
+2. Comments in Docs.
+3. Speaker notes in .pptx, and an outline for Docs.

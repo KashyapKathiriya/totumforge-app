@@ -175,4 +175,40 @@ test("a sheet's rows can be sorted and filtered", async ({ page }) => {
   await dialog.getByRole("button", { name: "Sort A to Z" }).click();
   await expect(dialog.getByRole("alert")).toHaveText("Show all rows before sorting.");
   await dialog.getByRole("button", { name: "Show all rows" }).click();
+
+  await page.getByRole("button", { name: "Chart", exact: true }).click();
+  const add = page.getByRole("dialog", { name: "Add a chart" });
+  await expect(add.getByRole("textbox", { name: "Cells" })).toHaveValue("A1:B4");
+  await add.getByRole("textbox", { name: "Title" }).fill("Costs");
+  await add.getByRole("button", { name: "Add chart" }).click();
+  const chart = page.getByRole("region", { name: "Charts" }).getByRole("img");
+  await expect(chart).toHaveAttribute("aria-label", "Costs: cost");
+  expect(await audit(page)).toEqual([]);
+  await expect(page.locator(".ws-state")).toHaveText(/^Saved/);
+  await page.reload();
+  await expect(chart).toBeVisible();
+});
+
+test("shapes on a slide can be dragged, resized from the keyboard and removed", async ({ page }) => {
+  await open(page, "/edit/deck#f=new");
+  await page.getByRole("button", { name: "Add rectangle" }).click();
+  const box = page.getByRole("main").getByRole("button", { name: /^Rectangle:/ });
+  const before = (await box.boundingBox())!;
+  await page.mouse.move(before.x + 20, before.y + 20);
+  await page.mouse.down();
+  await page.mouse.move(before.x + 80, before.y + 50, { steps: 5 });
+  await page.mouse.up();
+  await expect.poll(async () => Math.round((await box.boundingBox())!.x - before.x)).toBeGreaterThan(50);
+
+  await box.press("Shift+ArrowRight");
+  await expect.poll(async () => (await box.boundingBox())!.width).toBeGreaterThan(before.width);
+  await box.press("Enter");
+  await page.getByRole("textbox", { name: "Rectangle" }).fill("Kiln");
+  await page.keyboard.press("Escape");
+  expect(await audit(page)).toEqual([]);
+  await expect(page.locator(".ws-state")).toHaveText(/^Saved/);
+  await page.reload();
+  await expect(box).toContainText("Kiln");
+  await box.press("Delete");
+  await expect(box).toHaveCount(0);
 });

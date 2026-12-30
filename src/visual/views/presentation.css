@@ -287,3 +287,45 @@ button.sl-picture {
     aspect-ratio: 16 / 9;
   }
 }
+
+.sl-free {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.sl-free.rect,
+.sl-free.ellipse {
+  border: 2px solid var(--accent-ink);
+  background: color-mix(in srgb, var(--accent-ink) 22%, transparent);
+  padding: 4px;
+}
+.sl-free.ellipse {
+  border-radius: 50%;
+}
+.sl-movable {
+  cursor: move;
+  touch-action: none;
+  user-select: none;
+}
+.sl-movable.text {
+  outline: 1px dashed color-mix(in srgb, var(--soft-ink) 60%, transparent);
+}
+.sl-movable.chosen {
+  outline: 2px solid var(--accent-ink);
+  overflow: visible;
+}
+.sl-grip {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  width: 22px;
+  height: 22px;
+  background: var(--accent-ink);
+  cursor: nwse-resize;
+}
+.sl-movable.ellipse .sl-grip {
+  right: 0;
+  bottom: 0;
+}

@@ -28,6 +28,41 @@ export const THEMES = [
 export type Theme = (typeof THEMES)[number];
 export type ThemeId = Theme["id"];
 
+/** A text box or shape the person placed themselves, on top of the layout. */
+export interface Box {
+  id: string;
+  shape: "text" | "rect" | "ellipse";
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  text: string;
+}
+export const MOST_BOXES = 40;
+export const MIN_BOX = 24;
+
+/** A box's size and place, kept on the slide. */
+export function fitBox<T extends Pick<Box, "x" | "y" | "width" | "height">>(box: T): T {
+  const within = (value: number, low: number, high: number) => Math.round(Math.max(low, Math.min(high, Number.isFinite(value) ? value : low)));
+  const width = within(box.width, MIN_BOX, WIDTH);
+  const height = within(box.height, MIN_BOX, HEIGHT);
+  return { ...box, width, height, x: within(box.x, 0, WIDTH - width), y: within(box.y, 0, HEIGHT - height) };
+}
+
+/** How a box's words are set, in the terms of a layout's place, so that the screen and the file agree. */
+export const boxPlace = (box: Box): Place => ({
+  part: "body",
+  x: box.x,
+  y: box.y,
+  width: box.width,
+  height: box.height,
+  size: 22,
+  align: box.shape === "text" ? "left" : "center",
+  anchor: box.shape === "text" ? "top" : "middle",
+  color: "ink",
+  hint: box.shape === "text" ? "Text box" : "Shape",
+});
+
 export interface Slide {
   id: string;
   layout: Layout;
@@ -39,6 +74,7 @@ export interface Slide {
   notes: string;
   /** A PNG or JPEG data URL, with its size in pixels. */
   picture?: { src: string; width: number; height: number };
+  boxes?: Box[];
 }
 export interface Deck {
   name: string;
@@ -63,6 +99,13 @@ export function cleanDeck(value: unknown): Deck | null {
     // Only pictures held in the file itself, so that opening a deck never reaches another site.
     if (picture && typeof picture.src === "string" && /^data:image\/(png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(picture.src) && picture.src.length <= MOST_PICTURE && picture.width > 0 && picture.height > 0)
       clean.picture = { src: picture.src, width: Number(picture.width), height: Number(picture.height) };
+    if (Array.isArray(slide?.boxes)) {
+      const boxes = slide.boxes
+        .filter((box) => box && ["text", "rect", "ellipse"].includes(box.shape))
+        .slice(0, MOST_BOXES)
+        .map((box, i) => fitBox({ id: typeof box.id === "string" ? box.id : `b${i}`, shape: box.shape, x: Number(box.x), y: Number(box.y), width: Number(box.width), height: Number(box.height), text: words(box.text) }));
+      if (boxes.length) clean.boxes = boxes;
+    }
     return clean;
   });
   return { name: words(from.name).slice(0, 120) || "Untitled", theme: THEMES.some((one) => one.id === from.theme) ? from.theme! : "paper", slides };
