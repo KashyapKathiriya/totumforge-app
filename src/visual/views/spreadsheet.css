@@ -87,3 +87,30 @@
   overflow: auto;
   padding: 0.25rem;
 }
+.ss-charts {
+  display: flex;
+  gap: 0.75rem;
+  overflow: auto;
+  /* The charts keep their height and the grid gives way. */
+  flex: none;
+  padding-block-start: 0.75rem;
+}
+.ss-charts figure {
+  flex: 0 0 min(28rem, 100%);
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius, 8px);
+}
+.ss-charts .chart-sheet svg {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+}
+.ss-charts figcaption {
+  display: flex;
+  align-items: center;
+  padding-inline: 0.5rem;
+}
+.ss-charts .grow {
+  flex: 1;
+}

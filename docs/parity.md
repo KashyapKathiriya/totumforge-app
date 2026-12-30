@@ -47,8 +47,9 @@ These are not built, and cannot be while files stay in one browser with no sign-
 | Formulas, several sheets, number formats | Yes |
 | Conditional formatting, frozen rows and columns, named ranges | Yes, from the IronCalc grid |
 | Open .xlsx, .csv, .tsv; save .xlsx, .csv | Yes |
-| Charts | No. The chart maker tool works from pasted data only. |
-| Sort and filter, data validation, pivot tables | No |
+| Charts | Bar, line, area and scatter, drawn under the grid. Not carried into .xlsx. |
+| Sort and filter | By one column at a time |
+| Data validation, pivot tables | No |
 
 ## Slides
 
@@ -61,9 +62,7 @@ These are not built, and cannot be while files stay in one browser with no sign-
 
 ## Next, by how often people would miss them
 
-1. Sort and filter in Sheets.
-2. Charts in Sheets.
-3. Text boxes, shapes and free placement in Slides.
-4. Folders, trash and version history for documents and whiteboards.
-5. Comments in Docs.
-6. Speaker notes in .pptx, and an outline for Docs.
+1. Text boxes, shapes and free placement in Slides.
+2. Folders, trash and version history for documents and whiteboards.
+3. Comments in Docs.
+4. Speaker notes in .pptx, and an outline for Docs.
