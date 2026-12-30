@@ -310,11 +310,9 @@
 .guide-table tbody th {
   font-weight: 500;
 }
-/* Names and claims stay whole on a phone. The table scrolls sideways if it must. */
-.guide-table :is(th, td):first-child {
+/* Words stay whole on a phone. The table scrolls sideways if it must. */
+.guide-table :is(th, td) {
   overflow-wrap: normal;
-  word-break: keep-all;
-  min-width: 6.5rem;
 }
 .guide figure {
   margin: 14px 0;
@@ -372,6 +370,6 @@
   }
   .guides-page > .tool-group:not(:has(li:nth-child(2))) .guide-cards {
     grid-template-columns: minmax(0, 1fr);
-    height: 100%;
+    grid-auto-rows: 1fr;
   }
 }
