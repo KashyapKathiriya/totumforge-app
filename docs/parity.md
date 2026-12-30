@@ -1,6 +1,6 @@
 # Workspace and Google Workspace: what matches, what does not
 
-Google's side is written from general knowledge of the products, not from a fresh check of their current feature lists. "Yes" means it works today in this app.
+Google's side was checked in part against its help pages in December 2026: [sort and filter](https://support.google.com/docs/answer/3540681), [objects in Slides](https://support.google.com/docs/answer/1696521), [the Docs overview](https://support.google.com/a/users/answer/9299931) and [the Drive trash](https://support.google.com/drive/answer/2375102). The rest is from general knowledge of the products. "Yes" means it works today in this app.
 
 ## Needs a server or an account
 
@@ -21,6 +21,7 @@ These are not built, and cannot be while files stay in one browser with no sign-
 | Search by name and by content | Yes |
 | Folders | One level. No folders inside folders. |
 | Sort by name or time | Yes |
+| Trash empties itself | No. Google deletes after 30 days; here files stay until you empty it. |
 | Version history | Sheets, slides, diagrams and plans. Not documents or whiteboards. |
 | Back up and restore everything | Yes, except documents and whiteboards |
 | Upload any file and preview it | No. Import opens Excel, CSV, PowerPoint, Word, Markdown, HTML and text files as workspace files. |
@@ -39,6 +40,7 @@ These are not built, and cannot be while files stay in one browser with no sign-
 | Comments and replies, resolve and reopen | Yes. Not carried into Word files. |
 | Suggested edits, mentions | No |
 | Outline, headers, footers, page numbers, page setup | No |
+| Line spacing, indents, bookmarks, table of contents, charts, drawings | No |
 | Spelling | The browser's own |
 
 ## Sheets
@@ -50,6 +52,7 @@ These are not built, and cannot be while files stay in one browser with no sign-
 | Open .xlsx, .csv, .tsv; save .xlsx, .csv | Yes |
 | Charts | Bar, line, area and scatter, drawn under the grid. Not carried into .xlsx. |
 | Sort and filter | By one column at a time |
+| Several sort columns, filter by condition or color, saved filter views | No |
 | Data validation, pivot tables | No |
 
 ## Slides
@@ -59,7 +62,8 @@ These are not built, and cannot be while files stay in one browser with no sign-
 | Layouts, themes, pictures, speaker notes, show full screen | Yes |
 | Open .pptx, save .pptx and PDF | Yes. Notes are not written to .pptx. |
 | Text boxes, rectangles and ovals placed freely | Yes. Opening a .pptx does not keep their places. |
-| Arrows and lines, moving the layout's own boxes, charts, tables | No |
+| Lines, diagrams, rotate, layer order, align and group, snapping guides | No |
+| Moving the layout's own boxes, charts, tables | No |
 | Transitions and animation | No |
 
 ## Next, by how often people would miss them
