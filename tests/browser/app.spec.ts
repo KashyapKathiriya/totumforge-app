@@ -483,8 +483,8 @@ for (const colorScheme of ["light", "dark"] as const)
     await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
     if (surface === "glass")
       await page.addInitScript(() => {
-        if (!localStorage.getItem("totumforge:prefs"))
-          localStorage.setItem("totumforge:prefs", JSON.stringify({ version: 3, look: "glass", accent: "ocean", radius: 4, surface: "glass" }));
+        const saved = JSON.parse(localStorage.getItem("totumforge:prefs") ?? "{}");
+        if (!saved.look) localStorage.setItem("totumforge:prefs", JSON.stringify({ ...saved, version: 3, look: "glass", accent: "ocean", radius: 4, surface: "glass" }));
       });
     const problems: string[] = [];
     const check = async (where: string) => {

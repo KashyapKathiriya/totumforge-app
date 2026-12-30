@@ -20,9 +20,12 @@ const PAGES: [string, string, LucideIcon][] = [
 ];
 const MAX_RECENT = 4;
 
+/** Pages that only power mode lists. CSS hides them before the first paint, so nothing jumps. */
+const POWER = new Set(["/pipelines", "/custom-tools"]);
+
 function Item({ href, name, path, children }: { href: string; name: string; path?: string; children: ReactNode }) {
   return (
-    <li>
+    <li className={POWER.has(href) ? "power-only" : undefined}>
       {/* The title names the icon when only icons are shown. */}
       <Link href={href} title={name} aria-current={path === href ? "page" : undefined}>
         {children}

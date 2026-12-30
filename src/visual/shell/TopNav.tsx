@@ -13,6 +13,7 @@ import { useIsMac } from "@/visual/lib/useIsMac";
 import { useStore } from "@/visual/lib/useStore";
 import { Jobs } from "./Jobs";
 import { Logo } from "./Logo";
+import { PowerButton } from "./PowerButton";
 import { ToolsMenu } from "./ToolsMenu";
 
 /** Reading the address needs a boundary on routes that are not known in advance. */
@@ -27,7 +28,12 @@ const PageLinks = ({ path }: { path?: string }) => (
       ["/guides", "Guides"],
       ["/pipelines", "Pipelines"],
     ].map(([href, name]) => (
-      <Link key={href} href={href} aria-current={path === href || path?.startsWith(`${href}/`) ? "page" : undefined}>
+      <Link
+        key={href}
+        href={href}
+        className={href === "/pipelines" ? "power-only" : undefined}
+        aria-current={path === href || path?.startsWith(`${href}/`) ? "page" : undefined}
+      >
         {name}
       </Link>
     ))}
@@ -62,6 +68,7 @@ export function TopNav() {
           <span>Search tools</span>
           <kbd aria-hidden>{showKeys(keys.palette, mac)}</kbd>
         </Button>
+        <PowerButton />
         {/* Both icons are here and CSS shows one, because the server cannot know the theme. */}
         <Button
           type="button"

@@ -53,7 +53,7 @@ function Presets({ tool, options, onChange }: Props) {
       </form>
     );
   return (
-    <div className="field">
+    <div className="field power-only">
       <div className="field-label">
         <label htmlFor={id}>Preset</label>
         <Button variant="ghost" className="inline-action" onClick={() => setNaming(true)}>

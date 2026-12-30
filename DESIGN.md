@@ -186,6 +186,10 @@ Four arrangements of the shell, chosen under Settings > Layout (`layout` in `lib
 
 Category and tool pages are the same in every layout. Lists still show categories, never every tool at once; the explorer lists at most 40 tools of the open category and links to the rest.
 
+### Simple and power modes
+
+Simple is the default and shows what most people need. Power mode (`power` in `lib/prefs.ts`, `data-power` on `<html>`) adds the fine look settings, the home page and tool page settings, presets, shared settings links, pipelines, custom tools, arranging the home page and copying settings as JSON. Mark anything only power users need with the class `power-only` (and its Simple-mode hint with `simple-only`); `styles/power.css` hides it before the first paint. It is switched with the lightning button in the top bar, under Settings > Mode, or from Ctrl+K. Whoever had changed the home page or sidebar before modes existed starts in power mode.
+
 ## Elevation and depth
 
 Working panels and windows with results float on one soft, wide shadow (`--raise`); menus and dialogs use `--float`. Everything else is flat and divided by 1px lines. No glow.
@@ -216,6 +220,7 @@ One style everywhere (`styles/base.css`): a slim thumb in `line-strong` on a cle
 - Animate opacity and transform. Every animation can be interrupted.
 - Nothing waits for an animation, and content is never hidden until one runs.
 - Reduced motion, and the switch in Customize, stop the silk and all movement.
+- `styles/motion.css`: a page rises 10px into place as it opens (420ms), cards follow 28ms apart, cards lift 2px under a mouse and press to 97.5%, light and dark trade places in a circle growing from the button, and a new layout cross-fades in. Entrances fill backwards only, so nothing keeps a transform that would trap fixed children.
 
 ## Do's and don'ts
 

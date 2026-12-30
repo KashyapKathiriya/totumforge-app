@@ -1,0 +1,156 @@
+/*
+ * Motion. Short and calm: pages and cards rise into place, cards lift under the pointer, light and dark
+ * trade places in a growing circle, and a new layout cross-fades in. Nothing here moves for someone who
+ * asked for less motion, in the system or in Settings.
+ */
+:root {
+  --rise: 420ms;
+}
+
+/* What can move under the pointer, and how quickly it answers. */
+:is(.category-tiles, .spot-cards, .suite-apps, .console-cats, .suite-start) a,
+.layouts button,
+.looks button {
+  transition:
+    border-color var(--fast) var(--ease),
+    background-color var(--fast) var(--ease),
+    box-shadow var(--panel) var(--ease),
+    translate var(--panel) var(--ease),
+    scale var(--fast) var(--ease);
+}
+:is(.category-tiles a, .spot-cards a, .suite-apps a, .console-cats a, .suite-start a) .glyph,
+.more svg,
+a > svg.lucide-arrow-right {
+  transition:
+    translate var(--panel) var(--ease),
+    rotate var(--panel) var(--ease);
+}
+[data-slot="button"] {
+  transition-property: color, background-color, border-color, box-shadow, scale;
+  transition-duration: var(--fast);
+  transition-timing-function: var(--ease);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="off"]) {
+    /* A page rises into place when it opens, from a link or from the address bar. */
+    & #main > * {
+      animation: rise var(--rise) var(--ease) backwards;
+    }
+    /* Cards follow one after another. */
+    & :is(.category-tiles, .spot-cards, .suite-apps, .console-cats, .suite-start, .looks, .layouts) > :is(a, button, li) {
+      animation: rise var(--rise) var(--ease) backwards;
+      animation-delay: min(calc((var(--n, 12) - 1) * 28ms), 340ms);
+    }
+    & :is(.category-tiles, .spot-cards, .suite-apps, .console-cats, .suite-start, .looks, .layouts) > :nth-child(1) {
+      --n: 1;
+    }
+    & :is(.category-tiles, .spot-cards, .suite-apps, .console-cats, .suite-start, .looks, .layouts) > :nth-child(2) {
+      --n: 2;
+    }
+    & :is(.category-tiles, .spot-cards, .suite-apps, .console-cats, .suite-start, .looks, .layouts) > :nth-child(3) {
+      --n: 3;
+    }
+    & :is(.category-tiles, .spot-cards, .suite-apps, .console-cats, .suite-start, .looks, .layouts) > :nth-child(4) {
+      --n: 4;
+    }
+    & :is(.category-tiles, .spot-cards, .suite-apps, .console-cats, .suite-start, .looks, .layouts) > :nth-child(5) {
+      --n: 5;
+    }
+    & :is(.category-tiles, .spot-cards, .suite-apps, .console-cats, .suite-start, .looks, .layouts) > :nth-child(6) {
+      --n: 6;
+    }
+    & :is(.category-tiles, .spot-cards, .suite-apps, .console-cats, .suite-start, .looks, .layouts) > :nth-child(7) {
+      --n: 7;
+    }
+    & :is(.category-tiles, .spot-cards, .suite-apps, .console-cats, .suite-start, .looks, .layouts) > :nth-child(8) {
+      --n: 8;
+    }
+    & :is(.category-tiles, .spot-cards, .suite-apps, .console-cats, .suite-start, .looks, .layouts) > :nth-child(9) {
+      --n: 9;
+    }
+    & :is(.category-tiles, .spot-cards, .suite-apps, .console-cats, .suite-start, .looks, .layouts) > :nth-child(10) {
+      --n: 10;
+    }
+    & :is(.category-tiles, .spot-cards, .suite-apps, .console-cats, .suite-start, .looks, .layouts) > :nth-child(11) {
+      --n: 11;
+    }
+
+    /* Cards lift a little under a mouse, and press in when clicked. */
+    @media (hover: hover) {
+      & :is(.category-tiles, .spot-cards, .suite-apps, .console-cats) a:hover {
+        translate: 0 -2px;
+        box-shadow: 0 14px 30px -18px light-dark(#0f172a55, #000000cc);
+      }
+      & :is(.category-tiles a, .spot-cards a, .suite-apps a, .console-cats a, .suite-start a):hover .glyph {
+        translate: 0 -1px;
+        rotate: -6deg;
+      }
+      & :is(.more, a):hover > svg.lucide-arrow-right,
+      & .more:hover svg {
+        translate: 3px 0;
+      }
+    }
+    & :is(.category-tiles, .spot-cards, .suite-apps, .console-cats, .suite-start) a:active,
+    & :is(.layouts, .looks) button:active,
+    & [data-slot="button"]:not(:disabled):active {
+      scale: 0.975;
+    }
+  }
+
+  /* Light and dark: the new theme grows in a circle from where the button was pressed. */
+  :root[data-transition="theme"] {
+    view-transition-name: root;
+    & * {
+      view-transition-name: none !important;
+    }
+    &::view-transition-old(root),
+    &::view-transition-new(root) {
+      animation: none;
+      mix-blend-mode: normal;
+    }
+    &::view-transition-new(root) {
+      animation: grow-circle 620ms var(--ease) both;
+    }
+  }
+  /* A new layout cross-fades in, settling from slightly larger. */
+  :root[data-transition="layout"] {
+    & * {
+      view-transition-name: none !important;
+    }
+    &::view-transition-old(root) {
+      animation: fade-away 260ms var(--ease) both;
+    }
+    &::view-transition-new(root) {
+      animation: settle 520ms var(--ease) both;
+    }
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+  }
+}
+@keyframes grow-circle {
+  from {
+    clip-path: circle(0 at var(--reveal-x, 50%) var(--reveal-y, 0));
+  }
+  to {
+    clip-path: circle(150vmax at var(--reveal-x, 50%) var(--reveal-y, 0));
+  }
+}
+@keyframes fade-away {
+  to {
+    opacity: 0;
+    scale: 0.985;
+  }
+}
+@keyframes settle {
+  from {
+    opacity: 0;
+    scale: 1.015;
+    filter: blur(6px);
+  }
+}

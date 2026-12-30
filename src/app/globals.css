@@ -19,6 +19,9 @@
 @import "../visual/styles/glass.css";
 /* Outside the layers too: the layouts change the shell and the Glass wash. */
 @import "../visual/styles/layouts.css";
+/* Simple and power modes, and the motion around them. */
+@import "../visual/styles/power.css";
+@import "../visual/styles/motion.css";
 @import "../visual/styles/responsive.css" layer(components);
 
 /* Lets Tailwind utilities, and components added from shadcn/ui, use the same values. */

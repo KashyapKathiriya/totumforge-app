@@ -1,7 +1,22 @@
 "use client";
 import { Switch } from "@/visual/components/ui/switch";
 import { Textarea } from "@/visual/components/ui/textarea";
-import { ChevronRight, Copy, Database, Keyboard, LayoutDashboard, LayoutTemplate, Palette, PanelRight, Sparkles, Trash2, Undo2, Upload } from "lucide-react";
+import {
+  ChevronRight,
+  Copy,
+  Database,
+  Gauge,
+  Keyboard,
+  LayoutDashboard,
+  LayoutTemplate,
+  Palette,
+  PanelRight,
+  Sparkles,
+  Trash2,
+  Undo2,
+  Upload,
+  Zap,
+} from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
@@ -25,6 +40,7 @@ import {
   savePrefs,
   setLayout,
   setLook,
+  togglePower,
   type LayoutName,
   type LookName,
   type Prefs,
@@ -77,6 +93,29 @@ const Layouts = ({ current }: { current: LayoutName }) => (
   </div>
 );
 
+const MODES = [
+  { power: false, name: "Simple", icon: Gauge, line: "The settings most people need, and nothing in the way." },
+  {
+    power: true,
+    name: "Power",
+    icon: Zap,
+    line: "Fonts, sizes and corners, presets, shared settings, pipelines, custom tools and arranging the home page.",
+  },
+];
+const Modes = ({ power }: { power: boolean }) => (
+  <div className="modes" role="group" aria-label="Modes">
+    {MODES.map((mode) => (
+      <button key={mode.name} type="button" aria-pressed={power === mode.power} onClick={() => power !== mode.power && togglePower()}>
+        <mode.icon aria-hidden />
+        <span>
+          <b>{mode.name}</b>
+          <span className="caption">{mode.line}</span>
+        </span>
+      </button>
+    ))}
+  </div>
+);
+
 interface Settings {
   prefs: Prefs;
   library: Library;
@@ -120,21 +159,25 @@ function LoadSettings({ onDone }: { onDone: () => void }) {
   );
 }
 
-const SECTIONS = [
+const SECTIONS: { id: string; name: string; icon: typeof Zap; power?: true }[] = [
+  { id: "mode", name: "Mode", icon: Zap },
   { id: "layout", name: "Layout", icon: LayoutTemplate },
   { id: "look", name: "Appearance", icon: Palette },
-  { id: "home", name: "Home page", icon: LayoutDashboard },
-  { id: "tools", name: "Tool pages", icon: PanelRight },
+  { id: "home", name: "Home page", icon: LayoutDashboard, power: true },
+  { id: "tools", name: "Tool pages", icon: PanelRight, power: true },
   { id: "data", name: "History and data", icon: Database },
   { id: "ai", name: "AI connections", icon: Sparkles },
   { id: "keys", name: "Shortcuts", icon: Keyboard },
 ];
-const Group = ({ id, children }: { id: string; children: ReactNode }) => (
-  <section className="settings-group" id={id} aria-labelledby={`${id}-title`}>
-    <h2 id={`${id}-title`}>{SECTIONS.find((section) => section.id === id)!.name}</h2>
-    {children}
-  </section>
-);
+const Group = ({ id, children }: { id: string; children: ReactNode }) => {
+  const section = SECTIONS.find((each) => each.id === id)!;
+  return (
+    <section className={section.power ? "settings-group power-only" : "settings-group"} id={id} aria-labelledby={`${id}-title`}>
+      <h2 id={`${id}-title`}>{section.name}</h2>
+      {children}
+    </section>
+  );
+};
 
 function HistorySwitch() {
   const saved = useStore(history.store, null);
@@ -224,8 +267,8 @@ export function SettingsPage() {
         <span aria-current="page">Settings</span>
       </nav>
       <nav className="category-nav" aria-label="Settings sections">
-        {SECTIONS.map(({ id, name, icon: Icon }) => (
-          <a key={id} href={`#${id}`}>
+        {SECTIONS.map(({ id, name, icon: Icon, power }) => (
+          <a key={id} href={`#${id}`} className={power ? "power-only" : undefined}>
             <Icon aria-hidden />
             {name}
           </a>
@@ -234,6 +277,10 @@ export function SettingsPage() {
       <div className="catalogue-main settings">
         <h1>Settings</h1>
         <p className="lead">Saved on this device. Changes apply at once.</p>
+        <Group id="mode">
+          <Modes power={prefs.power} />
+          <p className="caption">Power mode is saved on this device. Turn it on or off any time with the lightning button at the top.</p>
+        </Group>
         <Group id="layout">
           <Layouts current={prefs.layout} />
           <p className="caption">Choosing a layout also picks the look made for it. You can change the look below and keep the layout.</p>
@@ -242,15 +289,23 @@ export function SettingsPage() {
           <Looks current={prefs.look} />
           <ColorSets accent={prefs.accent} />
           <LookControl name="theme" prefs={prefs} />
-          <LookControl name="tone" prefs={prefs} />
-          <LookControl name="categoryColors" prefs={prefs} />
-          <LookControl name="font" prefs={prefs} />
-          <LookControl name="codeFont" prefs={prefs} />
-          <LookControl name="size" prefs={prefs} />
-          <LookControl name="density" prefs={prefs} />
-          <LookControl name="radius" prefs={prefs} />
-          <LookControl name="surface" prefs={prefs} />
+          <div className="power-only fine">
+            <LookControl name="tone" prefs={prefs} />
+            <LookControl name="categoryColors" prefs={prefs} />
+            <LookControl name="font" prefs={prefs} />
+            <LookControl name="codeFont" prefs={prefs} />
+            <LookControl name="size" prefs={prefs} />
+            <LookControl name="density" prefs={prefs} />
+            <LookControl name="radius" prefs={prefs} />
+            <LookControl name="surface" prefs={prefs} />
+          </div>
           <LookControl name="motion" prefs={prefs} />
+          <p className="simple-only caption">
+            Fonts, text size, spacing, corners and glass are in{" "}
+            <Button variant="ghost" className="inline-action" icon={Zap} onClick={togglePower}>
+              Power mode
+            </Button>
+          </p>
         </Group>
         <Group id="home">
           <div className="row">
@@ -278,7 +333,7 @@ export function SettingsPage() {
           <div className="row">
             <DataSettings />
           </div>
-          <div className="row">
+          <div className="row power-only">
             <Button icon={Copy} onClick={() => copyText(writeBackup(current()), "Settings copied")}>
               Copy settings as JSON
             </Button>

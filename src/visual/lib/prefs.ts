@@ -71,40 +71,122 @@ export interface Prefs {
   /** Icons in several colors. */
   categoryColors: boolean;
   motion: boolean;
+  /** Simple shows what most people need; power adds the fine controls, presets, pipelines and arranging. */
+  power: boolean;
 }
 
 export const LOOKS = {
   silk: {
     name: "Silk",
-    set: { theme: "system", accent: "meadow", tone: "cool", size: 100, density: "default", radius: 2, surface: "solid", font: "Hanken", options: "right" },
+    set: {
+      theme: "system",
+      accent: "meadow",
+      tone: "cool",
+      size: 100,
+      density: "default",
+      radius: 2,
+      surface: "solid",
+      font: "Hanken",
+      options: "right",
+    },
   },
   glass: {
     name: "Glass",
-    set: { theme: "system", accent: "ocean", tone: "cool", size: 100, density: "default", radius: 4, surface: "glass", font: "Hanken", options: "right" },
+    set: {
+      theme: "system",
+      accent: "ocean",
+      tone: "cool",
+      size: 100,
+      density: "default",
+      radius: 4,
+      surface: "glass",
+      font: "Hanken",
+      options: "right",
+    },
   },
   terminal: {
     name: "Terminal",
-    set: { theme: "dark", accent: "meadow", tone: "cool", size: 94, density: "compact", radius: 0, surface: "solid", font: "Fira Code", options: "left" },
+    set: {
+      theme: "dark",
+      accent: "meadow",
+      tone: "cool",
+      size: 94,
+      density: "compact",
+      radius: 0,
+      surface: "solid",
+      font: "Fira Code",
+      options: "left",
+    },
   },
   paper: {
     name: "Paper",
-    set: { theme: "light", accent: "coral", tone: "warm", size: 100, density: "comfortable", radius: 4, surface: "solid", font: "Manrope", options: "right" },
+    set: {
+      theme: "light",
+      accent: "coral",
+      tone: "warm",
+      size: 100,
+      density: "comfortable",
+      radius: 4,
+      surface: "solid",
+      font: "Manrope",
+      options: "right",
+    },
   },
   spotlight: {
     name: "Spotlight",
-    set: { theme: "system", accent: "ember", tone: "warm", size: 100, density: "default", radius: 3, surface: "glass", font: "Instrument Sans", options: "right" },
+    set: {
+      theme: "system",
+      accent: "ember",
+      tone: "warm",
+      size: 100,
+      density: "default",
+      radius: 3,
+      surface: "glass",
+      font: "Instrument Sans",
+      options: "right",
+    },
   },
   suite: {
     name: "Suite",
-    set: { theme: "system", accent: "ocean", tone: "cool", size: 100, density: "default", radius: 4, surface: "glass", font: "Roboto", options: "right" },
+    set: {
+      theme: "system",
+      accent: "ocean",
+      tone: "cool",
+      size: 100,
+      density: "default",
+      radius: 4,
+      surface: "glass",
+      font: "Roboto",
+      options: "right",
+    },
   },
   console: {
     name: "Console",
-    set: { theme: "dark", accent: "amber", tone: "cool", size: 96, density: "compact", radius: 2, surface: "glass", font: "Space Grotesk", options: "right" },
+    set: {
+      theme: "dark",
+      accent: "amber",
+      tone: "cool",
+      size: 96,
+      density: "compact",
+      radius: 2,
+      surface: "glass",
+      font: "Space Grotesk",
+      options: "right",
+    },
   },
   ledger: {
     name: "Ledger",
-    set: { theme: "light", accent: "graphite", tone: "cool", size: 94, density: "compact", radius: 1, surface: "solid", font: "Geist", options: "top" },
+    set: {
+      theme: "light",
+      accent: "graphite",
+      tone: "cool",
+      size: 94,
+      density: "compact",
+      radius: 1,
+      surface: "solid",
+      font: "Geist",
+      options: "top",
+    },
   },
 } satisfies Record<string, { name: string; set: Partial<Prefs> }>;
 export type LookName = keyof typeof LOOKS;
@@ -127,6 +209,7 @@ export const DEFAULT_PREFS: Prefs = {
   sidebar: "auto",
   categoryColors: true,
   motion: true,
+  power: false,
 };
 export const MAX_RADIUS = 16;
 export const TEXT_SIZES = { min: 80, max: 150 };
@@ -165,6 +248,7 @@ export function cleanPrefs(input: unknown): Prefs {
     sidebar: oneOf(given.sidebar, ["auto", "open", "rail"], base.sidebar),
     categoryColors: flag(given.categoryColors, base.categoryColors),
     motion: flag(given.motion, base.motion),
+    power: flag(given.power, base.power),
   };
 }
 
@@ -230,6 +314,7 @@ export function describeLook(prefs: Prefs): Applied {
       home: isDefaultHome(prefs.home) ? "default" : "custom",
       cats: prefs.categoryColors ? "on" : "off",
       motion: prefs.motion ? "on" : "off",
+      power: prefs.power ? "on" : "off",
     },
     style: {
       "--accent": `light-dark(${light}, ${dark})`,
@@ -272,7 +357,12 @@ const OLD_HOME = ["headline", "tabs", "categories", "popular", "why", "guides"];
  */
 export function upgradePrefs(saved: unknown): Prefs {
   const given = (saved && typeof saved === "object" ? saved : {}) as Record<string, unknown>;
-  if (given.version === VERSION) return cleanPrefs(given);
+  if (given.version === VERSION) {
+    const next = cleanPrefs(given);
+    // Whoever already made the site their own before there were modes keeps seeing everything.
+    if (typeof given.power !== "boolean") next.power = !isDefaultHome(next.home) || next.sidebar !== "auto";
+    return next;
+  }
   if (given.version === 2) {
     const next = cleanPrefs(given);
     const untouched = next.home.length === OLD_HOME.length && next.home.every((block, i) => block.id === OLD_HOME[i] && block.w === 12 && !block.h);
@@ -327,8 +417,40 @@ export const setLook = (look: LookName) => savePrefs({ ...prefs.get(), ...(LOOKS
 /** A new layout brings the look made for it. The look can be changed afterwards, and the layout stays. */
 export const setLayout = (layout: LayoutName) => {
   const look = LAYOUTS[layout].look;
-  savePrefs({ ...prefs.get(), ...(look ? { ...(LOOKS[look].set as Partial<Prefs>), look } : {}), layout });
+  reveal(() => savePrefs({ ...prefs.get(), ...(look ? { ...(LOOKS[look].set as Partial<Prefs>), look } : {}), layout }), "layout");
 };
 
 export const isDark = (theme: Prefs["theme"]) => (theme === "system" ? window.matchMedia("(prefers-color-scheme: dark)").matches : theme === "dark");
-export const toggleTheme = () => setPref("theme", isDark(prefs.get().theme) ? "light" : "dark");
+/** Light and dark trade places in a circle that grows from where the person clicked. */
+export const toggleTheme = () => reveal(() => setPref("theme", isDark(prefs.get().theme) ? "light" : "dark"), "theme");
+/** Power mode: what was hidden comes in gently, so the change is easy to see. */
+export const togglePower = () => {
+  const power = !prefs.get().power;
+  document.documentElement.dataset.powerChanging = "";
+  setPref("power", power);
+  setTimeout(() => delete document.documentElement.dataset.powerChanging, 700);
+  return power;
+};
+/** Runs a change of look inside a view transition when motion is welcome. */
+export function reveal(change: () => void, kind: "theme" | "layout") {
+  const calm = !prefs.get().motion || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (calm || !document.startViewTransition) return change();
+  const root = document.documentElement;
+  root.dataset.transition = kind;
+  root.style.setProperty("--reveal-x", `${lastPointer.x}px`);
+  root.style.setProperty("--reveal-y", `${lastPointer.y}px`);
+  // React draws what depends on the setting a frame later, so the new picture waits for it.
+  const transition = document.startViewTransition(async () => {
+    change();
+    if (kind === "layout") await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+  });
+  void transition.finished.finally(() => delete root.dataset.transition);
+}
+const lastPointer = { x: 0, y: 0 };
+if (typeof window !== "undefined") {
+  lastPointer.x = window.innerWidth - 80;
+  window.addEventListener("pointerdown", (event) => Object.assign(lastPointer, { x: event.clientX, y: event.clientY }), {
+    capture: true,
+    passive: true,
+  });
+}

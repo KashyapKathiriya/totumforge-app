@@ -200,6 +200,19 @@ describe("settings in a link", () => {
   });
 });
 
+describe("power mode", () => {
+  test("is off by default and survives a round trip", () => {
+    expect(DEFAULT_PREFS.power).toBe(false);
+    expect(cleanPrefs({ power: true }).power).toBe(true);
+    expect(cleanPrefs({ power: "yes" }).power).toBe(false);
+  });
+  test("stays on for whoever had already made the site their own", () => {
+    expect(upgradePrefs({ version: 3, theme: "dark" }).power).toBe(false);
+    expect(upgradePrefs({ version: 3, sidebar: "rail" }).power).toBe(true);
+    expect(upgradePrefs({ version: 3, sidebar: "rail", power: false }).power).toBe(false);
+  });
+});
+
 describe("layouts", () => {
   test("an unknown layout falls back to Classic, and a known one is kept", () => {
     expect(cleanPrefs({ layout: "nope" }).layout).toBe("classic");

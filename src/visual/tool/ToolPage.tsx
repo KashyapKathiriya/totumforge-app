@@ -62,7 +62,7 @@ function ToolHeader({ tool }: { tool: ToolDeclaration }) {
         <span className="label">{pinned ? "Remove from bench" : "Pin to bench"}</span>
       </Button>
       {canShare(tool) && (
-        <Button icon={Share2} onClick={share}>
+        <Button icon={Share2} className="power-only" onClick={share}>
           <span className="label">Share settings</span>
         </Button>
       )}
@@ -79,7 +79,11 @@ function ToolGuide({ tool }: { tool: ToolDeclaration }) {
   // Beside "PNG to JPG" go the other conversions from PNG, then the others that end in JPG.
   const [source, target] = tool.slug.split("-to-");
   const closeness = (other: ToolDeclaration) =>
-    target && other.slug.startsWith(`${source}-to-`) ? 3 : target && other.slug.endsWith(`-to-${target}`) ? 2 : Number(near?.includes(other.slug) ?? 0);
+    target && other.slug.startsWith(`${source}-to-`)
+      ? 3
+      : target && other.slug.endsWith(`-to-${target}`)
+        ? 2
+        : Number(near?.includes(other.slug) ?? 0);
   const related = toolsIn(tool.category)
     .filter((other) => other.slug !== tool.slug)
     .sort((a, b) => closeness(b) - closeness(a))

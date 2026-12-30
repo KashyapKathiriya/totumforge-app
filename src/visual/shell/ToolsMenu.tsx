@@ -22,7 +22,9 @@ const ToolLink = ({ slug }: { slug: string }) => (
 const Elsewhere = () => (
   <>
     <Link href="/tools">All categories</Link>
-    <Link href="/custom-tools">Custom tools</Link>
+    <Link href="/custom-tools" className="power-only">
+      Custom tools
+    </Link>
     <Link href="/history">History</Link>
   </>
 );
@@ -136,7 +138,9 @@ function Narrow({ onClose }: { onClose: () => void }) {
         </div>
       ))}
       <div className="ends">
-        <Link href="/pipelines">Pipelines</Link>
+        <Link href="/pipelines" className="power-only">
+          Pipelines
+        </Link>
         <Link href="/guides">Guides</Link>
         <Elsewhere />
       </div>

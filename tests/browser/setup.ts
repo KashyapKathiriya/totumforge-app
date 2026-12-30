@@ -7,9 +7,27 @@ import { test as base, expect, type Page } from "@playwright/test";
 const HARMLESS = /^Estimating resolution|net::ERR_INTERNET_DISCONNECTED|NS_BINDING_ABORTED: .*chrome:\/\/juggler\//;
 
 /** Fails a test when the page logs an error or asks another site for anything. */
-export const test = base.extend<{ clean: void; refused: RegExp | null }>({
+export const test = base.extend<{ clean: void; refused: RegExp | null; power: boolean; mode: void }>({
   /** Errors that a test causes on purpose. */
   refused: [null, { option: true }],
+  /** Most tests use every feature, so they start in power mode. Simple mode has tests of its own. */
+  power: [true, { option: true }],
+  mode: [
+    async ({ page, power }, use) => {
+      await page.addInitScript((power) => {
+        // Sandboxed frames, such as a custom tool's, have no storage.
+        if (window !== window.top) return;
+        const saved = JSON.parse(localStorage.getItem("totumforge:prefs") ?? "null");
+        if (saved && typeof saved.power === "boolean") return;
+        localStorage.setItem("totumforge:prefs", JSON.stringify({ version: 3, ...saved, power }));
+        const applied = JSON.parse(localStorage.getItem("totumforge:applied") ?? '{"data":{},"style":{}}');
+        applied.data.power = power ? "on" : "off";
+        localStorage.setItem("totumforge:applied", JSON.stringify(applied));
+      }, power);
+      await use();
+    },
+    { auto: true },
+  ],
   clean: [
     async ({ page, refused }, use) => {
       const problems: string[] = [];

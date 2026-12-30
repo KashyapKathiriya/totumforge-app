@@ -15,6 +15,7 @@ import {
   SlidersHorizontal,
   Workflow,
   type LucideIcon,
+  Zap,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
@@ -27,7 +28,20 @@ import { plural } from "@/visual/lib/plural";
 import { showKeys } from "@/visual/lib/keys";
 import { DEFAULT_LIBRARY, library } from "@/visual/lib/library";
 import { copyText, outputText } from "@/visual/lib/output";
-import { LAYOUTS, LOOKS, setLayout, setLook, setPref, toggleTheme, type LayoutName, type LookName, type Prefs } from "@/visual/lib/prefs";
+import {
+  LAYOUTS,
+  LOOKS,
+  setLayout,
+  setLook,
+  setPref,
+  toggleTheme,
+  togglePower,
+  prefs as prefsStore,
+  DEFAULT_PREFS,
+  type LayoutName,
+  type LookName,
+  type Prefs,
+} from "@/visual/lib/prefs";
 import { prepare } from "@/visual/lib/sessions";
 import { useStore } from "@/visual/lib/useStore";
 import { arranging, findConversion, palette, searchTools, shortcutsOpen, type Picker } from "@/visual/lib/ui";
@@ -80,6 +94,7 @@ function PaletteDialog({ picker }: { picker: Picker | null }) {
   const [selected, setSelected] = useState(0);
   const answer = useAnswer(query, !picker);
   const close = () => palette.set(false);
+  const { power } = useStore(prefsStore, DEFAULT_PREFS);
 
   const groups = useMemo<Group[]>(() => {
     const open = (tool: ToolDeclaration) => router.push(`/tools/${tool.slug}`);
@@ -93,19 +108,24 @@ function PaletteDialog({ picker }: { picker: Picker | null }) {
     const actions: Item[] = [
       { key: "home", label: "Home", icon: House, note: showKeys(keys.home, mac), run: () => router.push("/") },
       { key: "tools", label: "All categories", icon: List, note: showKeys(keys.tools, mac), run: () => router.push("/tools") },
-      { key: "pipelines", label: "Pipelines", icon: Workflow, run: () => router.push("/pipelines") },
+      ...(power ? [{ key: "pipelines", label: "Pipelines", icon: Workflow, run: () => router.push("/pipelines") }] : []),
       { key: "history", label: "History", icon: History, run: () => router.push("/history") },
       { key: "settings", label: "Settings", icon: SlidersHorizontal, note: showKeys(keys.customize, mac), run: () => router.push("/settings") },
       { key: "guides", label: "Guides", icon: BookOpen, run: () => router.push("/guides") },
-      {
-        key: "arrange",
-        label: "Arrange the home page",
-        icon: LayoutDashboard,
-        run: () => {
-          arranging.set(true);
-          router.push("/");
-        },
-      },
+      ...(power
+        ? [
+            {
+              key: "arrange",
+              label: "Arrange the home page",
+              icon: LayoutDashboard,
+              run: () => {
+                arranging.set(true);
+                router.push("/");
+              },
+            },
+          ]
+        : []),
+      { key: "power", label: power ? "Turn power mode off" : "Turn power mode on", icon: Zap, run: togglePower },
       { key: "theme", label: "Switch light and dark", icon: Moon, note: showKeys(keys.theme, mac), run: toggleTheme },
       { key: "help", label: "Keyboard shortcuts", icon: Keyboard, note: showKeys(keys.help, mac), run: () => shortcutsOpen.set(true) },
       ...(Object.keys(LAYOUTS) as LayoutName[]).map((layout) => ({
@@ -198,7 +218,7 @@ function PaletteDialog({ picker }: { picker: Picker | null }) {
       },
       { name: "Go to and change", items: actions.filter((action) => action.label.toLowerCase().includes(q)) },
     ];
-  }, [query, picker, answer, bench, recent, presets, keys, mac, router]);
+  }, [query, picker, answer, bench, recent, presets, keys, mac, router, power]);
 
   const shown = groups.filter((group) => group.items.length);
   const items = shown.flatMap((group) => group.items);

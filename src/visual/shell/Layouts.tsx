@@ -10,6 +10,7 @@ import { categories, toolsIn } from "@/visual/lib/categories";
 import { showKeys } from "@/visual/lib/keys";
 import { DEFAULT_LIBRARY, library, updateLibrary } from "@/visual/lib/library";
 import { toggleTheme } from "@/visual/lib/prefs";
+import { PowerButton } from "./PowerButton";
 import { palette } from "@/visual/lib/ui";
 import { useIsMac } from "@/visual/lib/useIsMac";
 import { useStore } from "@/visual/lib/useStore";
@@ -30,7 +31,13 @@ const here = (path: string | undefined, href: string) => (path === href || (href
 
 function ThemeButton({ className }: { className?: string }) {
   return (
-    <button type="button" className={className ?? "layout-icon theme-button"} aria-label="Switch light and dark" data-tip="Switch light and dark" onClick={toggleTheme}>
+    <button
+      type="button"
+      className={className ?? "layout-icon theme-button"}
+      aria-label="Switch light and dark"
+      data-tip="Switch light and dark"
+      onClick={toggleTheme}
+    >
       <Moon aria-hidden />
       <Sun aria-hidden />
     </button>
@@ -115,39 +122,40 @@ export function ConsoleBar() {
         const slugs = current && getTool(current) && !recent.includes(current) ? [current, ...recent] : recent;
         const open = slugs.flatMap((slug) => getTool(slug) ?? []).slice(0, MAX_TABS);
         return (
-        <header className="console-bar">
-          <Link href="/" className="console-brand" aria-label="TotumForge home">
-            <Logo />
-            <span>TotumForge</span>
-          </Link>
-          <nav className="console-tabs" aria-label="Open tools">
-            <Link href="/" aria-current={here(path, "/")}>
-              <House aria-hidden />
-              Start
+          <header className="console-bar">
+            <Link href="/" className="console-brand" aria-label="TotumForge home">
+              <Logo />
+              <span>TotumForge</span>
             </Link>
-            {open.map(({ slug, name }) => (
-              <span key={slug} className="console-tab" data-on={path === `/tools/${slug}` || undefined}>
-                <Link href={`/tools/${slug}`} aria-current={path === `/tools/${slug}` ? "page" : undefined}>
-                  {name}
-                </Link>
-                <button type="button" aria-label={`Close ${name}`} onClick={() => closeTab(slug)}>
-                  <X aria-hidden />
-                </button>
-              </span>
-            ))}
-          </nav>
-          <div className="console-actions">
-            <button type="button" className="console-run" onClick={() => palette.set(true)}>
-              <Terminal aria-hidden />
-              <span>Run a tool…</span>
-              <kbd aria-hidden>{showKeys(keys.palette, mac)}</kbd>
-            </button>
-            <ThemeButton />
-            <Link href="/settings" className={buttonVariants({ variant: "ghost", size: "icon" })} aria-label="Settings" data-tip="Settings">
-              <Settings aria-hidden />
-            </Link>
-          </div>
-        </header>
+            <nav className="console-tabs" aria-label="Open tools">
+              <Link href="/" aria-current={here(path, "/")}>
+                <House aria-hidden />
+                Start
+              </Link>
+              {open.map(({ slug, name }) => (
+                <span key={slug} className="console-tab" data-on={path === `/tools/${slug}` || undefined}>
+                  <Link href={`/tools/${slug}`} aria-current={path === `/tools/${slug}` ? "page" : undefined}>
+                    {name}
+                  </Link>
+                  <button type="button" aria-label={`Close ${name}`} onClick={() => closeTab(slug)}>
+                    <X aria-hidden />
+                  </button>
+                </span>
+              ))}
+            </nav>
+            <div className="console-actions">
+              <button type="button" className="console-run" onClick={() => palette.set(true)}>
+                <Terminal aria-hidden />
+                <span>Run a tool…</span>
+                <kbd aria-hidden>{showKeys(keys.palette, mac)}</kbd>
+              </button>
+              <PowerButton className="layout-icon" />
+              <ThemeButton />
+              <Link href="/settings" className={buttonVariants({ variant: "ghost", size: "icon" })} aria-label="Settings" data-tip="Settings">
+                <Settings aria-hidden />
+              </Link>
+            </div>
+          </header>
         );
       }}
     </WithPath>

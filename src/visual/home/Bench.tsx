@@ -169,7 +169,7 @@ export function Bench({ own }: { own: string[] }) {
           </Button>
         )}
         {!editing && (
-          <Button variant="ghost" icon={LayoutList} onClick={() => arranging.set(true)}>
+          <Button variant="ghost" className="power-only" icon={LayoutList} onClick={() => arranging.set(true)}>
             Arrange
           </Button>
         )}
