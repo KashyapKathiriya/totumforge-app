@@ -59,3 +59,31 @@
     justify-content: flex-end;
   }
 }
+
+.ss-sort {
+  display: grid;
+  gap: 0.75rem;
+}
+.ss-sort label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.ss-sort .row label {
+  flex: 1 1 8rem;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.25rem;
+}
+.ss-sort fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.ss-values {
+  display: grid;
+  gap: 0.4rem;
+  max-block-size: 11rem;
+  overflow: auto;
+  padding: 0.25rem;
+}

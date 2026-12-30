@@ -1,9 +1,9 @@
 "use client";
 import { darkThemeVariables, init, IronCalc, Model } from "@ironcalc/workbook";
 import "@ironcalc/workbook/style.css";
-import { Download, FilePlus, Upload } from "lucide-react";
+import { ArrowUpDown, Download, FilePlus, Upload } from "lucide-react";
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
-import { MOST_CELLS, writeCsv } from "@/bridge/sheet";
+import { MOST_CELLS, writeCsv, type Grid } from "@/bridge/sheet";
 import { Button } from "@/visual/components/controls";
 import { Select } from "@/visual/components/Select";
 import { downloadFile } from "@/visual/lib/output";
@@ -12,6 +12,7 @@ import { toast } from "@/visual/lib/ui";
 import type { ViewProps } from ".";
 import { keep, onRename, openAsNew, slot, type Active } from "@/visual/workspace/files";
 import { blank, fill, readWorkbook, words } from "./sheet-import";
+import { SortFilter } from "./sheet-sort";
 import "./spreadsheet.css";
 
 interface Book {
@@ -86,6 +87,21 @@ function replace(model: Model, name: string) {
   const book = { model, name, turn: ++turns };
   current.set(book);
   save(book);
+}
+
+/** Changes the cells from outside the grid, saves, draws the grid afresh and offers the workbook as it was. */
+function rearrange(act: () => void) {
+  const { model, name } = current.get()!;
+  const before = model.toBytes();
+  try {
+    act();
+  } catch (problem) {
+    // Part of the work may be done, so the workbook is put back.
+    replace(Model.fromBytes(before, "en"), name);
+    throw problem;
+  }
+  replace(model, name);
+  toast("Rows updated", () => replace(Model.fromBytes(before, "en"), name));
 }
 
 async function openFile(file: File) {
@@ -213,6 +229,7 @@ function useMended() {
 export default function Spreadsheet({ onBench }: ViewProps) {
   const book = useSyncExternalStore(current.subscribe, current.get, current.get);
   const [failed, setFailed] = useState(false);
+  const [sorting, setSorting] = useState(false);
   const [format, setFormat] = useState("xlsx");
   const theme = useTheme();
   const mended = useMended();
@@ -252,6 +269,9 @@ export default function Spreadsheet({ onBench }: ViewProps) {
           }}
         />
         <span className="grow" />
+        <Button icon={ArrowUpDown} variant="ghost" onClick={() => setSorting(true)}>
+          Sort and filter
+        </Button>
         <Button
           icon={Upload}
           variant="ghost"
@@ -295,6 +315,7 @@ export default function Spreadsheet({ onBench }: ViewProps) {
       >
         <IronCalc key={`${book.turn} ${theme.key}`} model={book.model} themeVariables={theme.variables} />
       </div>
+      {sorting && <SortFilter grid={book.model as unknown as Grid} sheet={book.model.getSelectedSheet()} changed={rearrange} close={() => setSorting(false)} />}
     </div>
   );
 }

@@ -154,3 +154,25 @@ test("files are imported from the device, shown as a list or a grid, and each em
   // The list scrolls inside the window, so the bar above it cannot be scrolled away.
   expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBe(0);
 });
+
+test("a sheet's rows can be sorted and filtered", async ({ page }) => {
+  await open(page, "/edit/sheet#f=new");
+  const chooser = page.waitForEvent("filechooser");
+  await page.getByRole("button", { name: "Open", exact: true }).click();
+  await (await chooser).setFiles({ name: "stock.csv", mimeType: "text/csv", buffer: Buffer.from("item,cost\nglue,4\nwax,2\noil,9") });
+  await expect(fileName(page)).toHaveValue("stock");
+
+  const dialog = page.getByRole("dialog", { name: "Sort and filter" });
+  const sort = () => page.getByRole("button", { name: "Sort and filter" }).click();
+  await sort();
+  await dialog.getByRole("button", { name: "Sort A to Z" }).click();
+  await sort();
+  await expect(dialog.locator(".ss-values label")).toHaveText(["glue", "oil", "wax"]);
+  await dialog.getByRole("checkbox", { name: "oil" }).click();
+  expect(await audit(page)).toEqual([]);
+  await dialog.getByRole("button", { name: "Apply filter" }).click();
+  await sort();
+  await dialog.getByRole("button", { name: "Sort A to Z" }).click();
+  await expect(dialog.getByRole("alert")).toHaveText("Show all rows before sorting.");
+  await dialog.getByRole("button", { name: "Show all rows" }).click();
+});
