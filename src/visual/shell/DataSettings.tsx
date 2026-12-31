@@ -2,35 +2,44 @@
 import { Download, FileUp } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/visual/components/controls";
-import { applyBackup, currentBackup, describeBackup, MAX_BACKUP_BYTES, readBackup, writeBackup, type Backup } from "@/visual/lib/backup";
-import { chooseFiles, downloadText } from "@/visual/lib/output";
+import { Input } from "@/visual/components/ui/input";
+import { Switch } from "@/visual/components/ui/switch";
+import { applyBackup, describeBackup, needsPassphrase, openBackupFile, type Backup } from "@/visual/lib/backup";
+import { chooseFiles } from "@/visual/lib/output";
+import { BackupDialog } from "./BackupDialog";
 import { Dialog } from "./Dialog";
-
-const exportEverything = async () => downloadText(writeBackup(await currentBackup()), `totumforge-${new Date().toISOString().slice(0, 10)}.json`);
 
 /** Moves everything saved to another browser and back, as one file. */
 export function DataSettings() {
   const [found, setFound] = useState<Backup | null>(null);
   const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [locked, setLocked] = useState<Blob | null>(null);
+  const [passphrase, setPassphrase] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [replaceFiles, setReplaceFiles] = useState(false);
 
+  const read = async (file: Blob, words = "") => {
+    setError("");
+    setBusy(true);
+    try {
+      setFound(await openBackupFile(file, words));
+      setLocked(null);
+      setPassphrase("");
+    } catch (problem) {
+      setError((problem as Error).message);
+    }
+    setBusy(false);
+  };
   const choose = () =>
-    chooseFiles({ accept: "application/json,.json" }, ([file]) => {
+    chooseFiles({ accept: ".totum,.json,application/json" }, async ([file]) => {
       setError("");
-      if (file.blob.size > MAX_BACKUP_BYTES) return setError("This file is too large to be a TotumForge export.");
-      file.blob.text().then(
-        (text) => {
-          try {
-            setFound(readBackup(text));
-          } catch (problem) {
-            setError((problem as Error).message);
-          }
-        },
-        () => setError("The file could not be read."),
-      );
+      if (await needsPassphrase(file.blob)) setLocked(file.blob);
+      else await read(file.blob);
     });
   const replace = async () => {
     try {
-      await applyBackup(found!);
+      await applyBackup(found!, { replace: replaceFiles });
       location.reload();
     } catch (problem) {
       setFound(null);
@@ -40,35 +49,66 @@ export function DataSettings() {
 
   return (
     <>
-      <Button icon={Download} onClick={exportEverything}>
+      <Button icon={Download} onClick={() => setSaving(true)}>
         Export everything
       </Button>
       <Button icon={FileUp} onClick={choose}>
         Import from a file
       </Button>
-      <p className="caption">Documents and team whiteboards are not in this file. Download those from their editors.</p>
       <p className="caption danger" role="alert">
-        {error}
+        {!locked && error}
       </p>
+      {saving && <BackupDialog onClose={() => setSaving(false)} />}
+      {locked && (
+        <Dialog className="shortcuts import" aria-label="Encrypted backup" onClose={() => (setLocked(null), setPassphrase(""), setError(""))}>
+          <form
+            onSubmit={(event) => {
+              event.preventDefault();
+              void read(locked, passphrase);
+            }}
+          >
+            <header>
+              <h2>This backup is encrypted</h2>
+            </header>
+            <label className="caption">
+              Passphrase
+              <Input type="password" autoFocus autoComplete="current-password" value={passphrase} onChange={(e) => setPassphrase(e.target.value)} />
+            </label>
+            <p className="caption danger" role="alert">
+              {error}
+            </p>
+            <div className="row">
+              <Button type="submit" variant="default" disabled={!passphrase || busy}>
+                {busy ? "Opening" : "Open"}
+              </Button>
+              <Button onClick={() => (setLocked(null), setPassphrase(""), setError(""))}>Cancel</Button>
+            </div>
+          </form>
+        </Dialog>
+      )}
       {found && (
         <Dialog className="shortcuts import" aria-label="Import" onClose={() => setFound(null)}>
           <header>
-            <h2>Replace what is saved here?</h2>
+            <h2>Restore this backup?</h2>
           </header>
-          <p className="caption">These are replaced by what the file holds. The rest stays.</p>
+          <p className="caption">Settings and what screens keep are replaced by what the file holds. Files and documents are added beside yours.</p>
           <ul>
             {describeBackup(found).map((line) => (
               <li key={line}>{line}</li>
             ))}
           </ul>
+          <label className="row caption">
+            <Switch checked={replaceFiles} onCheckedChange={setReplaceFiles} />
+            Replace files that are already here, instead of adding copies
+          </label>
           <div className="row">
             <Button variant="default" onClick={replace}>
-              Replace
+              Restore
             </Button>
             <Button autoFocus onClick={() => setFound(null)}>
               Cancel
             </Button>
-            <Button variant="ghost" icon={Download} onClick={exportEverything}>
+            <Button variant="ghost" icon={Download} onClick={() => setSaving(true)}>
               Export current first
             </Button>
           </div>

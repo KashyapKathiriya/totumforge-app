@@ -87,7 +87,15 @@ export interface Session {
   close(): Promise<void>;
 }
 
+/** A document as a backup holds it: its entry in the list and its whole Yjs state. */
+export interface SavedDocument {
+  info: DocInfo;
+  state: Uint8Array;
+}
+
 export interface Collab {
+  exportAll(): Promise<SavedDocument[]>;
+  importAll(documents: SavedDocument[], options?: { replace?: boolean }): Promise<Map<string, string>>;
   list(kind?: AppKind): Promise<DocInfo[]>;
   /** Makes a new document, or notes a shared one. Neither opens it, so nothing connects until `open`. */
   create(kind: AppKind, title?: string): Promise<DocInfo>;

@@ -23,6 +23,7 @@ The site is a tool engine and a visual layer with one bridge between them. READM
 - `src/engine/slides/`: the slide deck (`deck.ts` places every box on a 960 by 540 slide), its PowerPoint writer and its readers. The screen, the thumbnails, the show, the PDF print and the .pptx all follow `PLACES`. Speaker notes are not written to .pptx yet.
 - `src/engine/plan/`: the schedule behind the Gantt chart and roadmap (`schedule.ts`, one screen in `views/plan-view.tsx`) and the kanban board (`board.ts`). SWOT, Eisenhower and retrospective are that board with a set shape (`Preset` in `views/kanban-board.tsx`). The org chart is `src/engine/diagram/org.ts`.
 - `src/engine/code/`: the code sandbox's files and compiling. Programs run in `public/run-sandbox.html`, which has its own origin and policy. The screen is `views/code-sandbox.tsx`.
+- `src/engine/backup/`: the `.totum` backup file and its encryption. `visual/lib/backup.ts` decides what goes in it. The build order of the connected suite is `docs/suite-plan.md`.
 - `src/engine/vault/`: the password vault. Only the sealed bytes (`core/seal.ts`) are stored. The screen is `views/password-vault.tsx`.
 - `src/engine/forms/`: the form builder: questions, answers, CSV and the standalone page. The screen is `views/form-builder.tsx`.
 - `src/engine/database/`: the SQL playground on the official SQLite WASM build, run in `src/bridge/database.worker.ts`. The screen is `views/sql-playground.tsx`.
