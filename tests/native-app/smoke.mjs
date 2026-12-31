@@ -43,7 +43,9 @@ try {
     });
     if (!browser) await new Promise((resolve) => setTimeout(resolve, 1000));
   }
-  const page = browser.contexts()[0].pages()[0];
+  // The port can open before the window has its page.
+  const context = browser.contexts()[0];
+  const page = context.pages()[0] ?? (await context.waitForEvent("page"));
   await page.waitForURL(/^https:\/\/tauri\.localhost/);
 
   await page.goto("https://tauri.localhost/tools/json-formatter");
