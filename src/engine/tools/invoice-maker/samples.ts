@@ -36,6 +36,7 @@ const samples: Sample[] = [
     options: { sender: "Example Workshop; 12 Example Road; hello@example.com" },
     expect: made("Total $80.00", 3),
   },
+  { name: "a quote", inputs: base, options: { kind: "quote" }, expect: made("Total $160.00") },
   { name: "needs items", inputs: { ...base, items: " " }, error: "invalid_input" },
   { name: "rejects a word as price", inputs: { ...base, items: "Shelf,1,lots" }, error: "invalid_input" },
   { name: "rejects letters the font lacks", inputs: { ...base, client: "Ράνια" }, error: "invalid_input" },
