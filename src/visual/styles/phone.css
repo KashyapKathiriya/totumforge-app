@@ -1,0 +1,244 @@
+/*
+ * Phones (the Android app, and the website on a phone): the bottom bar, the top bar, the Tools page and the
+ * New button follow Material 3 sizes and shapes, in TotumForge's own colors and type. Kept in one file so
+ * that the wide layouts are not touched.
+ */
+
+/* ---------- The bottom bar ---------- */
+@media (max-width: 760px) {
+  :root[data-layout="suite"] .site-tabs {
+    align-items: flex-start;
+    min-height: calc(80px + var(--safe-bottom));
+    padding: 12px var(--safe-right) var(--safe-bottom) var(--safe-left);
+    /* The same color as the strip under it that the system draws (insets.css), so the two read as one. */
+    background: var(--bg);
+    backdrop-filter: none;
+  }
+  :root[data-layout="suite"] .shell {
+    padding-bottom: 80px;
+  }
+  :root[data-layout="suite"] .site-tabs :is(a, button) {
+    justify-content: flex-start;
+    gap: 4px;
+    min-height: 56px;
+    color: var(--muted);
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1rem;
+    letter-spacing: 0.01em;
+  }
+  .site-tabs svg {
+    width: 24px;
+    height: 24px;
+  }
+  .tab-pill {
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 32px;
+    border-radius: 16px;
+    transition: background-color 160ms ease-out;
+  }
+  .site-tabs :is(a, button):active .tab-pill {
+    background: color-mix(in srgb, var(--text) 10%, transparent);
+  }
+  .site-tabs [aria-current] {
+    color: var(--text);
+    font-weight: 650;
+  }
+  .site-tabs [aria-current] .tab-pill {
+    background: color-mix(in srgb, var(--accent) 16%, transparent);
+    color: var(--accent);
+  }
+  :root[data-layout="suite"] .ws-new {
+    bottom: calc(96px + var(--safe-bottom));
+  }
+}
+
+/* ---------- The top bar: the logo, search and settings ---------- */
+@media (max-width: 760px) {
+  :root[data-layout="suite"] .topbar {
+    grid-template-columns: 1fr auto;
+    padding-inline: 16px 4px;
+  }
+  /* Apps and the tools list are the tabs below; light and dark and Power are in Settings. */
+  :root[data-layout="suite"] .topbar > :is(.launcher-button, .ws-menu, nav),
+  :root[data-layout="suite"] .topbar .row :is(.power-button, .theme-button) {
+    display: none;
+  }
+  :root[data-layout="suite"] .topbar .logo span {
+    position: static;
+    width: auto;
+    clip-path: none;
+  }
+  :root[data-layout="suite"] .topbar .row {
+    gap: 0;
+  }
+  :root[data-layout="suite"] .topbar .row :is(.button, a):not(.power-button, .theme-button) {
+    display: inline-grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    min-height: 48px;
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    color: var(--text);
+  }
+  :root[data-layout="suite"] .topbar .row :is(.button, a) svg {
+    width: 24px;
+    height: 24px;
+  }
+}
+
+/* ---------- The New button of Files ---------- */
+@media (max-width: 760px) {
+  .ws-new {
+    gap: 12px;
+    height: 56px;
+    padding: 0 20px 0 16px;
+    border-radius: 16px;
+    font-weight: 600;
+  }
+  .ws-new span {
+    display: inline !important;
+  }
+  .ws-new svg {
+    width: 24px;
+    height: 24px;
+  }
+  .ws-list {
+    padding-bottom: 168px;
+  }
+}
+
+/* ---------- The Tools page ---------- */
+.cat-rows {
+  display: none;
+}
+@media (max-width: 700px) {
+  .catalogue .crumbs,
+  .catalogue .category-nav,
+  .catalogue[data-all] h1,
+  .catalogue[data-all] .lead,
+  .filters > .button {
+    display: none;
+  }
+  .catalogue-main {
+    min-width: 0;
+  }
+  .filters {
+    display: grid;
+    gap: 8px;
+    padding: 12px 0 8px;
+  }
+  .filter-box .input {
+    height: 52px;
+    padding-left: 44px;
+    font-size: 1rem;
+  }
+  .filter-box svg {
+    left: 14px;
+    width: 20px;
+    height: 20px;
+  }
+  /* One row each, scrolled sideways, with no bar and a faded end that says there is more. */
+  .catalogue .chips {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin-inline: calc(-1 * var(--edge-space));
+    padding-inline: var(--edge-space);
+    scrollbar-width: none;
+    mask-image: linear-gradient(to right, transparent, #000 var(--edge-space), #000 calc(100% - 32px), transparent);
+  }
+  .catalogue .chips::-webkit-scrollbar {
+    display: none;
+  }
+  .catalogue .chip {
+    position: relative;
+    flex: none;
+    min-height: 40px;
+    border-radius: 8px;
+    white-space: nowrap;
+  }
+  /* The 48px the guidelines ask for, with a 40px chip inside it. */
+  .catalogue .chip::after {
+    content: "";
+    position: absolute;
+    inset: -4px 0;
+  }
+  .tasks {
+    gap: 0;
+    margin-bottom: 8px;
+  }
+  .tasks .caption {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .tasks .chip {
+    border-radius: 20px;
+    border-color: transparent;
+    background: color-mix(in srgb, var(--accent) 10%, transparent);
+    color: var(--text);
+  }
+  .tasks .chip[aria-pressed="true"] {
+    background: color-mix(in srgb, var(--accent) 22%, transparent);
+    box-shadow: inset 0 0 0 1px var(--accent);
+  }
+  .catalogue-main[data-browse] .tool-group {
+    display: none;
+  }
+  .cat-rows {
+    display: block;
+    margin: 4px 0 24px;
+    border-top: 1px solid var(--line);
+  }
+  .cat-rows li + li {
+    border-top: 1px solid var(--line);
+  }
+  .cat-rows a {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    min-height: 68px;
+    padding: 8px 4px;
+  }
+  .cat-rows a:active {
+    background: var(--soft);
+  }
+  .cat-rows .glyph {
+    flex: none;
+    width: 28px;
+    height: 28px;
+  }
+  .cat-text {
+    display: grid;
+    flex: 1;
+    min-width: 0;
+  }
+  .cat-text b {
+    font-size: 1.0625rem;
+    font-weight: 600;
+  }
+  .cat-text small {
+    overflow: hidden;
+    color: var(--muted);
+    font-size: 0.8125rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .cat-rows .num {
+    color: var(--muted);
+    font-size: 0.875rem;
+  }
+  .cat-rows svg:last-child {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    color: var(--muted);
+  }
+}

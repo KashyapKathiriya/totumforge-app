@@ -61,3 +61,26 @@ export const platform: Platform = {
   relayOrigin: () => SITE,
   siteOrigin: () => SITE,
 };
+
+// The system bars' icons must be dark on a light page and light on a dark one, whatever the phone's own theme is.
+// MainActivity.kt answers to TotumShell.bars().
+function followTheme() {
+  const shell = (window as unknown as { TotumShell?: { bars?: (dark: boolean) => void } }).TotumShell;
+  if (!android || !shell?.bars) return;
+  let last: boolean | undefined;
+  const report = () => {
+    for (const element of [document.body, document.documentElement]) {
+      const [red = 0, green = 0, blue = 0, alpha = 1] = (getComputedStyle(element).backgroundColor.match(/[\d.]+/g) ?? []).map(Number);
+      if (alpha === 0) continue;
+      const dark = 0.2126 * red + 0.7152 * green + 0.0722 * blue < 128;
+      if (dark !== last) shell.bars?.((last = dark));
+      return;
+    }
+  };
+  new MutationObserver(report).observe(document.documentElement, { attributes: true });
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", report);
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", report);
+  else report();
+  addEventListener("load", report);
+}
+if (typeof document !== "undefined") followTheme();

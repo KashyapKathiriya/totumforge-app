@@ -160,6 +160,7 @@ The user can also pick any one color. The silk is then made from its lighter and
 
 ## Layout
 
+- On phones the workspace layout has a bottom bar of four tabs (80px and the gesture strip, labels 12px) and a top bar of the logo, search and settings; light and dark, Power and the apps list are in Settings and Home. The Tools page opens on the categories, one row each.
 - Navigation is a 68px bar at the top: logo, Tools, Guides, Pipelines, search, theme and Settings. The Tools menu has the categories on the left and one category's tools on the right; on phones it is a full-screen list. 
 - Every page ends with the footer. Where there is a sidebar (1024px and up) it is one quiet line: logo, the privacy note and the site pages. Narrower screens get the categories and the other pages too.
 - Every drop-down list is `components/Select.tsx` (or `Suggest` where text may also be typed), never the browser's own select. It is a sheet from the bottom on phones.
@@ -197,6 +198,8 @@ Working panels and windows with results float on one soft, wide shadow (`--raise
 Surfaces are a setting. Solid is the default. Glass (`styles/glass.css`) makes panels see-through over a fixed, soft wash of color, frosts cards, and keeps menus and dialogs nearly solid so their text stays readable. It turns solid when the system asks for less transparency.
 
 ## Shapes
+
+On phones (`styles/phone.css`) the bottom bar's active pill and the New button follow Material 3 shapes: a 64 by 32px pill and a 16px corner. Nothing else rounds.
 
 Corners are very small: 2px on controls, 4px on panels. Use `var(--radius)` and `var(--radius-panel)`, never a fixed number. When the user changes corners, both follow, and 0 is square. No pills, apart from switches.
 
