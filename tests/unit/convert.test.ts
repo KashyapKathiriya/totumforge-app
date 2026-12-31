@@ -8,7 +8,8 @@ import { DECLARATIONS } from "@/engine/registry.generated";
 
 const context = () => ({ signal: new AbortController().signal, progress: () => {} });
 /** Pictures need a browser's canvas, so the browser tests run those routes. */
-const here = ROUTES.filter((route) => route.read !== "image");
+// Nothing here can make a RAR, so CBR has no sample. It is read in a browser.
+const here = ROUTES.filter((route) => route.read !== "image" && route.from.id !== "cbr");
 /** What the first bytes of a result should say. */
 const expected = (route: Route) => {
   const { accept, id } = route.to;

@@ -11,6 +11,8 @@
   --app-sql: light-dark(#0b6775, #6fc9d6);
   --app-forms: light-dark(#6b3fa0, #c4a3ee);
   --app-vault: light-dark(#7a5300, #e6bd62);
+  --app-code: light-dark(#2b5cb0, #9dbdff);
+  --app-books: light-dark(#8a3b62, #f0a6c6);
 }
 .app-icon { flex: none; width: 18px; height: 18px; color: var(--app, var(--muted)); }
 [data-app="docs"] { --app: var(--app-docs); }
@@ -24,6 +26,8 @@
 [data-app="sql"] { --app: var(--app-sql); }
 [data-app="forms"] { --app: var(--app-forms); }
 [data-app="vault"] { --app: var(--app-vault); }
+[data-app="code"] { --app: var(--app-code); }
+[data-app="books"] { --app: var(--app-books); }
 :root[data-cats="off"] .app-icon { color: currentColor; }
 
 /* ---------- Menus and dialogs ---------- */

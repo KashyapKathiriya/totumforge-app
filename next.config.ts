@@ -26,6 +26,10 @@ const modelWorkerPolicy = "default-src 'none'; connect-src http: https:";
 // AI models are fetched by this worker alone, after the user agrees. It may read from huggingface.co and the hosts it redirects to.
 // The API client's worker reaches the address the person typed, when they press Send or Connect.
 const requestWorkerPolicy = "default-src 'none'; connect-src http: https: ws: wss:";
+// The code sandbox's own page: an origin of its own, where the person's programs may be evaluated, with no network but the Python files.
+// A sandboxed document has an origin of its own, and Safari then matches 'self' to nothing inside its workers,
+// so the address the page was asked for at is named too. No other address is added.
+const sandboxPolicy = (site: string) => `sandbox allow-scripts; default-src 'none'; script-src 'self'${site} blob: 'unsafe-eval' 'wasm-unsafe-eval'; connect-src 'self'${site}; worker-src blob:; frame-ancestors 'self'`;
 const downloadWorkerPolicy = "default-src 'none'; connect-src https://huggingface.co https://*.huggingface.co https://*.hf.co";
 
 const nextConfig: NextConfig = {
@@ -49,6 +53,20 @@ const nextConfig: NextConfig = {
     { source: "/vendor/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }] },
     // Later rules win, so this replaces the policy above for one file.
     { source: "/model-worker.js", headers: [{ key: "Content-Security-Policy", value: modelWorkerPolicy }] },
+    {
+      source: "/run-sandbox.html",
+      headers: [
+        { key: "Content-Security-Policy", value: sandboxPolicy("") },
+        { key: "X-Frame-Options", value: "SAMEORIGIN" },
+      ],
+    },
+    {
+      source: "/run-sandbox.html",
+      has: [{ type: "header", key: "host", value: "(?<site>[A-Za-z0-9.-]+(?::[0-9]+)?)" }],
+      headers: [{ key: "Content-Security-Policy", value: sandboxPolicy(" http://:site") }],
+    },
+    // The sandbox has an origin of its own, so it needs leave to read these.
+    { source: "/vendor/pyodide/:path*", headers: [{ key: "Access-Control-Allow-Origin", value: "*" }] },
     { source: "/request-worker.js", headers: [{ key: "Content-Security-Policy", value: requestWorkerPolicy }] },
     { source: "/download-worker.js", headers: [{ key: "Content-Security-Policy", value: downloadWorkerPolicy }] },
   ],

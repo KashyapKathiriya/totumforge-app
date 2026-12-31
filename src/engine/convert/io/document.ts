@@ -10,7 +10,7 @@ import { pdfBlob } from "../../core/pdf-tools";
 import { writePptx } from "../../core/pptx-blocks";
 import { readDocument } from "../../core/read-document";
 import { writeRtf } from "../../core/write-rtf";
-import { writeEpub, writeOdt } from "../../core/write-document";
+import { writeCbz, writeEpub, writeFb2, writeOdt } from "../../core/write-document";
 import { count } from "../../core/text";
 import { xmlText } from "../../core/xml-text";
 import type { Settings } from "../hubs";
@@ -38,6 +38,8 @@ export async function write(blocks: Block[], to: string, title: string, settings
   if (to === "word") return writeDocx(blocks);
   if (to === "odt") return writeOdt(blocks);
   if (to === "epub") return writeEpub(blocks, title);
+  if (to === "fb2") return writeFb2(blocks, title);
+  if (to === "cbz") return writeCbz(blocks);
   if (to === "rtf") return writeRtf(blocks);
   if (to === "powerpoint") return writePptx(blocks, title);
   if (to === "markdown") return `${blocksToMarkdown(blocks).trim()}\n`;

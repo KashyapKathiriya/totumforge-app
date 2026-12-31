@@ -56,6 +56,7 @@ const VIEWS: Record<string, ComponentType<ViewProps>> = {
   "code-playground": dynamic(() => import("./code-playground"), { ssr: false, loading }),
   "mermaid-editor": dynamic(() => import("./mermaid-editor"), { ssr: false, loading }),
   "habit-tracker": dynamic(() => import("./habit-tracker"), { ssr: false, loading }),
+  "code-sandbox": dynamic(() => import("./code-sandbox"), { ssr: false, loading }),
   "password-vault": dynamic(() => import("./password-vault"), { ssr: false, loading }),
   "form-builder": dynamic(() => import("./form-builder"), { ssr: false, loading }),
   "sql-playground": dynamic(() => import("./sql-playground"), { ssr: false, loading }),
