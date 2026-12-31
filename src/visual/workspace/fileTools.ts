@@ -6,6 +6,7 @@ export const FILE_TOOLS: Record<string, string> = {
   "markdown-editor": "markdown",
   spreadsheet: "sheet",
   presentation: "deck",
+  "latex-document": "latex",
   whiteboard: "sketch",
   flowchart: "flowchart",
   "mind-map": "mindmap",

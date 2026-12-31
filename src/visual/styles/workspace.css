@@ -6,6 +6,7 @@
   --app-board: light-dark(#7a4fb5, #c3a2ee);
   --app-diagrams: light-dark(#1f7a9c, #6fc6e6);
   --app-planner: light-dark(#c2503c, #ee8a75);
+  --app-latex: light-dark(#9d3d72, #e592c0);
 }
 .app-icon { flex: none; width: 18px; height: 18px; color: var(--app, var(--muted)); }
 [data-app="docs"] { --app: var(--app-docs); }
@@ -14,6 +15,7 @@
 [data-app="board"] { --app: var(--app-board); }
 [data-app="diagrams"] { --app: var(--app-diagrams); }
 [data-app="planner"] { --app: var(--app-planner); }
+[data-app="latex"] { --app: var(--app-latex); }
 :root[data-cats="off"] .app-icon { color: currentColor; }
 
 /* ---------- Menus and dialogs ---------- */
@@ -145,7 +147,7 @@ a.ws-name:hover > span { text-decoration: underline; text-underline-offset: 3px;
 .ws-find { display: flex; align-items: center; gap: 12px; width: 100%; height: 56px; padding: 0 18px; border: 0; border-radius: var(--radius-panel); background: var(--surface); box-shadow: var(--raise); color: var(--muted); font-size: 1rem; text-align: left; }
 .ws-find > svg { width: 20px; height: 20px; }
 .ws-home h2 { font-size: 1.125rem; font-weight: 600; }
-.ws-create { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
+.ws-create { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
 .ws-create a { display: block; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius-panel); background: var(--surface); }
 .ws-create a:hover { border-color: var(--edge); }
 .ws-art { display: block; width: 100%; height: 88px; padding: 16px 8px; background: var(--soft); fill: none; stroke: var(--app); stroke-width: 1.5; }
@@ -182,13 +184,13 @@ input.ws-title:hover { border-color: var(--line-strong); }
 .editor-frame .collab-bar > :first-child { display: none; }
 
 @media (max-width: 1023px) {
-  .ws-create { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ws-create { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .ws-cols { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 760px) {
   .ws-create { gap: 8px; }
   .ws-art { display: none; }
-  .ws-create a > span { flex-direction: column; justify-content: center; min-height: 80px; gap: 8px; font-size: 0.8125rem; }
+  .ws-create a > span { flex-direction: column; justify-content: center; min-height: 80px; gap: 8px; padding: 0 2px; font-size: 0.75rem; }
   .ws-create .app-icon { width: 24px; height: 24px; }
   .ws-hello { padding-top: 20px; }
   .ws-hello > :not(h1) { opacity: 0.45; }
