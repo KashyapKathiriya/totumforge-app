@@ -64,7 +64,7 @@ export const jobGroups: Partial<Record<CategoryId, { id: string; name: string; t
     { id: "json", name: "JSON", tools: "json-formatter json-diff json-path json-schema json-to-types json-ld-builder" },
     { id: "encode", name: "Encode and decode", tools: "base-encoder base64-converter url-encoder url-parser query-string escape-text html-entities jwt-decoder binary-decoder" },
     { id: "code", name: "Code and web", tools: "code-formatter code-minifier code-playground code-image html-to-jsx svg-to-component sql-formatter xml-formatter meta-tags robots-sitemap campaign-link" },
-    { id: "test", name: "Test and inspect", tools: "regex-tester text-diff har-viewer openapi-viewer api-client curl-converter http-reference user-agent keycode-viewer subnet-calculator" },
+    { id: "test", name: "Test and inspect", tools: "regex-tester text-diff har-viewer openapi-viewer api-client sql-playground curl-converter http-reference user-agent keycode-viewer subnet-calculator" },
     { id: "system", name: "Git, IDs and system", tools: "commit-message git-reference gitignore-builder semver uuid-generator id-generator env-converter cron-helper timestamp-converter unix-permissions" },
   ].map((group) => ({ ...group, tools: group.tools.split(" ") })),
 };

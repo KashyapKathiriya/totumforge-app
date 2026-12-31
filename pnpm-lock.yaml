@@ -219,6 +219,9 @@ importers:
       '@ironcalc/workbook':
         specifier: 0.9.1
         version: 0.9.1(i18next@26.7.2(typescript@6.0.3))(lucide-react@1.96.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react-i18next@17.1.13(i18next@26.7.2(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(react@19.3.1)
+      '@sqlite.org/sqlite-wasm':
+        specifier: 3.55.0-build1
+        version: 3.55.0-build1
       '@tesseract.js-data/eng':
         specifier: ^1.0.0
         version: 1.0.0
@@ -1762,6 +1765,10 @@ packages:
 
   '@rtsao/scc@1.1.0':
     resolution: {integrity: sha512-zt6OdqaDoOnJ1ZYsCYGt9YmWzDXl4vQdKTyJev62gFhRGKdx7mcT54V9KIjg+d2wi9EXsPvAPKe7i7WjfVWB8g==}
+
+  '@sqlite.org/sqlite-wasm@3.55.0-build1':
+    resolution: {integrity: sha512-2ajHNbyUy2uYQRSRJzHOV/AofeV2Cf0EuXg/3oCvlvJa7QXurx2BEn5YiDsCpnUcilXbtc178Tf5um1ZpYZ5BA==}
+    engines: {node: '>=22'}
 
   '@swc/helpers@0.5.24':
     resolution: {integrity: sha512-6tcXo4kA8HgGO7AVmawB57RYi/piBPYVHVcO6dXjX+SZw8GoHmi262sp4v2Ha2kNP9Cx84qei27yT+fjS1lxgg==}
@@ -6096,6 +6103,8 @@ snapshots:
   '@rolldown/pluginutils@1.1.2': {}
 
   '@rtsao/scc@1.1.0': {}
+
+  '@sqlite.org/sqlite-wasm@3.55.0-build1': {}
 
   '@swc/helpers@0.5.24': {}
 

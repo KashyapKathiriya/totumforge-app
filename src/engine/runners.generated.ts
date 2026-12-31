@@ -262,6 +262,7 @@ export const RUNNERS: Record<string, () => Promise<{ run: RunTool; load?: () => 
   "spreadsheet": () => import("./tools/spreadsheet/run"),
   "sprite-sheet": () => import("./tools/sprite-sheet/run"),
   "sql-formatter": () => import("./tools/sql-formatter/run"),
+  "sql-playground": () => import("./tools/sql-playground/run"),
   "statistics": () => import("./tools/statistics/run"),
   "subnet-calculator": () => import("./tools/subnet-calculator/run"),
   "subscription-cost": () => import("./tools/subscription-cost/run"),
