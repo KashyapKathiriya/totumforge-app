@@ -22,7 +22,7 @@ export function PrivacyPage() {
           <b>AI chat, summarize and translate</b> send your text to the model server that you connect. You are asked first.
         </li>
         <li>
-          <b>Background remover, image upscaler and speech to text</b> download a model from huggingface.co the first time, after you agree.
+          <b>Background remover (also inside the photo editor), image upscaler and speech to text</b> download a model from huggingface.co the first time, after you agree.
           Hugging Face receives your IP address and which model is asked for. Your pictures and recordings are not sent.
         </li>
         <li>

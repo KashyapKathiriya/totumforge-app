@@ -27,7 +27,9 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
-import type { EngineFile } from "@/bridge";
+import { defaultOptions, getTool, run, type EngineFile } from "@/bridge";
+import { agree, hasAgreed } from "@/visual/lib/consent";
+import { Dialog, DialogContent, DialogTitle } from "@/visual/components/ui/dialog";
 import { Button, IconButton } from "@/visual/components/controls";
 import { chooseFiles, downloadFile } from "@/visual/lib/output";
 import { toast } from "@/visual/lib/ui";
@@ -66,6 +68,17 @@ const TOOLS: [ToolName, string, LucideIcon][] = [
 ];
 const BLANK: Doc = { width: 1200, height: 800, background: "#ffffff", layers: [] };
 const HISTORY = 100;
+const CUTOUT = "background-remover";
+/** Sizes that sites ask for, in pixels. */
+const SIZES: [string, number, number][] = [
+  ["Square post", 1080, 1080],
+  ["Portrait post", 1080, 1350],
+  ["Story or reel", 1080, 1920],
+  ["Landscape post", 1200, 630],
+  ["Video thumbnail", 1280, 720],
+  ["Profile banner", 1500, 500],
+  ["A4 at 300 dpi", 2480, 3508],
+];
 
 interface History {
   past: Doc[];
@@ -103,6 +116,9 @@ export default function PhotoEditor({ onBench }: ViewProps) {
   const [crop, setCrop] = useState<Box | null>(null);
   const [draft, setDraft] = useState<Doc | null>(null);
   const [loaded, setLoaded] = useState(0);
+  /** Which subject is being cut out, while the download is asked about or the work runs. */
+  const [asking, setAsking] = useState<"person" | "object" | null>(null);
+  const [cutting, setCutting] = useState("");
   const canvas = useRef<HTMLCanvasElement>(null);
   const drag = useRef<{ x: number; y: number; doc: Doc; next: Doc | null } | null>(null);
 
@@ -142,6 +158,32 @@ export default function PhotoEditor({ onBench }: ViewProps) {
   const addLayer = (next: Layer) => {
     commit((d) => ({ ...d, layers: [...d.layers, next] }));
     setChosen(next.id);
+  };
+
+  const cutOut = async (subject: "person" | "object") => {
+    if (layer?.type !== "image") return;
+    if (!hasAgreed(CUTOUT)) return setAsking(subject);
+    const { id, src, name } = layer;
+    setCutting("Removing the background…");
+    try {
+      const blob = await (await fetch(src)).blob();
+      const { output } = await run(
+        CUTOUT,
+        { files: [{ name, blob }] },
+        { ...defaultOptions(getTool(CUTOUT)!), subject, fill: "clear" },
+        { onProgress: (_, label) => label && setCutting(`${label}…`) },
+      );
+      if (output.kind !== "file") throw new Error();
+      const cut = await asDataUrl(output.file.blob);
+      await loadPicture(pictures, cut);
+      // Only if the layer still holds the picture that was worked on.
+      commit((d) => ({ ...d, layers: d.layers.map((l) => (l.id === id && l.type === "image" && l.src === src ? { ...l, src: cut } : l)) }));
+      toast("Background removed", undo);
+    } catch (error) {
+      toast(error instanceof Error && error.message ? error.message : "The background could not be removed");
+    } finally {
+      setCutting("");
+    }
   };
 
   const addPictures = async (files: EngineFile[]) => {
@@ -524,6 +566,20 @@ export default function PhotoEditor({ onBench }: ViewProps) {
                   {slider("Width", layer.width, 1, Math.max(doc.width * 2, layer.width), (width) =>
                     change(layer.id, { width, height: Math.max(1, Math.round((width * layer.height) / layer.width)) }, "width"),
                   )}
+                  <div className="row wrap photo-cut" role="group" aria-label="Remove background">
+                    <span className="caption">Remove background</span>
+                    <Button disabled={!!cutting} onClick={() => void cutOut("person")}>
+                      Person
+                    </Button>
+                    <Button disabled={!!cutting} onClick={() => void cutOut("object")}>
+                      Object
+                    </Button>
+                  </div>
+                  {cutting && (
+                    <p className="caption" role="status">
+                      {cutting}
+                    </p>
+                  )}
                   {(["brightness", "contrast", "saturation"] as const).map((key) => (
                     <div key={key}>
                       {slider(key[0].toUpperCase() + key.slice(1), layer.adjust[key], -100, 100, (value) =>
@@ -559,6 +615,22 @@ export default function PhotoEditor({ onBench }: ViewProps) {
             </>
           ) : (
             <>
+              <Select
+                className="input"
+                aria-label="Page size"
+                value={SIZES.find(([, w, h]) => w === doc.width && h === doc.height)?.[0] ?? ""}
+                onChange={(event) => {
+                  const found = SIZES.find(([name]) => name === event.target.value);
+                  if (found) commit({ ...doc, width: found[1], height: found[2] });
+                }}
+              >
+                <option value="">Own size</option>
+                {SIZES.map(([name, w, h]) => (
+                  <option key={name} value={name}>
+                    {`${name} (${w} × ${h})`}
+                  </option>
+                ))}
+              </Select>
               <div className="row">
                 {(["width", "height"] as const).map((key) => (
                   <label key={key} className="photo-field">
@@ -588,6 +660,30 @@ export default function PhotoEditor({ onBench }: ViewProps) {
           )}
         </div>
       </div>
+      {asking && (
+        <Dialog open onOpenChange={(open) => !open && setAsking(null)}>
+          <DialogContent>
+            <DialogTitle>This needs one download</DialogTitle>
+            <p>
+              {getTool(CUTOUT)!.asset!.name}, {getTool(CUTOUT)!.asset!.size}, from {getTool(CUTOUT)!.asset!.from}. Your picture stays on this device.
+            </p>
+            <div className="row">
+              <Button
+                variant="default"
+                onClick={() => {
+                  const subject = asking;
+                  agree(CUTOUT);
+                  setAsking(null);
+                  void cutOut(subject);
+                }}
+              >
+                Download and continue
+              </Button>
+              <Button onClick={() => setAsking(null)}>Not now</Button>
+            </div>
+          </DialogContent>
+        </Dialog>
+      )}
     </div>
   );
 }
