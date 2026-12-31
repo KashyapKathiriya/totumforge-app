@@ -72,9 +72,23 @@ test("what a screen saved before becomes a file, once", async ({ page }) => {
 
 test("the launcher leads to each app's files", async ({ page }) => {
   await open(page, "/");
-  await page.getByRole("button", { name: "Apps" }).click();
-  await page.getByRole("group", { name: "Apps" }).getByRole("link", { name: "Sheets" }).click();
+  // One way in at each width.
+  await expect(page.getByRole("button", { name: "Apps" })).toBeHidden();
+  await page.getByRole("button", { name: "Workspace", exact: true }).click();
+  const list = page.getByRole("group", { name: "Workspace" });
+  await expect(list.getByRole("link")).toHaveCount(15);
+  // Every app shows at once on a short laptop screen.
+  await page.setViewportSize({ width: 1366, height: 768 });
+  expect(await list.evaluate((menu) => menu.scrollHeight <= menu.clientHeight)).toBe(true);
+  await list.getByRole("link", { name: /^Sheets/ }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Sheets" })).toBeVisible();
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await open(page, "/");
+  await expect(page.getByRole("button", { name: "Workspace", exact: true })).toBeHidden();
+  await page.getByRole("button", { name: "Apps" }).click();
+  await page.getByRole("group", { name: "Apps" }).getByRole("link", { name: /^Docs/ }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Docs" })).toBeVisible();
 });
 
 for (const width of [1440, 360]) {
@@ -257,10 +271,10 @@ test("the top bar's menus stay readable over the page on glass", async ({ page }
   });
   await page.goto("/");
   const solid = (selector: string) =>
-    page.locator(selector).evaluate((menu) => Number(getComputedStyle(menu).backgroundColor.match(/[\d.]+/g)![3] ?? 1));
+    page.locator(selector).filter({ visible: true }).evaluate((menu) => Number(getComputedStyle(menu).backgroundColor.match(/[\d.]+/g)![3] ?? 1));
 
   await page.getByRole("button", { name: "Workspace", exact: true }).click();
-  expect(await solid(".ws-menu.named")).toBeGreaterThan(0.9);
+  expect(await solid(".ws-menu.launcher")).toBeGreaterThan(0.9);
   await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "Tools", exact: true }).click();
   expect(await solid(".tools-menu")).toBeGreaterThan(0.9);

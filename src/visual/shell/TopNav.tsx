@@ -47,13 +47,13 @@ export function TopNav() {
   const [close] = useState(() => () => setOpen(false));
   return (
     <header className="topbar" data-open={open || undefined}>
-      <Launcher />
+      <Launcher compact />
       <Link href="/" className="logo">
         <Logo />
         <span>TotumForge</span>
       </Link>
       <nav aria-label="Main">
-        <Launcher named />
+        <Launcher />
         <PageLink href="/files" name="Files" />
         <button type="button" id="menu-button" aria-label="Tools" aria-expanded={open} aria-controls="tools-menu" onClick={() => setOpen(!open)}>
           <MenuIcon className="phone-only" aria-hidden />
