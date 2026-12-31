@@ -20,10 +20,10 @@ export interface FolderState {
 const OFF: FolderState = { status: "off", folder: "", at: 0, mirror: false, sealed: false };
 export const folderState = createStore<FolderState>(OFF);
 
-type Handle = FileSystemDirectoryHandle & {
-  queryPermission(how: { mode: "readwrite" }): Promise<PermissionState>;
-  requestPermission(how: { mode: "readwrite" }): Promise<PermissionState>;
-};
+type Ask = (how: { mode: "readwrite" }) => Promise<PermissionState>;
+type Handle = FileSystemDirectoryHandle & { queryPermission?: Ask; requestPermission?: Ask };
+/** A folder with no permission to ask for, such as one in the browser's own storage, can be written. */
+const access = async (handle: Handle, how: "queryPermission" | "requestPermission") => (handle[how] ? handle[how]({ mode: "readwrite" }) : "granted");
 interface Saved {
   handle: Handle;
   mirror: boolean;
@@ -121,7 +121,7 @@ export function backUpNow(): Promise<void> {
     const saved = await read();
     if (!saved) return;
     try {
-      if ((await saved.handle.queryPermission({ mode: "readwrite" })) !== "granted") return show(saved, "paused");
+      if ((await access(saved.handle, "queryPermission")) !== "granted") return show(saved, "paused");
       const [{ currentBackup, packBackup, writeBackup }, { rotate }] = await Promise.all([import("./backup"), import("@/bridge/backup")]);
       const { files, documents, ...rest } = await currentBackup();
       const text = writeBackup({ ...rest, files }, new Date(0)) + (documents ?? []).map((d) => `${d.info.title}${d.state.join()}`).join();
@@ -159,7 +159,7 @@ export async function chooseFolder({ mirror: also = false, passphrase = "" } = {
 
 export async function resumeFolder() {
   const saved = await read();
-  if (saved && (await saved.handle.requestPermission({ mode: "readwrite" })) === "granted") await backUpNow();
+  if (saved && (await access(saved.handle, "requestPermission")) === "granted") await backUpNow();
 }
 
 export async function stopFolder() {
@@ -183,5 +183,5 @@ export function watch() {
   document.addEventListener("visibilitychange", () => document.hidden && localStorage.getItem(FLAG) && void backUpNow());
   setInterval(() => localStorage.getItem(FLAG) && void backUpNow(), 5 * 60_000);
   soon();
-  void read().then(async (saved) => saved && show(saved, (await saved.handle.queryPermission({ mode: "readwrite" })) === "granted" ? "on" : "paused"));
+  void read().then(async (saved) => saved && show(saved, (await access(saved.handle, "queryPermission")) === "granted" ? "on" : "paused"));
 }
