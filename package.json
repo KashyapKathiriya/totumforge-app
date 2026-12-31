@@ -5,16 +5,18 @@
   "engines": {
     "node": ">=22"
   },
-  "packageManager": "pnpm@12.30.1",
+  "packageManager": "pnpm@12.31.0",
   "scripts": {
     "prepare-app": "node scripts/generate-registry.mjs && node scripts/copy-assets.mjs",
     "dev": "pnpm prepare-app && next dev",
     "build": "pnpm prepare-app && next build",
+    "build:native": "node scripts/build-native.mjs",
     "start": "next start",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "node scripts/generate-registry.mjs --check && vitest run",
-    "test:browser": "playwright test"
+    "test:browser": "playwright test",
+    "test:native": "playwright test --config playwright.native.config.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.10.0",

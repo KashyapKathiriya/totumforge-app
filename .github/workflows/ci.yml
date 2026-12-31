@@ -13,13 +13,19 @@ jobs:
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 26
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm typecheck
       - run: pnpm lint
       - run: pnpm test
       - run: pnpm build
+      # The apps bundle a static export. This keeps a server-only feature from breaking them unnoticed.
+      - run: pnpm build:native
+      - name: Keep the export small enough to ship
+        run: test "$(tar czf - out | wc -c)" -lt 75000000
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm test:native
   browsers:
     runs-on: ubuntu-latest
     strategy:
@@ -31,7 +37,7 @@ jobs:
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 26
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps ${{ matrix.browser }}
