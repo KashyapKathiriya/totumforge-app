@@ -111,7 +111,14 @@ export function ConsoleBar() {
               </Link>
               {open.map(({ slug, name }) => (
                 <span key={slug} className="console-tab" data-on={path === `/tools/${slug}` || undefined}>
-                  <Link href={`/tools/${slug}`} aria-current={path === `/tools/${slug}` ? "page" : undefined}>
+                  <Link
+                    href={`/tools/${slug}`}
+                    aria-current={path === `/tools/${slug}` ? "page" : undefined}
+                    // On a phone the tabs scroll sideways: the open one has to be in view.
+                    ref={(el) => {
+                      if (el && path === `/tools/${slug}`) el.scrollIntoView({ inline: "nearest", block: "nearest" });
+                    }}
+                  >
                     {name}
                   </Link>
                   <button type="button" aria-label={`Close ${name}`} onClick={() => close(slug, open.map((tab) => tab.slug))}>
@@ -126,7 +133,7 @@ export function ConsoleBar() {
                 <span>Run a tool…</span>
                 <kbd aria-hidden>{showKeys(keys.palette, mac)}</kbd>
               </button>
-              <PowerButton className="layout-icon" />
+              <PowerButton className="layout-icon console-power" />
               <ThemeButton />
               <Link href="/settings" prefetch={false} className={buttonVariants({ variant: "ghost", size: "icon" })} aria-label="Settings" data-tip="Settings">
                 <Settings aria-hidden />

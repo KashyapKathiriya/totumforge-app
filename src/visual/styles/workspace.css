@@ -37,8 +37,10 @@
   margin: 0;
   border: 0;
   min-width: 208px;
-  max-height: min(70dvh, 440px);
+  /* The New menu lists 25 kinds of file: use the room the window has, not a fixed 440px. */
+  max-height: min(calc(100dvh - 112px), 720px);
   overflow: auto;
+  overscroll-behavior: contain;
   padding: 4px;
   border-radius: var(--radius-panel);
   background: var(--surface);

@@ -381,8 +381,17 @@ dialog.collab-dialog[open] {
   .collab-status {
     flex: 1 0 calc(100% - 130px);
   }
+  /* The icon stands alone here, but screen readers still get the name. */
+  .collab-actions .button {
+    position: relative;
+    overflow: hidden;
+  }
   .collab-actions .label {
-    display: none;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
   .doc-toolbar {
     flex-wrap: nowrap;

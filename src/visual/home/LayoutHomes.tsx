@@ -1,5 +1,6 @@
 "use client";
-import { ArrowRight, Search } from "lucide-react";
+import { ArrowRight, FileText, FolderOpen, PenLine, Presentation, Search, Sigma, Table2, type LucideIcon } from "lucide-react";
+
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -80,6 +81,15 @@ const count = (id: Parameters<typeof toolsIn>[0]) => toolsIn(id).length;
 
 /* ---------- Spotlight ---------- */
 
+/** Where a new document, sheet or deck starts. These are the same addresses the Files "New" menu uses. */
+const START: { name: string; href: string; icon: LucideIcon }[] = [
+  { name: "Document", href: "/edit/document#new", icon: FileText },
+  { name: "Spreadsheet", href: "/edit/sheet#f=new", icon: Table2 },
+  { name: "Presentation", href: "/edit/deck#f=new", icon: Presentation },
+  { name: "LaTeX paper", href: "/edit/latex#f=new", icon: Sigma },
+  { name: "Whiteboard", href: "/edit/board#new", icon: PenLine },
+];
+
 function SpotlightHome() {
   const popular = POPULAR.slice(0, 6).flatMap((slug) => getTool(slug) ?? []);
   return (
@@ -97,6 +107,25 @@ function SpotlightHome() {
             </Link>
           ))}
         </p>
+      </section>
+      <section className="spot-start" aria-labelledby="spot-start-title">
+        <h2 id="spot-start-title">Start something new</h2>
+        <ul>
+          {START.map(({ name, href, icon: Icon }) => (
+            <li key={name}>
+              <Link href={href}>
+                <Icon aria-hidden />
+                {name}
+              </Link>
+            </li>
+          ))}
+          <li>
+            <Link href="/files">
+              <FolderOpen aria-hidden />
+              Your files
+            </Link>
+          </li>
+        </ul>
       </section>
       <section className="spot-browse" aria-labelledby="spot-browse-title">
         <header>
