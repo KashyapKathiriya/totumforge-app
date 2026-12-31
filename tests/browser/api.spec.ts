@@ -3,6 +3,9 @@ import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { expect, test } from "./setup";
 
+// One request here goes to a closed port on purpose, and browsers log that.
+test.use({ refused: /localhost:65530|Could not connect|ERR_CONNECTION_REFUSED/ });
+
 test("a request is written, sent, read, kept and listed in Files", async ({ page }) => {
   await page.goto("/edit/apiclient#f=new");
   await page.getByRole("button", { name: "Edit variables" }).click();
@@ -19,7 +22,7 @@ test("a request is written, sent, read, kept and listed in Files", async ({ page
   await expect(page.locator(".api-headers")).toContainText("connect-src http: https: ws: wss:");
 
   await page.getByRole("button", { name: "Import cURL" }).click();
-  await page.getByRole("textbox", { name: "cURL command" }).fill("curl http://localhost:1/nothing -H 'X-A: 1'");
+  await page.getByRole("textbox", { name: "cURL command" }).fill("curl http://localhost:65530/nothing -H 'X-A: 1'");
   await page.getByRole("button", { name: "Import", exact: true }).click();
   await page.getByRole("button", { name: "Send", exact: true }).click();
   await expect(page.locator(".api-failed")).toContainText("could not read an answer");
