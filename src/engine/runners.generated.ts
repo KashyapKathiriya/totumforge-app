@@ -3,6 +3,7 @@ import type { EngineFile, RunTool } from "./core/contract";
 
 export const RUNNERS: Record<string, () => Promise<{ run: RunTool; load?: () => Promise<unknown> }>> = {
   "ad-metrics": () => import("./tools/ad-metrics/run"),
+  "api-client": () => import("./tools/api-client/run"),
   "ascii-art": () => import("./tools/ascii-art/run"),
   "ascii-image": () => import("./tools/ascii-image/run"),
   "attendance-calculator": () => import("./tools/attendance-calculator/run"),
