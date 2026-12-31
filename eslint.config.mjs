@@ -44,7 +44,7 @@ const boundaries = [
         {
           patterns: [
             // The collaboration engine has its own door, so that only the screens that share load it.
-            { group: ["@/engine*", "@/engine/**", "**/engine/**", "@/bridge/*", "!@/bridge/collab", "!@/bridge/mindmap", "!@/bridge/flowchart", "!@/bridge/sheet", "!@/bridge/slides", "!@/bridge/plan", "!@/bridge/latex", "!@/bridge/api", "!@/bridge/org", "!@/bridge/collab-server", "!@/bridge/workspace", "!@/bridge/workspace-kinds"], message: "Use @/bridge to reach the engine." },
+            { group: ["@/engine*", "@/engine/**", "**/engine/**", "@/bridge/*", "!@/bridge/collab", "!@/bridge/mindmap", "!@/bridge/flowchart", "!@/bridge/sheet", "!@/bridge/slides", "!@/bridge/plan", "!@/bridge/latex", "!@/bridge/api", "!@/bridge/database", "!@/bridge/forms", "!@/bridge/org", "!@/bridge/collab-server", "!@/bridge/workspace", "!@/bridge/workspace-kinds"], message: "Use @/bridge to reach the engine." },
           ],
         },
       ],

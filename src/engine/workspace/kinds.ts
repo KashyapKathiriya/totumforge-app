@@ -16,6 +16,8 @@ export const KINDS: Record<string, Kind> = {
   deck: { app: "slides", label: "Presentation", tool: "presentation", legacy: { database: "totumforge-slides" } },
   latex: { app: "latex", label: "LaTeX document", tool: "latex-document" },
   apiclient: { app: "api", label: "API collection", tool: "api-client" },
+  sqlplayground: { app: "sql", label: "Database", tool: "sql-playground" },
+  formbuilder: { app: "forms", label: "Form", tool: "form-builder" },
   sketch: { app: "board", label: "Simple board", tool: "whiteboard", legacy: { storage: "totumforge.whiteboard" } },
   flowchart: { app: "diagrams", label: "Flowchart", tool: "flowchart", legacy: { storage: "totumforge.flowchart" } },
   mindmap: { app: "diagrams", label: "Mind map", tool: "mind-map", legacy: { storage: "totumforge.mindmap" } },
