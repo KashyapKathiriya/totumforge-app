@@ -52,9 +52,12 @@ test("Organize PDF: move, turn and delete on the page pictures", async ({ page }
 
 test("Extract PDF pages: mark pages by clicking them", async ({ page }) => {
   await add(page, "pdf-extract-pages", await pdf("report.pdf", 5));
-  await page.getByRole("button", { name: "Page 3", exact: true }).click();
-  await page.getByRole("button", { name: "Page 4", exact: true }).click();
-  await page.getByRole("button", { name: "Page 1", exact: true }).click();
+  // Each mark is waited for, so that the next click starts from it. WebKit lost one without this.
+  for (const [number, marked] of [[3, "true"], [4, "true"], [1, "false"]] as const) {
+    const sheet = page.getByRole("button", { name: `Page ${number}`, exact: true });
+    await sheet.click();
+    await expect(sheet).toHaveAttribute("aria-pressed", marked);
+  }
   await expect(page.getByLabel("Pages", { exact: true })).toHaveValue("3, 4");
   await expect(page.getByRole("button", { name: "Page 3", exact: true })).toHaveAttribute("aria-pressed", "true");
 });

@@ -250,3 +250,49 @@ body:has(.arrange-bar) .toast {
 .field-row > .field {
   flex: 1 1 140px;
 }
+.folder-backup {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  width: 100%;
+}
+.folder-backup h3 {
+  font-size: 1rem;
+}
+.folder-backup label.caption {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: min(100%, 360px);
+}
+.folder-backup label.row.caption {
+  flex-direction: row;
+  align-items: center;
+  width: auto;
+}
+.backup-paused {
+  position: fixed;
+  right: 16px;
+  bottom: calc(16px + var(--dock-space, 0px));
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+}
+.backup-paused svg {
+  width: 18px;
+  height: 18px;
+}
+@media (max-width: 760px) {
+  .backup-paused {
+    bottom: 80px;
+  }
+}

@@ -5,6 +5,7 @@ import { EARLY_INPUT_SCRIPT } from "@/visual/lib/earlyInputScript";
 import { BOOT_SCRIPT, describeLook, DEFAULT_PREFS } from "@/visual/lib/prefs";
 import { SITE_URL } from "@/visual/lib/site";
 import { PageViews } from "@/visual/shell/Analytics";
+import { BackupWatcher } from "@/visual/shell/BackupWatcher";
 import { AppShell } from "@/visual/shell/AppShell";
 import "./globals.css";
 
@@ -55,6 +56,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       </head>
       <body>
         <AppShell>{children}</AppShell>
+        <BackupWatcher />
         {/* The counting script only exists on Vercel, so other builds leave it out. */}
         {process.env.VERCEL && <PageViews />}
       </body>

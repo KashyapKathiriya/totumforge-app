@@ -230,24 +230,25 @@
 
 /* ---------- Workspace ---------- */
 /* An editor has the whole window, whichever layout the rest of the site uses. */
-:root:has(.editor-frame) {
+/* The page left behind stays in the document, hidden. Every :has() here leaves it out. */
+:root:has(.editor-frame:not([style*="display: none"], [style*="display: none"] *)) {
   --side: 0px;
 }
-:root:root body:has(.editor-frame) :is(.topbar, .side, .console-bar, .explorer, .status-bar, .site-tabs, .site-foot, .foot-line) {
+:root:root body:has(.editor-frame:not([style*="display: none"], [style*="display: none"] *)) :is(.topbar, .side, .console-bar, .explorer, .status-bar, .site-tabs, .site-foot, .foot-line) {
   display: none;
 }
 
 /* Files fills the window, so the page's footer would only push the bar out of view. */
 @media (min-width: 761px) and (min-height: 521px) {
-  :root:root body:has(.ws-files) :is(.site-foot, .foot-line) {
+  :root:root body:has(.ws-files:not([style*="display: none"], [style*="display: none"] *)) :is(.site-foot, .foot-line) {
     display: none;
   }
 }
-:root:root body:has(.editor-frame) .shell {
+:root:root body:has(.editor-frame:not([style*="display: none"], [style*="display: none"] *)) .shell {
   padding-bottom: 0;
 }
 /* The home page has its own large search. */
-:root[data-layout="suite"] body:has(.ws-home) .topbar .search-button {
+:root[data-layout="suite"] body:has(.ws-home:not([style*="display: none"], [style*="display: none"] *)) .topbar .search-button {
   visibility: hidden;
 }
 @media (min-width: 761px) {
@@ -651,8 +652,21 @@
 .status-bar .good {
   color: var(--good);
 }
-.status-bar a:hover {
+.status-bar a:hover,
+.status-run:hover {
   color: var(--text);
+}
+.status-run {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.status-run:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 :root[data-layout="console"][data-surface="glass"] {
   --light-1: light-dark(color-mix(in srgb, var(--accent) 30%, transparent), color-mix(in srgb, var(--accent) 22%, transparent));

@@ -69,15 +69,28 @@ const authed = (header: Uint8Array, last: boolean) => {
   return out;
 };
 
-export async function sealBackup(data: Uint8Array<ArrayBuffer>, passphrase: string, chunk = CHUNK): Promise<Blob> {
+/** A passphrase turned into a key that cannot be read back out, so that it can be kept for automatic backups. */
+export interface Lock {
+  salt: Uint8Array<ArrayBuffer>;
+  key: CryptoKey;
+}
+
+export async function lockFor(passphrase: string): Promise<Lock> {
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  return { salt, key: await deriveKey(passphrase, salt, COST, "encrypt") };
+}
+
+export async function sealBackup(data: Uint8Array<ArrayBuffer>, secret: string | Lock, chunk = CHUNK): Promise<Blob> {
+  const { salt, key } = typeof secret === "string" ? await lockFor(secret) : secret;
   const header = new Uint8Array(HEADER);
   header.set(strToU8(MAGIC));
   const view = new DataView(header.buffer);
   view.setUint32(6, COST.memory);
   view.setUint32(10, COST.passes);
   view.setUint8(14, COST.lanes);
-  crypto.getRandomValues(header.subarray(15));
-  const key = await deriveKey(passphrase, header.slice(15, 31), COST, "encrypt");
+  header.set(salt, 15);
+  // New for every file, so that one key never meets the same nonce twice.
+  crypto.getRandomValues(header.subarray(31));
   const out: BlobPart[] = [header];
   for (let at = 0, index = 0; at < data.length || !index; at += chunk, index++) {
     const last = at + chunk >= data.length;

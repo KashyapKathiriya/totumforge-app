@@ -45,6 +45,11 @@ export function useShortcuts() {
       }
       if (isTyping(event.target) && !/mod|alt/.test(combo)) return;
 
+      // The search boxes show "/" as their key.
+      if (combo === "/") {
+        event.preventDefault();
+        return palette.set(true);
+      }
       const tile = /^alt\+([1-9])$/.exec(combo);
       const pinned = tile && bench[Number(tile[1]) - 1];
       if (pinned) {

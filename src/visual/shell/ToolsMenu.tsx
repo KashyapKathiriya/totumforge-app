@@ -8,8 +8,6 @@ import { categories, toolsIn } from "@/visual/lib/categories";
 import { DEFAULT_LIBRARY, library } from "@/visual/lib/library";
 import { palette } from "@/visual/lib/ui";
 import { useStore } from "@/visual/lib/useStore";
-import { AppIcon } from "@/visual/workspace/AppIcon";
-import { APP_LIST } from "@/visual/workspace/appList";
 
 const MAX_RECENT = 3;
 const ON_PHONE = 6;
@@ -113,14 +111,6 @@ function Narrow({ onClose }: { onClose: () => void }) {
         <Search aria-hidden />
         Search tools
       </button>
-      <nav className="menu-apps" aria-label="Workspace">
-        {APP_LIST.map((app) => (
-          <Link key={app.id} href={`/files#app=${app.id}`} onClick={onClose}>
-            <AppIcon app={app.id} />
-            <span>{app.name}</span>
-          </Link>
-        ))}
-      </nav>
       {categories.map(({ id, name }) => (
         <div key={id}>
           <button type="button" className="group" aria-expanded={id === shown} onClick={() => setShown(id === shown ? null : id)}>

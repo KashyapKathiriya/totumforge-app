@@ -400,17 +400,17 @@ dialog.collab-dialog[open] {
 }
 
 @media print {
-  body:has(.doc-page) * {
+  body:has(.doc-page:not([style*="display: none"], [style*="display: none"] *)) * {
     visibility: hidden;
   }
-  body:has(.doc-page) .doc-page,
-  body:has(.doc-page) .doc-page * {
+  body:has(.doc-page:not([style*="display: none"], [style*="display: none"] *)) .doc-page,
+  body:has(.doc-page:not([style*="display: none"], [style*="display: none"] *)) .doc-page * {
     visibility: visible;
   }
-  body:has(.doc-page) .collab,
-  body:has(.doc-page) .collab:popover-open,
-  body:has(.doc-page) .doc-scroll,
-  body:has(.doc-page) .tool-panel {
+  body:has(.doc-page:not([style*="display: none"], [style*="display: none"] *)) .collab,
+  body:has(.doc-page:not([style*="display: none"], [style*="display: none"] *)) .collab:popover-open,
+  body:has(.doc-page:not([style*="display: none"], [style*="display: none"] *)) .doc-scroll,
+  body:has(.doc-page:not([style*="display: none"], [style*="display: none"] *)) .tool-panel {
     position: static;
     display: block;
     height: auto;
@@ -420,7 +420,7 @@ dialog.collab-dialog[open] {
     padding: 0;
     background: #fff;
   }
-  body:has(.doc-page) .doc-page {
+  body:has(.doc-page:not([style*="display: none"], [style*="display: none"] *)) .doc-page {
     position: absolute;
     inset: 0 0 auto;
     max-width: none;
@@ -571,7 +571,7 @@ dialog.collab-dialog[open] {
   .doc-comments {
     display: none;
   }
-  body:has(.doc-page) .doc-body {
+  body:has(.doc-page:not([style*="display: none"], [style*="display: none"] *)) .doc-body {
     display: block;
   }
   .doc-comment {

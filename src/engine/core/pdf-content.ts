@@ -62,6 +62,12 @@ function pngOf({ width, height, kind, data }: RawImage): string | null {
   return dataUrl(encodePng(out, w, h, channels), "image/png");
 }
 
+/**
+ * Pages are read one at a time and each is cleaned up once read, and pictures stop at a memory budget below, so
+ * the length of a book costs little more than its text. This is only a stop for a file that is not a book.
+ */
+export const MOST_PAGES = 5000;
+
 export interface ReadOptions {
   password: string;
   fix: string;
@@ -71,13 +77,13 @@ export interface ReadOptions {
   most?: number;
 }
 
-export async function readContent(file: EngineFile, { password, fix, pictures, signal, progress, most = 500 }: ReadOptions) {
+export async function readContent(file: EngineFile, { password, fix, pictures, signal, progress, most = MOST_PAGES }: ReadOptions) {
   const { task, pdf } = await readPdf(file, password, fix, { details: true });
   const pages: PageContent[] = [];
   let pictureBytes = 0;
   let skipped = 0;
   try {
-    if (pdf.numPages > most) throw new ToolError("too_large", `${file.name} has over ${most} pages.`, { fix: "Split it first with Split PDF." });
+    if (pdf.numPages > most) throw new ToolError("too_large", `${file.name} has over ${most} pages.`, { fix: "Split it first with Split PDF, or convert it in parts." });
     for (let number = 1; number <= pdf.numPages; number++) {
       signal.throwIfAborted();
       progress((number - 1) / pdf.numPages, `Page ${number}`);

@@ -55,6 +55,8 @@ test("Kanban board: cards are added, moved by keyboard and by dragging, and kept
   await expect(card).toBeFocused();
   await card.dragTo(column("Done"));
   await expect(column("Done").getByRole("button", { name: "Buy glue" })).toBeVisible();
+  // A change is written a moment after it is made, and WebKit may not finish a write started as the page goes.
+  await page.waitForTimeout(1000);
   await page.reload();
   await expect(column("Done").getByRole("button", { name: "Buy glue" })).toBeVisible();
   expect(await saveText(page, "Markdown")).toMatch(/## Done[\s\S]*- Buy glue/);
