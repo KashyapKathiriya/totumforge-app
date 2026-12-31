@@ -2,7 +2,7 @@ import { decodeBase64, encodeBase64 } from "../../core/base64";
 import { ToolError, type EngineFile, type RunTool } from "../../core/contract";
 import { formatBytes, safeName } from "../../core/files";
 import { count, textOutput } from "../../core/text";
-import { seal, unseal } from "./format";
+import { seal, unseal } from "../../core/seal";
 
 const MAX = 200 * 1024 ** 2;
 

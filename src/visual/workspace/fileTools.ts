@@ -10,6 +10,7 @@ export const FILE_TOOLS: Record<string, string> = {
   "api-client": "apiclient",
   "sql-playground": "sqlplayground",
   "form-builder": "formbuilder",
+  "password-vault": "passwordvault",
   whiteboard: "sketch",
   flowchart: "flowchart",
   "mind-map": "mindmap",

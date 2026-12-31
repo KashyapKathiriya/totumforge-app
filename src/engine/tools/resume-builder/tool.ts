@@ -40,6 +40,8 @@ export default defineTool({
         { value: "modern", label: "Modern" },
         { value: "classic", label: "Classic" },
         { value: "compact", label: "Compact" },
+        { value: "banner", label: "Banner" },
+        { value: "plain", label: "Plain, for scanners" },
       ],
       when: { option: "as", is: ["pdf"] },
     },

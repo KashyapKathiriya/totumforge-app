@@ -2,7 +2,7 @@
  * The workspace engine: the files people make in the apps, with folders, trash, earlier versions and backup.
  * No React and no page here. It works over any {@link Backend}, so another site can use it with its own storage.
  */
-export type AppId = "docs" | "sheets" | "slides" | "latex" | "api" | "sql" | "forms" | "board" | "diagrams" | "planner";
+export type AppId = "docs" | "sheets" | "slides" | "latex" | "api" | "sql" | "forms" | "vault" | "board" | "diagrams" | "planner";
 
 export interface FileMeta {
   id: string;
