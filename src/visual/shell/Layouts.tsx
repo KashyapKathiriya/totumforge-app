@@ -2,7 +2,7 @@
 import { buttonVariants } from "@/visual/components/ui/button";
 import { ChevronRight, Clock, Files, House, LayoutGrid, Moon, Search, Settings, Sun, Terminal, X } from "lucide-react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 import { getTool, tools } from "@/bridge";
 import { Glyph } from "@/visual/components/Glyph";
@@ -82,9 +82,18 @@ const closeTab = (slug: string) => updateLibrary((l) => ({ ...l, recent: l.recen
 export function ConsoleBar() {
   const { recent, keys } = useStore(library, null) ?? DEFAULT_LIBRARY;
   const mac = useIsMac();
+  const router = useRouter();
   return (
     <WithPath>
       {(path) => {
+        // Closing the tab on screen has to leave the page, or the tab would come straight back.
+        const close = (slug: string, tabs: string[]) => {
+          closeTab(slug);
+          if (path !== `/tools/${slug}`) return;
+          const at = tabs.indexOf(slug);
+          const next = tabs[at + 1] ?? tabs[at - 1];
+          router.push(next ? `/tools/${next}` : "/");
+        };
         // The tool on screen always has a tab, even before it has run.
         const current = path?.startsWith("/tools/") ? path.slice(7) : "";
         const slugs = current && getTool(current) && !recent.includes(current) ? [current, ...recent] : recent;
@@ -105,7 +114,7 @@ export function ConsoleBar() {
                   <Link href={`/tools/${slug}`} aria-current={path === `/tools/${slug}` ? "page" : undefined}>
                     {name}
                   </Link>
-                  <button type="button" aria-label={`Close ${name}`} onClick={() => closeTab(slug)}>
+                  <button type="button" aria-label={`Close ${name}`} onClick={() => close(slug, open.map((tab) => tab.slug))}>
                     <X aria-hidden />
                   </button>
                 </span>
@@ -192,7 +201,9 @@ export function StatusBar() {
         {tools.length} tools · {categories.length} categories
       </span>
       <span className="grow" />
-      <span>{showKeys(keys.palette, mac)} run a tool</span>
+      <button type="button" className="status-run" onClick={() => palette.set(true)}>
+        {showKeys(keys.palette, mac)} run a tool
+      </button>
       <Link href="/privacy">Privacy</Link>
       <Link href="/about">About</Link>
     </footer>
