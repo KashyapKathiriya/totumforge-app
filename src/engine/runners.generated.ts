@@ -104,6 +104,7 @@ export const RUNNERS: Record<string, () => Promise<{ run: RunTool; load?: () => 
   "gpa-calculator": () => import("./tools/gpa-calculator/run"),
   "gradient-editor": () => import("./tools/gradient-editor/run"),
   "green-screen": () => import("./tools/green-screen/run"),
+  "habit-tracker": () => import("./tools/habit-tracker/run"),
   "har-viewer": () => import("./tools/har-viewer/run"),
   "hash-generator": () => import("./tools/hash-generator/run"),
   "heic-converter": () => import("./tools/heic-converter/run"),
