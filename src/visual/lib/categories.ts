@@ -54,7 +54,7 @@ const routesFrom = (...formats: string[]) =>
 export const jobGroups: Partial<Record<CategoryId, { id: string; name: string; tools: string[] }[]>> = {
   convert: [
     { id: "any", name: "Any file", tools: ["convert-anything"] },
-    { id: "documents", name: "From documents and PDF", tools: routesFrom("pdf", "word", "odt", "rtf", "powerpoint", "epub", "markdown", "html", "text") },
+    { id: "documents", name: "From documents and PDF", tools: routesFrom("pdf", "word", "odt", "rtf", "powerpoint", "epub", "fb2", "mobi", "azw3", "cbz", "cbr", "markdown", "html", "text") },
     { id: "sheets", name: "From spreadsheets, contacts and calendars", tools: routesFrom("excel", "ods", "csv", "tsv", "vcard", "ics") },
     { id: "data", name: "From data", tools: routesFrom("json", "yaml", "toml", "xml", "ini", "ndjson") },
     { id: "pictures", name: "From pictures", tools: routesFrom("png", "jpg", "webp", "avif", "gif", "bmp", "heic", "ico") },

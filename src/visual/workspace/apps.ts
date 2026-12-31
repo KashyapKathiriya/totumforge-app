@@ -24,6 +24,7 @@ const STARTS: Record<AppId, App["starts"]> = {
   forms: kinds("forms"),
   vault: kinds("vault"),
   code: kinds("code"),
+  books: kinds("books"),
   board: [{ kind: "board", label: "Whiteboard" }, ...kinds("board")],
   diagrams: kinds("diagrams"),
   planner: ["kanban", "gantt", "roadmap", "swot", "eisenhower", "retro"].map((kind) => ({ kind, label: KINDS[kind]!.label })),

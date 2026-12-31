@@ -12,6 +12,7 @@ export const FILE_TOOLS: Record<string, string> = {
   "form-builder": "formbuilder",
   "password-vault": "passwordvault",
   "code-sandbox": "coderunner",
+  "epub-reader": "book",
   whiteboard: "sketch",
   flowchart: "flowchart",
   "mind-map": "mindmap",

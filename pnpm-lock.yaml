@@ -237,6 +237,9 @@ importers:
       '@lezer/highlight':
         specifier: ^1.2.5
         version: 1.2.5
+      '@lingo-reader/mobi-parser':
+        specifier: 0.4.7
+        version: 0.4.7
       '@sqlite.org/sqlite-wasm':
         specifier: 3.55.0-build1
         version: 3.55.0-build1
@@ -360,6 +363,9 @@ importers:
       lib0:
         specifier: ^0.2.121
         version: 0.2.121
+      libarchive.js:
+        specifier: 2.0.2
+        version: 2.0.2
       libheif-js:
         specifier: ^1.23.7
         version: 1.23.7
@@ -1011,6 +1017,12 @@ packages:
 
   '@lezer/python@1.1.22':
     resolution: {integrity: sha512-GWrnkZE2KAHPIcuMXiWlYsqR8yMj/1Nb2zQCeA4KpdmQWoJLPnXAVHRL2sZlJVCsgEfgAuyQF/n2hVmPyn7zEw==}
+
+  '@lingo-reader/mobi-parser@0.4.7':
+    resolution: {integrity: sha512-WZ+v89SDqszLixycJStzVG2tu4jXvNdYzfaJ2IYhLKNX7U/Ii3eqS7Frx9S8DsE99VO9yW5N/s2oGsqkmZXBAQ==}
+
+  '@lingo-reader/shared@0.4.7':
+    resolution: {integrity: sha512-h4ZsNN8ykEmhsyNYiLubc971iUYrj0bwK/wPC8+0e0mUamslIIV9fBHIMClchjePpENpmNAYdjnyWA5dhTPT1A==}
 
   '@marijn/find-cluster-break@1.0.4':
     resolution: {integrity: sha512-Wy0V7+SGUjnF9/TkiM1hKVDPj7jKXduPNboMVtHTA8dySMURWqfg/JZ9E2Sq8JgSJmkl7k7Qe9FLeMSrSraWmQ==}
@@ -2794,6 +2806,9 @@ packages:
   codemirror@6.0.2:
     resolution: {integrity: sha512-VhydHotNW5w1UGK0Qj96BwSk/Zqbp9WbnyK2W/eVMv4QyF41INRGpjUhFJY7/uDNuudSc33a/PKr4iDqRduvHw==}
 
+  comlink@4.4.2:
+    resolution: {integrity: sha512-OxGdvBmJuNKSCMO4NTl1L47VRp6xn2wG4F/2hYzB6tiCb709otOxtEYCSvK80PtjODfXXZu8ds+Nw5kVCjqd2g==}
+
   commander@11.1.0:
     resolution: {integrity: sha512-yPVavfyCcRhmorC7rWlkHn15b4wDVgVmBA7kV4QVBsF7kv/9TKJAbAXVTxvTnwP8HHKjRCJDClKbciiYS7p0DQ==}
     engines: {node: '>=16'}
@@ -3306,6 +3321,10 @@ packages:
     resolution: {integrity: sha512-kVscqXk4OCp68SZ0dkgEKVi6/8ij300KBWTJq32P/dYeWTSwK41WyTxalN1eRmA5Z9UU/LX9D7FWSmV9SAYx6g==}
     engines: {node: '>=0.10.0'}
 
+  events@3.3.0:
+    resolution: {integrity: sha512-mQw+2fkQbALzQ7V0MY0IqdnXNOeTtP4r0lN9z7AAawCXgqea7bDii20AYrIBrFd/Hx0M2Ocz6S111CaFkUcb0Q==}
+    engines: {node: '>=0.8.x'}
+
   execa@5.1.1:
     resolution: {integrity: sha512-8uSpZZocAZRBAPIEINJj3Lo9HyGitllczc27Eh5YYojjMFMn8yHMDMaUHE2Jqfq05D/wucwI4JGURyXt1vchyg==}
     engines: {node: '>=10'}
@@ -3814,6 +3833,9 @@ packages:
     engines: {node: '>=16'}
     hasBin: true
 
+  libarchive.js@2.0.2:
+    resolution: {integrity: sha512-JHb+P4suNSjvz/dMdRgOe7JAxluXJeialzSFkKHU5y0ZK+m175drPOaIYW6I9WXSDcPcQ13eCUgMnpgY0ggmoQ==}
+
   libheif-js@1.23.7:
     resolution: {integrity: sha512-jX25Uc3WYfIG3w3FJAMOIsW+H1mbnjcTA9S0E+a272o4WKQNgUBXMhWpPFijvwzHU2D0nKVuNx0zJY4qYk0dwg==}
     engines: {node: '>=8.0.0'}
@@ -4191,6 +4213,9 @@ packages:
 
   papaparse@5.7.2:
     resolution: {integrity: sha512-yRPSoKeuvndaxIyK7YYBQ0ZA9OvF7DkDIH4PYB5Ro7lUi3nB8hQhqELHlJ1DwyrTa25jORyhyiG0OsN1RbBdhA==}
+
+  path-browserify@1.0.1:
+    resolution: {integrity: sha512-b7uo2UCUOYZcnF/3ID0lulOJi/bafxa1xPe7ZPsammBSpjSWQkjNxlt635YGS2MiR9GjvuXCtz2emr3jbsz98g==}
 
   path-data-parser@0.1.0:
     resolution: {integrity: sha512-NOnmBpt5Y2RWbuv0LMzsayp3lVylAHLPUTut412ZA3l+C4uw4ZVkQbjShYCQ8TCpUMdPapr4YjUqLYD6v68j+w==}
@@ -5671,6 +5696,17 @@ snapshots:
       '@lezer/common': 1.5.7
       '@lezer/highlight': 1.2.5
       '@lezer/lr': 1.4.14
+
+  '@lingo-reader/mobi-parser@0.4.7':
+    dependencies:
+      '@lingo-reader/shared': 0.4.7
+      fflate: 0.8.4
+
+  '@lingo-reader/shared@0.4.7':
+    dependencies:
+      events: 3.3.0
+      path-browserify: 1.0.1
+      sax: 1.6.1
 
   '@marijn/find-cluster-break@1.0.4': {}
 
@@ -7275,6 +7311,8 @@ snapshots:
       '@codemirror/state': 6.7.6
       '@codemirror/view': 6.44.5
 
+  comlink@4.4.2: {}
+
   commander@11.1.0: {}
 
   commander@15.1.0: {}
@@ -7957,6 +7995,8 @@ snapshots:
 
   esutils@2.0.3: {}
 
+  events@3.3.0: {}
+
   execa@5.1.1:
     dependencies:
       cross-spawn: 7.1.2
@@ -8440,6 +8480,10 @@ snapshots:
     dependencies:
       isomorphic.js: 0.2.5
 
+  libarchive.js@2.0.2:
+    dependencies:
+      comlink: 4.4.2
+
   libheif-js@1.23.7: {}
 
   lightningcss-android-arm64@1.33.0:
@@ -8828,6 +8872,8 @@ snapshots:
   pako@2.0.3: {}
 
   papaparse@5.7.2: {}
+
+  path-browserify@1.0.1: {}
 
   path-data-parser@0.1.0: {}
 

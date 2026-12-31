@@ -1,4 +1,4 @@
-import { PenTool, Presentation, FileText, SquareSigma, Webhook, Database, ClipboardList, KeyRound, Terminal, SquareKanban, Table, Workflow, type LucideIcon } from "lucide-react";
+import { PenTool, Presentation, FileText, SquareSigma, Webhook, Database, ClipboardList, KeyRound, Terminal, BookOpen, SquareKanban, Table, Workflow, type LucideIcon } from "lucide-react";
 import type { AppId } from "@/bridge/workspace";
 
 /** The apps by name. Kept apart from the file kinds, so that the launcher on every page stays light. */
@@ -15,4 +15,5 @@ export const APP_LIST: { id: AppId; name: string; create: string; line: string; 
   { id: "forms", name: "Forms", create: "Form", line: "Ask questions and collect the answers", icon: ClipboardList, newHref: "/edit/formbuilder#f=new" },
   { id: "vault", name: "Vault", create: "Password vault", line: "Passwords and codes, encrypted", icon: KeyRound, newHref: "/edit/passwordvault#f=new" },
   { id: "code", name: "Code", create: "Code project", line: "Run JavaScript, TypeScript and Python", icon: Terminal, newHref: "/edit/coderunner#f=new" },
+  { id: "books", name: "Books", create: "Open a book", line: "Read EPUB, Kindle and comic books", icon: BookOpen, newHref: "/edit/book" },
 ];

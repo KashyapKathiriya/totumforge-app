@@ -36,8 +36,12 @@ const whiteboard = readdirSync(boardFonts, { recursive: true })
 // Python for the code sandbox.
 const pyodide = folder("pyodide");
 const snake = ["pyodide.js", "pyodide.asm.mjs", "pyodide.asm.wasm", "python_stdlib.zip", "pyodide-lock.json"].map((name) => [join(pyodide, name), `pyodide/${name}`]);
+// Unpacking for CBR comics.
+const rar = folder("libarchive.js");
+const archive = ["worker-bundle.js", "libarchive.wasm"].map((name) => [join(rar, "dist", name), `libarchive/${name}`]);
 const files = [
   ...snake,
+  ...archive,
   ...whiteboard,
   ...runtime,
   [join(tesseract, "dist/worker.min.js"), "tesseract/worker.min.js"],

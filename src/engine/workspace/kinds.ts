@@ -20,6 +20,7 @@ export const KINDS: Record<string, Kind> = {
   formbuilder: { app: "forms", label: "Form", tool: "form-builder" },
   passwordvault: { app: "vault", label: "Password vault", tool: "password-vault" },
   coderunner: { app: "code", label: "Code project", tool: "code-sandbox" },
+  book: { app: "books", label: "Book", tool: "epub-reader" },
   sketch: { app: "board", label: "Simple board", tool: "whiteboard", legacy: { storage: "totumforge.whiteboard" } },
   flowchart: { app: "diagrams", label: "Flowchart", tool: "flowchart", legacy: { storage: "totumforge.flowchart" } },
   mindmap: { app: "diagrams", label: "Mind map", tool: "mind-map", legacy: { storage: "totumforge.mindmap" } },

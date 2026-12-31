@@ -3,6 +3,7 @@ import { zipSync, strToU8 } from "fflate";
 import type { EngineFile } from "../core/contract";
 import type { Block } from "../core/html-blocks";
 import { getFormat } from "./formats";
+import { mobi } from "./mobi-sample";
 import type { Feature, Settings, Sheet } from "./hubs";
 
 const settings = (): Settings => ({
@@ -76,11 +77,17 @@ const NEEDS: Record<string, Sheet[]> = {
 };
 NEEDS.kml = NEEDS.gpx = NEEDS.geojson;
 
+const PIXEL = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
+
 async function body(id: string, to: string): Promise<BlobPart | null> {
   const format = getFormat(id)!;
-  if (id === "avif" || id === "heic") return null;
+  // Nothing here can make a RAR archive.
+  if (id === "avif" || id === "heic" || id === "cbr") return null;
+  if (id === "mobi" || id === "azw3") return mobi("<html><body><h1>Workshop plan</h1><p>Build a <b>bench</b> this week.</p><table><tr><th>Part</th><th>Length</th></tr><tr><td>Leg</td><td>720</td></tr></table></body></html>");
   if (format.hub === "image") return picture(id);
-  if (format.hub === "document") return (await import("./io/document")).write(DOCUMENT, id, "Workshop plan", settings());
+  // A comic is made of pictures, so its source needs one.
+  const blocks: Block[] = id === "cbz" || to === "cbz" ? [...DOCUMENT, { type: "image", src: PIXEL, alt: "" }] : DOCUMENT;
+  if (format.hub === "document") return (await import("./io/document")).write(blocks, id, "Workshop plan", settings());
   if (format.hub === "table") {
     const sheets = NEEDS[id] ?? NEEDS[to] ?? PARTS;
     return (await import("./io/table")).write(sheets, id, "parts", settings())[0].body;
