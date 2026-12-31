@@ -256,6 +256,16 @@
 :root[data-layout="suite"] body:has(.ws-home:not([style*="display: none"], [style*="display: none"] *)) .topbar .search-button {
   visibility: hidden;
 }
+/* Without a sidebar the bar lines up with the page under it: the logo and links at its left edge, the rest at its right. */
+@media (min-width: 1024px) {
+  :root:not([data-layout="classic"]) .topbar {
+    padding-inline: var(--edge-space);
+  }
+}
+/* Spotlight's home is a big search too: two boxes would say the same thing twice. The space stays, so nothing moves. */
+:root[data-layout="spotlight"] body:has(.spot-home) .topbar .search-button {
+  visibility: hidden;
+}
 @media (min-width: 761px) {
   :root[data-layout="suite"] {
     --side: 0px;
