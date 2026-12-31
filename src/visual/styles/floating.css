@@ -2,7 +2,8 @@
   position: fixed;
   inset: 0;
   z-index: 60;
-  background: rgb(8 33 31 / 0.35);
+  /* Dark pages need a heavier veil than light ones to show that they are out of reach. */
+  background: light-dark(rgb(8 33 31 / 0.4), rgb(0 0 0 / 0.62));
 }
 .dialog {
   position: fixed;

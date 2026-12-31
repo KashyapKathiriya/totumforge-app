@@ -87,6 +87,13 @@ main {
   justify-content: flex-end;
   gap: 6px;
 }
+/* The phone-only launcher is hidden above 760px, which would let the row slide into the narrow third column and sit
+   against the links. The last column takes the spare room, so the search, Power and settings stay at the right edge. */
+@media (min-width: 761px) {
+  .topbar > .row {
+    grid-column: 4;
+  }
+}
 .topbar > .row .button {
   height: max(38px, var(--control));
   background: color-mix(in srgb, var(--surface) 90%, transparent);
