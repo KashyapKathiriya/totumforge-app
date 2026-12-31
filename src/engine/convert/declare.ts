@@ -8,9 +8,22 @@ const password: Option = { id: "password", type: "text", label: "Password of the
 
 function optionsOf({ from, to, read, write }: Route): Option[] {
   const options: Option[] = [];
-  if (to.id === "jpg" || to.id === "webp") options.push({ id: "quality", type: "range", label: "Quality", default: 85, min: 10, max: 100, unit: "%" });
+  if (to.id === "jpg" || to.id === "webp" || (from.id === "djvu" && to.id === "pdf") || (from.id === "djvu" && to.id === "cbz"))
+    options.push({ id: "quality", type: "range", label: "Quality", default: 85, min: 10, max: 100, unit: "%" });
   if ((to.id === "jpg" || to.id === "bmp") && from.id !== "pdf" && from.id !== "jpg")
     options.push({ id: "background", type: "color", label: "Fill transparent areas", default: "#ffffff", hint: `${to.name} cannot store transparency` });
+  if (from.id === "djvu" && read === "image")
+    options.push({
+      id: "dpi",
+      type: "choice",
+      label: "Sharpness",
+      default: "0",
+      choices: [
+        { value: "0", label: "As scanned" },
+        { value: "150", label: "Good, 150 DPI" },
+        { value: "96", label: "Screen, 96 DPI" },
+      ],
+    });
   if (from.id === "pdf" && read === "image")
     options.push({
       id: "dpi",
@@ -40,6 +53,8 @@ function optionsOf({ from, to, read, write }: Route): Option[] {
 
 /** What is lost on the way, said before a file is chosen. */
 function limitsOf({ from, to, read, write }: Route): string | undefined {
+  if (from.id === "djvu" && read === "image") return "Pages are drawn one at a time, so long books are fine. Words are not kept; a scan has none unless it was recognised";
+  if (from.id === "djvu") return "Only books that carry a text layer, which scans usually do not";
   if (read === "document" && write === "document" && from.id === "pdf") return "The layout is worked out from where things stand, so check complex pages. Scans need OCR first";
   if (read === "document" && write === "document") return "Carries headings, text, lists, tables and pictures. Exact page design is not kept";
   if (read === "document" && write === "table") return "Takes the tables and leaves the rest of the text";
@@ -73,7 +88,7 @@ function declare(route: Route): ToolDeclaration {
     layout: "files",
     network: "none",
     limits: limitsOf(route),
-    manual: route.read !== "image" || from.id === "pdf",
+    manual: route.read !== "image" || from.id === "pdf" || from.id === "djvu",
     inputs: [{ id: "files", kind: "files", label: `${from.name} files`, hint: endings.slice(0, 2).join(" or "), accept: [...from.accept, ...endings], run: "each" }],
     options: optionsOf(route),
   });

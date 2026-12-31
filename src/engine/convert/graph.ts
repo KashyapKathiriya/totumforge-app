@@ -34,7 +34,9 @@ const CUE_TEXT = "text";
 /** A comic is pictures, so it only goes where pages of pictures make sense, and only these make one. */
 const COMICS = ids("cbz cbr");
 const FROM_COMIC = ids("pdf epub cbz");
-const TO_CBZ = ids("cbr pdf epub");
+const TO_CBZ = ids("cbr pdf epub djvu");
+/** The words that a DjVu book may carry under its pictures. */
+const DJVU_TEXT = ids("text markdown html");
 
 /** Which formats can be written from which, such as contacts only from a table of them. */
 const ONLY_FROM: Record<string, Set<string>> = { vcard: ids("csv excel"), ics: ids("csv excel") };
@@ -48,7 +50,9 @@ export function routeBetween(fromId: string, toId: string): Route | null {
   if (COMICS.has(from.id) && !FROM_COMIC.has(to.id)) return null;
   if (to.id === "cbz" && !TO_CBZ.has(from.id)) return null;
   // The pages of a PDF, drawn, make a comic.
-  if (from.id === "pdf" && to.id === "cbz") return route("image", "image");
+  if ((from.id === "pdf" || from.id === "djvu") && to.id === "cbz") return route("image", "image");
+  // Scans have pictures first, but a book that has been through text recognition has words too.
+  if (from.id === "djvu" && DJVU_TEXT.has(to.id)) return route("document", "document");
   // Pictures, including PDF pages, go to pictures.
   if ((from.hub === "image" || from.id === "pdf") && IMAGE_TARGETS.has(to.id) && (from.hub === "image" || to.hub === "image"))
     return route("image", "image");

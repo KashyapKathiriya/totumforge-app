@@ -1,0 +1,93 @@
+/**
+ * DjVu pages, read with djvu-rs (MIT; a Rust decoder built to WebAssembly, so there is no GPL code in it).
+ * The file never leaves the device. Pages are drawn one at a time, so a book of hundreds costs one page of memory.
+ */
+import { ToolError, type EngineFile } from "./contract";
+import type { WasmDocument } from "djvu-rs";
+
+type Module = typeof import("djvu-rs");
+
+/** Where the engine of the decoder is found. The app serves it itself, copied from the package at build time. */
+let locate = async (variant: "simd128" | "scalar"): Promise<BufferSource> => {
+  const response = await fetch(`/vendor/djvu/${variant}/djvu_rs_bg.wasm`);
+  if (!response.ok) throw new ToolError("asset_unavailable", "The DjVu reader could not be loaded.", { fix: "Reload the page and try again." });
+  return response.arrayBuffer();
+};
+/** For tests outside a browser, which read the file from disk. */
+export const locateDjvuEngine = (find: typeof locate) => {
+  locate = find;
+  ready = undefined;
+};
+
+let ready: Promise<Module> | undefined;
+function engine(): Promise<Module> {
+  ready ??= (async () => {
+    const decoder = await import("djvu-rs");
+    await decoder.default(await locate(decoder.wasmSimd128Supported() ? "simd128" : "scalar"));
+    return decoder;
+  })().catch((error) => {
+    ready = undefined;
+    throw error;
+  });
+  return ready;
+}
+
+const MAGIC = [0x41, 0x54, 0x26, 0x54, 0x46, 0x4f, 0x52, 0x4d]; // "AT&TFORM"
+
+export interface DjvuPage {
+  index: number;
+  /** In pixels at the dpi asked for. */
+  width: number;
+  height: number;
+  /** The resolution the page was scanned at. */
+  dpi: number;
+}
+
+export interface DjvuBook {
+  pages: number;
+  /** Size and scan resolution of one page, without drawing it. */
+  info(index: number, dpi?: number): DjvuPage;
+  /** RGBA pixels of one page. A dpi of 0 draws it as scanned. */
+  render(index: number, dpi?: number): { width: number; height: number; pixels: Uint8ClampedArray<ArrayBuffer> };
+  /** The text layer of one page, if the file has one. */
+  text(index: number): string | undefined;
+  close(): void;
+}
+
+export async function openDjvu(file: EngineFile): Promise<DjvuBook> {
+  const bytes = new Uint8Array(await file.blob.arrayBuffer());
+  if (bytes.length < 16 || MAGIC.some((byte, at) => bytes[at] !== byte))
+    throw new ToolError("invalid_input", `${file.name} is not a DjVu file.`, { fix: "Add a file saved as DjVu." });
+  const { WasmDocument: Decoder } = await engine();
+  let doc: WasmDocument;
+  try {
+    doc = Decoder.from_bytes(bytes);
+  } catch (error) {
+    throw new ToolError("invalid_input", `${file.name} could not be read as DjVu.`, { fix: "The file may be damaged. Try downloading it again.", details: String(error) });
+  }
+  const onPage = <T>(index: number, task: (page: ReturnType<typeof doc.page>) => T): T => {
+    const page = doc.page(index);
+    try {
+      return task(page);
+    } finally {
+      page.free();
+    }
+  };
+  const dpiOf = (page: ReturnType<typeof doc.page>, dpi: number) => dpi || page.dpi();
+  return {
+    pages: doc.page_count(),
+    info: (index, dpi = 0) =>
+      onPage(index, (page) => {
+        const at = dpiOf(page, dpi);
+        return { index, width: page.width_at(at), height: page.height_at(at), dpi: page.dpi() };
+      }),
+    render: (index, dpi = 0) =>
+      onPage(index, (page) => {
+        const at = dpiOf(page, dpi);
+        const pixels = page.render(at);
+        return { width: page.width_at(at), height: page.height_at(at), pixels: pixels as Uint8ClampedArray<ArrayBuffer> };
+      }),
+    text: (index) => onPage(index, (page) => page.text() ?? undefined),
+    close: () => doc.free(),
+  };
+}

@@ -39,8 +39,12 @@ const snake = ["pyodide.js", "pyodide.asm.mjs", "pyodide.asm.wasm", "python_stdl
 // Unpacking for CBR comics.
 const rar = folder("libarchive.js");
 const archive = ["worker-bundle.js", "libarchive.wasm"].map((name) => [join(rar, "dist", name), `libarchive/${name}`]);
+// Reading for DjVu books. The browser picks one build, depending on whether it supports SIMD.
+const djvu = dirname(here.resolve("djvu-rs"));
+const djvuBuilds = ["simd128", "scalar"].map((name) => [join(djvu, name, "djvu_rs_bg.wasm"), `djvu/${name}/djvu_rs_bg.wasm`]);
 const files = [
   ...snake,
+  ...djvuBuilds,
   ...archive,
   ...whiteboard,
   ...runtime,
