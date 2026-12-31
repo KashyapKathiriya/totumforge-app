@@ -91,6 +91,7 @@ export const RUNNERS: Record<string, () => Promise<{ run: RunTool; load?: () => 
   "folder-tree": () => import("./tools/folder-tree/run"),
   "font-inspector": () => import("./tools/font-inspector/run"),
   "font-pairing": () => import("./tools/font-pairing/run"),
+  "form-builder": () => import("./tools/form-builder/run"),
   "form-photo": () => import("./tools/form-photo/run"),
   "fuel-cost": () => import("./tools/fuel-cost/run"),
   "function-plotter": () => import("./tools/function-plotter/run"),

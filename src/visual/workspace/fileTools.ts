@@ -9,6 +9,7 @@ export const FILE_TOOLS: Record<string, string> = {
   "latex-document": "latex",
   "api-client": "apiclient",
   "sql-playground": "sqlplayground",
+  "form-builder": "formbuilder",
   whiteboard: "sketch",
   flowchart: "flowchart",
   "mind-map": "mindmap",
