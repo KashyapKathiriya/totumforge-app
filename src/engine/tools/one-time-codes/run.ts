@@ -3,7 +3,7 @@ import { ToolError, type EngineFile, type RunTool } from "../../core/contract";
 import { sniffFile } from "../../core/files";
 import { makeCanvas, openImage } from "../../core/image";
 import { textOutput } from "../../core/text";
-import { base32, hotp } from "./otp";
+import { base32, hotp } from "../../core/otp";
 
 const invalid = (message: string, fix: string) => new ToolError("invalid_input", message, { fix });
 

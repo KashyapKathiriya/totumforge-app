@@ -190,6 +190,7 @@ export const RUNNERS: Record<string, () => Promise<{ run: RunTool; load?: () => 
   "password-generator": () => import("./tools/password-generator/run"),
   "password-hash": () => import("./tools/password-hash/run"),
   "password-strength": () => import("./tools/password-strength/run"),
+  "password-vault": () => import("./tools/password-vault/run"),
   "pattern-generator": () => import("./tools/pattern-generator/run"),
   "pdf-annotate": () => import("./tools/pdf-annotate/run"),
   "pdf-attachments": () => import("./tools/pdf-attachments/run"),

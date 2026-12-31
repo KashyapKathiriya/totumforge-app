@@ -1,5 +1,5 @@
 /** HOTP (RFC 4226) and TOTP (RFC 6238). */
-import { ToolError } from "../../core/contract";
+import { ToolError } from "./contract";
 
 const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
 

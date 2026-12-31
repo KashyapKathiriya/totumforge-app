@@ -1,5 +1,5 @@
 import type { EngineFile, Output, Sample } from "../../core/contract";
-import { seal } from "./format";
+import { seal } from "../../core/seal";
 
 const PASS = "correct horse battery staple";
 
