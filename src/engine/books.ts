@@ -28,9 +28,16 @@ export interface Reading {
   highlights: Mark[];
 }
 export interface Look {
-  theme: "auto" | "paper" | "sepia" | "night";
+  theme: "auto" | "paper" | "sepia" | "night" | "black";
+  /** Text size in pixels. */
   size: number;
-  font: "serif" | "sans";
+  font: "serif" | "book" | "sans";
+  /** Line height as a multiple of the size. */
+  leading: number;
+  margins: "narrow" | "normal" | "wide";
+  /** Turn pages like a book, or scroll like a web page. */
+  mode: "paged" | "scroll";
+  justify: boolean;
 }
 export interface Shelf {
   look: Look;
@@ -38,7 +45,12 @@ export interface Shelf {
 }
 
 export const COLORS = ["yellow", "green", "blue"] as const;
-export const THEMES = ["auto", "paper", "sepia", "night"] as const;
+export const THEMES = ["auto", "paper", "sepia", "night", "black"] as const;
+export const FONTS = ["serif", "book", "sans"] as const;
+export const MARGINS = ["narrow", "normal", "wide"] as const;
+export const SIZE = { min: 14, max: 32 } as const;
+export const LEADING = { min: 1.3, max: 2, step: 0.05 } as const;
+export const defaultLook = (): Look => ({ theme: "auto", size: 19, font: "serif", leading: 1.65, margins: "normal", mode: "paged", justify: false });
 
 const record = (value: unknown): Record<string, unknown> => (value && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : {});
 const whole = (value: unknown) => (typeof value === "number" && Number.isFinite(value) ? Math.max(0, Math.floor(value)) : 0);
@@ -53,8 +65,12 @@ export function cleanShelf(value: unknown): Shelf {
   return {
     look: {
       theme: THEMES.find((t) => t === look.theme) ?? "auto",
-      size: Math.min(28, Math.max(14, whole(look.size) || 18)),
-      font: look.font === "sans" ? "sans" : "serif",
+      size: Math.min(SIZE.max, Math.max(SIZE.min, whole(look.size) || 19)),
+      font: FONTS.find((f) => f === look.font) ?? "serif",
+      leading: typeof look.leading === "number" && Number.isFinite(look.leading) ? Math.round(Math.min(LEADING.max, Math.max(LEADING.min, look.leading)) * 100) / 100 : 1.65,
+      margins: MARGINS.find((m) => m === look.margins) ?? "normal",
+      mode: look.mode === "scroll" ? "scroll" : "paged",
+      justify: look.justify === true,
     },
     books: Object.fromEntries(
       Object.entries(record(raw.books)).map(([id, saved]) => {
@@ -109,3 +125,27 @@ export function progressOf(sizes: number[], chapter: number, at: number) {
   if (!total) return 0;
   return part((sizes.slice(0, chapter).reduce((sum, n) => sum + n, 0) + (sizes[chapter] ?? 0) * at) / total);
 }
+
+/** The inverse of progressOf: which chapter, and how far into it, a point in the whole book falls. */
+export function placeAt(sizes: number[], progress: number) {
+  const total = sizes.reduce((sum, n) => sum + n, 0);
+  if (!total || !sizes.length) return { chapter: 0, at: 0 };
+  let left = part(progress) * total;
+  for (let chapter = 0; chapter < sizes.length; chapter++) {
+    const size = sizes[chapter]!;
+    if (left <= size || chapter === sizes.length - 1) return { chapter, at: size ? part(left / size) : 0 };
+    left -= size;
+  }
+  return { chapter: sizes.length - 1, at: 1 };
+}
+
+/** The page a place falls on, counting from 0, when a chapter is cut into pages. */
+export const pageOf = (at: number, pages: number) => (pages <= 1 ? 0 : Math.min(pages - 1, Math.max(0, Math.round(part(at) * (pages - 1)))));
+/** The place that a page starts at. */
+export const atOfPage = (page: number, pages: number) => (pages <= 1 ? 0 : part(page / (pages - 1)));
+
+/** Minutes left in the rest of a stretch of text, at an ordinary reading pace. */
+export const minutesLeft = (characters: number, at: number, perMinute = 1100) => Math.max(0, Math.ceil((characters * (1 - part(at))) / perMinute));
+
+/** Where a character offset falls in a chapter, 0 to 1. */
+export const atOfOffset = (offset: number, length: number) => (length ? part(offset / length) : 0);
