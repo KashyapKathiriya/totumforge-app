@@ -1,4 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
+import { goBack } from "./back";
 import type { Platform } from "./contract";
 
 const SITE = "https://totumforge-app.vercel.app";
@@ -49,7 +50,10 @@ function catchDownloads() {
     true,
   );
 }
-if (typeof document !== "undefined") catchDownloads();
+if (typeof document !== "undefined") {
+  catchDownloads();
+  Object.assign(window, { totumBack: goBack });
+}
 
 export const platform: Platform = {
   kind: android ? "android" : "windows",

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 10 and 11. Only a move straight from one phone to another may copy the data, never the cloud. -->
+<full-backup-content>
+    <include domain="root" path="." requireFlags="deviceToDeviceTransfer" />
+    <include domain="file" path="." requireFlags="deviceToDeviceTransfer" />
+    <include domain="database" path="." requireFlags="deviceToDeviceTransfer" />
+    <include domain="sharedpref" path="." requireFlags="deviceToDeviceTransfer" />
+    <include domain="external" path="." requireFlags="deviceToDeviceTransfer" />
+</full-backup-content>

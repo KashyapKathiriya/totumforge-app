@@ -200,9 +200,12 @@ input.ws-title:hover { border-color: var(--line-strong); }
   .ws-cols { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 760px) {
-  .ws-create { gap: 8px; }
+  /* Cards share a row until a word no longer fits, as with large text, and then take more of it. */
+  .ws-create { display: flex; flex-wrap: wrap; gap: 8px; }
+  .ws-create li { flex: 1 0 calc(25% - 6px); min-width: min-content; max-width: calc(50% - 4px); }
+  .ws-create a { height: 100%; }
   .ws-art { display: none; }
-  .ws-create a > span { flex-direction: column; justify-content: center; min-height: 80px; gap: 8px; padding: 0 2px; font-size: 0.75rem; }
+  .ws-create a > span { flex-direction: column; justify-content: center; min-height: 80px; gap: 8px; padding: 8px 2px; font-size: 0.75rem; text-align: center; white-space: normal; }
   .ws-create .app-icon { width: 24px; height: 24px; }
   .ws-hello { padding-top: 20px; }
   .ws-hello > :not(h1) { opacity: 0.45; }

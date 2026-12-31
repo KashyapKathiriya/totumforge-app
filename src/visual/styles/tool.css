@@ -214,6 +214,7 @@ section.tool {
 }
 .pane > .pane-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 4px;
   min-height: calc(var(--control) + 8px);
@@ -224,6 +225,7 @@ section.tool {
 }
 .pane-head .grow {
   display: flex;
+  min-width: max-content;
   align-items: center;
   gap: 8px;
 }

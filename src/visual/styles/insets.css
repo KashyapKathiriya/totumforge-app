@@ -1,0 +1,90 @@
+/*
+ * Room for a phone's system bars and cut-outs. The Android app draws behind them and says how large they
+ * are (MainActivity.kt); older web views report nothing through env(). In a browser tab all four are zero.
+ */
+:root {
+  --safe-top: var(--android-safe-top, env(safe-area-inset-top, 0px));
+  --safe-right: var(--android-safe-right, env(safe-area-inset-right, 0px));
+  --safe-bottom: var(--android-safe-bottom, env(safe-area-inset-bottom, 0px));
+  --safe-left: var(--android-safe-left, env(safe-area-inset-left, 0px));
+  scroll-padding-top: calc(var(--nav) + var(--safe-top));
+}
+body {
+  padding: var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);
+}
+/* What scrolls goes under these, so the clock and the gesture handle stay readable. */
+html::before,
+html::after {
+  content: "";
+  position: fixed;
+  z-index: 70;
+  inset-inline: 0;
+  background: var(--bg);
+  pointer-events: none;
+}
+html::before {
+  top: 0;
+  height: var(--safe-top);
+}
+html::after {
+  bottom: 0;
+  height: var(--safe-bottom);
+}
+
+:root .topbar,
+:root[data-layout="console"] .console-bar {
+  top: var(--safe-top);
+}
+.tools-menu.narrow {
+  inset: calc(var(--nav) + var(--safe-top)) 0 var(--safe-bottom);
+}
+.dialog {
+  top: calc(12vh + var(--safe-top));
+  max-height: min(560px, calc(100dvh - 48px - var(--safe-top) - var(--safe-bottom)));
+}
+.editor-frame {
+  height: calc(100dvh - var(--safe-top) - var(--safe-bottom));
+}
+.toast {
+  bottom: calc(20px + var(--safe-bottom));
+}
+
+@media (max-width: 760px) {
+  .dialog {
+    top: calc(12px + var(--safe-top));
+  }
+  .tool-panel .action-bar {
+    bottom: var(--safe-bottom);
+  }
+  .toast {
+    bottom: calc(84px + var(--safe-bottom));
+  }
+  :root[data-layout="suite"] .site-tabs {
+    /* The bar grows by the system's strip and keeps its own 64px. */
+    height: auto;
+    min-height: calc(64px + var(--safe-bottom));
+    padding: 0 var(--safe-right) var(--safe-bottom) var(--safe-left);
+  }
+  :root[data-layout="suite"] .site-tabs :is(a, button) {
+    min-height: 63px;
+    min-width: 0;
+    text-align: center;
+  }
+  :root[data-layout="suite"] .ws-new {
+    bottom: calc(80px + var(--safe-bottom));
+  }
+  /* A tool's own bar of actions has the bottom to itself. */
+  :root[data-layout="suite"] body:has(section.tool) .site-tabs {
+    display: none;
+  }
+  :root[data-layout="suite"] body:has(section.tool) .shell {
+    padding-bottom: 0;
+  }
+}
+
+/* The list that rises from the bottom of a phone stays above the gesture strip. */
+@media (max-width: 700px) {
+  .select-place {
+    padding-bottom: var(--safe-bottom);
+  }
+}

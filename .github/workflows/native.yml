@@ -36,3 +36,43 @@ jobs:
       - name: Start the app and check that it is cut off from other sites
         run: node tests/native-app/smoke.mjs native/src-tauri/target/release/totumforge.exe
         timeout-minutes: 5
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: pnpm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Get the Android tools the app is built with
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" "build-tools;37.0.0" "ndk;29.0.14206865" > /dev/null
+          echo "NDK_HOME=$ANDROID_HOME/ndk/29.0.14206865" >> "$GITHUB_ENV"
+      - run: rustup target add aarch64-linux-android
+        working-directory: native/src-tauri
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm tauri android build --apk --target aarch64
+      # A throwaway key, kept between runs so that a newer test build installs over an older one. It signs nothing
+      # that is published.
+      - uses: actions/cache@v4
+        with:
+          path: test.keystore
+          key: android-test-key
+      - name: Sign the test build
+        run: |
+          [ -f test.keystore ] || keytool -genkeypair -keystore test.keystore -storepass android -keypass android -alias test -keyalg RSA -keysize 2048 -validity 3650 -dname "CN=Test build"
+          tools="$ANDROID_HOME/build-tools/37.0.0"
+          unsigned=$(find native/src-tauri/gen/android/app/build/outputs/apk -name '*-unsigned.apk')
+          "$tools/zipalign" -f -P 16 4 "$unsigned" aligned.apk
+          "$tools/apksigner" sign --ks test.keystore --ks-pass pass:android --out TotumForge-test-arm64.apk aligned.apk
+          "$tools/apksigner" verify TotumForge-test-arm64.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: totumforge-android-test-apk
+          path: TotumForge-test-arm64.apk
+          if-no-files-found: error
