@@ -104,7 +104,7 @@ export function createWorkspace(backend: Backend, { now = Date.now, newId = () =
     const meta: FileMeta = {
       id: given.id ?? newId(),
       kind,
-      name: text(given.name, MOST_NAME) || `Untitled ${KINDS[kind]!.label.toLowerCase()}`,
+      name: text(given.name, MOST_NAME) || `Untitled ${KINDS[kind]!.label.replace(/\S+/g, (word) => (/[A-Z].*[A-Z]/.test(word) ? word : word.toLowerCase()))}`,
       folder: text(given.folder, MOST_FOLDER),
       created: given.created ?? at,
       updated: given.updated ?? at,

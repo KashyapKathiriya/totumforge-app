@@ -148,6 +148,7 @@ export const RUNNERS: Record<string, () => Promise<{ run: RunTool; load?: () => 
   "key-converter": () => import("./tools/key-converter/run"),
   "key-pair-generator": () => import("./tools/key-pair-generator/run"),
   "keycode-viewer": () => import("./tools/keycode-viewer/run"),
+  "latex-document": () => import("./tools/latex-document/run"),
   "latex-editor": () => import("./tools/latex-editor/run"),
   "line-tools": () => import("./tools/line-tools/run"),
   "list-compare": () => import("./tools/list-compare/run"),

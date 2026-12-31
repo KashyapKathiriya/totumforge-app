@@ -55,6 +55,7 @@ const VIEWS: Record<string, ComponentType<ViewProps>> = {
   "har-viewer": dynamic(() => import("./har-viewer"), { ssr: false, loading }),
   "code-playground": dynamic(() => import("./code-playground"), { ssr: false, loading }),
   "mermaid-editor": dynamic(() => import("./mermaid-editor"), { ssr: false, loading }),
+  "latex-document": dynamic(() => import("./latex-document"), { ssr: false, loading }),
   "latex-editor": dynamic(() => import("./latex-editor"), { ssr: false, loading }),
   "text-to-speech": dynamic(() => import("./text-to-speech"), { ssr: false, loading }),
   "photo-editor": dynamic(() => import("./photo-editor"), { ssr: false, loading }),
