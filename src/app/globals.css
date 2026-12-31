@@ -24,6 +24,8 @@
 @import "../visual/styles/power.css";
 @import "../visual/styles/motion.css";
 @import "../visual/styles/responsive.css" layer(components);
+/* Last and in no layer, so that it wins over the positions above. */
+@import "../visual/styles/insets.css";
 
 /* Lets Tailwind utilities, and components added from shadcn/ui, use the same values. */
 @theme inline {
