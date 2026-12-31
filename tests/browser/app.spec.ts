@@ -678,3 +678,16 @@ test("a calculator's fields are open on a phone, and come before the answer", as
   await expect(field).toBeVisible();
   expect((await field.boundingBox())!.y).toBeLessThan((await page.getByRole("region", { name: "Output" }).boundingBox())!.y);
 });
+
+test("a very long group shows its first tools and the rest on request, but a search sees them all", async ({ page }) => {
+  await open(page, "/category/convert");
+  const main = page.getByRole("main");
+  const more = main.getByRole("button", { name: /^Show all \d+/ }).first();
+  await expect(more).toBeVisible();
+  const before = await main.getByRole("link", { name: /\bto\b/ }).count();
+  await more.click();
+  expect(await main.getByRole("link", { name: /\bto\b/ }).count()).toBeGreaterThan(before);
+  await open(page, "/category/convert");
+  await main.getByRole("searchbox", { name: "Filter tools" }).fill("webp");
+  await expect(main.getByRole("button", { name: /^Show all/ })).toHaveCount(0);
+});

@@ -24,6 +24,9 @@ const KINDS: Record<string, { label: string; matches: (tool: ToolDeclaration) =>
 };
 /** How many tools each category shows on the page of all tools, before anything is filtered. */
 const PREVIEW = 6;
+/** A group of more than SHOWN_OVER tools starts with SHOWN of them on a category's own page; the rest is one press away. */
+const SHOWN_OVER = 36;
+const SHOWN = 24;
 
 interface Group {
   id: string;
@@ -41,6 +44,7 @@ export function Catalogue({ id }: { id?: CategoryId }) {
   const [kind, setKind] = useState("all");
   const [onlyPinned, setOnlyPinned] = useState(false);
   const [taskId, setTaskId] = useState("");
+  const [expanded, setExpanded] = useState<string[]>([]);
   const task = TASKS.find((each) => each.id === taskId);
   const category = id && getCategory(id);
   const all = id ? toolsIn(id) : tools;
@@ -207,23 +211,31 @@ export function Catalogue({ id }: { id?: CategoryId }) {
             ))}
           </ul>
         )}
-        {groups.map((group) => (
-          <section key={group.id} id={group.id} className="tool-group" aria-label={group.name ?? title}>
-            {group.name && (
-              <header>
-                {!id && !task && !q && <Glyph category={group.id as CategoryId} />}
-                <h2>{group.name}</h2>
-                {group.more && (
-                  <Link href={`/category/${group.id}`} aria-label={`${group.more} in ${group.name}`}>
-                    {group.more}
-                    <ChevronRight aria-hidden />
-                  </Link>
-                )}
-              </header>
-            )}
-            <ToolList tools={group.list} query={q} tiles={tiles} />
-          </section>
-        ))}
+        {groups.map((group) => {
+          const capped = !filtering && Boolean(id) && group.list.length > SHOWN_OVER && !expanded.includes(group.id);
+          return (
+            <section key={group.id} id={group.id} className="tool-group" aria-label={group.name ?? title}>
+              {group.name && (
+                <header>
+                  {!id && !task && !q && <Glyph category={group.id as CategoryId} />}
+                  <h2>{group.name}</h2>
+                  {group.more && (
+                    <Link href={`/category/${group.id}`} aria-label={`${group.more} in ${group.name}`}>
+                      {group.more}
+                      <ChevronRight aria-hidden />
+                    </Link>
+                  )}
+                </header>
+              )}
+              <ToolList tools={capped ? group.list.slice(0, SHOWN) : group.list} query={q} tiles={tiles} />
+              {capped && (
+                <Button className="show-more" aria-expanded="false" onClick={() => setExpanded((now) => [...now, group.id])}>
+                  Show all {group.list.length}
+                </Button>
+              )}
+            </section>
+          );
+        })}
         {!groups.length && (
           <EmptyState title="No tool matches" actions={<Button onClick={clear}>Clear filters</Button>}>
             <p>Try a shorter word, or clear the filters.</p>
