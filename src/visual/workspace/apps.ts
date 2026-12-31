@@ -18,6 +18,7 @@ const STARTS: Record<AppId, App["starts"]> = {
   docs: [{ kind: "document", label: "Document" }, ...kinds("docs")],
   sheets: kinds("sheets"),
   slides: kinds("slides"),
+  latex: kinds("latex"),
   board: [{ kind: "board", label: "Whiteboard" }, ...kinds("board")],
   diagrams: kinds("diagrams"),
   planner: ["kanban", "gantt", "roadmap", "swot", "eisenhower", "retro"].map((kind) => ({ kind, label: KINDS[kind]!.label })),
