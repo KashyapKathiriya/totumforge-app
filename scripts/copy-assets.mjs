@@ -39,9 +39,9 @@ const snake = ["pyodide.js", "pyodide.asm.mjs", "pyodide.asm.wasm", "python_stdl
 // Unpacking for CBR comics.
 const rar = folder("libarchive.js");
 const archive = ["worker-bundle.js", "libarchive.wasm"].map((name) => [join(rar, "dist", name), `libarchive/${name}`]);
-// Reading for DjVu books. The browser picks one build, depending on whether it supports SIMD, so both are served.
+// Reading for DjVu books. Only the build that needs SIMD is served: see core/djvu.ts.
 const djvu = dirname(here.resolve("djvu-rs"));
-const djvuFiles = ["djvu_rs.js", ...["simd128", "scalar"].flatMap((name) => [`${name}/djvu_rs.js`, `${name}/djvu_rs_bg.wasm`])].map((name) => [join(djvu, name), `djvu/${name}`]);
+const djvuFiles = ["djvu_rs.js", "djvu_rs_bg.wasm"].map((name) => [join(djvu, "simd128", name), `djvu/simd128/${name}`]);
 const files = [
   ...snake,
   ...djvuFiles,

@@ -5,16 +5,23 @@
 import { ToolError, type EngineFile } from "./contract";
 import type { WasmDocument } from "djvu-rs";
 
-type Module = typeof import("djvu-rs");
+/** What this file uses of the decoder. Its `default` starts the engine, after which the classes work. */
+type Module = Pick<typeof import("djvu-rs"), "WasmDocument"> & { default: (input?: BufferSource) => Promise<unknown> };
 
 /**
  * The app serves the decoder itself, copied from the package into /vendor/djvu when it is built. It is loaded from
  * there when a book is opened, so that it is neither bundled into the pages nor loaded from another site.
+ * Only the build that needs SIMD is served, which every browser of the last few years has; the plain one would
+ * add three quarters of a megabyte to every copy of the app for the sake of very old browsers.
  */
 let load = async (): Promise<Module> => {
-  const address = "/vendor/djvu/djvu_rs.js";
+  const address = "/vendor/djvu/simd128/djvu_rs.js";
   const decoder = (await import(/* webpackIgnore: true */ /* turbopackIgnore: true */ /* @vite-ignore */ address)) as Module;
-  await decoder.default();
+  try {
+    await decoder.default();
+  } catch (error) {
+    throw new ToolError("browser_unsupported", "This browser is too old to read DjVu books.", { fix: "Update the browser, or open the file in one that is up to date.", details: String(error) });
+  }
   return decoder;
 };
 /** For tests outside a browser, which read the engine from disk. */
@@ -27,7 +34,7 @@ let ready: Promise<Module> | undefined;
 function engine(): Promise<Module> {
   ready ??= load().catch((error) => {
     ready = undefined;
-    throw new ToolError("asset_unavailable", "The DjVu reader could not be loaded.", { fix: "Reload the page and try again.", details: String(error) });
+    throw error instanceof ToolError ? error : new ToolError("asset_unavailable", "The DjVu reader could not be loaded.", { fix: "Reload the page and try again.", details: String(error) });
   });
   return ready;
 }
