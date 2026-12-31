@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { write } from "@/engine/convert/io/document";
+import { read, write } from "@/engine/convert/io/document";
 import { routeBetween } from "@/engine/convert/graph";
 import type { Block } from "@/engine/core/html-blocks";
 import { bookKind, readEbook } from "@/engine/core/read-ebook";
@@ -65,4 +65,29 @@ describe("the reader's shelf", () => {
     expect(shelf.look.size).toBe(28);
     expect(shelf.books.a).toMatchObject({ cover: "", highlights: [] });
   });
+});
+
+describe("long PDFs", () => {
+  it("converts a 700-page PDF to EPUB with progress, where the limit used to be 500", async () => {
+    const { PDFDocument, StandardFonts } = await import("@cantoo/pdf-lib");
+    const doc = await PDFDocument.create();
+    const font = await doc.embedFont(StandardFonts.TimesRoman);
+    for (let n = 1; n <= 700; n++) {
+      const page = doc.addPage([595, 842]);
+      if (n % 100 === 1) page.drawText(`Chapter ${Math.ceil(n / 100)}`, { x: 56, y: 780, size: 24, font });
+      for (let line = 0; line < 30; line++) page.drawText(`Page ${n} line ${line}: the quick brown fox jumps over the lazy dog.`, { x: 56, y: 740 - line * 20, size: 11, font });
+    }
+    const bytes = await doc.save();
+    const seen: number[] = [];
+    const blocks = await read({ name: "long.pdf", blob: new Blob([bytes as BlobPart]) }, "pdf", {
+      ...(settings as object),
+      password: "",
+      progress: (fraction: number) => seen.push(fraction),
+    } as never);
+    expect(blocks.length).toBeGreaterThan(100);
+    expect(seen.length).toBeGreaterThan(600);
+    expect(seen.at(-1)!).toBeGreaterThan(0.99);
+    const epub = (await write(blocks, "epub", "Long", settings)) as Blob;
+    expect(epub.size ?? (epub as unknown as Uint8Array).length).toBeGreaterThan(1000);
+  }, 180_000);
 });
