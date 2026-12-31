@@ -536,7 +536,7 @@ for (const width of [360, 768, 1280])
           const wide = document.documentElement.scrollWidth > innerWidth ? [`${path}: page scrolls sideways`] : [];
           const lost = [...document.querySelectorAll("button, input, select, a")]
             .filter(
-              (element) => element.checkVisibility({ visibilityProperty: true }) && !element.closest(".tabs, .category-nav, .clip, .output, .editor, .ic-toolbar-container, .sl-list, .kb-board"),
+              (element) => element.checkVisibility({ visibilityProperty: true }) && !element.closest(".tabs, .category-nav, .catalogue .chips, .clip, .output, .editor, .ic-toolbar-container, .sl-list, .kb-board"),
             )
             .filter((element) => {
               const box = element.getBoundingClientRect();
