@@ -11,6 +11,7 @@ export const FILE_TOOLS: Record<string, string> = {
   "sql-playground": "sqlplayground",
   "form-builder": "formbuilder",
   "password-vault": "passwordvault",
+  "code-sandbox": "coderunner",
   whiteboard: "sketch",
   flowchart: "flowchart",
   "mind-map": "mindmap",

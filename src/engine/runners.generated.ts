@@ -35,6 +35,7 @@ export const RUNNERS: Record<string, () => Promise<{ run: RunTool; load?: () => 
   "code-image": () => import("./tools/code-image/run"),
   "code-minifier": () => import("./tools/code-minifier/run"),
   "code-playground": () => import("./tools/code-playground/run"),
+  "code-sandbox": () => import("./tools/code-sandbox/run"),
   "collaborative-whiteboard": () => import("./tools/collaborative-whiteboard/run"),
   "collage-maker": () => import("./tools/collage-maker/run"),
   "color-blindness": () => import("./tools/color-blindness/run"),

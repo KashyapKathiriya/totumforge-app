@@ -457,6 +457,7 @@ export const TOOL_ICONS: Record<string, LucideIcon> = {
   "key-pair-generator": Key,
   "keycode-viewer": Keyboard,
   "api-client": Webhook,
+  "code-sandbox": Terminal,
   "habit-tracker": Flame,
   "password-vault": KeyRound,
   "form-builder": ClipboardList,

@@ -33,7 +33,11 @@ const boardFonts = join(root, "node_modules/@excalidraw/excalidraw/dist/prod/fon
 const whiteboard = readdirSync(boardFonts, { recursive: true })
   .filter((name) => name.endsWith(".woff2"))
   .map((name) => [join(boardFonts, name), `excalidraw/fonts/${name.replaceAll("\\", "/")}`]);
+// Python for the code sandbox.
+const pyodide = folder("pyodide");
+const snake = ["pyodide.js", "pyodide.asm.mjs", "pyodide.asm.wasm", "python_stdlib.zip", "pyodide-lock.json"].map((name) => [join(pyodide, name), `pyodide/${name}`]);
 const files = [
+  ...snake,
   ...whiteboard,
   ...runtime,
   [join(tesseract, "dist/worker.min.js"), "tesseract/worker.min.js"],

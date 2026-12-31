@@ -19,6 +19,7 @@ export const KINDS: Record<string, Kind> = {
   sqlplayground: { app: "sql", label: "Database", tool: "sql-playground" },
   formbuilder: { app: "forms", label: "Form", tool: "form-builder" },
   passwordvault: { app: "vault", label: "Password vault", tool: "password-vault" },
+  coderunner: { app: "code", label: "Code project", tool: "code-sandbox" },
   sketch: { app: "board", label: "Simple board", tool: "whiteboard", legacy: { storage: "totumforge.whiteboard" } },
   flowchart: { app: "diagrams", label: "Flowchart", tool: "flowchart", legacy: { storage: "totumforge.flowchart" } },
   mindmap: { app: "diagrams", label: "Mind map", tool: "mind-map", legacy: { storage: "totumforge.mindmap" } },
