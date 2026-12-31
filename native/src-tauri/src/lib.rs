@@ -22,6 +22,10 @@ pub fn run() {
                     headers.insert(header::CONTENT_SECURITY_POLICY, policy);
                     headers.insert(header::X_CONTENT_TYPE_OPTIONS, HeaderValue::from_static("nosniff"));
                     headers.insert(header::REFERRER_POLICY, HeaderValue::from_static("no-referrer"));
+                    // The code sandbox has an origin of its own, so it needs leave to read the Python files.
+                    if request.uri().path().starts_with("/vendor/pyodide/") {
+                        headers.insert(header::ACCESS_CONTROL_ALLOW_ORIGIN, HeaderValue::from_static("*"));
+                    }
                 })
                 // The window shows the app and never another site.
                 .on_navigation(|url| {

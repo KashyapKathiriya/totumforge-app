@@ -62,7 +62,20 @@ try {
   const result = await page.evaluate(attack);
   assert.ok(result === "refused", `code in a frame: ${result}`);
 
-  console.log(`passed: the tool ran, ${workers.length} worker(s) and the page are cut off, a frame cannot call the app`);
+  // The code sandbox has a page and a policy of its own, and Python is read across origins.
+  await page.goto("https://tauri.localhost/edit/coderunner#f=new");
+  const output = page.getByRole("log", { name: "Output" });
+  await page.getByRole("button", { name: "Run main.ts" }).click();
+  await output.getByText("Hello, Grace!").waitFor();
+  await page.getByRole("textbox", { name: "Code of main.ts" }).fill('fetch("https://example.com", { mode: "no-cors" }).then(() => console.log("sent"), () => console.log("blocked"))');
+  await page.getByRole("button", { name: "Run main.ts" }).click();
+  await output.getByText("blocked", { exact: true }).waitFor();
+  await page.getByRole("button", { name: "main.py" }).click();
+  await page.getByRole("button", { name: "Run main.py" }).click();
+  await page.getByRole("button", { name: "Download and run" }).click();
+  await output.getByText("Squares: [0, 1, 4, 9, 16, 25, 36, 49]").waitFor({ timeout: 60_000 });
+
+  console.log(`passed: the tool ran, ${workers.length} worker(s) and the page are cut off, a frame cannot call the app, the code sandbox runs and reaches nothing`);
   await browser.close();
 } finally {
   app.kill();

@@ -13,4 +13,12 @@ describe("the apps' policies", () => {
       expect(rust).toContain(`"/${name}" =>`);
     }
   });
+
+  // A page in public/ is not one of the app's own, so the apps must not give it the policy of one.
+  it("cover every page file", () => {
+    const rust = readFileSync("native/src-tauri/src/policy.rs", "utf8");
+    const pages = readdirSync("public").filter((name) => name.endsWith(".html"));
+    expect(pages.length).toBeGreaterThan(0);
+    for (const name of pages) expect(rust).toContain(`"/${name}" =>`);
+  });
 });

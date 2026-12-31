@@ -8,6 +8,8 @@ const POLICIES: &str = include_str!("../../../security/policies.json");
 const IPC: &str = "ipc: http://ipc.localhost https://ipc.localhost";
 /// Live sharing goes through the website's relay.
 const RELAY: &str = "https://totumforge-app.vercel.app wss://totumforge-app.vercel.app";
+/// Where the apps serve their files from on Windows and Android.
+const SITE: &str = " https://tauri.localhost";
 
 pub struct Policies {
     page: String,
@@ -15,6 +17,7 @@ pub struct Policies {
     model_worker: String,
     download_worker: String,
     request_worker: String,
+    sandbox: String,
 }
 
 impl Policies {
@@ -35,6 +38,7 @@ impl Policies {
             model_worker: rules("modelWorker").join("; "),
             download_worker: rules("downloadWorker").join("; "),
             request_worker: rules("requestWorker").join("; "),
+            sandbox: rules("sandbox").join("; ").replace("{site}", SITE),
         }
     }
 
@@ -44,6 +48,7 @@ impl Policies {
             "/model-worker.js" => &self.model_worker,
             "/download-worker.js" => &self.download_worker,
             "/request-worker.js" => &self.request_worker,
+            "/run-sandbox.html" => &self.sandbox,
             _ if content_type.starts_with("text/html") => &self.page,
             _ => &self.worker,
         }
@@ -66,5 +71,15 @@ mod tests {
         assert!(policies.of("/model-worker.js", "text/javascript").starts_with("default-src 'none'"));
         assert!(policies.of("/download-worker.js", "text/javascript").contains("huggingface.co"));
         assert!(policies.of("/request-worker.js", "text/javascript").starts_with("default-src 'none'"));
+    }
+
+    #[test]
+    fn the_code_sandbox_is_sealed_off() {
+        let policies = Policies::load();
+        let sandbox = policies.of("/run-sandbox.html", "text/html; charset=utf-8");
+        assert!(sandbox.starts_with("sandbox allow-scripts;"));
+        assert!(sandbox.contains("connect-src 'self' https://tauri.localhost;"));
+        assert!(!sandbox.contains("ipc:"));
+        assert!(!sandbox.contains("vercel"));
     }
 }
