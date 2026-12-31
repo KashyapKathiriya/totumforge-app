@@ -12,9 +12,6 @@ concurrency:
 jobs:
   windows:
     runs-on: windows-latest
-    env:
-      # Node cannot follow pnpm's links on the Windows runner, so packages are laid out as plain folders here.
-      pnpm_config_node_linker: hoisted
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -23,7 +20,7 @@ jobs:
           node-version: 26
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter native tauri build --bundles nsis
+      - run: pnpm tauri build --bundles nsis
       - name: Test the Rust side
         run: cargo test --release
         working-directory: native/src-tauri

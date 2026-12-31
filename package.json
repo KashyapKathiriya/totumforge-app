@@ -16,7 +16,8 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "node scripts/generate-registry.mjs --check && vitest run",
     "test:browser": "playwright test",
-    "test:native": "playwright test --config playwright.native.config.ts"
+    "test:native": "playwright test --config playwright.native.config.ts",
+    "tauri": "tauri"
   },
   "dependencies": {
     "@base-ui/react": "^1.10.0",
@@ -96,6 +97,7 @@
     "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.66.1",
     "@tailwindcss/turbopack": "4.3.5",
+    "@tauri-apps/cli": "2.13.1",
     "@types/csso": "5.0.5",
     "@types/jmespath": "0.15.2",
     "@types/node": "^26.6.12",

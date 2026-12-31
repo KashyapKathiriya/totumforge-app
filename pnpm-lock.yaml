@@ -418,6 +418,9 @@ importers:
       '@tailwindcss/turbopack':
         specifier: 4.3.5
         version: 4.3.5
+      '@tauri-apps/cli':
+        specifier: 2.13.1
+        version: 2.13.1
       '@types/csso':
         specifier: 5.0.5
         version: 5.0.5
@@ -463,12 +466,6 @@ importers:
       ws:
         specifier: 8.23.4
         version: 8.23.4
-
-  native:
-    devDependencies:
-      '@tauri-apps/cli':
-        specifier: 2.13.1
-        version: 2.13.1
 
 packages:
 
