@@ -1,0 +1,12 @@
+{
+  "name": "native",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The Windows and Android apps: the static export of the website in a Tauri shell.",
+  "scripts": {
+    "tauri": "tauri"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "2.13.1"
+  }
+}

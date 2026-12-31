@@ -1,4 +1,5 @@
 "use client";
+import { platform } from "@/platform/current";
 import { ChevronRight, Download, Laptop, Pin, Share2 } from "lucide-react";
 import Link from "next/link";
 import { useEffect } from "react";
@@ -45,7 +46,7 @@ function ToolHeader({ tool }: { tool: ToolDeclaration }) {
   const share = () => {
     const query = shareQuery(tool, session.options);
     void copyText(
-      `${location.origin}${location.pathname}${query && `#${query}`}`,
+      `${platform.siteOrigin()}${location.pathname}${query && `#${query}`}`,
       query ? "Link to these settings copied" : "Link to this tool copied",
     );
   };

@@ -1,6 +1,6 @@
 import { del, get, put } from "@vercel/blob";
 import { connection } from "next/server";
-import { handleCopy, MAX_COPY, type CopyStore } from "@/bridge/collab-server";
+import { APP_ORIGIN, handleCopy, isAllowedOrigin, MAX_COPY, type CopyStore } from "@/bridge/collab-server";
 
 /** A private Vercel Blob store, once one is connected to the project. Until then no copies are kept. */
 const blobs: CopyStore = {
@@ -14,13 +14,32 @@ const blobs: CopyStore = {
   remove: (name) => del(name),
 };
 
+// The apps are served from another address, so the browser asks before it lets them read or write here.
+const APP_ACCESS = {
+  "Access-Control-Allow-Origin": APP_ORIGIN,
+  "Access-Control-Allow-Methods": "GET, PUT, DELETE",
+  "Access-Control-Allow-Headers": "x-write-key",
+  "Access-Control-Expose-Headers": "x-copies",
+  Vary: "Origin",
+};
+
+export function OPTIONS() {
+  return new Response(null, { status: 204, headers: APP_ACCESS });
+}
+
 async function handle(request: Request) {
+  const response = await respond(request);
+  if (request.headers.get("origin") === APP_ORIGIN) for (const [name, value] of Object.entries(APP_ACCESS)) response.headers.set(name, value);
+  return response;
+}
+
+async function respond(request: Request) {
   await connection();
   const connected = process.env.BLOB_STORE_ID || process.env.BLOB_READ_WRITE_TOKEN;
   const store = connected && !process.env.COLLAB_DISABLED ? blobs : null;
-  // Only this site's own pages may write. A read gives sealed bytes to whoever knows the room.
+  // Only this site's own pages and the apps may write. A read gives sealed bytes to whoever knows the room.
   const origin = request.headers.get("origin");
-  if (request.method !== "GET" && (!origin || new URL(origin).host !== request.headers.get("host"))) return new Response(null, { status: 403 });
+  if (request.method !== "GET" && !isAllowedOrigin(origin, request.headers.get("host"))) return new Response(null, { status: 403 });
   if (Number(request.headers.get("content-length")) > MAX_COPY) return new Response(null, { status: 413 });
   try {
     const { status, data, off } = await handleCopy(

@@ -4,6 +4,7 @@ import next from "next";
 import { WebSocketServer } from "ws";
 import { handleCopy } from "../src/engine/collab/relay/copies.ts";
 import { createHub, isRoom, LIMITS } from "../src/engine/collab/relay/hub.ts";
+import { isAllowedOrigin } from "../src/engine/collab/relay/origin.ts";
 
 const dev = process.argv.includes("--dev");
 const port = Number(process.argv[process.argv.indexOf("-p") + 1]) || 3000;
@@ -36,7 +37,7 @@ const server = createServer((request, response) => (request.url.startsWith("/api
 function relay(request, socket, head) {
   const room = new URL(request.url, "http://localhost").searchParams.get("room");
   const origin = request.headers.origin;
-  if (!origin || new URL(origin).host !== request.headers.host || !isRoom(room)) return socket.destroy();
+  if (!isAllowedOrigin(origin, request.headers.host) || !isRoom(room)) return socket.destroy();
   sockets.handleUpgrade(request, socket, head, (ws) => {
     const member = hub.accept(room, { send: (data) => ws.readyState === ws.OPEN && ws.send(data), close: (code, reason) => ws.close(code, reason) });
     if (!member) return;

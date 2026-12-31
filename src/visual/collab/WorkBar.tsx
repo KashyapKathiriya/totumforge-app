@@ -1,4 +1,5 @@
 "use client";
+import { platform } from "@/platform/current";
 import { Input } from "@/visual/components/ui/input";
 import { ArrowLeft, Cloud, CloudOff, Copy, HardDrive, Loader, Maximize2, Minimize2, Share2, Users } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
@@ -109,7 +110,7 @@ function ShareDialog({ session, slug, onClose }: { session: Session; slug: strin
   const [links, setLinks] = useState<{ edit?: string; view: string } | null>(null);
   const [name, setName] = useState(() => me().name);
   const shared = Boolean(session.info().secret);
-  const link = (secret: string) => `${location.origin}/tools/${slug}#s=${secret}`;
+  const link = (secret: string) => `${platform.siteOrigin()}/tools/${slug}#s=${secret}`;
   const share = () => void session.share().then(setLinks);
   useEffect(() => {
     if (session.info().secret) void session.share().then(setLinks);

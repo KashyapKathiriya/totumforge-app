@@ -54,6 +54,8 @@ const nextConfig: NextConfig = {
         ],
       }),
   turbopack: {
+    // The apps get their own way to save files and reach the site. See src/platform.
+    ...(native && { resolveAlias: { "@/platform/current": "./src/platform/native.ts" } }),
     rules: {
       "*.css": {
         loaders: ["@tailwindcss/turbopack"],
