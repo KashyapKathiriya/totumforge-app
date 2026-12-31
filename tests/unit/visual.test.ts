@@ -215,7 +215,7 @@ describe("power mode", () => {
 
 describe("layouts", () => {
   test("an unknown layout falls back to the workspace, and a known one is kept", () => {
-    expect(cleanPrefs({ layout: "nope" }).layout).toBe("suite");
+    expect(cleanPrefs({ layout: "nope" }).layout).toBe("spotlight");
     expect(cleanPrefs({ layout: "console" }).layout).toBe("console");
   });
   test("every layout's look exists", () => {

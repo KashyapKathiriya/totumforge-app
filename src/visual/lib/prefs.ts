@@ -193,7 +193,7 @@ export const LOOKS = {
 export type LookName = keyof typeof LOOKS;
 
 export const DEFAULT_PREFS: Prefs = {
-  layout: "suite",
+  layout: "spotlight",
   look: "silk",
   theme: "system",
   accent: "meadow",

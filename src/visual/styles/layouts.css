@@ -32,6 +32,11 @@
   color: var(--muted);
   font-size: 0.8125rem;
 }
+.foot-line a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+}
 .foot-line a:hover {
   color: var(--text);
 }
@@ -341,7 +346,7 @@
 }
 
 @media (max-width: 760px) {
-  :root[data-layout="suite"] .site-tabs {
+  :root:is([data-layout="suite"], [data-layout="spotlight"], [data-layout="console"]) .site-tabs {
     position: fixed;
     inset: auto 0 0;
     z-index: 30;
@@ -352,8 +357,15 @@
     background: color-mix(in srgb, var(--bg) 82%, transparent);
     backdrop-filter: var(--frost, blur(20px));
   }
-  :root[data-layout="suite"] .shell {
+  :root:is([data-layout="suite"], [data-layout="spotlight"], [data-layout="console"]) .shell {
     padding-bottom: 64px;
+  }
+  /* The bottom bar has Home, Files, Tools and History; the top bar keeps room for the open tabs. */
+  :root[data-layout="console"] .console-power {
+    display: none;
+  }
+  :root[data-layout="console"] .console-brand span {
+    display: none;
   }
   .site-tabs :is(a, button) {
     flex: 1;
@@ -938,4 +950,46 @@
     grid-template-columns: 1fr;
   }
 
+}
+
+/* Spotlight: a row to start a document, sheet or deck, so the files side of the suite is on the first screen. */
+.spot-start {
+  margin: 40px 0 48px;
+}
+.spot-start h2 {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 10px;
+}
+.spot-start ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.spot-start a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--control);
+  padding: 0 14px;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-panel);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.9375rem;
+}
+.spot-start a:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.spot-start svg {
+  width: 18px;
+  height: 18px;
+  color: var(--accent);
 }

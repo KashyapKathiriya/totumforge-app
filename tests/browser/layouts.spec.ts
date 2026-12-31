@@ -87,3 +87,14 @@ test("picking Classic again brings the sidebar back", async ({ page }) => {
   await open(page, "/");
   await expect(page.getByRole("navigation", { name: "Sidebar" })).toBeVisible();
 });
+
+test("a new visitor lands on Spotlight, with a way to start a document", async ({ page }) => {
+  // The test setup picks the classic layout; a real first visit has no saved choice at all.
+  await page.addInitScript(() => window === window.top && localStorage.clear());
+  await open(page, "/");
+  await expect(page.getByRole("heading", { level: 1, name: /Any file job/ })).toBeVisible();
+  const start = page.getByRole("region", { name: "Start something new" });
+  await expect(start.getByRole("link", { name: "Spreadsheet" })).toHaveAttribute("href", "/edit/sheet#f=new");
+  await start.getByRole("link", { name: "Document" }).click();
+  await expect(page).toHaveURL(/\/edit\/document/);
+});

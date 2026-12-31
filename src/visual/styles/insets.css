@@ -59,13 +59,13 @@ html::after {
   .toast {
     bottom: calc(84px + var(--safe-bottom));
   }
-  :root[data-layout="suite"] .site-tabs {
+  :root:is([data-layout="suite"], [data-layout="spotlight"], [data-layout="console"]) .site-tabs {
     /* The bar grows by the system's strip and keeps its own 64px. */
     height: auto;
     min-height: calc(64px + var(--safe-bottom));
     padding: 0 var(--safe-right) var(--safe-bottom) var(--safe-left);
   }
-  :root[data-layout="suite"] .site-tabs :is(a, button) {
+  :root:is([data-layout="suite"], [data-layout="spotlight"], [data-layout="console"]) .site-tabs :is(a, button) {
     min-height: 63px;
     min-width: 0;
     text-align: center;
@@ -74,10 +74,10 @@ html::after {
     bottom: calc(80px + var(--safe-bottom));
   }
   /* A tool's own bar of actions has the bottom to itself. */
-  :root[data-layout="suite"] body:has(section.tool) .site-tabs {
+  :root:is([data-layout="suite"], [data-layout="spotlight"], [data-layout="console"]) body:has(section.tool) .site-tabs {
     display: none;
   }
-  :root[data-layout="suite"] body:has(section.tool) .shell {
+  :root:is([data-layout="suite"], [data-layout="spotlight"], [data-layout="console"]) body:has(section.tool) .shell {
     padding-bottom: 0;
   }
 }
