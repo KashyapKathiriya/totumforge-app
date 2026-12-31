@@ -7,7 +7,7 @@ import { mobi } from "@/engine/convert/mobi-sample";
 import { addMark, cleanShelf, markSpans, progressOf } from "@/engine/books";
 
 const file = (name: string, body: BlobPart) => ({ name, blob: new Blob([body]) });
-const PIXEL = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
+const PIXEL = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/iZk9HQAAAABJRU5ErkJggg==";
 const settings = { paper: [595, 842] as [number, number], notes: new Set<string>(), signal: new AbortController().signal } as never;
 
 const BLOCKS: Block[] = [

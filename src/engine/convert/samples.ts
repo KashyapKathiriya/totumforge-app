@@ -77,7 +77,7 @@ const NEEDS: Record<string, Sheet[]> = {
 };
 NEEDS.kml = NEEDS.gpx = NEEDS.geojson;
 
-const PIXEL = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
+const PIXEL = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/iZk9HQAAAABJRU5ErkJggg==";
 
 async function body(id: string, to: string): Promise<BlobPart | null> {
   const format = getFormat(id)!;
