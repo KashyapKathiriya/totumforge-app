@@ -8,7 +8,7 @@ test("the photo editor takes a social size and asks before it downloads a model"
 
   const choosing = page.waitForEvent("filechooser");
   await page.getByRole("button", { name: "Add picture" }).click();
-  const dot = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhWpRVQAAAABJRU5ErkJggg==";
+  const dot = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/iZk9HQAAAABJRU5ErkJggg==";
   await (await choosing).setFiles({ name: "dot.png", mimeType: "image/png", buffer: Buffer.from(dot, "base64") });
   await page.getByRole("button", { name: "Person" }).click();
   await expect(page.getByRole("dialog")).toContainText("huggingface.co");
