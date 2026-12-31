@@ -1,10 +1,15 @@
 // Starts the built Windows app and checks it from the inside, through the web view's debugging port.
 // Usage: node tests/native-app/smoke.mjs path/to/totumforge.exe
 import assert from "node:assert/strict";
-import { spawn } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
 import { chromium } from "@playwright/test";
 
 const app = spawn(process.argv[2], { env: { ...process.env, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: "--remote-debugging-port=9222" }, stdio: "inherit" });
+app.on("exit", (code) => console.log(`the app exited with code ${code}`));
+
+// When the debugging port never opens, this says whether the app and its web view are running, and with what.
+const processes = () =>
+  execFileSync("powershell", ["-NoProfile", "-Command", "Get-CimInstance Win32_Process | Where-Object Name -match 'totumforge|msedgewebview2' | Select-Object Name, CommandLine | Format-List | Out-String -Width 4000"]).toString();
 
 // Code in a frame, as the code playground runs it, trying to reach the app.
 const attack = () =>
@@ -31,7 +36,10 @@ try {
   let browser;
   for (let tries = 0; !browser; tries++) {
     browser = await chromium.connectOverCDP("http://127.0.0.1:9222").catch((error) => {
-      if (tries > 60) throw error;
+      if (tries > 30) {
+        console.log(processes());
+        throw error;
+      }
     });
     if (!browser) await new Promise((resolve) => setTimeout(resolve, 1000));
   }
