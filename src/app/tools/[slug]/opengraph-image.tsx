@@ -14,11 +14,15 @@ export default async function Image({ params }: { params: Promise<{ slug: string
     (
       <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", padding: 88, background: "#0e0f12", color: "#f4f5f7" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 22, fontSize: 40 }}>
-          <svg width="76" height="76" viewBox="-4 -6 40 40">
-            <rect x="-4" y="-6" width="40" height="40" rx="8" fill="#ffffff" />
-            <path d="M2 3h28l-6 8H8z" fill="#1650ea" />
-            <path d="M12 11h8v14l-8-5z" fill="#04a47e" />
-            <path d="M12 11h8l-8 9z" fill="#bfec45" />
+          <svg width="76" height="76" viewBox="0 0 64 64">
+            <rect width="64" height="64" rx="14" fill="#ffffff" />
+            <g transform="translate(5.12 5.12) scale(0.84)">
+              <path d="M25 6h24v13H25z" fill="#f2541b" />
+              <path d="M25 6h24L25 19z" fill="#ffb020" />
+              <path d="M2 24h18v-1h42v9c-9 1-15 5-16 13H26c-1-7-4-9-9-10C10 33 5 30 2 24z" fill="#1650ea" />
+              <path d="M26 45h20l9 7v8H17v-8z" fill="#04a47e" />
+              <path d="M26 45h20L17 60v-8z" fill="#bfec45" />
+            </g>
           </svg>
           TotumForge
         </div>
