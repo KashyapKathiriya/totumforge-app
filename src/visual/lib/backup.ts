@@ -1,3 +1,4 @@
+import type { Lock } from "@/bridge/backup";
 import type { SavedDocument } from "@/bridge/collab";
 import { KINDS, readExported, type Exported } from "@/bridge/workspace-kinds";
 import { areCustomTools } from "./customTools";
@@ -182,7 +183,7 @@ const FILE_KEYS = new Map(Object.entries(KINDS).flatMap(([kind, { legacy }]) => 
 /* ---------- The .totum file ---------- */
 
 /** The file's bytes. Sharing links go only into a sealed backup, because a link is the key to a document. */
-export async function packBackup({ files, documents, ...rest }: Backup, passphrase = "", at = new Date()): Promise<Blob> {
+export async function packBackup({ files, documents, ...rest }: Backup, secret: string | Lock = "", at = new Date()): Promise<Blob> {
   const { pack, sealBackup } = await import("@/bridge/backup");
   const json: Record<string, unknown> = { manifest: JSON.parse(writeBackup({ ...rest }, at)) };
   const bytes: Record<string, Uint8Array> = {};
@@ -191,11 +192,11 @@ export async function packBackup({ files, documents, ...rest }: Backup, passphra
     for (const { id, content } of files.files) json[`files/${id}`] = { content };
   }
   if (documents) {
-    json.documents = documents.map(({ info }) => (passphrase ? info : { ...info, secret: undefined, role: "edit", synced: true }));
+    json.documents = documents.map(({ info }) => (secret ? info : { ...info, secret: undefined, role: "edit", synced: true }));
     for (const { info, state } of documents) bytes[`documents/${info.id}`] = state;
   }
   const packed = pack({ json, bytes });
-  return passphrase ? sealBackup(packed, passphrase) : new Blob([packed]);
+  return secret ? sealBackup(packed, secret) : new Blob([packed]);
 }
 
 export const needsPassphrase = async (file: Blob) => (await import("@/bridge/backup")).isSealed(new Uint8Array(await file.slice(0, 6).arrayBuffer()));

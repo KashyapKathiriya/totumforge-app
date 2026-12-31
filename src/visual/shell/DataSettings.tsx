@@ -7,6 +7,7 @@ import { Switch } from "@/visual/components/ui/switch";
 import { applyBackup, describeBackup, needsPassphrase, openBackupFile, type Backup } from "@/visual/lib/backup";
 import { chooseFiles } from "@/visual/lib/output";
 import { BackupDialog } from "./BackupDialog";
+import { FolderBackup } from "./FolderBackup";
 import { Dialog } from "./Dialog";
 
 /** Moves everything saved to another browser and back, as one file. */
@@ -58,6 +59,7 @@ export function DataSettings() {
       <p className="caption danger" role="alert">
         {!locked && error}
       </p>
+      <FolderBackup />
       {saving && <BackupDialog onClose={() => setSaving(false)} />}
       {locked && (
         <Dialog className="shortcuts import" aria-label="Encrypted backup" onClose={() => (setLocked(null), setPassphrase(""), setError(""))}>
