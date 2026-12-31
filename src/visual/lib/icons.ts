@@ -455,6 +455,7 @@ export const TOOL_ICONS: Record<string, LucideIcon> = {
   "key-converter": KeyRound,
   "key-pair-generator": Key,
   "keycode-viewer": Keyboard,
+  "api-client": Webhook,
   "latex-document": SquareSigma,
   "latex-editor": Sigma,
   "line-tools": ListOrdered,

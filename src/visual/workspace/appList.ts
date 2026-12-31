@@ -1,4 +1,4 @@
-import { PenTool, Presentation, FileText, SquareSigma, SquareKanban, Table, Workflow, type LucideIcon } from "lucide-react";
+import { PenTool, Presentation, FileText, SquareSigma, Webhook, SquareKanban, Table, Workflow, type LucideIcon } from "lucide-react";
 import type { AppId } from "@/bridge/workspace";
 
 /** The apps by name. Kept apart from the file kinds, so that the launcher on every page stays light. */
@@ -10,4 +10,5 @@ export const APP_LIST: { id: AppId; name: string; create: string; line: string; 
   { id: "board", name: "Whiteboard", create: "Whiteboard", line: "Sketch and plan together", icon: PenTool, newHref: "/edit/board#new" },
   { id: "diagrams", name: "Diagrams", create: "Diagram", line: "Flowcharts, mind maps and org charts", icon: Workflow, newHref: "/edit/flowchart#f=new" },
   { id: "planner", name: "Planner", create: "Plan", line: "Boards, Gantt charts and roadmaps", icon: SquareKanban, newHref: "/edit/kanban#f=new" },
+  { id: "api", name: "API", create: "API collection", line: "Send HTTP and WebSocket requests", icon: Webhook, newHref: "/edit/apiclient#f=new" },
 ];

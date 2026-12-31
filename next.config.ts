@@ -24,6 +24,8 @@ const contentSecurityPolicy = [
 const modelWorkerPolicy = "default-src 'none'; connect-src http: https:";
 
 // AI models are fetched by this worker alone, after the user agrees. It may read from huggingface.co and the hosts it redirects to.
+// The API client's worker reaches the address the person typed, when they press Send or Connect.
+const requestWorkerPolicy = "default-src 'none'; connect-src http: https: ws: wss:";
 const downloadWorkerPolicy = "default-src 'none'; connect-src https://huggingface.co https://*.huggingface.co https://*.hf.co";
 
 const nextConfig: NextConfig = {
@@ -47,6 +49,7 @@ const nextConfig: NextConfig = {
     { source: "/vendor/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }] },
     // Later rules win, so this replaces the policy above for one file.
     { source: "/model-worker.js", headers: [{ key: "Content-Security-Policy", value: modelWorkerPolicy }] },
+    { source: "/request-worker.js", headers: [{ key: "Content-Security-Policy", value: requestWorkerPolicy }] },
     { source: "/download-worker.js", headers: [{ key: "Content-Security-Policy", value: downloadWorkerPolicy }] },
   ],
   turbopack: {

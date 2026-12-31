@@ -7,6 +7,7 @@ export const FILE_TOOLS: Record<string, string> = {
   spreadsheet: "sheet",
   presentation: "deck",
   "latex-document": "latex",
+  "api-client": "apiclient",
   whiteboard: "sketch",
   flowchart: "flowchart",
   "mind-map": "mindmap",
