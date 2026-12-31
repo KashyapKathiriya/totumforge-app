@@ -48,11 +48,14 @@ try {
 
   await page.goto("https://tauri.localhost/tools/json-formatter");
   await page.getByRole("button", { name: "Try a sample" }).click();
-  await page.getByText('"Mara Lindqvist"').first().waitFor();
+  // The status line under the output, which only a finished run writes.
+  await page.getByText(/22 lines/).waitFor();
 
   assert.equal(await page.evaluate(reaches), "blocked", "a page reached another site");
-  const workers = page.workers().filter((worker) => worker.url().startsWith("https://tauri.localhost"));
-  assert.ok(workers.length, "no tool worker is running");
+  const running = () => page.workers().filter((worker) => worker.url().startsWith("https://tauri.localhost"));
+  for (let tries = 0; !running().length && tries < 20; tries++) await new Promise((resolve) => setTimeout(resolve, 500));
+  const workers = running();
+  assert.ok(workers.length, `no tool worker is running, only: ${page.workers().map((worker) => worker.url().slice(0, 100)).join(", ") || "none"}`);
   for (const worker of workers) assert.equal(await worker.evaluate(reaches), "blocked", `a worker reached another site: ${worker.url()}`);
   const result = await page.evaluate(attack);
   assert.ok(result === "refused", `code in a frame: ${result}`);
