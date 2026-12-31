@@ -81,6 +81,8 @@ export const FORMATS: readonly Format[] = [
   format("image", "bmp", "BMP", "bmp", "image/bmp", "image/bmp", { words: ["bitmap"] }),
   format("image", "heic", "HEIC", "heic heif", "image/heic", "image/heic", { words: ["heif", "iphone photo"], write: false }),
   format("image", "tiff", "TIFF", "tiff tif", "image/tiff", "image/tiff", { words: ["tif"], read: false }),
+  // DjVu is scanned pages. They are drawn by the decoder in core/djvu.ts, so the format only has to be known here.
+  format("image", "djvu", "DjVu", "djvu djv", "image/vnd.djvu", "application/octet-stream", { words: ["scanned book", "ebook", "scan"], write: false }),
   format("image", "ico", "ICO", "ico", "image/x-icon", "application/octet-stream", { words: ["icon", "favicon"] }),
 
   format("cues", "srt", "SRT", "srt", "application/x-subrip", TEXT, { words: ["subtitles", "subrip"] }),

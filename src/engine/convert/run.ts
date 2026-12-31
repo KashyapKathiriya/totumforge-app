@@ -96,19 +96,24 @@ export async function convert(file: EngineFile, to: string, options: OptionValue
   };
   const title = safeName(baseName(file.name.replace(/\.tar\.gz$/i, ".tgz")));
   context.progress(0.1, "Reading");
+  // A DjVu book is drawn and saved page by page, so it never sits in memory whole.
+  if (from.id === "djvu" && route.read === "image") return finish(await (await import("./io/djvu")).convertDjvu(file, to, settings), route, title, settings);
   const content = await load(file, route, settings);
   context.signal.throwIfAborted();
   context.progress(0.6, "Writing");
   const crossed = await cross(content, route, file, settings);
-  const parts = await save(crossed, route, title, settings);
-  context.signal.throwIfAborted();
+  return finish(await save(crossed, route, title, settings), route, title, settings);
+}
+
+async function finish(parts: Parts, route: Route, title: string, settings: Settings) {
+  settings.signal.throwIfAborted();
   const extension = route.to.extensions[0];
   const files = parts.map(({ suffix, body }) => {
     const blob = new Blob([body], { type: route.to.mime });
     return { name: `${safeName(suffix ?? title)}.${extension}`, blob, type: route.to.mime };
   });
   const size = files.reduce((sum, one) => sum + one.blob.size, 0);
-  return packFiles(files, `${title} ${extension}`, [`${from.name} to ${route.to.name}`, ...(files.length > 1 ? [count(files.length, "file")] : []), formatBytes(size), ...settings.notes]);
+  return packFiles(files, `${title} ${extension}`, [`${route.from.name} to ${route.to.name}`, ...(files.length > 1 ? [count(files.length, "file")] : []), formatBytes(size), ...settings.notes]);
 }
 
 /** By its name first, because many formats are plain text or ZIP inside. */

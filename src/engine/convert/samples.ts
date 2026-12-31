@@ -84,6 +84,7 @@ async function body(id: string, to: string): Promise<BlobPart | null> {
   // Nothing here can make a RAR archive.
   if (id === "avif" || id === "heic" || id === "cbr") return null;
   if (id === "mobi" || id === "azw3") return mobi("<html><body><h1>Workshop plan</h1><p>Build a <b>bench</b> this week.</p><table><tr><th>Part</th><th>Length</th></tr><tr><td>Leg</td><td>720</td></tr></table></body></html>");
+  if (id === "djvu") return (await import("./djvu-sample")).djvuSample();
   if (format.hub === "image") return picture(id);
   // A comic is made of pictures, so its source needs one.
   const blocks: Block[] = id === "cbz" || to === "cbz" ? [...DOCUMENT, { type: "image", src: PIXEL, alt: "" }] : DOCUMENT;

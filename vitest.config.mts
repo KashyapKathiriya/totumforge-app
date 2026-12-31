@@ -7,5 +7,5 @@ export default defineConfig({
       // The build for Node writes a book's pictures to disk. Tests use the one the browser gets.
       "@lingo-reader/mobi-parser": fileURLToPath(new URL("./node_modules/@lingo-reader/mobi-parser/dist/index.browser.mjs", import.meta.url)),
     } },
-  test: { include: ["tests/unit/**/*.test.ts"] },
+  test: { include: ["tests/unit/**/*.test.ts"], setupFiles: ["tests/unit/setup.ts"] },
 });

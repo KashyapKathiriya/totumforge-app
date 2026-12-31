@@ -16,6 +16,7 @@ import { xmlText } from "../../core/xml-text";
 import type { Settings } from "../hubs";
 
 export async function read(file: EngineFile, from: string, settings: Settings): Promise<Block[]> {
+  if (from === "djvu") return readDjvuText(file, settings);
   if (from === "pdf") {
     const { pages } = await readContent(file, {
       password: settings.password,
@@ -32,6 +33,27 @@ export async function read(file: EngineFile, from: string, settings: Settings): 
   if (from === "markdown") return htmlToBlocks(marked.parse(await file.blob.text(), { async: false, gfm: true }));
   if (from === "html") return htmlToBlocks(await file.blob.text());
   return (await readDocument(from === "text" ? { ...file, name: "text.txt" } : file)).blocks;
+}
+
+/** The words that a DjVu book carries, a paragraph for each run of lines. Scans without a text layer have none. */
+async function readDjvuText(file: EngineFile, settings: Settings): Promise<Block[]> {
+  const { openDjvu } = await import("../../core/djvu");
+  const book = await openDjvu(file);
+  try {
+    const blocks: Block[] = [];
+    for (let index = 0; index < book.pages; index++) {
+      settings.signal.throwIfAborted();
+      settings.progress(index / book.pages, `Page ${index + 1} of ${book.pages}`);
+      for (const paragraph of (book.text(index) ?? "").split(/\n\s*\n/)) {
+        const words = paragraph.replace(/\s*\n\s*/g, " ").trim();
+        if (words) blocks.push({ type: "paragraph", quote: 0, spans: [{ text: words }] });
+      }
+    }
+    if (!blocks.length) throw new ToolError("invalid_input", `${file.name} has no text layer. It is a scan.`, { fix: "Convert it to PDF, then run OCR to searchable PDF on that." });
+    return blocks;
+  } finally {
+    book.close();
+  }
 }
 
 export async function write(blocks: Block[], to: string, title: string, settings: Settings): Promise<BlobPart> {

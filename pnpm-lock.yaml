@@ -333,6 +333,9 @@ importers:
       diff:
         specifier: 10.0.1
         version: 10.0.1
+      djvu-rs:
+        specifier: 1.0.0-rc.3
+        version: 1.0.0-rc.3
       docx:
         specifier: 9.22.0
         version: 9.22.0
@@ -3194,6 +3197,9 @@ packages:
 
   discontinuous-range@1.0.0:
     resolution: {integrity: sha512-c68LpLbO+7kP/b1Hr1qs8/BJ09F5khZGTxqxZuhzxpmwJKOgRFHJWIb9/KmqnqHhLdO55aOxFH/EGBvUQbL/RQ==}
+
+  djvu-rs@1.0.0-rc.3:
+    resolution: {integrity: sha512-DXZ8o61t4XsF2SqrRfBdhLKNeRklzLyptS8syrl3T0v1TBzTBwXQbgfX9b5UuoX7gaMldr21jgCoDvXXceCN4A==}
 
   doctrine@2.1.0:
     resolution: {integrity: sha512-35mSku4ZXK0vfCuHEDAwt55dg2jNajHZ1odvF+8SSr82EsZY4QmXfuWso8oEd8zRhVObSN18aM0CjSdoBX7zIw==}
@@ -7757,6 +7763,8 @@ snapshots:
   diff@10.0.1: {}
 
   discontinuous-range@1.0.0: {}
+
+  djvu-rs@1.0.0-rc.3: {}
 
   doctrine@2.1.0:
     dependencies:
