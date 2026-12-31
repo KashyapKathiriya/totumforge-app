@@ -4,7 +4,7 @@ export default defineTool({
   slug: "notes",
   ref: "TXT-25",
   name: "Notes",
-  description: "Plain notes in tabs, saved on this device as you type",
+  description: "Markdown notes in tabs, with links between them, saved on this device",
   category: "text",
   aliases: ["notepad", "scratchpad", "memo", "jot", "autosave"],
   layout: "view",
