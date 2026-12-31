@@ -29,6 +29,7 @@ function Art({ app }: { app: string }) {
           <path className="ws-art-strong" d="M58 17H40l10 8-10 8h18" />
         </>
       )}
+      {app === "api" && <path d="M14 18h48M52 8l12 10-12 10M82 38H34M44 28L32 38l12 10" />}
       {app === "board" && (
         <>
           <path d="M14 42c12-36 24 12 38-18s22-4 30 6" />

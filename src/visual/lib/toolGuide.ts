@@ -29,7 +29,9 @@ export function howTo(tool: ToolDeclaration): string[] {
 export function questions(tool: ToolDeclaration): [string, string][] {
   const { network, asset } = tool;
   const upload =
-    network === "data"
+    tool.slug === "api-client"
+      ? "Only what you send. A request goes from your browser straight to the address you typed, when you press Send or Connect. Collections are kept in this browser."
+      : network === "data"
       ? "Yes. This tool sends your input to the model server you choose, and only when you run it."
       : network === "shared"
         ? "Only if you share it. It is saved in this browser. When you share, changes are encrypted on your device and passed to the people with your link. An encrypted copy may be kept online until you stop sharing, so the link works when you are away. The server cannot read it."

@@ -23,6 +23,9 @@ const modelWorkerPolicy = policies.modelWorker.join("; ");
 // AI models are fetched by this worker alone, after the user agrees. It may read from huggingface.co and the hosts it redirects to.
 const downloadWorkerPolicy = policies.downloadWorker.join("; ");
 
+// The API client's worker reaches the address the person typed, when they press Send or Connect.
+const requestWorkerPolicy = policies.requestWorker.join("; ");
+
 const nextConfig: NextConfig = {
   // Names each build, so that the service worker knows a new one and drops the old caches.
   env: { NEXT_PUBLIC_BUILD: Date.now().toString(36) },
@@ -50,6 +53,7 @@ const nextConfig: NextConfig = {
           { source: "/vendor/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }] },
           // Later rules win, so this replaces the policy above for one file.
           { source: "/model-worker.js", headers: [{ key: "Content-Security-Policy", value: modelWorkerPolicy }] },
+          { source: "/request-worker.js", headers: [{ key: "Content-Security-Policy", value: requestWorkerPolicy }] },
           { source: "/download-worker.js", headers: [{ key: "Content-Security-Policy", value: downloadWorkerPolicy }] },
         ],
       }),

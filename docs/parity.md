@@ -80,3 +80,7 @@ These are not built, and cannot be while files stay in one browser with no sign-
 
 1. Folders, trash and version history for documents and whiteboards.
 2. Speaker notes in .pptx, and an outline for Docs.
+
+## API client (not part of Google Workspace)
+
+HTTP requests (methods, query parameters, headers, bearer, basic and API key authorisation, JSON, text and form bodies), environments with `{{variables}}`, folders, history, a response viewer, WebSocket messages, cURL import and copy, and Postman 2.1 collections and environments. It runs in the browser, so servers must allow web pages (CORS), some headers cannot be set, and files cannot be uploaded in a body. Scripts and tests are not run.

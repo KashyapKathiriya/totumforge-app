@@ -20,5 +20,9 @@
   "downloadWorker": [
     "default-src 'none'",
     "connect-src https://huggingface.co https://*.huggingface.co https://*.hf.co"
+  ],
+  "requestWorker": [
+    "default-src 'none'",
+    "connect-src http: https: ws: wss:"
   ]
 }
