@@ -236,7 +236,7 @@ export function Files() {
       ))}
     </Empty>
   ) : (
-    <Empty icon={FilesIcon} title="Nothing here yet" text="Start something new, or import a Word, Excel, PowerPoint, CSV or Markdown file. It all stays on this device.">
+    <Empty icon={FilesIcon} title="Nothing here yet" text="Start something new, or import a Word, Excel, PowerPoint, CSV, Markdown or LaTeX file. It all stays on this device.">
       {starts(APPS.slice(0, 3))}
       {importButton}
     </Empty>

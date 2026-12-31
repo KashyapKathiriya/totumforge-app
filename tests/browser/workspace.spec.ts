@@ -249,3 +249,19 @@ test("words in a document can be commented on, answered and resolved, and it is 
   await panel.getByRole("button", { name: "Resolved (1)" }).click();
   await expect(panel.getByRole("button", { name: "Reopen" })).toBeVisible();
 });
+
+// Glass panels are see-through. A menu that opens over the page's text must not be.
+test("the top bar's menus stay readable over the page on glass", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("totumforge:prefs", JSON.stringify({ version: 4, look: "glass", accent: "ocean", radius: 4, surface: "glass" }));
+  });
+  await page.goto("/");
+  const solid = (selector: string) =>
+    page.locator(selector).evaluate((menu) => Number(getComputedStyle(menu).backgroundColor.match(/[\d.]+/g)![3] ?? 1));
+
+  await page.getByRole("button", { name: "Workspace", exact: true }).click();
+  expect(await solid(".ws-menu.named")).toBeGreaterThan(0.9);
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Tools", exact: true }).click();
+  expect(await solid(".tools-menu")).toBeGreaterThan(0.9);
+});

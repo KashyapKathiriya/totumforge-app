@@ -66,6 +66,16 @@ These are not built, and cannot be while files stay in one browser with no sign-
 | Moving the layout's own boxes, charts, tables | No |
 | Transitions and animation | No |
 
+## LaTeX (compared with Overleaf)
+
+| Feature | Today |
+| --- | --- |
+| Edit with a preview beside it, problems with line numbers | Yes |
+| Article basics: sections, math, references, citations (thebibliography), lists, tables, theorems, own commands | Yes, in the built-in preview |
+| Full TeX engine, packages, custom classes, exact page layout | No. The preview is not TeX. |
+| BibTeX, several files, pictures | No |
+| PDF | Through the browser's print window |
+
 ## Next, by how often people would miss them
 
 1. Folders, trash and version history for documents and whiteboards.

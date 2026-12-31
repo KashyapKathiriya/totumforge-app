@@ -1,0 +1,87 @@
+.lx { display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+.lx-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.lx-bar .grow { flex: 1; }
+.lx-inserts { display: flex; flex-wrap: wrap; gap: 2px; }
+.lx-sides { display: none; }
+.lx-sides [aria-pressed="true"] { background: var(--wash); font-weight: 600; }
+.lx-panes { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; height: max(420px, calc(100dvh - 250px)); }
+.lx-write { display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+.lx-write .lx-source { flex: 1; min-height: 0; resize: none; field-sizing: fixed; padding: 14px 16px; font-family: var(--font-code); font-size: 0.875rem; line-height: 1.6; tab-size: 2; }
+.lx-problems { flex: none; max-height: 30%; overflow: auto; margin: 0; padding: 4px; list-style: none; border: 1px solid var(--line); border-radius: var(--radius-panel); }
+.lx-problems button { display: flex; gap: 12px; width: 100%; min-height: 32px; align-items: center; padding: 4px 10px; border: 0; border-radius: var(--radius); background: none; text-align: left; font-size: 0.8125rem; cursor: pointer; }
+.lx-problems button:hover { background: var(--soft); }
+.lx-problems .num { flex: none; color: var(--muted); }
+.lx-desk { overflow: auto; padding: 20px; border: 1px solid var(--line); border-radius: var(--radius-panel); background: var(--soft); }
+.lx-note { margin: 0; }
+.editor-frame .lx-panes { height: max(420px, calc(100dvh - 200px)); }
+
+/* The page is paper in every theme, as it will be in the PDF. */
+.lx-page { max-width: 720px; margin: 0 auto; min-height: 100%; padding: 56px 60px; background: #fff; color: #111; color-scheme: light; box-shadow: 0 1px 3px #0000001f; font-family: "Latin Modern Roman", "CMU Serif", KaTeX_Main, "Times New Roman", serif; font-size: 1.0625rem; line-height: 1.55; overflow-wrap: anywhere; }
+.lx-page :is(h1, h2, h3, h4, h5) { font-family: inherit; font-weight: 700; line-height: 1.25; letter-spacing: 0; color: inherit; }
+.lx-page h1 { font-size: 1.75rem; font-weight: 400; }
+.lx-page h2 { margin: 1.6em 0 0.6em; font-size: 1.35rem; }
+.lx-page h3 { margin: 1.3em 0 0.5em; font-size: 1.15rem; }
+.lx-page h4 { margin: 1.2em 0 0.4em; font-size: 1.05rem; }
+.lx-page p { margin: 0 0 0.75em; }
+.lx-page a { color: #1a4a9c; }
+.lx-page code, .lx-page pre { font-family: var(--font-code); font-size: 0.85em; }
+.lx-page pre { margin: 0.8em 0; padding: 10px 14px; background: #f4f4f4; white-space: pre-wrap; }
+.lx-page :is(ul, ol) { margin: 0 0 0.75em; padding-left: 2em; }
+.lx-page ul { list-style: disc; }
+.lx-page ol { list-style: decimal; }
+.lx-page li.lx-own { list-style: none; }
+.lx-page li p { margin-bottom: 0.25em; }
+.lx-page dt { font-weight: 700; }
+.lx-page dd { margin: 0 0 0.5em 2em; }
+.lx-page blockquote { margin: 0.8em 2em; }
+.lx-title { margin-bottom: 1.8em; text-align: center; }
+.lx-title p { margin: 0.4em 0 0; }
+.lx-page .lx-num { margin-right: 0.8em; color: inherit; }
+.lx-abstract { margin: 0 2.5em 1.5em; font-size: 0.95em; }
+.lx-abstract h4 { margin-top: 0; text-align: center; }
+.lx-toc ul { padding: 0; list-style: none; }
+.lx-toc a { color: inherit; text-decoration: none; }
+.lx-level-1 { padding-left: 1.6em; }
+.lx-level-2 { padding-left: 3.2em; }
+.lx-math { margin: 0.8em 0; overflow-x: auto; overflow-y: hidden; }
+.lx-center { text-align: center; }
+.lx-flushright { text-align: right; }
+.lx-page figure { margin: 1.2em 0; text-align: center; }
+.lx-page figcaption { margin-top: 0.6em; font-size: 0.95em; }
+.lx-tabular { margin: 0.8em auto; border-collapse: collapse; }
+.lx-tabular :is(tr, td) { border: 0; }
+.lx-tabular td { padding: 2px 12px; color: inherit; }
+.lx-tabular tr.lx-rule td { border-top: 1px solid #111; }
+.lx-tabular.lx-end { border-bottom: 1px solid #111; }
+.lx-theorem { margin: 0.9em 0; }
+.lx-theorem > p:first-of-type, .lx-proof > p:first-of-type { display: inline; }
+.lx-proof { margin: 0.9em 0; }
+.lx-qed { float: right; }
+.lx-sc { font-variant: small-caps; }
+.lx-sf { font-family: var(--font, sans-serif); }
+.lx-run { margin-right: 0.4em; }
+.lx-footnotes { margin-top: 2em; padding-top: 0.6em; border-top: 1px solid #999; font-size: 0.875em; }
+.lx-break { margin: 1.5em 0; border: 0; border-top: 1px dashed #bbb; }
+.lx-picture { display: inline-block; padding: 24px 32px; border: 1px dashed #999; color: #555; font-size: 0.875em; }
+.lx-bad { color: #a3161a; }
+
+.lx-print { display: none; }
+@media print {
+  body:has(> .lx-print) { margin: 0; background: none; }
+  body:has(> .lx-print) > :not(.lx-print) { display: none !important; }
+  body > .lx-print { display: block; max-width: none; padding: 0; box-shadow: none; }
+  .lx-print .lx-break { break-after: page; border: 0; margin: 0; }
+  .lx-print :is(h2, h3, h4) { break-after: avoid; }
+  .lx-print :is(figure, .lx-math, table) { break-inside: avoid; }
+}
+
+@media (max-width: 760px) {
+  .lx-sides { display: flex; flex-basis: 100%; gap: 2px; }
+  .lx-sides > * { flex: 1; }
+  .editor-frame .lx-panes { height: max(380px, calc(100dvh - 300px)); }
+  .lx-panes { grid-template-columns: minmax(0, 1fr); height: max(380px, calc(100dvh - 300px)); }
+  .lx[data-side="source"] .lx-desk, .lx[data-side="preview"] .lx-write { display: none; }
+  .lx[data-side="preview"] .lx-inserts { display: none; }
+  .lx-desk { padding: 8px; }
+  .lx-page { padding: 24px 18px; font-size: 1rem; }
+}

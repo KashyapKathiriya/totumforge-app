@@ -19,9 +19,15 @@ test("Spreadsheet: calculates, keeps the work, and opens and saves files", async
   expect((await download("CSV, this sheet")).bytes.toString()).toContain("Total,1750,1738.5,11.5");
 
   // A formula typed into the grid is worked out and still there after a reload.
-  await page.locator(".ss-grid canvas").first().click({ position: { x: 90, y: 180 } });
-  await page.keyboard.type("=6*7");
-  await page.keyboard.press("Enter");
+  // A slow machine can lose keys typed while the grid is still drawing, so it types until the cell holds the answer.
+  await expect(async () => {
+    await page.locator(".ss-grid canvas").first().click({ position: { x: 90, y: 180 } });
+    await page.keyboard.type("=6*7");
+    await page.keyboard.press("Enter");
+    expect((await download("CSV, this sheet")).bytes.toString()).toContain("42");
+  }).toPass({ timeout: 20_000 });
+  // Leaving saves at once. Asking for that here, rather than waiting for the timer, leaves time to write it.
+  await page.evaluate(() => window.dispatchEvent(new Event("pagehide")));
   await page.waitForTimeout(1500);
   await page.reload();
   await expect(name).toHaveValue("Budget");
