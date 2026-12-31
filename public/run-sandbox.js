@@ -59,6 +59,13 @@ function runner() {
   async function runPython(files, entry, base) {
     if (!python) {
       post("status", "Loading Python…");
+      // Python looks for the kind of worker it is in by loading an empty data: script. The policy refuses that,
+      // and Firefox logs the refusal as an error, so it is refused here instead.
+      const load = self.importScripts.bind(self);
+      self.importScripts = (...urls) => {
+        if (urls.some((url) => String(url).startsWith("data:"))) throw new TypeError("data: scripts are not allowed here.");
+        load(...urls);
+      };
       importScripts(`${base}pyodide.js`);
       python = await self.loadPyodide({ indexURL: base });
     }

@@ -27,7 +27,9 @@ const modelWorkerPolicy = "default-src 'none'; connect-src http: https:";
 // The API client's worker reaches the address the person typed, when they press Send or Connect.
 const requestWorkerPolicy = "default-src 'none'; connect-src http: https: ws: wss:";
 // The code sandbox's own page: an origin of its own, where the person's programs may be evaluated, with no network but the Python files.
-const sandboxPolicy = "sandbox allow-scripts; default-src 'none'; script-src 'self' blob: 'unsafe-eval' 'wasm-unsafe-eval'; connect-src 'self'; worker-src blob:; frame-ancestors 'self'";
+// A sandboxed document has an origin of its own, and Safari then matches 'self' to nothing inside its workers,
+// so the address the page was asked for at is named too. No other address is added.
+const sandboxPolicy = (site: string) => `sandbox allow-scripts; default-src 'none'; script-src 'self'${site} blob: 'unsafe-eval' 'wasm-unsafe-eval'; connect-src 'self'${site}; worker-src blob:; frame-ancestors 'self'`;
 const downloadWorkerPolicy = "default-src 'none'; connect-src https://huggingface.co https://*.huggingface.co https://*.hf.co";
 
 const nextConfig: NextConfig = {
@@ -54,9 +56,14 @@ const nextConfig: NextConfig = {
     {
       source: "/run-sandbox.html",
       headers: [
-        { key: "Content-Security-Policy", value: sandboxPolicy },
+        { key: "Content-Security-Policy", value: sandboxPolicy("") },
         { key: "X-Frame-Options", value: "SAMEORIGIN" },
       ],
+    },
+    {
+      source: "/run-sandbox.html",
+      has: [{ type: "header", key: "host", value: "(?<site>[A-Za-z0-9.-]+(?::[0-9]+)?)" }],
+      headers: [{ key: "Content-Security-Policy", value: sandboxPolicy(" http://:site") }],
     },
     // The sandbox has an origin of its own, so it needs leave to read these.
     { source: "/vendor/pyodide/:path*", headers: [{ key: "Access-Control-Allow-Origin", value: "*" }] },
