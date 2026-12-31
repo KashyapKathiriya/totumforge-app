@@ -15,30 +15,4 @@
 .er-blank { display: grid; place-items: center; padding: 10px; background: var(--wash); text-align: center; font-weight: 600; overflow: hidden; }
 .er-title { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-weight: 600; }
 .er progress { width: 100%; height: 4px; accent-color: var(--accent); }
-.er-bar .er-progress { width: auto; flex: 1; max-width: 320px; height: 8px; }
 
-.er-page { height: min(72vh, 760px); overflow: auto; border: 1px solid var(--line); border-radius: var(--radius-panel); background: var(--soft); color: var(--text); font-size: var(--er-size); line-height: 1.7; }
-.er-page[data-theme-page="paper"] { background: #fbfaf7; color: #1d1b18; color-scheme: light; }
-.er-page[data-theme-page="sepia"] { background: #f3e9d4; color: #3d2f1e; color-scheme: light; }
-.er-page[data-theme-page="night"] { background: #101114; color: #c9ccd1; color-scheme: dark; }
-.er-page[data-font="serif"] { font-family: Georgia, "Iowan Old Style", "Times New Roman", serif; }
-.er-column { max-width: 34em; margin: 0 auto; padding: 32px 22px 64px; overflow-wrap: anywhere; }
-.er-column p { margin: 0 0 0.9em; }
-.er-column p[data-quote] { margin-inline-start: 1.2em; font-style: italic; }
-.er-column h2, .er-column h3, .er-column h4 { line-height: 1.3; margin: 1.4em 0 0.6em; }
-.er-column h2:first-child { margin-top: 0; }
-.er-column img { display: block; max-width: 100%; height: auto; margin: 0 auto 1em; }
-.er-column pre { overflow: auto; font-family: var(--font-code); font-size: 0.85em; }
-.er-column table { border-collapse: collapse; }
-.er-column td { border: 1px solid currentcolor; padding: 4px 8px; }
-
-.er mark { border-radius: 2px; color: inherit; background: color-mix(in srgb, #ffd43b 45%, transparent); }
-.er mark[data-color="green"] { background: color-mix(in srgb, #51cf66 40%, transparent); }
-.er mark[data-color="blue"] { background: color-mix(in srgb, #4dabf7 40%, transparent); }
-
-.er-saved { max-height: 260px; overflow: auto; padding: 8px 12px; border: 1px solid var(--line); border-radius: var(--radius-panel); }
-.er-saved ul { margin: 0; padding: 0; list-style: none; }
-.er-saved li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--line); }
-.er-saved li button:first-child { display: flex; flex: 1 1 260px; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 36px; border: 0; background: none; color: inherit; text-align: left; cursor: pointer; }
-.er-saved li button svg { width: 16px; height: 16px; }
-.er-saved li input { flex: 1 1 180px; min-width: 0; }

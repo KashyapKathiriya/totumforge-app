@@ -4,7 +4,7 @@ import { routeBetween } from "@/engine/convert/graph";
 import type { Block } from "@/engine/core/html-blocks";
 import { bookKind, readEbook } from "@/engine/core/read-ebook";
 import { mobi } from "@/engine/convert/mobi-sample";
-import { addMark, cleanShelf, markSpans, progressOf } from "@/engine/books";
+import { addMark, atOfPage, cleanShelf, markSpans, minutesLeft, pageOf, placeAt, progressOf } from "@/engine/books";
 
 const file = (name: string, body: BlobPart) => ({ name, blob: new Blob([body]) });
 const PIXEL = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/iZk9HQAAAABJRU5ErkJggg==";
@@ -62,8 +62,34 @@ describe("the reader's shelf", () => {
   it("counts progress by length and cleans what was saved", () => {
     expect(progressOf([100, 300], 1, 0.5)).toBe(0.625);
     const shelf = cleanShelf({ look: { size: 90 }, books: { a: { cover: "http://x", highlights: [mark(5, 5)] } } });
-    expect(shelf.look.size).toBe(28);
+    expect(shelf.look.size).toBe(32);
     expect(shelf.books.a).toMatchObject({ cover: "", highlights: [] });
+  });
+  it("keeps the way a reader likes to read, and repairs what cannot be", () => {
+    expect(cleanShelf(null).look).toEqual({ theme: "auto", size: 19, font: "serif", leading: 1.65, margins: "normal", mode: "paged", justify: false });
+    const look = cleanShelf({ look: { theme: "black", font: "book", leading: 9, margins: "wide", mode: "scroll", justify: true } }).look;
+    expect(look).toMatchObject({ theme: "black", font: "book", leading: 2, margins: "wide", mode: "scroll", justify: true });
+    expect(cleanShelf({ look: { theme: "neon", font: "comic", leading: "x", margins: 3, mode: 1, justify: "yes" } }).look).toMatchObject({ theme: "auto", font: "serif", leading: 1.65, margins: "normal", mode: "paged", justify: false });
+  });
+  it("finds a place from how far through the book it is, the reverse of progressOf", () => {
+    const sizes = [100, 300, 100];
+    expect(placeAt(sizes, 0)).toEqual({ chapter: 0, at: 0 });
+    expect(placeAt(sizes, 0.5)).toEqual({ chapter: 1, at: 0.5 });
+    expect(placeAt(sizes, 1)).toEqual({ chapter: 2, at: 1 });
+    for (const progress of [0.1, 0.35, 0.9]) {
+      const { chapter, at } = placeAt(sizes, progress);
+      expect(progressOf(sizes, chapter, at)).toBeCloseTo(progress, 5);
+    }
+    expect(placeAt([], 0.5)).toEqual({ chapter: 0, at: 0 });
+  });
+  it("turns a place into a page and back without drifting", () => {
+    expect(pageOf(0, 12)).toBe(0);
+    expect(pageOf(1, 12)).toBe(11);
+    expect(pageOf(0.5, 1)).toBe(0);
+    for (let page = 0; page < 12; page++) expect(pageOf(atOfPage(page, 12), 12)).toBe(page);
+    expect(atOfPage(3, 1)).toBe(0);
+    expect(minutesLeft(5500, 0)).toBe(5);
+    expect(minutesLeft(5500, 1)).toBe(0);
   });
 });
 
