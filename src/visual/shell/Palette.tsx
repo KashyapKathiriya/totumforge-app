@@ -1,6 +1,8 @@
 "use client";
 import {
   Bookmark,
+  Eye,
+  EyeOff,
   CornerDownLeft,
   Keyboard,
   BookOpen,
@@ -18,7 +20,7 @@ import {
   type LucideIcon,
   Zap,
 } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { getTool, parseCommand, run, tools, type CategoryId, type ToolDeclaration } from "@/bridge";
 import { EmptyState } from "@/visual/components/controls";
@@ -27,7 +29,7 @@ import { categories, getCategory, toolsIn } from "@/visual/lib/categories";
 import { cn } from "@/visual/lib/cn";
 import { plural } from "@/visual/lib/plural";
 import { showKeys } from "@/visual/lib/keys";
-import { DEFAULT_LIBRARY, library } from "@/visual/lib/library";
+import { DEFAULT_LIBRARY, hideTool, library } from "@/visual/lib/library";
 import { copyText, outputText } from "@/visual/lib/output";
 import {
   LAYOUTS,
@@ -46,7 +48,7 @@ import {
 import { prepare } from "@/visual/lib/sessions";
 import { useStore } from "@/visual/lib/useStore";
 import { useVisible } from "@/visual/lib/visible";
-import { arranging, findConversion, palette, searchTools, shortcutsOpen, type Picker } from "@/visual/lib/ui";
+import { arranging, findConversion, palette, searchTools, shortcutsOpen, toast, type Picker } from "@/visual/lib/ui";
 import { useIsMac } from "@/visual/lib/useIsMac";
 import { Dialog } from "./Dialog";
 
@@ -97,9 +99,10 @@ function useAnswer(query: string, enabled: boolean): string | null {
 function PaletteDialog({ picker }: { picker: Picker | null }) {
   const id = useId();
   const router = useRouter();
+  const path = usePathname();
   const mac = useIsMac();
   const list = useRef<HTMLUListElement>(null);
-  const { bench, recent, presets, keys } = useStore(library, null) ?? DEFAULT_LIBRARY;
+  const { bench, recent, presets, keys, hidden } = useStore(library, null) ?? DEFAULT_LIBRARY;
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState(0);
   const [scope, setScope] = useState<Scope>("all");
@@ -117,7 +120,25 @@ function PaletteDialog({ picker }: { picker: Picker | null }) {
       tool,
       run: () => (picker ? picker.pick(tool) : open(tool)),
     });
+    // On a tool's own page, search offers to take that tool out of the lists you browse (or put it back).
+    const here = path?.startsWith("/tools/") ? getTool(path.slice(7).replace(/\/$/, "")) : undefined;
+    const away = here ? hidden.tools.includes(here.slug) : false;
+    const tidy: Item[] = here
+      ? [
+          {
+            key: "hide-here",
+            label: away ? `Show ${here.name} in lists` : `Hide ${here.name} from lists`,
+            note: "Search still finds it",
+            icon: away ? Eye : EyeOff,
+            run: () => {
+              hideTool(here.slug, !away);
+              toast(away ? `${here.name} is back in the lists` : `${here.name} hidden from the lists`, () => hideTool(here.slug, away));
+            },
+          },
+        ]
+      : [];
     const actions: Item[] = [
+      ...tidy,
       { key: "home", label: "Home", icon: House, note: showKeys(keys.home, mac), run: () => router.push("/") },
       { key: "tools", label: "All categories", icon: List, note: showKeys(keys.tools, mac), run: () => router.push("/tools") },
       ...(power ? [{ key: "pipelines", label: "Pipelines", icon: Workflow, run: () => router.push("/pipelines") }] : []),
@@ -231,7 +252,7 @@ function PaletteDialog({ picker }: { picker: Picker | null }) {
       },
       { name: "Go to and change", items: actions.filter((action) => action.label.toLowerCase().includes(q)) },
     ];
-  }, [query, picker, answer, bench, recent, presets, keys, mac, router, power, visible.categories]);
+  }, [query, picker, answer, bench, recent, presets, keys, mac, router, power, visible.categories, path, hidden.tools]);
 
   const shown = groups.filter((group) => group.items.length && (picker || scope === "all" || (scope === "places") === PLACES.has(group.name)));
   const items = shown.flatMap((group) => group.items);

@@ -1,6 +1,6 @@
 "use client";
 import { platform } from "@/platform/current";
-import { ChevronRight, Download, Eye, EyeOff, Laptop, Pin, Share2 } from "lucide-react";
+import { ChevronRight, Download, Laptop, Pin, Share2 } from "lucide-react";
 import Link from "next/link";
 import { useEffect } from "react";
 import { getTool, type ToolDeclaration } from "@/bridge";
@@ -10,7 +10,7 @@ import { Button } from "@/visual/components/controls";
 import { Glyph } from "@/visual/components/Glyph";
 import { GUIDE_LIST } from "@/visual/lib/guides/list";
 import { getCategory, jobGroups, toolsIn } from "@/visual/lib/categories";
-import { DEFAULT_LIBRARY, hideTool, isPinned, library, pin, unpin } from "@/visual/lib/library";
+import { DEFAULT_LIBRARY, isPinned, library, pin, unpin } from "@/visual/lib/library";
 import { useEarlyInput } from "@/visual/lib/earlyInput";
 import { useStore } from "@/visual/lib/useStore";
 import { toast } from "@/visual/lib/ui";
@@ -30,8 +30,7 @@ const NETWORK = {
 };
 
 function ToolHeader({ tool }: { tool: ToolDeclaration }) {
-  const { bench, hidden } = useStore(library, null) ?? DEFAULT_LIBRARY;
-  const away = hidden.tools.includes(tool.slug);
+  const { bench } = useStore(library, null) ?? DEFAULT_LIBRARY;
   const [session] = useSession(tool.slug);
   const pinned = isPinned(tool.slug, bench);
   const network = NETWORK[tool.network];
@@ -43,10 +42,6 @@ function ToolHeader({ tool }: { tool: ToolDeclaration }) {
     }
     unpin(tool.slug);
     toast(`${tool.name} removed from your bench`, () => pin(tool.slug, bench.indexOf(tool.slug)));
-  };
-  const toggleHidden = () => {
-    hideTool(tool.slug, !away);
-    toast(away ? `${tool.name} is back in the lists` : `${tool.name} hidden from the lists. Search still finds it`, () => hideTool(tool.slug, away));
   };
   const share = () => {
     const query = shareQuery(tool, session.options);
@@ -66,9 +61,6 @@ function ToolHeader({ tool }: { tool: ToolDeclaration }) {
       </span>
       <Button icon={Pin} className={pinned ? "on" : undefined} onClick={togglePin}>
         <span className="label">{pinned ? "Remove from bench" : "Pin to bench"}</span>
-      </Button>
-      <Button icon={away ? Eye : EyeOff} className="power-only" onClick={toggleHidden}>
-        <span className="label">{away ? "Show in lists" : "Hide from lists"}</span>
       </Button>
       {canShare(tool) && (
         <Button icon={Share2} className="power-only" onClick={share}>

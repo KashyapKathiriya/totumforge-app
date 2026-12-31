@@ -244,7 +244,7 @@ function Hiding() {
           </ul>
         </>
       ) : (
-        <p className="caption">No tools are hidden. In Power mode, each tool page has a “Hide from lists” button.</p>
+        <p className="caption">No tools are hidden. While you are on a tool, open search and choose “Hide … from lists”.</p>
       )}
     </>
   );

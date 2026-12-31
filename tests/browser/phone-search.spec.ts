@@ -5,7 +5,10 @@ test.use({ viewport: { width: 390, height: 844 } });
 
 test("search opens as a full-width sheet with scope chips, and closes with Escape or its button", async ({ page }) => {
   await open(page, "/tools");
-  await page.getByRole("button", { name: /search/i }).first().click();
+  await page
+    .getByRole("button", { name: /search/i })
+    .first()
+    .click();
   const sheet = page.getByRole("dialog", { name: "Search" });
   await expect(sheet).toBeVisible();
   const box = (await sheet.boundingBox())!;
@@ -19,11 +22,19 @@ test("search opens as a full-width sheet with scope chips, and closes with Escap
   await expect(sheet.getByRole("group", { name: "Categories" })).toHaveCount(0);
   await scopes.getByRole("button", { name: "Pages and settings" }).click();
   await expect(sheet.getByRole("group", { name: "Categories" })).toBeVisible();
-  expect(await new AxeBuilder({ page }).include('[role="dialog"]').analyze().then((r) => r.violations.map((v) => v.id))).toEqual([]);
+  expect(
+    await new AxeBuilder({ page })
+      .include('[role="dialog"]')
+      .analyze()
+      .then((r) => r.violations.map((v) => v.id)),
+  ).toEqual([]);
   // The same key press that Android's Back sends to the open dialog (src/platform/back.ts).
   await page.keyboard.press("Escape");
   await expect(sheet).toBeHidden();
-  await page.getByRole("button", { name: /search/i }).first().click();
+  await page
+    .getByRole("button", { name: /search/i })
+    .first()
+    .click();
   await sheet.getByRole("button", { name: "Close search" }).click();
   await expect(sheet).toBeHidden();
 });
@@ -39,12 +50,22 @@ test("hiding a category removes it from the lists, search still finds it, and Se
   await open(page, "/settings");
   await page.getByRole("list", { name: "Categories" }).getByRole("switch", { name: "Security" }).click();
   await open(page, "/tools");
-  await expect(page.getByRole("main").getByRole("link", { name: /^Security\b/ }).first()).toBeVisible();
+  await expect(
+    page
+      .getByRole("main")
+      .getByRole("link", { name: /^Security\b/ })
+      .first(),
+  ).toBeVisible();
 });
 
-test("a tool can be hidden from its own page and shown again in Settings", async ({ page }) => {
+test("a tool can be hidden from search on its own page and shown again in Settings", async ({ page }) => {
   await open(page, "/tools/word-counter");
-  await page.getByRole("button", { name: "Hide from lists" }).click();
+  await page
+    .getByRole("button", { name: /search/i })
+    .first()
+    .click();
+  await page.getByRole("combobox", { name: "Search" }).fill("hide word counter");
+  await page.getByRole("option", { name: /Hide Word counter from lists/ }).click();
   await open(page, "/category/text");
   await expect(page.getByRole("link", { name: /^Word counter/ })).toHaveCount(0);
   await open(page, "/settings");
