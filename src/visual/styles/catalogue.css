@@ -361,3 +361,8 @@
   width: 18px;
   height: 18px;
 }
+
+/* The rest of a long group is one press away, so a phone does not scroll through hundreds of rows. */
+.tool-group .show-more {
+  margin-top: 12px;
+}
