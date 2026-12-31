@@ -1,10 +1,12 @@
 "use client";
+import { Input } from "@/visual/components/ui/input";
 import { Switch } from "@/visual/components/ui/switch";
 import { Textarea } from "@/visual/components/ui/textarea";
 import {
   ChevronRight,
   Copy,
   Database,
+  EyeOff,
   Gauge,
   Keyboard,
   LayoutDashboard,
@@ -12,6 +14,7 @@ import {
   Palette,
   PanelRight,
   Bot,
+  Search,
   Trash2,
   Undo2,
   Upload,
@@ -19,15 +22,17 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
-import { Button } from "@/visual/components/controls";
+import { createContext, useContext, useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import { getTool } from "@/bridge";
+import { Button, EmptyState } from "@/visual/components/controls";
 import { ColorSets, LookControl } from "@/visual/components/LookControls";
 import { Workspaces } from "@/visual/home/Workspaces";
 import { readBackup, writeBackup } from "@/visual/lib/backup";
 import { useEarlyInput } from "@/visual/lib/earlyInput";
 import { eraseEverything } from "@/visual/lib/erase";
 import { history } from "@/visual/lib/history";
-import { currentLibrary, DEFAULT_LIBRARY, updateLibrary, type Library } from "@/visual/lib/library";
+import { categories } from "@/visual/lib/categories";
+import { currentLibrary, DEFAULT_LIBRARY, hideCategory, hideTool, library, updateLibrary, type Library } from "@/visual/lib/library";
 import { connections, removeConnection } from "@/visual/lib/model";
 import { copyText } from "@/visual/lib/output";
 import {
@@ -49,6 +54,9 @@ import { arranging, shortcutsOpen, toast } from "@/visual/lib/ui";
 import { useStore } from "@/visual/lib/useStore";
 import { DataSettings } from "@/visual/shell/DataSettings";
 import { Dialog } from "@/visual/shell/Dialog";
+
+/** What is typed in the search field, for the sections below it. */
+const Finding = createContext("");
 
 const Looks = ({ current }: { current: Prefs["look"] }) => (
   <div className="looks" role="group" aria-label="Looks">
@@ -159,18 +167,31 @@ function LoadSettings({ onDone }: { onDone: () => void }) {
   );
 }
 
-const SECTIONS: { id: string; name: string; icon: typeof Zap; power?: true }[] = [
-  { id: "mode", name: "Mode", icon: Zap },
-  { id: "layout", name: "Layout", icon: LayoutTemplate },
-  { id: "look", name: "Appearance", icon: Palette },
-  { id: "home", name: "Home page", icon: LayoutDashboard, power: true },
-  { id: "tools", name: "Tool pages", icon: PanelRight, power: true },
-  { id: "data", name: "History and data", icon: Database },
-  { id: "ai", name: "AI connections", icon: Bot },
-  { id: "keys", name: "Shortcuts", icon: Keyboard },
+/** `words` are what someone might type to find a section, besides its name. */
+const SECTIONS: { id: string; name: string; icon: typeof Zap; power?: true; words: string }[] = [
+  { id: "mode", name: "Mode", icon: Zap, words: "simple power advanced lightning" },
+  { id: "layout", name: "Layout", icon: LayoutTemplate, words: "spotlight suite console classic home arrangement" },
+  { id: "look", name: "Appearance", icon: Palette, words: "theme dark light color accent font size text density corners glass motion animation" },
+  { id: "hide", name: "Hide what I don't use", icon: EyeOff, words: "hidden hide show categories tools tidy remove" },
+  { id: "home", name: "Home page", icon: LayoutDashboard, power: true, words: "arrange workspaces panels" },
+  { id: "tools", name: "Tool pages", icon: PanelRight, power: true, words: "options width top side" },
+  { id: "data", name: "History and data", icon: Database, words: "history backup export import reset erase delete clear json privacy storage" },
+  { id: "ai", name: "AI connections", icon: Bot, words: "model key connection api" },
+  { id: "keys", name: "Shortcuts", icon: Keyboard, words: "keyboard keys hotkeys" },
 ];
+/** A section matches when every word typed is in its name or its words. */
+const matches = (section: (typeof SECTIONS)[number], find: string) => {
+  const text = `${section.name} ${section.words}`.toLowerCase();
+  return find
+    .toLowerCase()
+    .split(/\s+/)
+    .filter(Boolean)
+    .every((word) => text.includes(word));
+};
 const Group = ({ id, children }: { id: string; children: ReactNode }) => {
   const section = SECTIONS.find((each) => each.id === id)!;
+  const find = useContext(Finding);
+  if (find && !matches(section, find)) return null;
   return (
     <section className={section.power ? "settings-group power-only" : "settings-group"} id={id} aria-labelledby={`${id}-title`}>
       <h2 id={`${id}-title`}>{section.name}</h2>
@@ -178,6 +199,56 @@ const Group = ({ id, children }: { id: string; children: ReactNode }) => {
     </section>
   );
 };
+
+function Hiding() {
+  const { hidden } = useStore(library, null) ?? DEFAULT_LIBRARY;
+  const left = categories.filter((c) => !hidden.categories.includes(c.id)).length;
+  return (
+    <>
+      <p className="caption">
+        Hidden categories and tools leave the lists you browse. Search still finds them, and you can bring them back here. Your files and saved work
+        are not touched.
+      </p>
+      <ul className="hide-list" aria-label="Categories">
+        {categories.map((c) => {
+          const shown = !hidden.categories.includes(c.id);
+          return (
+            <li key={c.id}>
+              <label className="switch">
+                {c.name}
+                <Switch
+                  checked={shown}
+                  // At least one category stays, so there is always something to browse.
+                  disabled={shown && left <= 1}
+                  onCheckedChange={(checked) => hideCategory(c.id, !checked)}
+                />
+              </label>
+            </li>
+          );
+        })}
+      </ul>
+      {hidden.tools.length ? (
+        <>
+          <div className="field-label">Hidden tools</div>
+          <ul className="connection-list" aria-label="Hidden tools">
+            {hidden.tools.map((slug) => (
+              <li key={slug}>
+                <span>
+                  <b>{getTool(slug)?.name ?? slug}</b>
+                </span>
+                <Button aria-label={`Show ${getTool(slug)?.name ?? slug} again`} onClick={() => hideTool(slug, false)}>
+                  Show
+                </Button>
+              </li>
+            ))}
+          </ul>
+        </>
+      ) : (
+        <p className="caption">No tools are hidden. In Power mode, each tool page has a “Hide from lists” button.</p>
+      )}
+    </>
+  );
+}
 
 function HistorySwitch() {
   const saved = useStore(history.store, null);
@@ -259,114 +330,139 @@ export function SettingsPage() {
   const prefs = useStore(prefsStore, DEFAULT_PREFS);
   const router = useRouter();
   const [loading, setLoading] = useState(false);
+  const [typed, setTyped] = useState("");
+  const find = typed.trim();
+  // Power-only sections are out of reach in simple mode, so a search does not offer them.
+  const found = SECTIONS.filter((section) => (!find || matches(section, find)) && (!find || prefs.power || !section.power));
   return (
-    <div className="catalogue">
-      <nav className="crumbs" aria-label="Breadcrumb">
-        <Link href="/">Home</Link>
-        <ChevronRight aria-hidden />
-        <span aria-current="page">Settings</span>
-      </nav>
-      <nav className="category-nav" aria-label="Settings sections">
-        {SECTIONS.map(({ id, name, icon: Icon, power }) => (
-          <a key={id} href={`#${id}`} className={power ? "power-only" : undefined}>
-            <Icon aria-hidden />
-            {name}
-          </a>
-        ))}
-      </nav>
-      <div className="catalogue-main settings">
-        <h1>Settings</h1>
-        <p className="lead">Saved on this device. Changes apply at once.</p>
-        <Group id="mode">
-          <Modes power={prefs.power} />
-          <p className="caption">Power mode is saved on this device. Turn it on or off any time with the lightning button at the top.</p>
-        </Group>
-        <Group id="layout">
-          <Layouts current={prefs.layout} />
-          <p className="caption">Choosing a layout also picks the look made for it. You can change the look below and keep the layout.</p>
-        </Group>
-        <Group id="look">
-          <Looks current={prefs.look} />
-          <ColorSets accent={prefs.accent} />
-          <LookControl name="theme" prefs={prefs} />
-          <div className="power-only fine">
-            <LookControl name="tone" prefs={prefs} />
-            <LookControl name="categoryColors" prefs={prefs} />
-            <LookControl name="font" prefs={prefs} />
-            <LookControl name="codeFont" prefs={prefs} />
-            <LookControl name="size" prefs={prefs} />
-            <LookControl name="density" prefs={prefs} />
-            <LookControl name="radius" prefs={prefs} />
-            <LookControl name="surface" prefs={prefs} />
+    <Finding value={find}>
+      <div className="catalogue">
+        <nav className="crumbs" aria-label="Breadcrumb">
+          <Link href="/">Home</Link>
+          <ChevronRight aria-hidden />
+          <span aria-current="page">Settings</span>
+        </nav>
+        <nav className="category-nav" aria-label="Settings sections">
+          {found.map(({ id, name, icon: Icon, power }) => (
+            <a key={id} href={`#${id}`} className={power ? "power-only" : undefined}>
+              <Icon aria-hidden />
+              {name}
+            </a>
+          ))}
+        </nav>
+        <div className="catalogue-main settings">
+          <h1>Settings</h1>
+          <p className="lead">Saved on this device. Changes apply at once.</p>
+          <div className="filter-box settings-find">
+            <Search aria-hidden />
+            <Input
+              className="q"
+              type="search"
+              placeholder="Search settings, such as dark or backup"
+              aria-label="Search settings"
+              value={typed}
+              onChange={(event) => setTyped(event.target.value)}
+            />
           </div>
-          <LookControl name="motion" prefs={prefs} />
-          <p className="simple-only caption">
-            Fonts, text size, spacing, corners and glass are in{" "}
-            <Button variant="ghost" className="inline-action" icon={Zap} onClick={togglePower}>
-              Power mode
-            </Button>
-          </p>
-        </Group>
-        <Group id="home">
-          <div className="row">
-            <Button
-              icon={LayoutDashboard}
-              onClick={() => {
-                arranging.set(true);
-                router.push("/");
-              }}
-            >
-              Arrange the page
-            </Button>
-          </div>
-          <div className="field">
-            <div className="field-label">Workspaces</div>
-            <Workspaces home={prefs.home} />
-          </div>
-        </Group>
-        <Group id="tools">
-          <LookControl name="options" prefs={prefs} />
-          {prefs.options !== "top" && <LookControl name="optionsWidth" prefs={prefs} />}
-        </Group>
-        <Group id="data">
-          <HistorySwitch />
-          <div className="row">
-            <DataSettings />
-          </div>
-          <div className="row power-only">
-            <Button icon={Copy} onClick={() => copyText(writeBackup(current()), "Settings copied")}>
-              Copy settings as JSON
-            </Button>
-            <Button icon={Upload} aria-expanded={loading} onClick={() => setLoading(!loading)}>
-              Load settings
-            </Button>
-          </div>
-          {loading && <LoadSettings onDone={() => setLoading(false)} />}
-          <div className="row">
-            <Button
-              icon={Undo2}
-              onClick={() => {
-                const old = current();
-                replace({ prefs: DEFAULT_PREFS, library: DEFAULT_LIBRARY });
-                toast("Settings are back to defaults", () => replace(old));
-              }}
-            >
-              Reset settings
-            </Button>
-            <Erase />
-          </div>
-        </Group>
-        <Group id="ai">
-          <Connections />
-        </Group>
-        <Group id="keys">
-          <div className="row">
-            <Button icon={Keyboard} onClick={() => shortcutsOpen.set(true)}>
-              Keyboard shortcuts
-            </Button>
-          </div>
-        </Group>
+          {find && !found.length && (
+            <EmptyState title={`No setting matches “${find}”`} actions={<Button onClick={() => setTyped("")}>Clear search</Button>}>
+              <p>Try a shorter word, such as “theme”, “backup” or “shortcut”.</p>
+            </EmptyState>
+          )}
+          <Group id="mode">
+            <Modes power={prefs.power} />
+            <p className="caption">Power mode is saved on this device. Turn it on or off any time with the lightning button at the top.</p>
+          </Group>
+          <Group id="layout">
+            <Layouts current={prefs.layout} />
+            <p className="caption">Choosing a layout also picks the look made for it. You can change the look below and keep the layout.</p>
+          </Group>
+          <Group id="look">
+            <Looks current={prefs.look} />
+            <ColorSets accent={prefs.accent} />
+            <LookControl name="theme" prefs={prefs} />
+            <div className="power-only fine">
+              <LookControl name="tone" prefs={prefs} />
+              <LookControl name="categoryColors" prefs={prefs} />
+              <LookControl name="font" prefs={prefs} />
+              <LookControl name="codeFont" prefs={prefs} />
+              <LookControl name="size" prefs={prefs} />
+              <LookControl name="density" prefs={prefs} />
+              <LookControl name="radius" prefs={prefs} />
+              <LookControl name="surface" prefs={prefs} />
+            </div>
+            <LookControl name="motion" prefs={prefs} />
+            <p className="simple-only caption">
+              Fonts, text size, spacing, corners and glass are in{" "}
+              <Button variant="ghost" className="inline-action" icon={Zap} onClick={togglePower}>
+                Power mode
+              </Button>
+            </p>
+          </Group>
+          <Group id="hide">
+            <Hiding />
+          </Group>
+          <Group id="home">
+            <div className="row">
+              <Button
+                icon={LayoutDashboard}
+                onClick={() => {
+                  arranging.set(true);
+                  router.push("/");
+                }}
+              >
+                Arrange the page
+              </Button>
+            </div>
+            <div className="field">
+              <div className="field-label">Workspaces</div>
+              <Workspaces home={prefs.home} />
+            </div>
+          </Group>
+          <Group id="tools">
+            <LookControl name="options" prefs={prefs} />
+            {prefs.options !== "top" && <LookControl name="optionsWidth" prefs={prefs} />}
+          </Group>
+          <Group id="data">
+            <HistorySwitch />
+            <div className="row">
+              <DataSettings />
+            </div>
+            <div className="row power-only">
+              <Button icon={Copy} onClick={() => copyText(writeBackup(current()), "Settings copied")}>
+                Copy settings as JSON
+              </Button>
+              <Button icon={Upload} aria-expanded={loading} onClick={() => setLoading(!loading)}>
+                Load settings
+              </Button>
+            </div>
+            {loading && <LoadSettings onDone={() => setLoading(false)} />}
+            <div className="row">
+              <Button
+                icon={Undo2}
+                onClick={() => {
+                  const old = current();
+                  replace({ prefs: DEFAULT_PREFS, library: DEFAULT_LIBRARY });
+                  toast("Settings are back to defaults", () => replace(old));
+                }}
+              >
+                Reset settings
+              </Button>
+              <Erase />
+            </div>
+          </Group>
+          <Group id="ai">
+            <Connections />
+          </Group>
+          <Group id="keys">
+            <div className="row">
+              <Button icon={Keyboard} onClick={() => shortcutsOpen.set(true)}>
+                Keyboard shortcuts
+              </Button>
+            </div>
+          </Group>
+        </div>
       </div>
-    </div>
+    </Finding>
   );
 }

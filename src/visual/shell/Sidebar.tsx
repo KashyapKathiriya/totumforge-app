@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 import { getTool } from "@/bridge";
 import { Glyph } from "@/visual/components/Glyph";
-import { categories } from "@/visual/lib/categories";
+import { useVisible } from "@/visual/lib/visible";
 import { DEFAULT_LIBRARY, library } from "@/visual/lib/library";
 import { useStore } from "@/visual/lib/useStore";
 import { toggleSidebar } from "./toggleSidebar";
@@ -55,6 +55,7 @@ const Tools = ({ title, slugs, path }: { title: string; slugs: string[]; path?: 
 
 function Contents({ path }: { path?: string }) {
   const { bench, recent } = useStore(library, null) ?? DEFAULT_LIBRARY;
+  const { categories } = useVisible();
   return (
     <nav aria-label="Sidebar">
       <ul>

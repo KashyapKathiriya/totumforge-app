@@ -16,6 +16,8 @@ export interface Library {
   listView: "compact" | "details";
   /** How much of a tool the input takes, in percent, where the user moved the divider. */
   splits: Record<string, number>;
+  /** Categories and tools left out of browsing lists. Search still finds them, and Settings brings them back. */
+  hidden: { categories: string[]; tools: string[] };
 }
 
 export const DEFAULT_LIBRARY: Library = {
@@ -25,6 +27,7 @@ export const DEFAULT_LIBRARY: Library = {
   keys: DEFAULT_KEYS,
   listView: "details",
   splits: {},
+  hidden: { categories: [], tools: [] },
 };
 /** A preset's options as they are saved: everything the tool declares, apart from secrets such as passwords. */
 export function presetOptions(tool: Pick<ToolDeclaration, "options">, given: OptionValues): OptionValues {
@@ -73,6 +76,10 @@ export function cleanLibrary(input: unknown): Library {
       }),
     ) as Library["keys"],
     listView: given.listView === "compact" ? "compact" : "details",
+    hidden: {
+      categories: [...new Set(strings(isObject(given.hidden) ? given.hidden.categories : []))].slice(0, 40),
+      tools: [...new Set(strings(isObject(given.hidden) ? given.hidden.tools : []).filter(known))],
+    },
     splits: Object.fromEntries(
       Object.entries(isObject(given.splits) ? given.splits : {}).filter(
         (entry): entry is [string, number] => known(entry[0]) && typeof entry[1] === "number" && entry[1] >= MIN_SPLIT && entry[1] <= 100 - MIN_SPLIT,
@@ -203,6 +210,12 @@ export const isPinned = (slug: string, bench = currentLibrary().bench) => bench.
 export const pin = (slug: string, at?: number) =>
   updateLibrary((l) => (isPinned(slug, l.bench) ? l : { ...l, bench: l.bench.toSpliced(at ?? l.bench.length, 0, slug) }));
 export const unpin = (slug: string) => updateLibrary((l) => ({ ...l, bench: l.bench.filter((other) => other !== slug) }));
+
+const toggled = (list: string[], item: string, on: boolean) => (on ? [...new Set([...list, item])] : list.filter((other) => other !== item));
+export const hideCategory = (id: string, on: boolean) =>
+  updateLibrary((l) => ({ ...l, hidden: { ...l.hidden, categories: toggled(l.hidden.categories, id, on) } }));
+export const hideTool = (slug: string, on: boolean) =>
+  updateLibrary((l) => ({ ...l, hidden: { ...l.hidden, tools: toggled(l.hidden.tools, slug, on) } }));
 
 export const saveSplit = (slug: string, share: number) => updateLibrary((l) => ({ ...l, splits: { ...l.splits, [slug]: share } }));
 

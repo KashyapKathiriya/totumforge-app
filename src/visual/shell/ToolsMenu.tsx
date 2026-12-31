@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { getTool, type CategoryId } from "@/bridge";
 import { Glyph } from "@/visual/components/Glyph";
-import { categories, toolsIn } from "@/visual/lib/categories";
+import { useVisible } from "@/visual/lib/visible";
 import { DEFAULT_LIBRARY, library } from "@/visual/lib/library";
 import { palette } from "@/visual/lib/ui";
 import { useStore } from "@/visual/lib/useStore";
@@ -32,8 +32,11 @@ const Elsewhere = () => (
 /** Categories on the left, the tools of one of them on the right. */
 function Wide() {
   const { recent } = useStore(library, null) ?? DEFAULT_LIBRARY;
-  const [shown, setShown] = useState<CategoryId>(categories[0].id);
-  const category = categories.find(({ id }) => id === shown)!;
+  const { categories, toolsIn } = useVisible();
+  const [chosen, setShown] = useState<CategoryId>(categories[0].id);
+  // The category on show may have been hidden since it was picked.
+  const category = categories.find(({ id }) => id === chosen) ?? categories[0];
+  const shown = category.id;
   const inside = toolsIn(shown);
   return (
     <>
@@ -97,6 +100,7 @@ function Wide() {
 
 /** One column: a category opens where it is. */
 function Narrow({ onClose }: { onClose: () => void }) {
+  const { categories, toolsIn } = useVisible();
   const [shown, setShown] = useState<CategoryId | null>(null);
   return (
     <div className="stack">

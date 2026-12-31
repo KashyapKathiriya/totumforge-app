@@ -244,3 +244,5 @@ One style everywhere (`styles/base.css`): a slim thumb in `line-strong` on a cle
 ## Components
 
 Buttons, inputs, switches, checkboxes, sliders, choice groups and dialogs are shadcn/ui components (`src/visual/components/ui`). Their look comes from the tokens above, through the classes in `src/visual/styles`, so a change of theme, corner size or Glass applies to all of them.
+
+- Phone search is a full-width sheet pinned to the top, so the keyboard never covers it. It has scope chips (All, Tools, Pages and settings) and a Close button, and Back closes it first. Hiding categories or tools (Settings) only tidies the lists you browse; search still finds everything and Settings brings it back.

@@ -4,35 +4,38 @@ import Link from "next/link";
 import { getTool, tools } from "@/bridge";
 import { ToolList } from "@/visual/catalogue/ToolList";
 import { Glyph } from "@/visual/components/Glyph";
-import { categories, toolsIn } from "@/visual/lib/categories";
+import { useVisible } from "@/visual/lib/visible";
 import { GUIDE_LIST } from "@/visual/lib/guides/list";
 import { GuideCards } from "@/visual/pages/GuideCards";
 
-export const Categories = () => (
-  <section className="home-section" aria-labelledby="browse-title">
-    <header>
-      <h2 id="browse-title">Browse by category</h2>
-      <Link href="/tools">
-        All {tools.length} tools
-        <ArrowRight aria-hidden />
-      </Link>
-    </header>
-    <ul className="category-tiles">
-      {categories.map(({ id, name, line }) => (
-        <li key={id}>
-          <Link href={`/category/${id}`}>
-            <Glyph category={id} />
-            <span className="tool-text">
-              <b>{name}</b>
-              <span className="tool-description">{line}</span>
-            </span>
-            <span className="count num">{toolsIn(id).length}</span>
-          </Link>
-        </li>
-      ))}
-    </ul>
-  </section>
-);
+export const Categories = () => {
+  const { categories, toolsIn } = useVisible();
+  return (
+    <section className="home-section" aria-labelledby="browse-title">
+      <header>
+        <h2 id="browse-title">Browse by category</h2>
+        <Link href="/tools">
+          All {tools.length} tools
+          <ArrowRight aria-hidden />
+        </Link>
+      </header>
+      <ul className="category-tiles">
+        {categories.map(({ id, name, line }) => (
+          <li key={id}>
+            <Link href={`/category/${id}`}>
+              <Glyph category={id} />
+              <span className="tool-text">
+                <b>{name}</b>
+                <span className="tool-description">{line}</span>
+              </span>
+              <span className="count num">{toolsIn(id).length}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+};
 
 const POPULAR = [
   "json-formatter",
