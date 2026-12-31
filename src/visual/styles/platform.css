@@ -178,6 +178,16 @@
   flex-wrap: wrap;
   padding: 12px 24px 16px;
 }
+.import label.caption {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.import label.row.caption {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
 .name-pattern {
   display: grid;
   gap: 4px;

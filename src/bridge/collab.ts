@@ -4,7 +4,7 @@ import { httpCopies } from "@/engine/collab/copy-client";
 import { relayTransport } from "@/engine/collab/relay-client";
 import { platform } from "@/platform/current";
 
-export type { AppKind, Collab, CopyState, DocInfo, Person, Role, Session, Status } from "@/engine/collab/contract";
+export type { AppKind, Collab, CopyState, DocInfo, Person, Role, SavedDocument, Session, Status } from "@/engine/collab/contract";
 export { addComment, addReply, MOST_COMMENT, readComments, removeComment, setResolved, watchComments, type Comment } from "@/engine/collab/comments";
 export { fromBase64Url, toBase64Url } from "@/engine/collab/keys";
 
