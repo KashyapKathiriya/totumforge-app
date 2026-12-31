@@ -4,6 +4,8 @@ import android.content.res.Configuration
 import android.os.Bundle
 import android.webkit.WebView
 import androidx.activity.OnBackPressedCallback
+import android.graphics.Color
+import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -26,8 +28,16 @@ class MainActivity : TauriActivity() {
   @Volatile private var insets = "{}"
 
   override fun onCreate(savedInstanceState: Bundle?) {
-    enableEdgeToEdge()
+    val night = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
+    drawBars(night)
     super.onCreate(savedInstanceState)
+  }
+
+  // Both bars are see-through and the page shows behind them. The icons follow the page, not the phone's theme:
+  // an explicit style also stops Android from putting its own grey scrim behind the three-button bar.
+  private fun drawBars(dark: Boolean) {
+    val style = if (dark) SystemBarStyle.dark(Color.TRANSPARENT) else SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
+    enableEdgeToEdge(style, style)
   }
 
   // The page draws behind the system bars and keeps its controls clear of them (styles/insets.css).
@@ -35,10 +45,16 @@ class MainActivity : TauriActivity() {
     page = webView
     webView.settings.textZoom = (resources.configuration.fontScale * 100).roundToInt()
     val version = WebViewCompat.getCurrentWebViewPackage(this)?.versionName?.substringBefore('.')?.toIntOrNull() ?: 0
-    // It gives four numbers and takes nothing, so it does no harm that every frame can see it.
+    // It gives four numbers and takes one yes or no, so it does no harm that every frame can see it.
     webView.addJavascriptInterface(object {
       @android.webkit.JavascriptInterface
       fun insets(): String = this@MainActivity.insets
+
+      // The page says whether it is dark, so the clock and the gesture handle can be told apart from it.
+      @android.webkit.JavascriptInterface
+      fun bars(dark: Boolean) {
+        runOnUiThread { drawBars(dark) }
+      }
     }, "TotumShell")
     if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
       WebViewCompat.addDocumentStartJavaScript(webView, APPLY_INSETS, setOf(ORIGIN))
