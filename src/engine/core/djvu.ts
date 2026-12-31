@@ -7,27 +7,27 @@ import type { WasmDocument } from "djvu-rs";
 
 type Module = typeof import("djvu-rs");
 
-/** Where the engine of the decoder is found. The app serves it itself, copied from the package at build time. */
-let locate = async (variant: "simd128" | "scalar"): Promise<BufferSource> => {
-  const response = await fetch(`/vendor/djvu/${variant}/djvu_rs_bg.wasm`);
-  if (!response.ok) throw new ToolError("asset_unavailable", "The DjVu reader could not be loaded.", { fix: "Reload the page and try again." });
-  return response.arrayBuffer();
+/**
+ * The app serves the decoder itself, copied from the package into /vendor/djvu when it is built. It is loaded from
+ * there when a book is opened, so that it is neither bundled into the pages nor loaded from another site.
+ */
+let load = async (): Promise<Module> => {
+  const address = "/vendor/djvu/djvu_rs.js";
+  const decoder = (await import(/* webpackIgnore: true */ /* turbopackIgnore: true */ /* @vite-ignore */ address)) as Module;
+  await decoder.default();
+  return decoder;
 };
-/** For tests outside a browser, which read the file from disk. */
-export const locateDjvuEngine = (find: typeof locate) => {
-  locate = find;
+/** For tests outside a browser, which read the engine from disk. */
+export const setDjvuEngine = (find: () => Promise<Module>) => {
+  load = find;
   ready = undefined;
 };
 
 let ready: Promise<Module> | undefined;
 function engine(): Promise<Module> {
-  ready ??= (async () => {
-    const decoder = await import("djvu-rs");
-    await decoder.default(await locate(decoder.wasmSimd128Supported() ? "simd128" : "scalar"));
-    return decoder;
-  })().catch((error) => {
+  ready ??= load().catch((error) => {
     ready = undefined;
-    throw error;
+    throw new ToolError("asset_unavailable", "The DjVu reader could not be loaded.", { fix: "Reload the page and try again.", details: String(error) });
   });
   return ready;
 }
