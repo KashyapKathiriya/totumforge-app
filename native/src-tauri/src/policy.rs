@@ -14,6 +14,7 @@ pub struct Policies {
     worker: String,
     model_worker: String,
     download_worker: String,
+    request_worker: String,
 }
 
 impl Policies {
@@ -33,6 +34,7 @@ impl Policies {
             worker: rules("page").join("; "),
             model_worker: rules("modelWorker").join("; "),
             download_worker: rules("downloadWorker").join("; "),
+            request_worker: rules("requestWorker").join("; "),
         }
     }
 
@@ -41,6 +43,7 @@ impl Policies {
         match path {
             "/model-worker.js" => &self.model_worker,
             "/download-worker.js" => &self.download_worker,
+            "/request-worker.js" => &self.request_worker,
             _ if content_type.starts_with("text/html") => &self.page,
             _ => &self.worker,
         }
@@ -62,5 +65,6 @@ mod tests {
         assert!(!worker.contains("vercel"));
         assert!(policies.of("/model-worker.js", "text/javascript").starts_with("default-src 'none'"));
         assert!(policies.of("/download-worker.js", "text/javascript").contains("huggingface.co"));
+        assert!(policies.of("/request-worker.js", "text/javascript").starts_with("default-src 'none'"));
     }
 }
