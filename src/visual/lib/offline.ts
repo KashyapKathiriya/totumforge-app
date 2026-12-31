@@ -1,3 +1,4 @@
+import { platform } from "@/platform/current";
 import { restartWorkers, run, sampleInputs, sampleFiles, getTool, cleanOptions, loadTool, type ToolDeclaration } from "@/bridge";
 import { currentLibrary } from "./library";
 import { isEligible, pipelines, type Step } from "./pipelines";
@@ -46,7 +47,8 @@ async function keepFavorites() {
 export const keepUrls = (urls: string[]) => navigator.serviceWorker?.controller?.postMessage({ type: "keep", urls });
 
 export function startOffline(): () => void {
-  if (!("serviceWorker" in navigator)) return () => {};
+  // The apps carry every file with them.
+  if (platform.kind !== "web" || !("serviceWorker" in navigator)) return () => {};
   if (process.env.NODE_ENV !== "production") {
     // A worker left over from a production build on this address would serve old files to the dev server.
     void navigator.serviceWorker.getRegistrations().then((all) => all.forEach((registration) => void registration.unregister()));

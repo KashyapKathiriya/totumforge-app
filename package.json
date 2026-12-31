@@ -16,7 +16,8 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "node scripts/generate-registry.mjs --check && vitest run",
     "test:browser": "playwright test",
-    "test:native": "playwright test --config playwright.native.config.ts"
+    "test:native": "playwright test --config playwright.native.config.ts",
+    "tauri": "tauri"
   },
   "dependencies": {
     "@base-ui/react": "^1.10.0",
@@ -33,6 +34,7 @@
     "@huggingface/transformers": "4.4.0",
     "@ironcalc/wasm": "npm:@ironcalc/wasm-xlsx@0.9.1",
     "@ironcalc/workbook": "0.9.1",
+    "@tauri-apps/api": "2.13.0",
     "@lezer/highlight": "^1.2.5",
     "@lingo-reader/mobi-parser": "0.4.7",
     "@sqlite.org/sqlite-wasm": "3.55.0-build1",
@@ -107,6 +109,7 @@
     "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.66.1",
     "@tailwindcss/turbopack": "4.3.5",
+    "@tauri-apps/cli": "2.13.1",
     "@types/csso": "5.0.5",
     "@types/jmespath": "0.15.2",
     "@types/node": "^26.6.12",

@@ -2,14 +2,15 @@
 import { createCollab } from "@/engine/collab/collab";
 import { httpCopies } from "@/engine/collab/copy-client";
 import { relayTransport } from "@/engine/collab/relay-client";
+import { platform } from "@/platform/current";
 
 export type { AppKind, Collab, CopyState, DocInfo, Person, Role, SavedDocument, Session, Status } from "@/engine/collab/contract";
 export { addComment, addReply, MOST_COMMENT, readComments, removeComment, setResolved, watchComments, type Comment } from "@/engine/collab/comments";
 export { fromBase64Url, toBase64Url } from "@/engine/collab/keys";
 
 export const collab = createCollab({
-  copies: httpCopies((room) => `/api/collab/copy?room=${room}`),
-  transport: relayTransport((room) => `${location.protocol === "http:" ? "ws" : "wss"}://${location.host}/api/collab?room=${room}`),
+  copies: httpCopies((room) => `${platform.relayOrigin()}/api/collab/copy?room=${room}`),
+  transport: relayTransport((room) => `${platform.relayOrigin().replace(/^http/, "ws")}/api/collab?room=${room}`),
 });
 
 /** Turning documents into files and back. Each loads its library only when first used. */

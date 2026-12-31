@@ -1,4 +1,5 @@
 import type { EngineFile, Output } from "@/bridge";
+import { platform } from "@/platform/current";
 import { toast } from "./ui";
 
 /** The output as text, or null when it is a file. */
@@ -28,19 +29,20 @@ export async function copyText(text: string, message = "Copied") {
   }
 }
 
-export function downloadFile({ blob, name }: EngineFile) {
-  const link = document.createElement("a");
-  link.href = URL.createObjectURL(blob);
-  link.download = name;
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
+export async function downloadFile(file: EngineFile) {
+  try {
+    await platform.saveFile(file);
+  } catch (error) {
+    console.error("save:", error);
+    toast(`${file.name} could not be saved.`);
+  }
 }
 
 /** A short pause between files, because browsers can drop downloads that start at the same moment. */
 export async function downloadFiles(files: EngineFile[]) {
   for (const [i, file] of files.entries()) {
     if (i) await new Promise((resolve) => setTimeout(resolve, 250));
-    downloadFile(file);
+    await downloadFile(file);
   }
 }
 

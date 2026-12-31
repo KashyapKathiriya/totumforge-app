@@ -1,4 +1,5 @@
 "use client";
+import { platform } from "@/platform/current";
 import { Input } from "@/visual/components/ui/input";
 import { getSession } from "@/visual/lib/sessions";
 import { ChevronDown, ChevronUp, Download, ExternalLink, FileText, Plus, X } from "lucide-react";
@@ -58,6 +59,8 @@ export function JoinTool({ tool, onBench = false }: ToolBodyProps) {
 
   const open = () => {
     if (!output) return;
+    // The apps have no second tab to open it in.
+    if (platform.kind !== "web") return void download();
     const url = URL.createObjectURL(output.file.blob);
     window.open(url, "_blank", "noopener");
     setTimeout(() => URL.revokeObjectURL(url), 60_000);

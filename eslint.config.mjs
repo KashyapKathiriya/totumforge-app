@@ -56,6 +56,12 @@ const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
   ...boundaries,
+  // Only the apps' side of the platform port may know about them.
+  {
+    files: ["src/**/*.{ts,tsx}"],
+    ignores: ["src/platform/**"],
+    rules: { "@typescript-eslint/no-restricted-imports": ["error", { patterns: [{ group: ["@tauri-apps/*", "@/platform/native"], message: "Ask @/platform/current instead." }] }] },
+  },
   // Override default ignores of eslint-config-next.
   globalIgnores([
     // Default ignores of eslint-config-next:
@@ -67,6 +73,9 @@ const eslintConfig = defineConfig([
     "public/vendor/**",
     // Vendored agent skills, not app code.
     ".claude/**",
+    // Built by the Tauri toolkit.
+    "native/src-tauri/target/**",
+    "native/src-tauri/gen/**",
   ]),
 ]);
 

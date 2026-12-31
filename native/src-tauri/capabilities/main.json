@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "main",
+  "description": "All that the page may ask of the app: saving a file the person names.",
+  "windows": ["main"],
+  "permissions": ["allow-save-begin", "allow-save-chunk", "allow-save-end"]
+}

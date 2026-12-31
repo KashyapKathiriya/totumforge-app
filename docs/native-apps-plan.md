@@ -9,7 +9,7 @@ Written 31 December 2026 against `main` at `d9efd86`. This is a plan; nothing he
 | --- | --- |
 | Wrapper | **Tauri 2** for Windows and Android, from one Rust crate |
 | Interface and engine | The existing Next.js app, exported as static files and bundled inside the app |
-| Repository | Same repo. New `native/` package and `crates/` folder; no fork of `src/` |
+| Repository | Same repo. New `native/` and `crates/` folders; no fork of `src/` |
 | Shared core | `src/engine` stays as it is. Two new seams: a **platform port** and an **engine host** |
 | Heavy work | Rust crates, compiled to WASM for the web and linked natively in the apps, only where a benchmark justifies it |
 | Storage | IndexedDB first (already behind an interface), with backup files in a folder the user picks |
@@ -59,7 +59,7 @@ Not tested: a real Tauri build, WebView2, or an Android device. That is mileston
 ### Layout
 
 ```
-native/                 pnpm workspace package: @tauri-apps/cli, api and plugins
+native/                 the app shell; its toolkit is installed from the root package.json
   src-tauri/            tauri.conf.json, capabilities/, src/, gen/android/
 crates/                 Cargo workspace: pure Rust engines, added when needed
 security/policies.json  one list of content security policies, for web and native
@@ -138,9 +138,9 @@ Node 26.15.1 LTS, pnpm 12.31.0, Rust 1.101.0, Tauri 2.13.1, JDK 21, and Android 
 
 ```
 pnpm build:native                                               # static export into out/
-pnpm --filter native tauri build --bundles nsis                 # Windows installer
-pnpm --filter native tauri android build --apk --target aarch64 # test APK
-pnpm --filter native tauri android build --aab                  # Google Play
+pnpm tauri build --bundles nsis                 # Windows installer
+pnpm tauri android build --apk --target aarch64 # test APK
+pnpm tauri android build --aab                  # Google Play
 ```
 
 `tauri.conf.json` takes its version from `package.json`. A `native-v*` tag runs GitHub Actions: `windows-latest` builds the installer, `ubuntu-latest` builds Android, and both attach to a draft release that a person publishes. The cloud container can build Android once the SDK is installed, but the Windows installer should be built on Windows.

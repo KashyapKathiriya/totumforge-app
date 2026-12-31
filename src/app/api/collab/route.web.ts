@@ -1,6 +1,6 @@
 import { upgradeWebSocket, getDeadline } from "@vercel/functions";
 import { connection } from "next/server";
-import { createHub, isRoom, LIMITS, queueBus } from "@/bridge/collab-server";
+import { createHub, isAllowedOrigin, isRoom, LIMITS, queueBus } from "@/bridge/collab-server";
 
 /** The longest a connection lasts. The browser opens the next one shortly before. */
 export const maxDuration = 300;
@@ -14,8 +14,8 @@ export async function GET(request: Request) {
   if (process.env.COLLAB_DISABLED) return new Response("Sharing is turned off", { status: 503 });
   const room = new URL(request.url).searchParams.get("room");
   const origin = request.headers.get("origin");
-  // Only this site's own pages may connect.
-  if (!origin || new URL(origin).host !== request.headers.get("host")) return new Response("Forbidden", { status: 403 });
+  // Only this site's own pages and the apps may connect.
+  if (!isAllowedOrigin(origin, request.headers.get("host"))) return new Response("Forbidden", { status: 403 });
   if (!isRoom(room)) return new Response("Bad room", { status: 400 });
 
   return upgradeWebSocket(

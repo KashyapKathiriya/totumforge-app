@@ -1,0 +1,38 @@
+# Test builds of the Windows and Android apps. Nothing here is signed for release or published.
+name: Native apps
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ["native/**", "src/**", "security/**", "scripts/**", "pnpm-lock.yaml", ".github/workflows/native.yml"]
+permissions:
+  contents: read
+concurrency:
+  group: native-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm tauri build --bundles nsis
+      - name: Test the Rust side
+        run: cargo test --release
+        working-directory: native/src-tauri
+      - uses: actions/upload-artifact@v4
+        with:
+          name: totumforge-windows-installer
+          path: native/src-tauri/target/release/bundle/nsis/*.exe
+          if-no-files-found: error
+      # The runner is an administrator, and there the web view ignores this setting from the environment. The policy
+      # key is honoured. It only exists on this throwaway machine.
+      - name: Open the debugging port for the check
+        run: New-Item -Force -Path HKLM:\SOFTWARE\Policies\Microsoft\Edge\WebView2\AdditionalBrowserArguments | New-ItemProperty -Name totumforge.exe -Value --remote-debugging-port=9222
+      - name: Start the app and check that it is cut off from other sites
+        run: node tests/native-app/smoke.mjs native/src-tauri/target/release/totumforge.exe
+        timeout-minutes: 5
