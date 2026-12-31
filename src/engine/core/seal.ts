@@ -19,11 +19,11 @@ import { ToolError } from "./contract";
 const MAGIC = "TFENC1";
 const HEADER = 44;
 /** 64 MiB and three passes, the second choice of RFC 9106. */
-const COST = { memory: 65536, passes: 3, lanes: 1 };
+export const COST = { memory: 65536, passes: 3, lanes: 1 };
 /** A file from elsewhere must not be able to ask for all the memory. */
-const MOST = { memory: 262144, passes: 10, lanes: 4 };
+export const MOST_COST = { memory: 262144, passes: 10, lanes: 4 };
 
-async function deriveKey(passphrase: string, salt: Uint8Array, cost: typeof COST, use: "encrypt" | "decrypt") {
+export async function deriveKey(passphrase: string, salt: Uint8Array, cost: typeof COST, use: "encrypt" | "decrypt") {
   const raw = await argon2id({
     password: new TextEncoder().encode(passphrase.normalize("NFC")),
     salt,
@@ -66,9 +66,9 @@ export async function unseal(bytes: Uint8Array<ArrayBuffer>, passphrase: string)
   const cost = { memory: view.getUint32(7), passes: view.getUint32(11), lanes: view.getUint8(15) };
   if (
     bytes[6] !== 1 ||
-    cost.memory > MOST.memory ||
-    cost.passes > MOST.passes ||
-    cost.lanes > MOST.lanes ||
+    cost.memory > MOST_COST.memory ||
+    cost.passes > MOST_COST.passes ||
+    cost.lanes > MOST_COST.lanes ||
     !cost.passes ||
     !cost.lanes ||
     cost.memory < 8 * cost.lanes

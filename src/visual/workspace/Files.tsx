@@ -6,9 +6,9 @@ import { workspace } from "@/bridge/workspace";
 import { Button, IconButton } from "@/visual/components/controls";
 import { Input } from "@/visual/components/ui/input";
 import { Select } from "@/visual/components/Select";
-import { currentBackup, writeBackup } from "@/visual/lib/backup";
+import { BackupDialog } from "@/visual/shell/BackupDialog";
 import { useEarlyInput } from "@/visual/lib/earlyInput";
-import { chooseFiles, downloadText } from "@/visual/lib/output";
+import { chooseFiles } from "@/visual/lib/output";
 import { createStore } from "@/visual/lib/store";
 import { toast } from "@/visual/lib/ui";
 import { Dialog } from "@/visual/shell/Dialog";
@@ -78,15 +78,10 @@ export function NewMenu({ className, label = "New", onFolder, onImport }: { clas
   );
 }
 
-async function backUp() {
-  try {
-    downloadText(writeBackup(await currentBackup()), `totumforge-${new Date().toISOString().slice(0, 10)}.json`);
-    const now = Date.now();
-    remember(BACKED_UP, String(now));
-    backedUp.set(now);
-  } catch {
-    toast("The backup could not be made.");
-  }
+function backedUpNow() {
+  const now = Date.now();
+  remember(BACKED_UP, String(now));
+  backedUp.set(now);
 }
 
 /** A question before something that cannot be taken back, or a name for something new. */
@@ -149,6 +144,7 @@ export function Files() {
   const [order, setOrder] = useState("updated");
   const [asking, setAsking] = useState<"folder" | "empty" | null>(null);
   const grid = useSyncExternalStore(look.subscribe, look.get, () => "list") === "grid";
+  const [backingUp, setBackingUp] = useState(false);
   const lastBackup = useSyncExternalStore(backedUp.subscribe, backedUp.get, () => 0);
   const search = useDeferredValue(query);
   const trashed = view === "trash";
@@ -265,10 +261,11 @@ export function Files() {
               {bytes(total)} in this browser
             </p>
           )}
-          <Button icon={Download} onClick={() => void backUp()}>
+          <Button icon={Download} onClick={() => setBackingUp(true)}>
             Back up
           </Button>
           <p className="caption">Last backup: {lastBackup ? when(lastBackup).toLowerCase() : "never"}</p>
+          {backingUp && <BackupDialog onClose={() => setBackingUp(false)} onDone={backedUpNow} />}
         </div>
       </nav>
       <section className="ws-list" aria-labelledby="ws-title">
