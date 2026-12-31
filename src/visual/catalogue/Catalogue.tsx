@@ -73,8 +73,10 @@ export function Catalogue({ id }: { id?: CategoryId }) {
   groups = groups.filter((group) => group.list.length);
   const tiles = listView !== "details";
 
+  // On a phone the page of all tools opens on the categories, one large row each. Searching or filtering brings the tools.
+  const browsing = !id && !filtering;
   return (
-    <div className="catalogue">
+    <div className="catalogue" data-all={id ? undefined : ""}>
       <nav className="crumbs" aria-label="Breadcrumb">
         <Link href="/">Home</Link>
         <ChevronRight aria-hidden />
@@ -94,7 +96,7 @@ export function Catalogue({ id }: { id?: CategoryId }) {
           </Link>
         ))}
       </nav>
-      <div className="catalogue-main">
+      <div className="catalogue-main" data-browse={browsing || undefined}>
         <h1>
           {id && <Glyph category={id} />}
           {category ? `${category.name} tools` : "All tools"}
@@ -187,6 +189,23 @@ export function Catalogue({ id }: { id?: CategoryId }) {
               {ready.tool.name}: {ready.label}
             </Link>
           </p>
+        )}
+        {browsing && (
+          <ul className="cat-rows" aria-label="Categories">
+            {categories.map((c) => (
+              <li key={c.id}>
+                <Link href={`/category/${c.id}`}>
+                  <Glyph category={c.id} />
+                  <span className="cat-text">
+                    <b>{c.name}</b>
+                    <small>{c.line}</small>
+                  </span>
+                  <span className="num">{toolsIn(c.id).length}</span>
+                  <ChevronRight aria-hidden />
+                </Link>
+              </li>
+            ))}
+          </ul>
         )}
         {groups.map((group) => (
           <section key={group.id} id={group.id} className="tool-group" aria-label={group.name ?? title}>

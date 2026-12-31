@@ -46,28 +46,27 @@ function ThemeButton({ className }: { className?: string }) {
 
 /* ---------- Workspace ---------- */
 
-/** On phones the workspace layout has four tabs at the bottom. */
+const TABS = [
+  { href: "/", name: "Home", Icon: House },
+  { href: "/files", name: "Files", Icon: Files },
+  { href: "/tools", name: "Tools", Icon: LayoutGrid },
+  { href: "/history", name: "History", Icon: Clock },
+];
+
+/** On phones the workspace layout has four tabs at the bottom. The icon sits on a pill that marks where you are. */
 export function TabBar() {
   return (
     <WithPath>
       {(path) => (
         <nav className="site-tabs" aria-label="Sections">
-          <Link href="/" aria-current={here(path, "/")}>
-            <House aria-hidden />
-            Home
-          </Link>
-          <Link href="/files" aria-current={here(path, "/files")}>
-            <Files aria-hidden />
-            Files
-          </Link>
-          <Link href="/tools" aria-current={here(path, "/tools")}>
-            <LayoutGrid aria-hidden />
-            Tools
-          </Link>
-          <Link href="/history" aria-current={here(path, "/history")}>
-            <Clock aria-hidden />
-            History
-          </Link>
+          {TABS.map(({ href, name, Icon }) => (
+            <Link key={href} href={href} aria-current={here(path, href)}>
+              <span className="tab-pill">
+                <Icon aria-hidden />
+              </span>
+              {name}
+            </Link>
+          ))}
         </nav>
       )}
     </WithPath>
