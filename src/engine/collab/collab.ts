@@ -1,5 +1,6 @@
 import { IndexeddbPersistence, clearDocument } from "y-indexeddb";
-import type { AppKind, Collab, Copies, DocInfo, Session, Transport } from "./contract";
+import * as Y from "yjs";
+import type { AppKind, Collab, Copies, DocInfo, SavedDocument, Session, Transport } from "./contract";
 import { readSecret, viewSecret } from "./keys";
 import { openSession, type SessionHost } from "./session";
 
@@ -68,7 +69,48 @@ export function createCollab({
     await clearDocument(content(id));
   };
 
+  /** Runs with a document's saved content loaded, then lets it go. */
+  const withContent = async <T>(id: string, act: (doc: Y.Doc) => T) => {
+    const doc = new Y.Doc();
+    const stored = new IndexeddbPersistence(content(id), doc);
+    try {
+      await stored.whenSynced;
+      return act(doc);
+    } finally {
+      await stored.destroy();
+      doc.destroy();
+    }
+  };
+
   return {
+    exportAll: async () => {
+      const out: SavedDocument[] = [];
+      for (const info of await index.all()) out.push({ info, state: await withContent(info.id, (doc) => Y.encodeStateAsUpdate(doc)) });
+      return out;
+    },
+    /**
+     * Adds documents from a backup. One that is here already and differs is added beside it, without its
+     * sharing link, unless `replace` is set. Returns the old and new ID of each copy.
+     */
+    importAll: async (documents: SavedDocument[], { replace = false } = {}) => {
+      const moved = new Map<string, string>();
+      for (const { info, state } of documents) {
+        let next = info;
+        if (await index.get(info.id)) {
+          if (replace) await clearDocument(content(info.id));
+          else {
+            const here = await withContent(info.id, (doc) => Y.encodeStateAsUpdate(doc));
+            if (here.length === state.length && here.every((byte, i) => byte === state[i])) continue;
+            const id = crypto.randomUUID();
+            moved.set(info.id, id);
+            next = { id, kind: info.kind, title: info.title, updated: info.updated, role: "edit", synced: true };
+          }
+        }
+        await withContent(next.id, (doc) => Y.applyUpdate(doc, state));
+        await index.put(next);
+      }
+      return moved;
+    },
     list: async (kind?: AppKind) => (await index.all()).filter((d) => !kind || d.kind === kind).sort((a, b) => b.updated - a.updated),
     create: async (kind, title = kind === "board" ? "Untitled board" : "Untitled document") => {
       const info: DocInfo = { id: crypto.randomUUID(), kind, title, updated: Date.now(), role: "edit", synced: true };

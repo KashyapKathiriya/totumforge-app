@@ -102,6 +102,8 @@ function write(kind: string, active: Active) {
       if (active.id) await workspace.write(active.id, content, { name });
       else {
         active.id = (await workspace.create(kind, { name, content })).id;
+        // Asks the browser not to clear what is saved when it runs short of room.
+        void navigator.storage?.persist?.().catch(() => false);
         remember(kind, active.id);
       }
       warned = false;
