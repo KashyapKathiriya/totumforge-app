@@ -28,7 +28,7 @@
 .sq-grid td[data-kind="number"] { text-align: right; font-variant-numeric: tabular-nums; }
 .sq-grid td[data-kind="null"] { color: var(--muted); font-style: italic; }
 .sq-chart { display: flex; flex-direction: column; gap: 8px; }
-.sq-sheet { max-width: 800px; border-radius: var(--radius); background: #fff; }
+.sq-sheet { max-width: 640px; border-radius: var(--radius); background: #fff; }
 .sq-sheet svg { display: block; width: 100%; height: auto; }
 
 @media (max-width: 760px) {
