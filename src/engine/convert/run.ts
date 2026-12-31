@@ -2,6 +2,7 @@
  * Carries out a route: read into a hub, cross the bridge if the hubs differ, write.
  * Each hub's code loads only when a route needs it.
  */
+import { zipSync } from "fflate";
 import { ToolError, type EngineFile, type FileOutput, type OptionValues, type RunContext } from "../core/contract";
 import { baseName, formatBytes, safeName, sniffFile } from "../core/files";
 import { PAPER } from "../core/pdf-tools";
@@ -34,6 +35,15 @@ async function save(content: Hubs[keyof Hubs], { write, to }: Route, title: stri
     const pictures = content as Hubs["image"];
     const io = await import("./io/image");
     if (to.id === "pdf") return [{ body: await io.writePdf(pictures, settings) }];
+    if (to.id === "cbz") {
+      const pages: Record<string, Uint8Array> = {};
+      for (const [i, picture] of pictures.entries()) {
+        settings.signal.throwIfAborted();
+        pages[`${String(i + 1).padStart(4, "0")}.jpg`] = new Uint8Array(await new Blob([await io.write(picture, "jpg", settings)]).arrayBuffer());
+        picture.canvas.width = picture.canvas.height = 0;
+      }
+      return [{ body: zipSync(pages, { level: 0 }) as Uint8Array<ArrayBuffer> }];
+    }
     const parts: Parts = [];
     for (const picture of pictures) {
       settings.signal.throwIfAborted();

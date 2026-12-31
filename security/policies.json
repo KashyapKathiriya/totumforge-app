@@ -24,5 +24,13 @@
   "requestWorker": [
     "default-src 'none'",
     "connect-src http: https: ws: wss:"
+  ],
+  "sandbox": [
+    "sandbox allow-scripts",
+    "default-src 'none'",
+    "script-src 'self'{site} blob: 'unsafe-eval' 'wasm-unsafe-eval'",
+    "connect-src 'self'{site}",
+    "worker-src blob:",
+    "frame-ancestors 'self'"
   ]
 }

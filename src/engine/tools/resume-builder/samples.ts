@@ -23,6 +23,8 @@ const samples: Sample[] = [
   { name: "one page", inputs: { resume: text }, expect: pages(1) },
   { name: "classic", inputs: { resume: text }, options: { theme: "classic" }, expect: pages(1) },
   { name: "compact", inputs: { resume: text }, options: { theme: "compact", paper: "letter" }, expect: pages(1) },
+  { name: "banner", inputs: { resume: text }, options: { theme: "banner" }, expect: pages(1) },
+  { name: "plain", inputs: { resume: text }, options: { theme: "plain" }, expect: pages(1) },
   { name: "runs over to more pages", inputs: { resume: `${text}\n${"- More work\n".repeat(80)}` }, expect: pages(2) },
   {
     name: "JSON and back",

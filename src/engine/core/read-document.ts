@@ -5,6 +5,7 @@ import { convertDocx } from "./docx";
 import { sniffFile } from "./files";
 import { htmlToBlocks, type Block } from "./html-blocks";
 import { openPackage } from "./ooxml";
+import { bookBlocks, bookKind, readEbook } from "./read-ebook";
 import { readEpubBlocks } from "./read-epub";
 import { readOdt } from "./read-odt";
 import { readPptx } from "./read-pptx";
@@ -15,6 +16,9 @@ const FIX = "Add a .docx, .odt, .rtf, .pptx, .epub, .md, .html or .txt file. For
 const LONGEST = 5 * 1024 ** 2;
 
 export async function readDocument(file: EngineFile): Promise<{ blocks: Block[]; kind: string }> {
+  // Books come first: a FictionBook is text far over the limit for plain files, and a comic is a ZIP.
+  const book = await bookKind(file);
+  if (book && book !== "epub") return { blocks: bookBlocks(await readEbook(file, book)), kind: book === "fb2" ? "FictionBook" : book === "mobi" ? "Kindle" : "Comic" };
   const type = await sniffFile(file.blob);
   if (type === "application/zip") {
     const pack = await openPackage(file, FIX);

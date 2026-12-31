@@ -18,7 +18,7 @@ const ids = (list: string) => new Set(list.split(" "));
 /** Crossings between hubs, with the formats each one makes sense for. */
 const BRIDGES: { from: Hub; to: Hub; sources: Set<string>; targets: Set<string> }[] = [
   // The tables in a document.
-  { from: "document", to: "table", sources: ids("word odt rtf powerpoint epub markdown html pdf"), targets: ids("excel ods csv") },
+  { from: "document", to: "table", sources: ids("word odt rtf powerpoint epub fb2 mobi azw3 markdown html pdf"), targets: ids("excel ods csv") },
   { from: "table", to: "document", sources: ids("excel ods csv tsv vcard ics"), targets: ids("pdf word html markdown odt") },
   { from: "table", to: "data", sources: ids("excel ods csv tsv vcard ics"), targets: ids("json yaml xml toml ndjson") },
   { from: "data", to: "table", sources: ids("json yaml xml toml ndjson"), targets: ids("excel ods csv tsv latex sql") },
@@ -31,6 +31,11 @@ const IMAGE_TARGETS = ids("png jpg webp gif bmp tiff ico pdf");
 /** Cue lists also read as running text. */
 const CUE_TEXT = "text";
 
+/** A comic is pictures, so it only goes where pages of pictures make sense, and only these make one. */
+const COMICS = ids("cbz cbr");
+const FROM_COMIC = ids("pdf epub cbz");
+const TO_CBZ = ids("cbr pdf epub");
+
 /** Which formats can be written from which, such as contacts only from a table of them. */
 const ONLY_FROM: Record<string, Set<string>> = { vcard: ids("csv excel"), ics: ids("csv excel") };
 
@@ -40,6 +45,10 @@ export function routeBetween(fromId: string, toId: string): Route | null {
   if (!from || !to || from === to || !from.read || !to.write) return null;
   if (ONLY_FROM[to.id] && !ONLY_FROM[to.id].has(from.id)) return null;
   const route = (read: Hub, write: Hub): Route => ({ from, to, read, write });
+  if (COMICS.has(from.id) && !FROM_COMIC.has(to.id)) return null;
+  if (to.id === "cbz" && !TO_CBZ.has(from.id)) return null;
+  // The pages of a PDF, drawn, make a comic.
+  if (from.id === "pdf" && to.id === "cbz") return route("image", "image");
   // Pictures, including PDF pages, go to pictures.
   if ((from.hub === "image" || from.id === "pdf") && IMAGE_TARGETS.has(to.id) && (from.hub === "image" || to.hub === "image"))
     return route("image", "image");

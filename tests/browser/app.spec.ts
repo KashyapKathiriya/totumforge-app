@@ -142,6 +142,7 @@ test("a category has a page with only its own tools", async ({ page }) => {
     "Passphrase generator",
     "Password hash",
     "Password strength",
+    "Password vault",
     "Random secret",
     "Secret scanner",
     "Security header builder",

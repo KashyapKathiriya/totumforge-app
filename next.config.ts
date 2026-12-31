@@ -26,6 +26,11 @@ const downloadWorkerPolicy = policies.downloadWorker.join("; ");
 // The API client's worker reaches the address the person typed, when they press Send or Connect.
 const requestWorkerPolicy = policies.requestWorker.join("; ");
 
+// The code sandbox's own page: an origin of its own, where the person's programs may be evaluated, with no network but the Python files.
+// A sandboxed document has an origin of its own, and Safari then matches 'self' to nothing inside its workers,
+// so the address the page was asked for at is named too. No other address is added.
+const sandboxPolicy = (site: string) => policies.sandbox.join("; ").replaceAll("{site}", site);
+
 const nextConfig: NextConfig = {
   // Names each build, so that the service worker knows a new one and drops the old caches.
   env: { NEXT_PUBLIC_BUILD: Date.now().toString(36) },
@@ -38,23 +43,37 @@ const nextConfig: NextConfig = {
         cacheComponents: true,
         partialPrefetching: true,
         headers: async () => [
-          {
-            source: "/:path*",
-            headers: [
-              { key: "Content-Security-Policy", value: contentSecurityPolicy },
-              { key: "X-Content-Type-Options", value: "nosniff" },
-              { key: "Referrer-Policy", value: "no-referrer" },
-              { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
-              // The camera, microphone and screen are for the scanner and recorder. Nothing asks for the rest.
-              { key: "Permissions-Policy", value: "camera=(self), microphone=(self), display-capture=(self), geolocation=(), payment=(), usb=()" },
-            ],
-          },
-          // The names carry no version, so a browser keeps them for a day and then checks.
-          { source: "/vendor/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }] },
-          // Later rules win, so this replaces the policy above for one file.
-          { source: "/model-worker.js", headers: [{ key: "Content-Security-Policy", value: modelWorkerPolicy }] },
-          { source: "/request-worker.js", headers: [{ key: "Content-Security-Policy", value: requestWorkerPolicy }] },
-          { source: "/download-worker.js", headers: [{ key: "Content-Security-Policy", value: downloadWorkerPolicy }] },
+        {
+          source: "/:path*",
+          headers: [
+            { key: "Content-Security-Policy", value: contentSecurityPolicy },
+            { key: "X-Content-Type-Options", value: "nosniff" },
+            { key: "Referrer-Policy", value: "no-referrer" },
+            { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
+            // The camera, microphone and screen are for the scanner and recorder. Nothing asks for the rest.
+            { key: "Permissions-Policy", value: "camera=(self), microphone=(self), display-capture=(self), geolocation=(), payment=(), usb=()" },
+          ],
+        },
+        // The names carry no version, so a browser keeps them for a day and then checks.
+        { source: "/vendor/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }] },
+        // Later rules win, so this replaces the policy above for one file.
+        { source: "/model-worker.js", headers: [{ key: "Content-Security-Policy", value: modelWorkerPolicy }] },
+        {
+          source: "/run-sandbox.html",
+          headers: [
+            { key: "Content-Security-Policy", value: sandboxPolicy("") },
+            { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          ],
+        },
+        {
+          source: "/run-sandbox.html",
+          has: [{ type: "header", key: "host", value: "(?<site>[A-Za-z0-9.-]+(?::[0-9]+)?)" }],
+          headers: [{ key: "Content-Security-Policy", value: sandboxPolicy(" http://:site") }],
+        },
+        // The sandbox has an origin of its own, so it needs leave to read these.
+        { source: "/vendor/pyodide/:path*", headers: [{ key: "Access-Control-Allow-Origin", value: "*" }] },
+        { source: "/request-worker.js", headers: [{ key: "Content-Security-Policy", value: requestWorkerPolicy }] },
+        { source: "/download-worker.js", headers: [{ key: "Content-Security-Policy", value: downloadWorkerPolicy }] },
         ],
       }),
   turbopack: {

@@ -4,15 +4,15 @@ export default defineTool({
   slug: "invoice-maker",
   ref: "DAY-10",
   name: "Invoice maker",
-  description: "Make a PDF invoice with items, tax and your logo",
+  description: "Make a PDF invoice or quote with items, tax and your logo",
   category: "everyday",
-  aliases: ["invoice", "bill", "billing", "invoice generator", "pdf invoice"],
+  aliases: ["invoice", "bill", "billing", "invoice generator", "pdf invoice", "quote maker", "quotation", "estimate"],
   layout: "transform",
   network: "none",
   inputs: [
     { id: "number", kind: "text", label: "Invoice number", placeholder: "INV-2027-001", sample: "INV-2027-014", field: "text" },
     { id: "date", kind: "text", label: "Date", placeholder: "Today", sample: "2027-01-08", field: "text", optional: true },
-    { id: "due", kind: "text", label: "Due date", placeholder: "2027-01-22", sample: "2027-01-22", field: "text", optional: true },
+    { id: "due", kind: "text", label: "Due date (quote: valid until)", placeholder: "2027-01-22", sample: "2027-01-22", field: "text", optional: true },
     { id: "logo", kind: "text", label: "Logo", placeholder: "Choose a picture", sample: "", field: "image", optional: true },
     {
       id: "client",
@@ -41,6 +41,16 @@ export default defineTool({
     },
   ],
   options: [
+    {
+      id: "kind",
+      type: "choice",
+      label: "Document",
+      default: "invoice",
+      choices: [
+        { value: "invoice", label: "Invoice" },
+        { value: "quote", label: "Quote" },
+      ],
+    },
     { id: "sender", type: "text", label: "Your business", default: "", placeholder: "Name; street; town; email", hint: "Save a preset to keep it" },
     { id: "currency", type: "text", label: "Currency", default: "USD", placeholder: "USD" },
     { id: "tax", type: "text", label: "Tax %", default: "0" },

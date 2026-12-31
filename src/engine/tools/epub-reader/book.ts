@@ -1,17 +1,16 @@
 /** Reads an EPUB 2 or 3 book: its details, and its chapters in reading order. */
 import { ToolError, type EngineFile } from "../../core/contract";
-import { htmlToBlocks, type Block } from "../../core/html-blocks";
+import { htmlToBlocks } from "../../core/html-blocks";
+import { bookKind, readEbook, type EBook } from "../../core/read-ebook";
 import { child, children, dataUrl, descendants, openPackage, resolvePath, textOf } from "../../core/ooxml";
 
-export interface Book {
-  details: [string, string][];
-  cover: string;
-  chapters: { title: string; blocks: Block[] }[];
-}
+export type Book = EBook;
 
 const FIX = "Add an .epub book that has no copy protection.";
 
 export async function readBook(file: EngineFile): Promise<Book> {
+  const kind = await bookKind(file);
+  if (kind && kind !== "epub") return readEbook(file, kind);
   const pack = await openPackage(file, FIX);
   const container = await pack.xml("META-INF/container.xml");
   const opfPath = descendants(container, "rootfile")[0]?.attrs["full-path"];
