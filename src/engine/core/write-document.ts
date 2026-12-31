@@ -1,5 +1,6 @@
 /** Blocks as an OpenDocument text file or an EPUB book. */
 import { strToU8, zipSync, type Zippable } from "fflate";
+import { ToolError } from "./contract";
 import { blocksToHtml, plainText, type Block, type Span } from "./html-blocks";
 import { XML_HEAD, xmlText } from "./xml-text";
 
@@ -139,6 +140,57 @@ export function writeEpub(blocks: Block[], title: string): Uint8Array<ArrayBuffe
     ...Object.fromEntries(Object.entries(files).map(([path, xml]) => [path, strToU8(xml)])),
     ...media,
   }) as Uint8Array<ArrayBuffer>;
+}
+
+export function writeFb2(blocks: Block[], title: string): string {
+  const binaries: string[] = [];
+  const spans = (list: Span[]) =>
+    list
+      .map(({ text, b, i, strike, code }) => {
+        let out = text === "\n" ? " " : xmlText(text);
+        if (code) out = `<code>${out}</code>`;
+        if (b) out = `<strong>${out}</strong>`;
+        if (i) out = `<emphasis>${out}</emphasis>`;
+        if (strike) out = `<strikethrough>${out}</strikethrough>`;
+        return out;
+      })
+      .join("");
+  const sections: string[][] = [[]];
+  for (const block of blocks) {
+    const out = sections.at(-1)!;
+    if (block.type === "page" || (block.type === "heading" && block.level === 1)) {
+      if (out.length) sections.push([]);
+      if (block.type === "heading") sections.at(-1)!.push(`<title><p>${spans(block.spans)}</p></title>`);
+    } else if (block.type === "heading") out.push(`<subtitle>${spans(block.spans)}</subtitle>`);
+    else if (block.type === "paragraph") out.push(block.quote ? `<cite><p>${spans(block.spans)}</p></cite>` : `<p>${spans(block.spans)}</p>`);
+    else if (block.type === "item") out.push(`<p>${xmlText(block.marker)} ${spans(block.spans)}</p>`);
+    else if (block.type === "code") out.push(...block.text.split("\n").map((line) => `<p><code>${xmlText(line)}</code></p>`));
+    else if (block.type === "table") out.push(`<table>${block.rows.map((row) => `<tr>${row.map((cell) => `<td>${spans(cell)}</td>`).join("")}</tr>`).join("")}</table>`);
+    else if (block.type === "image") {
+      const match = /^data:(image\/(?:png|jpe?g|gif));base64,(.*)$/is.exec(block.src);
+      if (!match) continue;
+      const id = `picture${binaries.length + 1}`;
+      binaries.push(`<binary id="${id}" content-type="${match[1]!.toLowerCase()}">${match[2]!.replace(/\s/g, "")}</binary>`);
+      out.push(`<image l:href="#${id}"/>`);
+    } else if (block.type === "rule") out.push("<empty-line/>");
+  }
+  // A section must hold more than its title.
+  const body = sections.map((out) => `<section>${out.join("")}${out.length === 1 && out[0]!.startsWith("<title>") ? "<empty-line/>" : ""}</section>`).join("");
+  return xmlSafe(
+    `${XML_HEAD}<FictionBook xmlns="http://www.gribuser.ru/xml/fictionbook/2.0" xmlns:l="http://www.w3.org/1999/xlink"><description><title-info><genre>unrecognised</genre><author><nickname>Unknown</nickname></author><book-title>${xmlText(title)}</book-title><lang>en</lang></title-info><document-info><author><nickname>TotumForge</nickname></author><date>${new Date().toISOString().slice(0, 10)}</date><id>${crypto.randomUUID()}</id><version>1.0</version></document-info></description><body>${body}</body>${binaries.join("")}</FictionBook>\n`,
+  );
+}
+
+/** The pictures of a document, numbered in order, as a comic archive. */
+export function writeCbz(blocks: Block[]): Uint8Array<ArrayBuffer> {
+  const pages: Zippable = {};
+  let count = 0;
+  for (const block of blocks) {
+    const picture = block.type === "image" ? dataPicture(block.src) : null;
+    if (picture) pages[`${String(++count).padStart(4, "0")}.${picture.extension.replace("jpeg", "jpg")}`] = [picture.bytes, { level: 0 }];
+  }
+  if (!count) throw new ToolError("invalid_input", "There are no pictures to make a comic from.", { fix: "A CBZ is made of pictures. Use a book or PDF that has them." });
+  return zipSync(pages) as Uint8Array<ArrayBuffer>;
 }
 
 /** Drops the characters XML cannot hold from markup that is already escaped. */

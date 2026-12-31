@@ -1,0 +1,24 @@
+.fm { display: flex; flex-direction: column; gap: 14px; }
+.fm-bar, .fm-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.fm .grow { flex: 1; }
+.fm-parts { display: flex; flex-wrap: wrap; gap: 2px; }
+.fm-parts [aria-pressed="true"] { background: var(--wash); font-weight: 600; }
+.fm-sheet { display: flex; flex-direction: column; align-items: stretch; gap: 14px; width: 100%; max-width: 720px; margin: 0 auto; }
+.fm-sheet > button { align-self: flex-start; }
+.fm .fm-title { font-size: 1.35rem; font-weight: 600; min-height: 48px; }
+.fm-sheet textarea.input { flex: none; height: auto; min-height: 60px; field-sizing: content; resize: vertical; padding: 8px 12px; }
+.fm-questions { display: flex; flex-direction: column; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.fm-questions li { display: flex; flex-direction: column; gap: 8px; padding: 14px; border: 1px solid var(--line); border-radius: var(--radius-panel); }
+.fm-row > input { flex: 1; min-width: 200px; }
+.fm-check { display: flex; align-items: center; gap: 8px; min-height: 32px; }
+.fm-fill { display: flex; flex-direction: column; align-items: flex-start; gap: 18px; }
+.fm-fill h2, .fm-fill p { margin: 0; }
+.fm-question { display: flex; flex-direction: column; gap: 6px; align-self: stretch; }
+.fm-question > label { font-weight: 600; }
+.fm-picks { display: flex; flex-wrap: wrap; align-self: flex-start; }
+.fm-problem { font-size: 0.8125rem; font-weight: 600; color: light-dark(#a3161a, #ff9b9e); }
+.fm-summary h2 { margin: 0 0 6px; font-size: 1rem; letter-spacing: 0; }
+.fm-summary ul { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.fm-summary ul:not(.fm-words) li { display: grid; grid-template-columns: minmax(60px, 1fr) 3fr auto; align-items: center; gap: 10px; }
+.fm-summary progress { width: 100%; height: 10px; accent-color: var(--accent); }
+.fm-words li { padding: 6px 10px; border-radius: var(--radius); background: var(--soft); white-space: pre-wrap; overflow-wrap: anywhere; }

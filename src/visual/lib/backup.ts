@@ -34,6 +34,8 @@ export const SCREEN_DATA: Record<string, { name: string; valid: (value: unknown)
     name: "timers",
     valid: (value) => listOf(value, (timer) => has(timer, ["id", "kind", "name"], ["duration", "elapsed"])),
   },
+  "totumforge.habits": { name: "habits", valid: (value) => isObject(value) && listOf(value.list, (habit) => has(habit, ["id", "name"])) },
+  "totumforge.reading": { name: "reading places and highlights", valid: (value) => isObject(value) && isObject(value.books) },
   "totumforge.focus": { name: "focus timer", valid: isObject },
   "totumforge.cities": { name: "world clock cities", valid: (value) => listOf(value, (city) => has(city, ["name", "zone"])) },
   "totumforge.table": {

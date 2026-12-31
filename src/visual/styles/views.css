@@ -244,3 +244,11 @@
 .view .row.wrap > .caption.grow {
   min-width: 140px;
 }
+.notes-preview { flex: 1; min-height: 200px; overflow: auto; padding: 12px 16px; border: 1px solid var(--line); border-radius: var(--radius-panel); overflow-wrap: anywhere; }
+.notes-preview :is(ul, ol) { padding-left: 1.6em; }
+.notes-preview ul { list-style: disc; }
+.notes-preview ol { list-style: decimal; }
+.notes-preview a { color: var(--accent); text-decoration: underline; }
+.notes-preview pre { padding: 10px 12px; border-radius: var(--radius); background: var(--soft); white-space: pre-wrap; }
+.notes-back { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.notes-preview:empty::after { content: "Nothing to show yet."; color: var(--muted); }

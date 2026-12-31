@@ -14,7 +14,7 @@
  * Bytes 0-43 are the additional data, so a changed header fails like a changed body.
  */
 import { argon2id } from "hash-wasm";
-import { ToolError } from "../../core/contract";
+import { ToolError } from "./contract";
 
 const MAGIC = "TFENC1";
 const HEADER = 44;

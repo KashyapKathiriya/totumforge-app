@@ -79,3 +79,4 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+.photo-cut > .caption { flex-basis: 100%; }

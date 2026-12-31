@@ -2,7 +2,8 @@
 import { Input } from "@/visual/components/ui/input";
 import { Textarea } from "@/visual/components/ui/textarea";
 import { Copy, Download, Plus, Trash2 } from "lucide-react";
-import { useId, useRef, type KeyboardEvent } from "react";
+import { useId, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
+import { backlinks, findByTitle, linkify } from "@/bridge/notes";
 import { useLongText } from "@/visual/components/useLongText";
 import { WRAPPED } from "@/visual/lib/bigText";
 import { Button } from "@/visual/components/controls";
@@ -11,6 +12,7 @@ import { toast } from "@/visual/lib/ui";
 import { useStore } from "@/visual/lib/useStore";
 import { useActiveTool } from "@/visual/tool/useActiveTool";
 import type { ViewProps } from ".";
+import { markdownToSafeHtml } from "./markdown-html";
 import { isRecord, newId, savedStore } from "./saved";
 
 interface Note {
@@ -49,6 +51,21 @@ export default function NotesView({ onBench }: ViewProps) {
   const note = list.find((other) => other.id === open) ?? list[0];
   const tabs = useRef<HTMLDivElement>(null);
   const long = useLongText(note.text, (text) => change(note.id, { text }), WRAPPED);
+  const [preview, setPreview] = useState(false);
+  const html = useMemo(() => (preview ? markdownToSafeHtml(linkify(note.text)) : ""), [preview, note.text]);
+  const back = backlinks(list, note);
+  /** Opens the note a link names, and makes it when there is none. */
+  const follow = (event: MouseEvent) => {
+    const href = (event.target as Element).closest("a")?.getAttribute("href");
+    if (!href?.startsWith("#note:")) return;
+    event.preventDefault();
+    const title = decodeURIComponent(href.slice(6));
+    const found = findByTitle(list, title);
+    if (found) return show(found.id);
+    const made = { id: newId(), title, text: "" };
+    notes.set((all) => ({ list: [...all.list, made], open: made.id }));
+    setPreview(false);
+  };
   const words = note.text.trim() ? note.text.trim().split(/\s+/).length : 0;
 
   const onTabKey = (event: KeyboardEvent) => {
@@ -109,13 +126,33 @@ export default function NotesView({ onBench }: ViewProps) {
           maxLength={80}
           onChange={(event) => change(note.id, { title: event.target.value })}
         />
-        {long.pager}
-        <Textarea className="view-area" aria-label="Note" placeholder="Write here. It saves as you type." {...long.box} />
+        {preview ? (
+          // The preview is rebuilt from a list of allowed elements: see markdown-html.ts.
+          <div className="notes-preview" role="region" aria-label="Preview" tabIndex={0} onClick={follow} dangerouslySetInnerHTML={{ __html: html }} />
+        ) : (
+          <>
+            {long.pager}
+            <Textarea className="view-area" aria-label="Note" placeholder="Write here in Markdown. Link notes with [[Title]]." {...long.box} />
+          </>
+        )}
+        {back.length > 0 && (
+          <div className="notes-back" role="group" aria-label="Linked from">
+            <span className="caption">Linked from</span>
+            {back.map((other) => (
+              <Button key={other.id} variant="ghost" onClick={() => show(other.id)}>
+                {other.title || "Untitled"}
+              </Button>
+            ))}
+          </div>
+        )}
       </div>
       <div className="row wrap">
         <span className="caption grow num">
           {words} {words === 1 ? "word" : "words"} · Saved on this device
         </span>
+        <Button aria-pressed={preview} onClick={() => setPreview(!preview)}>
+          Preview
+        </Button>
         <Button icon={Copy} disabled={!note.text} onClick={copy}>
           Copy
         </Button>
