@@ -1,54 +1,58 @@
 import type { NextConfig } from "next";
+import policies from "./security/policies.json";
 
 const isDev = process.env.NODE_ENV === "development";
+// The Windows and Android apps bundle a static export of the same source. See docs/native-apps-plan.md.
+const native = process.env.TOTUM_TARGET === "native";
 
+// The policies are in one file, which the native apps read too.
 // The browser refuses to send anything to another site, so files cannot leave the device by accident.
 // "wasm-unsafe-eval" is for text recognition. Only the dev server needs the extra permissions.
-const contentSecurityPolicy = [
-  "default-src 'self'",
-  `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'${isDev ? " 'unsafe-eval'" : ""}`,
-  "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' blob: data:",
-  "media-src 'self' blob:",
-  "font-src 'self'",
-  `connect-src 'self' blob: data:${isDev ? " ws:" : ""}`,
-  "worker-src 'self' blob:",
-  "object-src 'none'",
-  "base-uri 'self'",
-  "form-action 'self'",
-  "frame-ancestors 'none'",
-].join("; ");
+const contentSecurityPolicy = policies.page
+  .map((rule) => {
+    if (isDev && rule.startsWith("script-src ")) return `${rule} 'unsafe-eval'`;
+    if (isDev && rule.startsWith("connect-src ")) return `${rule} ws:`;
+    return rule;
+  })
+  .join("; ");
 
 // The AI tools send text to a model that the user chose. Only this worker may do that, and it can do nothing else:
 // a worker follows the policy it is served with, so the pages keep the strict one above.
-const modelWorkerPolicy = "default-src 'none'; connect-src http: https:";
+const modelWorkerPolicy = policies.modelWorker.join("; ");
 
 // AI models are fetched by this worker alone, after the user agrees. It may read from huggingface.co and the hosts it redirects to.
-const downloadWorkerPolicy = "default-src 'none'; connect-src https://huggingface.co https://*.huggingface.co https://*.hf.co";
+const downloadWorkerPolicy = policies.downloadWorker.join("; ");
 
 const nextConfig: NextConfig = {
   // Names each build, so that the service worker knows a new one and drops the old caches.
   env: { NEXT_PUBLIC_BUILD: Date.now().toString(36) },
-  cacheComponents: true,
-  partialPrefetching: true,
-  headers: async () => [
-    {
-      source: "/:path*",
-      headers: [
-        { key: "Content-Security-Policy", value: contentSecurityPolicy },
-        { key: "X-Content-Type-Options", value: "nosniff" },
-        { key: "Referrer-Policy", value: "no-referrer" },
-        { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
-        // The camera, microphone and screen are for the scanner and recorder. Nothing asks for the rest.
-        { key: "Permissions-Policy", value: "camera=(self), microphone=(self), display-capture=(self), geolocation=(), payment=(), usb=()" },
-      ],
-    },
-    // The names carry no version, so a browser keeps them for a day and then checks.
-    { source: "/vendor/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }] },
-    // Later rules win, so this replaces the policy above for one file.
-    { source: "/model-worker.js", headers: [{ key: "Content-Security-Policy", value: modelWorkerPolicy }] },
-    { source: "/download-worker.js", headers: [{ key: "Content-Security-Policy", value: downloadWorkerPolicy }] },
-  ],
+  // Files named *.web.ts(x) need a server, so the native export leaves them out.
+  pageExtensions: native ? ["tsx", "ts"] : ["web.tsx", "web.ts", "tsx", "ts"],
+  // Next.js supports neither of these two with a static export, and an export has no server to send headers.
+  ...(native
+    ? { output: "export" as const }
+    : {
+        cacheComponents: true,
+        partialPrefetching: true,
+        headers: async () => [
+          {
+            source: "/:path*",
+            headers: [
+              { key: "Content-Security-Policy", value: contentSecurityPolicy },
+              { key: "X-Content-Type-Options", value: "nosniff" },
+              { key: "Referrer-Policy", value: "no-referrer" },
+              { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
+              // The camera, microphone and screen are for the scanner and recorder. Nothing asks for the rest.
+              { key: "Permissions-Policy", value: "camera=(self), microphone=(self), display-capture=(self), geolocation=(), payment=(), usb=()" },
+            ],
+          },
+          // The names carry no version, so a browser keeps them for a day and then checks.
+          { source: "/vendor/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }] },
+          // Later rules win, so this replaces the policy above for one file.
+          { source: "/model-worker.js", headers: [{ key: "Content-Security-Policy", value: modelWorkerPolicy }] },
+          { source: "/download-worker.js", headers: [{ key: "Content-Security-Policy", value: downloadWorkerPolicy }] },
+        ],
+      }),
   turbopack: {
     rules: {
       "*.css": {
