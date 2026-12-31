@@ -22,6 +22,7 @@ import {
   Highlighter,
   ImagePlus,
   Italic,
+  MessageSquare,
   Link2,
   List,
   ListChecks,
@@ -49,6 +50,7 @@ import { chooseFiles, downloadFile, downloadText } from "@/visual/lib/output";
 import { toast } from "@/visual/lib/ui";
 import { importDocument, takeImport } from "./doc-import";
 import { htmlPage, PAGE_CSS } from "./markdown-html";
+import { Comments, useComments } from "./doc-comments";
 import { FindBar } from "./doc-find-bar";
 import type { ViewProps } from "./index";
 
@@ -331,6 +333,9 @@ function Writing({ session, back, expanded, expand }: Frame) {
     },
     [session, editable],
   );
+  const comments = useComments(session);
+  const waiting = comments.filter((comment) => !comment.resolved).length;
+  const [talking, setTalking] = useState(false);
   const words = useEditorState({ editor, selector: ({ editor }) => editor?.getText().match(/\S+/g)?.length ?? 0 });
   return (
     <>
@@ -343,6 +348,9 @@ function Writing({ session, back, expanded, expand }: Frame) {
         actions={
           editor && (
             <>
+              <Button icon={MessageSquare} aria-label={waiting ? `Comments, ${waiting} open` : "Comments"} aria-pressed={talking} onClick={() => setTalking((now) => !now)}>
+                <span className="label">{waiting || "Comments"}</span>
+              </Button>
               <Button icon={Search} onClick={() => setFinding((times) => times + 1)}>
                 <span className="label">Find</span>
               </Button>
@@ -357,10 +365,13 @@ function Writing({ session, back, expanded, expand }: Frame) {
         <>
           {editable && <Toolbar editor={editor} />}
           {finding > 0 && <FindBar editor={editor} editable={editable} focus={finding} close={() => setFinding(0)} />}
-          <div className="doc-scroll">
-            <div className="doc-page">
-              <EditorContent editor={editor} />
+          <div className="doc-body">
+            <div className="doc-scroll">
+              <div className="doc-page">
+                <EditorContent editor={editor} />
+              </div>
             </div>
+            {talking && <Comments editor={editor} session={session} editable={editable} list={comments} close={() => setTalking(false)} />}
           </div>
           <p className="doc-foot caption">
             {words} {words === 1 ? "word" : "words"}

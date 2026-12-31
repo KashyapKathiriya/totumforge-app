@@ -1,9 +1,9 @@
 "use client";
 import { darkThemeVariables, init, IronCalc, Model } from "@ironcalc/workbook";
 import "@ironcalc/workbook/style.css";
-import { Download, FilePlus, Upload } from "lucide-react";
+import { ArrowUpDown, ChartColumn, Download, FilePlus, Upload } from "lucide-react";
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
-import { MOST_CELLS, writeCsv } from "@/bridge/sheet";
+import { MOST_CELLS, writeCsv, type Grid } from "@/bridge/sheet";
 import { Button } from "@/visual/components/controls";
 import { Select } from "@/visual/components/Select";
 import { downloadFile } from "@/visual/lib/output";
@@ -12,6 +12,8 @@ import { toast } from "@/visual/lib/ui";
 import type { ViewProps } from ".";
 import { keep, onRename, openAsNew, slot, type Active } from "@/visual/workspace/files";
 import { blank, fill, readWorkbook, words } from "./sheet-import";
+import { AddChart, Charts, cleanCharts, MOST_CHARTS, type SheetChart } from "./sheet-charts";
+import { SortFilter } from "./sheet-sort";
 import "./spreadsheet.css";
 
 interface Book {
@@ -19,7 +21,11 @@ interface Book {
   name: string;
   /** Goes up when another workbook takes its place, so that the grid starts afresh. */
   turn: number;
+  charts: SheetChart[];
 }
+
+/** Goes up when cells have changed, so that charts are drawn again. */
+const edits = createStore(0);
 
 /** One workbook serves every copy of the screen, so two copies never save over each other. */
 const current = createStore<Book | null>(null);
@@ -40,7 +46,7 @@ function sample(): Model {
 function save(book: Book) {
   const active = slot("sheet").get();
   if (!active) return;
-  active.content = { name: book.name, bytes: book.model.toBytes(), text: words(book.model) };
+  active.content = { name: book.name, bytes: book.model.toBytes(), text: words(book.model), charts: book.charts };
   active.name = book.name;
   keep("sheet", active);
 }
@@ -49,7 +55,10 @@ function save(book: Book) {
 function check() {
   const book = current.get();
   // An empty queue is a single byte.
-  if (book && book.model.flushSendQueue().length > 1) save(book);
+  if (book && book.model.flushSendQueue().length > 1) {
+    save(book);
+    edits.set((n) => n + 1);
+  }
 }
 
 onRename.set("sheet", (name) => {
@@ -70,22 +79,37 @@ async function start(active: Active) {
   if (holding === active) return;
   let model: Model | null = null;
   let name = active.name ?? (active.fresh ? "Untitled spreadsheet" : "Budget");
-  const stored = active.content as { name: string; bytes: Uint8Array } | null | undefined;
+  const stored = active.content as { name: string; bytes: Uint8Array; charts?: unknown } | null | undefined;
   try {
     if (stored) [model, name] = [Model.fromBytes(stored.bytes, "en"), active.name ?? stored.name];
   } catch {
     toast("The saved workbook could not be read, so a new one was opened.");
   }
   holding = active;
-  const book = { model: model ?? (active.fresh ? blank(name) : sample()), name, turn: ++turns };
+  const book = { model: model ?? (active.fresh ? blank(name) : sample()), name, turn: ++turns, charts: cleanCharts(stored?.charts) };
   current.set(book);
   if (active.fresh && !active.id) save(book);
 }
 
-function replace(model: Model, name: string) {
-  const book = { model, name, turn: ++turns };
+function replace(model: Model, name: string, charts = current.get()?.charts ?? []) {
+  const book = { model, name, turn: ++turns, charts };
   current.set(book);
   save(book);
+}
+
+/** Changes the cells from outside the grid, saves, draws the grid afresh and offers the workbook as it was. */
+function rearrange(act: () => void) {
+  const { model, name } = current.get()!;
+  const before = model.toBytes();
+  try {
+    act();
+  } catch (problem) {
+    // Part of the work may be done, so the workbook is put back.
+    replace(Model.fromBytes(before, "en"), name);
+    throw problem;
+  }
+  replace(model, name);
+  toast("Rows updated", () => replace(Model.fromBytes(before, "en"), name));
 }
 
 async function openFile(file: File) {
@@ -118,6 +142,29 @@ function download(book: Book, format: string) {
   } catch {
     toast("This workbook could not be saved in that format.");
   }
+}
+
+function setCharts(charts: SheetChart[]) {
+  const next = { ...current.get()!, charts };
+  current.set(next);
+  save(next);
+}
+
+/** The charts of the sheet on screen. Changing sheets is not a change to the cells, so it is watched here. */
+function SheetCharts({ book }: { book: Book }) {
+  const [sheet, setSheet] = useState(() => book.model.getSelectedSheet());
+  useEffect(() => {
+    const timer = setInterval(() => setSheet(book.model.getSelectedSheet()), 500);
+    return () => clearInterval(timer);
+  }, [book.model]);
+  const here = book.charts.filter((chart) => chart.sheet === sheet);
+  if (!here.length) return null;
+  const remove = (id: string) => {
+    const before = book.charts;
+    setCharts(before.filter((chart) => chart.id !== id));
+    toast("Chart removed", () => setCharts(before));
+  };
+  return <Charts grid={book.model as unknown as Grid} charts={here} remove={remove} />;
 }
 
 type Theme = NonNullable<Parameters<typeof IronCalc>[0]["themeVariables"]>;
@@ -213,6 +260,9 @@ function useMended() {
 export default function Spreadsheet({ onBench }: ViewProps) {
   const book = useSyncExternalStore(current.subscribe, current.get, current.get);
   const [failed, setFailed] = useState(false);
+  const [sorting, setSorting] = useState(false);
+  const [adding, setAdding] = useState(false);
+  useSyncExternalStore(edits.subscribe, edits.get, edits.get);
   const [format, setFormat] = useState("xlsx");
   const theme = useTheme();
   const mended = useMended();
@@ -252,6 +302,12 @@ export default function Spreadsheet({ onBench }: ViewProps) {
           }}
         />
         <span className="grow" />
+        <Button icon={ChartColumn} variant="ghost" disabled={book.charts.length >= MOST_CHARTS} onClick={() => setAdding(true)}>
+          Chart
+        </Button>
+        <Button icon={ArrowUpDown} variant="ghost" onClick={() => setSorting(true)}>
+          Sort and filter
+        </Button>
         <Button
           icon={Upload}
           variant="ghost"
@@ -271,8 +327,8 @@ export default function Spreadsheet({ onBench }: ViewProps) {
           className="ss-new"
           onClick={() => {
             const before = book;
-            replace(blank(), "Untitled");
-            toast("New workbook", () => replace(before.model, before.name));
+            replace(blank(), "Untitled", []);
+            toast("New workbook", () => replace(before.model, before.name, before.charts));
           }}
         >
           New
@@ -295,6 +351,16 @@ export default function Spreadsheet({ onBench }: ViewProps) {
       >
         <IronCalc key={`${book.turn} ${theme.key}`} model={book.model} themeVariables={theme.variables} />
       </div>
+      <SheetCharts book={book} />
+      {adding && (
+        <AddChart
+          grid={book.model as unknown as Grid}
+          sheet={book.model.getSelectedSheet()}
+          add={(chart) => setCharts([...book.charts, chart])}
+          close={() => setAdding(false)}
+        />
+      )}
+      {sorting && <SortFilter grid={book.model as unknown as Grid} sheet={book.model.getSelectedSheet()} changed={rearrange} close={() => setSorting(false)} />}
     </div>
   );
 }

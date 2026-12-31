@@ -154,3 +154,98 @@ test("files are imported from the device, shown as a list or a grid, and each em
   // The list scrolls inside the window, so the bar above it cannot be scrolled away.
   expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBe(0);
 });
+
+test("a sheet's rows can be sorted and filtered", async ({ page }) => {
+  await open(page, "/edit/sheet#f=new");
+  const chooser = page.waitForEvent("filechooser");
+  await page.getByRole("button", { name: "Open", exact: true }).click();
+  await (await chooser).setFiles({ name: "stock.csv", mimeType: "text/csv", buffer: Buffer.from("item,cost\nglue,4\nwax,2\noil,9") });
+  await expect(fileName(page)).toHaveValue("stock");
+
+  const dialog = page.getByRole("dialog", { name: "Sort and filter" });
+  const sort = () => page.getByRole("button", { name: "Sort and filter" }).click();
+  await sort();
+  await dialog.getByRole("button", { name: "Sort A to Z" }).click();
+  await sort();
+  await expect(dialog.locator(".ss-values label")).toHaveText(["glue", "oil", "wax"]);
+  await dialog.getByRole("checkbox", { name: "oil" }).click();
+  expect(await audit(page)).toEqual([]);
+  await dialog.getByRole("button", { name: "Apply filter" }).click();
+  await sort();
+  await dialog.getByRole("button", { name: "Sort A to Z" }).click();
+  await expect(dialog.getByRole("alert")).toHaveText("Show all rows before sorting.");
+  await dialog.getByRole("button", { name: "Show all rows" }).click();
+
+  await page.getByRole("button", { name: "Chart", exact: true }).click();
+  const add = page.getByRole("dialog", { name: "Add a chart" });
+  await expect(add.getByRole("textbox", { name: "Cells" })).toHaveValue("A1:B4");
+  await add.getByRole("textbox", { name: "Title" }).fill("Costs");
+  await add.getByRole("button", { name: "Add chart" }).click();
+  const chart = page.getByRole("region", { name: "Charts" }).getByRole("img");
+  await expect(chart).toHaveAttribute("aria-label", "Costs: cost");
+  expect(await audit(page)).toEqual([]);
+  await expect(page.locator(".ws-state")).toHaveText(/^Saved/);
+  await page.reload();
+  await expect(chart).toBeVisible();
+});
+
+test("shapes on a slide can be dragged, resized from the keyboard and removed", async ({ page }) => {
+  await open(page, "/edit/deck#f=new");
+  await page.getByRole("button", { name: "Add rectangle" }).click();
+  const box = page.getByRole("main").getByRole("button", { name: /^Rectangle:/ });
+  const before = (await box.boundingBox())!;
+  await page.mouse.move(before.x + 20, before.y + 20);
+  await page.mouse.down();
+  await page.mouse.move(before.x + 80, before.y + 50, { steps: 5 });
+  await page.mouse.up();
+  await expect.poll(async () => Math.round((await box.boundingBox())!.x - before.x)).toBeGreaterThan(50);
+
+  await box.press("Shift+ArrowRight");
+  await expect.poll(async () => (await box.boundingBox())!.width).toBeGreaterThan(before.width);
+  await box.press("Enter");
+  await page.getByRole("textbox", { name: "Rectangle" }).fill("Kiln");
+  await page.keyboard.press("Escape");
+  expect(await audit(page)).toEqual([]);
+  await expect(page.locator(".ws-state")).toHaveText(/^Saved/);
+  await page.reload();
+  await expect(box).toContainText("Kiln");
+  await box.press("Delete");
+  await expect(box).toHaveCount(0);
+});
+
+test("words in a document can be commented on, answered and resolved, and it is all still there later", async ({ page }) => {
+  await open(page, "/edit/document#new");
+  const text = page.getByRole("textbox", { name: "Document" });
+  await text.click();
+  await page.keyboard.type("Sand the legs");
+  await page.keyboard.press("ControlOrMeta+a");
+  await page.getByRole("button", { name: "Comments", exact: true }).click();
+  const panel = page.getByRole("complementary", { name: "Comments" });
+  await panel.getByRole("textbox", { name: "Comment on the selected words" }).fill("Which grit?");
+  await panel.getByRole("button", { name: "Comment", exact: true }).click();
+  await expect(panel.getByRole("button", { name: "Sand the legs" })).toBeVisible();
+  await expect(text.locator(".doc-comment")).toHaveText("Sand the legs");
+
+  // The words are still the ones commented on after more is written on either side of them.
+  await text.click();
+  await page.keyboard.press("ControlOrMeta+a");
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.type(" again");
+  await expect(text.locator(".doc-comment")).toHaveText("Sand the legs");
+  await text.locator("p").click({ position: { x: 1, y: 8 } });
+  await page.keyboard.type("Then ");
+  await expect(text).toHaveText("Then Sand the legs again");
+  await expect(text.locator(".doc-comment")).toHaveText("Sand the legs");
+  await panel.getByRole("textbox", { name: /^Reply to/ }).fill("120");
+  await panel.getByRole("button", { name: "Reply", exact: true }).click();
+  expect(await audit(page)).toEqual([]);
+
+  await page.reload();
+  await page.getByRole("button", { name: "Comments, 1 open" }).click();
+  await expect(panel.getByRole("listitem")).toContainText(["Which grit?"]);
+  await expect(panel.getByRole("listitem")).toContainText(["120"]);
+  await panel.getByRole("button", { name: "Resolve", exact: true }).click();
+  await expect(text.locator(".doc-comment")).toHaveCount(0);
+  await panel.getByRole("button", { name: "Resolved (1)" }).click();
+  await expect(panel.getByRole("button", { name: "Reopen" })).toBeVisible();
+});

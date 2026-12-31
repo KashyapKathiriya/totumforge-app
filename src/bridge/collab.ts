@@ -4,6 +4,7 @@ import { httpCopies } from "@/engine/collab/copy-client";
 import { relayTransport } from "@/engine/collab/relay-client";
 
 export type { AppKind, Collab, CopyState, DocInfo, Person, Role, Session, Status } from "@/engine/collab/contract";
+export { addComment, addReply, MOST_COMMENT, readComments, removeComment, setResolved, watchComments, type Comment } from "@/engine/collab/comments";
 export { fromBase64Url, toBase64Url } from "@/engine/collab/keys";
 
 export const collab = createCollab({

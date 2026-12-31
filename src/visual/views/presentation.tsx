@@ -1,8 +1,8 @@
 "use client";
-import { ChevronDown, ChevronUp, Copy, Download, FilePlus, ImagePlus, Play, Plus, Redo2, Trash2, Undo2, Upload, X } from "lucide-react";
+import { ChevronDown, ChevronUp, Circle, Copy, Download, FilePlus, ImagePlus, Play, Plus, Redo2, Square, Trash2, Type, Undo2, Upload, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { createPortal, flushSync } from "react-dom";
-import { cleanDeck, deckPptx, fitSize, HEIGHT, LAYOUTS, LINE, MOST_SLIDES, newSlide, PLACES, points, readDeck, THEMES, themeOf, WIDTH, type Deck, type Layout, type Place, type Slide, type Theme, type ThemeId } from "@/bridge/slides";
+import { cleanDeck, fitBox, MOST_BOXES, deckPptx, fitSize, HEIGHT, LAYOUTS, LINE, MOST_SLIDES, newSlide, PLACES, points, readDeck, THEMES, themeOf, WIDTH, type Box, type Deck, type Layout, type Place, type Slide, type Theme, type ThemeId } from "@/bridge/slides";
 import { Button, IconButton } from "@/visual/components/controls";
 import { Select } from "@/visual/components/Select";
 import { downloadFile } from "@/visual/lib/output";
@@ -10,6 +10,7 @@ import { toast } from "@/visual/lib/ui";
 import type { ViewProps } from ".";
 import { fileStore, onRename, openAsNew, slot } from "@/visual/workspace/files";
 import { measured } from "./slide-measure";
+import { Boxes, type BoxEditing } from "./slide-boxes";
 import "./presentation.css";
 
 const sample = (): Deck => ({
@@ -74,6 +75,7 @@ interface Editing {
   pick: () => void;
   open: Place["part"] | null;
   setOpen: (part: Place["part"] | null) => void;
+  boxes: BoxEditing;
 }
 
 /** A slide at its true size of 960 by 540. With `editing`, its boxes can be typed into. */
@@ -153,6 +155,7 @@ function Sheet({ slide, theme, editing }: { slide: Slide; theme: Theme; editing?
           </div>
         );
       })}
+      <Boxes boxes={slide.boxes ?? []} editing={editing?.boxes} />
     </div>
   );
 }
@@ -259,6 +262,8 @@ function Editor({ deck, onBench }: ViewProps & { deck: Deck }) {
   const [printing, setPrinting] = useState(false);
   const [format, setFormat] = useState("pptx");
   const lastTyped = useRef("");
+  const [chosen, setChosen] = useState<string | null>(null);
+  const [typing, setTyping] = useState<string | null>(null);
 
   const index = Math.max(0, deck.slides.findIndex((one) => one.id === selected));
   const slide = deck.slides[index];
@@ -284,6 +289,31 @@ function Editor({ deck, onBench }: ViewProps & { deck: Deck }) {
   };
   const undo = () => travel(past, setPast, setFuture);
   const redo = () => travel(future, setFuture, setPast);
+
+  /** The open slide as it is now, which a drag may have changed since this render. */
+  const boxesNow = () => files.get().slides.find((one) => one.id === slide.id)?.boxes ?? [];
+  const boxes: BoxEditing = {
+    chosen,
+    typing,
+    choose: setChosen,
+    type: setTyping,
+    change: (box, group) => patch({ boxes: boxesNow().map((one) => (one.id === box.id ? box : one)) }, group),
+    remove: (id) => {
+      const before = boxesNow();
+      patch({ boxes: before.filter((one) => one.id !== id) });
+      setChosen(null);
+      toast("Removed", () => patch({ boxes: before }));
+    },
+  };
+  const addBox = (shape: Box["shape"]) => {
+    const list = boxesNow();
+    if (list.length >= MOST_BOXES) return toast("This slide is as full as it can be.");
+    // Each new one a little further down, so it does not hide the last.
+    const step = (list.length % 6) * 36 - 60;
+    const box = fitBox({ id: `b${Math.random().toString(36).slice(2, 9)}`, shape, text: shape === "text" ? "Text" : "", x: 330 + step, y: 200 + step, width: shape === "text" ? 300 : 200, height: shape === "text" ? 60 : 140 });
+    patch({ boxes: [...list, box] });
+    setChosen(box.id);
+  };
 
   const insert = (next: Slide) => {
     if (deck.slides.length >= MOST_SLIDES) return toast("This deck is as long as it can be.");
@@ -450,6 +480,14 @@ function Editor({ deck, onBench }: ViewProps & { deck: Deck }) {
                 </option>
               ))}
             </Select>
+            <IconButton label="Add text box" icon={Type} onClick={() => addBox("text")} />
+            <IconButton label="Add rectangle" icon={Square} onClick={() => addBox("rect")} />
+            <IconButton label="Add oval" icon={Circle} onClick={() => addBox("ellipse")} />
+            {chosen && slide.boxes?.some((one) => one.id === chosen) && (
+              <Button variant="ghost" onClick={() => boxes.remove(chosen)}>
+                Remove box
+              </Button>
+            )}
             <IconButton label="Move slide up" icon={ChevronUp} disabled={!index} onClick={() => shift(-1)} />
             <IconButton label="Move slide down" icon={ChevronDown} disabled={index === deck.slides.length - 1} onClick={() => shift(1)} />
             <IconButton label="Duplicate slide" icon={Copy} onClick={() => insert(newSlide(slide.layout, { ...slide, id: newSlide().id }))} />
@@ -466,7 +504,7 @@ function Editor({ deck, onBench }: ViewProps & { deck: Deck }) {
             )}
           </div>
           <Scaled className="sl-stage">
-            <Sheet slide={slide} theme={theme} editing={{ open, setOpen, pick: addPicture, edit: (part, text) => patch({ [part]: text }, `${slide.id} ${part}`) }} />
+            <Sheet slide={slide} theme={theme} editing={{ open, setOpen, boxes, pick: addPicture, edit: (part, text) => patch({ [part]: text }, `${slide.id} ${part}`) }} />
           </Scaled>
           <textarea className="sl-notes" aria-label="Speaker notes" placeholder="Notes for yourself. They are not shown in the show." maxLength={5000} value={slide.notes} onChange={(event) => patch({ notes: event.target.value }, `${slide.id} notes`)} />
         </div>

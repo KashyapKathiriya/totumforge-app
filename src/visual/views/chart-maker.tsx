@@ -6,13 +6,14 @@ import { Copy, Download, FileUp, ImageDown } from "lucide-react";
 import { useId, useMemo } from "react";
 import { useLongText } from "@/visual/components/useLongText";
 import { Button } from "@/visual/components/controls";
-import { chooseFiles, copyText, downloadFile, downloadText } from "@/visual/lib/output";
+import { chooseFiles, copyText, downloadText } from "@/visual/lib/output";
 import { createStore } from "@/visual/lib/store";
 import { toast } from "@/visual/lib/ui";
 import { useStore } from "@/visual/lib/useStore";
 import { useActiveTool } from "@/visual/tool/useActiveTool";
 import type { EngineFile } from "@/bridge";
-import { drawChart, HEIGHT, mostSeries, WIDTH, type ChartType } from "./chart-svg";
+import { savePng } from "./chart-png";
+import { drawChart, mostSeries, type ChartType } from "./chart-svg";
 import { kindsOf, MAX_TEXT, readGrid } from "./csv-grid";
 import "./data-views.css";
 import { Select } from "@/visual/components/Select";
@@ -55,25 +56,6 @@ function addFiles([file]: EngineFile[]) {
       else setText(text);
     });
   return true;
-}
-
-/** Draws the SVG on a canvas at twice its size. */
-function savePng(svg: string) {
-  const url = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
-  const image = new Image();
-  const failed = () => toast("This browser could not make a PNG. Download the SVG instead.");
-  image.onload = () => {
-    const canvas = document.createElement("canvas");
-    [canvas.width, canvas.height] = [WIDTH * 2, HEIGHT * 2];
-    canvas.getContext("2d")?.drawImage(image, 0, 0, canvas.width, canvas.height);
-    URL.revokeObjectURL(url);
-    canvas.toBlob((blob) => (blob ? downloadFile({ name: "chart.png", blob }) : failed()), "image/png");
-  };
-  image.onerror = () => {
-    URL.revokeObjectURL(url);
-    failed();
-  };
-  image.src = url;
 }
 
 export default function ChartMaker() {
