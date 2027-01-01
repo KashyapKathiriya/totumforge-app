@@ -7,7 +7,8 @@ import { useRouter } from "next/navigation";
 import { useId, useState, type KeyboardEvent } from "react";
 import { getTool, tools, type ToolDeclaration } from "@/bridge";
 import { Glyph } from "@/visual/components/Glyph";
-import { categories, POPULAR, toolsIn } from "@/visual/lib/categories";
+import { POPULAR } from "@/visual/lib/categories";
+import { useVisible } from "@/visual/lib/visible";
 import { KEY_LABELS, showKeys, type KeyAction } from "@/visual/lib/keys";
 import { DEFAULT_LIBRARY, library } from "@/visual/lib/library";
 import type { LayoutName } from "@/visual/lib/prefs";
@@ -77,7 +78,6 @@ function HomeSearch({ placeholder, caret }: { placeholder: string; caret?: strin
   );
 }
 
-const count = (id: Parameters<typeof toolsIn>[0]) => toolsIn(id).length;
 
 /* ---------- Spotlight ---------- */
 
@@ -91,6 +91,7 @@ const START: { name: string; href: string; icon: LucideIcon }[] = [
 ];
 
 function SpotlightHome() {
+  const { categories, toolsIn } = useVisible();
   const popular = POPULAR.slice(0, 6).flatMap((slug) => getTool(slug) ?? []);
   return (
     <div className="spot-home page">
@@ -140,7 +141,7 @@ function SpotlightHome() {
               <Link href={`/category/${id}`}>
                 <span className="spot-card-top">
                   <Glyph category={id} />
-                  <span className="num">{count(id)}</span>
+                  <span className="num">{toolsIn(id).length}</span>
                 </span>
                 <b>{name}</b>
                 <span className="tool-description">{line}</span>
@@ -158,6 +159,7 @@ function SpotlightHome() {
 const SHOWN_KEYS: KeyAction[] = ["palette", "home", "tools", "theme", "help"];
 
 function ConsoleHome() {
+  const { categories, toolsIn } = useVisible();
   const { recent, keys } = useStore(library, null) ?? DEFAULT_LIBRARY;
   const mac = useIsMac();
   const last = recent.flatMap((slug) => getTool(slug) ?? []).slice(0, 6);
@@ -201,7 +203,7 @@ function ConsoleHome() {
             <Link href={`/category/${id}`}>
               <span>
                 <Glyph category={id} />
-                <span className="num">{count(id)}</span>
+                <span className="num">{toolsIn(id).length}</span>
               </span>
               <b>{name}</b>
             </Link>

@@ -242,3 +242,61 @@
     color: var(--muted);
   }
 }
+
+/* ---------- Search as a sheet (phones) ----------
+ * Pinned to the top, so the on-screen keyboard never covers the field or the first results.
+ * Back closes it first: back.ts already presses Escape on the open dialog. */
+.palette-close,
+.palette-scopes {
+  display: none;
+}
+@media (max-width: 700px) {
+  .dialog.palette {
+    top: var(--safe-top);
+    left: 0;
+    width: 100vw;
+    transform: none;
+    max-height: calc(100dvh - var(--safe-top) - var(--safe-bottom));
+    height: calc(100dvh - var(--safe-top) - var(--safe-bottom));
+    border-radius: 0 0 28px 28px;
+  }
+  .palette .q {
+    gap: 8px;
+    padding: 0 4px 0 16px;
+  }
+  .palette .q input {
+    height: 64px;
+    font-size: 1rem;
+  }
+  .palette-close {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 48px;
+    height: 48px;
+    border: 0;
+    border-radius: 24px;
+    background: none;
+    color: var(--muted);
+  }
+  .palette-close svg {
+    width: 24px;
+    height: 24px;
+  }
+  .palette-scopes {
+    display: flex;
+    gap: 8px;
+    padding: 8px 16px;
+    flex: none;
+    overflow-x: auto;
+    scrollbar-width: none;
+    border-bottom: 1px solid var(--line);
+  }
+  .palette-scopes .chip {
+    flex: none;
+    min-height: 40px;
+  }
+  .palette .o {
+    min-height: 52px;
+  }
+}

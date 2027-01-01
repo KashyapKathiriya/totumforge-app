@@ -104,6 +104,13 @@ describe("saved settings", () => {
     });
     expect(library.bench).toEqual(["json-formatter"]);
     expect(cleanLibrary({ bench: ["pdf-merge", "gone", "pdf-merge"] }).bench).toEqual(["pdf-merge"]);
+    // What is hidden keeps real tools once, drops tools that no longer exist, and defaults to nothing hidden.
+    expect(cleanLibrary({ hidden: { categories: ["security", "security"], tools: ["word-counter", "gone", "word-counter"] } }).hidden).toEqual({
+      categories: ["security"],
+      tools: ["word-counter"],
+    });
+    expect(cleanLibrary({}).hidden).toEqual({ categories: [], tools: [] });
+    expect(cleanLibrary({ hidden: "everything" }).hidden).toEqual({ categories: [], tools: [] });
     expect(library.recent).toEqual(["word-counter"]);
   });
   test("the old bench with every tool becomes the short one, unless it was changed", () => {

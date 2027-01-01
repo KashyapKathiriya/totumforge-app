@@ -23,6 +23,20 @@
   color: var(--accent);
   text-decoration: underline;
 }
+.settings-find {
+  margin-top: 16px;
+  flex: none;
+}
+.hide-list {
+  display: grid;
+}
+.hide-list li {
+  border-bottom: 1px solid var(--line);
+}
+.hide-list .switch {
+  min-height: 48px;
+  justify-content: space-between;
+}
 .settings .looks {
   grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
 }

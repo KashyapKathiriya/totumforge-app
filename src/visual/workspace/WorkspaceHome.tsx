@@ -6,7 +6,7 @@ import { tools } from "@/bridge";
 import { Glyph } from "@/visual/components/Glyph";
 import { Silk } from "@/visual/components/Silk";
 import { DropAny } from "@/visual/home/DropAny";
-import { categories } from "@/visual/lib/categories";
+import { useVisible } from "@/visual/lib/visible";
 import { palette } from "@/visual/lib/ui";
 import { AppIcon } from "./AppIcon";
 import { APP_LIST } from "./appList";
@@ -51,6 +51,7 @@ function Art({ app }: { app: string }) {
 const Recent = dynamic(() => import("./Recent").then((module) => module.Recent), { ssr: false, loading: () => <p className="ws-empty">Opening your files</p> });
 
 export function WorkspaceHome() {
+  const { categories } = useVisible();
   return (
     <div className="ws-home">
       <header className="ws-hello">

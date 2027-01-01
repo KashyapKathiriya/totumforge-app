@@ -6,7 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 import { getTool, tools } from "@/bridge";
 import { Glyph } from "@/visual/components/Glyph";
-import { categories, toolsIn } from "@/visual/lib/categories";
+import { useVisible } from "@/visual/lib/visible";
 import { showKeys } from "@/visual/lib/keys";
 import { DEFAULT_LIBRARY, library, updateLibrary } from "@/visual/lib/library";
 import { toggleTheme } from "@/visual/lib/prefs";
@@ -120,7 +120,16 @@ export function ConsoleBar() {
                   >
                     {name}
                   </Link>
-                  <button type="button" aria-label={`Close ${name}`} onClick={() => close(slug, open.map((tab) => tab.slug))}>
+                  <button
+                    type="button"
+                    aria-label={`Close ${name}`}
+                    onClick={() =>
+                      close(
+                        slug,
+                        open.map((tab) => tab.slug),
+                      )
+                    }
+                  >
                     <X aria-hidden />
                   </button>
                 </span>
@@ -134,7 +143,13 @@ export function ConsoleBar() {
               </button>
               <PowerButton className="layout-icon console-power" />
               <ThemeButton />
-              <Link href="/settings" prefetch={false} className={buttonVariants({ variant: "ghost", size: "icon" })} aria-label="Settings" data-tip="Settings">
+              <Link
+                href="/settings"
+                prefetch={false}
+                className={buttonVariants({ variant: "ghost", size: "icon" })}
+                aria-label="Settings"
+                data-tip="Settings"
+              >
                 <Settings aria-hidden />
               </Link>
             </div>
@@ -147,6 +162,7 @@ export function ConsoleBar() {
 
 /** Opens the category the page is in, and the group of the tool that is open. */
 export function Explorer() {
+  const { categories, toolsIn } = useVisible();
   return (
     <WithPath>
       {(path) => {
@@ -198,6 +214,7 @@ export function Explorer() {
 }
 
 export function StatusBar() {
+  const { categories } = useVisible();
   const { keys } = useStore(library, null) ?? DEFAULT_LIBRARY;
   const mac = useIsMac();
   return (

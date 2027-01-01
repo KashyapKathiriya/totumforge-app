@@ -1,6 +1,8 @@
 "use client";
 import {
   Bookmark,
+  Eye,
+  EyeOff,
   CornerDownLeft,
   Keyboard,
   BookOpen,
@@ -13,11 +15,12 @@ import {
   Rows2,
   Search,
   SlidersHorizontal,
+  X,
   Workflow,
   type LucideIcon,
   Zap,
 } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { getTool, parseCommand, run, tools, type CategoryId, type ToolDeclaration } from "@/bridge";
 import { EmptyState } from "@/visual/components/controls";
@@ -26,7 +29,7 @@ import { categories, getCategory, toolsIn } from "@/visual/lib/categories";
 import { cn } from "@/visual/lib/cn";
 import { plural } from "@/visual/lib/plural";
 import { showKeys } from "@/visual/lib/keys";
-import { DEFAULT_LIBRARY, library } from "@/visual/lib/library";
+import { DEFAULT_LIBRARY, hideTool, library } from "@/visual/lib/library";
 import { copyText, outputText } from "@/visual/lib/output";
 import {
   LAYOUTS,
@@ -44,7 +47,8 @@ import {
 } from "@/visual/lib/prefs";
 import { prepare } from "@/visual/lib/sessions";
 import { useStore } from "@/visual/lib/useStore";
-import { arranging, findConversion, palette, searchTools, shortcutsOpen, type Picker } from "@/visual/lib/ui";
+import { useVisible } from "@/visual/lib/visible";
+import { arranging, findConversion, palette, searchTools, shortcutsOpen, toast, type Picker } from "@/visual/lib/ui";
 import { useIsMac } from "@/visual/lib/useIsMac";
 import { Dialog } from "./Dialog";
 
@@ -59,6 +63,14 @@ interface Item {
   answer?: boolean;
   run: () => void;
 }
+type Scope = "all" | "tools" | "places";
+const SCOPES: { id: Scope; name: string }[] = [
+  { id: "all", name: "All" },
+  { id: "tools", name: "Tools" },
+  { id: "places", name: "Pages and settings" },
+];
+/** Groups that lead somewhere other than a tool, for the phone's scope chips. */
+const PLACES = new Set(["Categories", "Go to and change"]);
 interface Group {
   name: string;
   items: Item[];
@@ -87,11 +99,14 @@ function useAnswer(query: string, enabled: boolean): string | null {
 function PaletteDialog({ picker }: { picker: Picker | null }) {
   const id = useId();
   const router = useRouter();
+  const path = usePathname();
   const mac = useIsMac();
   const list = useRef<HTMLUListElement>(null);
-  const { bench, recent, presets, keys } = useStore(library, null) ?? DEFAULT_LIBRARY;
+  const { bench, recent, presets, keys, hidden } = useStore(library, null) ?? DEFAULT_LIBRARY;
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState(0);
+  const [scope, setScope] = useState<Scope>("all");
+  const visible = useVisible();
   const answer = useAnswer(query, !picker);
   const close = () => palette.set(false);
   const { power } = useStore(prefsStore, DEFAULT_PREFS);
@@ -105,7 +120,25 @@ function PaletteDialog({ picker }: { picker: Picker | null }) {
       tool,
       run: () => (picker ? picker.pick(tool) : open(tool)),
     });
+    // On a tool's own page, search offers to take that tool out of the lists you browse (or put it back).
+    const here = path?.startsWith("/tools/") ? getTool(path.slice(7).replace(/\/$/, "")) : undefined;
+    const away = here ? hidden.tools.includes(here.slug) : false;
+    const tidy: Item[] = here
+      ? [
+          {
+            key: "hide-here",
+            label: away ? `Show ${here.name} in lists` : `Hide ${here.name} from lists`,
+            note: "Search still finds it",
+            icon: away ? Eye : EyeOff,
+            run: () => {
+              hideTool(here.slug, !away);
+              toast(away ? `${here.name} is back in the lists` : `${here.name} hidden from the lists`, () => hideTool(here.slug, away));
+            },
+          },
+        ]
+      : [];
     const actions: Item[] = [
+      ...tidy,
       { key: "home", label: "Home", icon: House, note: showKeys(keys.home, mac), run: () => router.push("/") },
       { key: "tools", label: "All categories", icon: List, note: showKeys(keys.tools, mac), run: () => router.push("/tools") },
       ...(power ? [{ key: "pipelines", label: "Pipelines", icon: Workflow, run: () => router.push("/pipelines") }] : []),
@@ -148,7 +181,9 @@ function PaletteDialog({ picker }: { picker: Picker | null }) {
       })),
     ];
 
-    const places = categories.map(({ id, name }): Item => ({
+    const q = query.trim().toLowerCase();
+    // What you hid stays out of the empty list, and comes back when you type its name.
+    const places = (q ? categories : visible.categories).map(({ id, name }): Item => ({
       key: `category-${id}`,
       label: name,
       note: plural(toolsIn(id).length, "tool"),
@@ -156,7 +191,6 @@ function PaletteDialog({ picker }: { picker: Picker | null }) {
       run: () => router.push(`/category/${id}`),
     }));
 
-    const q = query.trim().toLowerCase();
     const pinned = bench;
     if (picker && q) return [{ name: picker.title, items: searchTools(q, picker.from).map((tool) => forTool(tool)) }];
     if (picker)
@@ -218,9 +252,9 @@ function PaletteDialog({ picker }: { picker: Picker | null }) {
       },
       { name: "Go to and change", items: actions.filter((action) => action.label.toLowerCase().includes(q)) },
     ];
-  }, [query, picker, answer, bench, recent, presets, keys, mac, router, power]);
+  }, [query, picker, answer, bench, recent, presets, keys, mac, router, power, visible.categories, path, hidden.tools]);
 
-  const shown = groups.filter((group) => group.items.length);
+  const shown = groups.filter((group) => group.items.length && (picker || scope === "all" || (scope === "places") === PLACES.has(group.name)));
   const items = shown.flatMap((group) => group.items);
   const index = Math.min(selected, items.length - 1);
   const choose = (item: Item | undefined) => {
@@ -267,7 +301,28 @@ function PaletteDialog({ picker }: { picker: Picker | null }) {
             }
           }}
         />
+        <button type="button" className="palette-close" aria-label="Close search" onClick={close}>
+          <X aria-hidden />
+        </button>
       </div>
+      {!picker && (
+        <div className="palette-scopes" role="group" aria-label="Search in">
+          {SCOPES.map(({ id: key, name }) => (
+            <button
+              key={key}
+              type="button"
+              className="chip"
+              aria-pressed={scope === key}
+              onClick={() => {
+                setScope(key);
+                setSelected(0);
+              }}
+            >
+              {name}
+            </button>
+          ))}
+        </div>
+      )}
       <ul id={id} role="listbox" aria-label="Results" ref={list}>
         {shown.map((group) => (
           <li key={group.name} role="presentation">

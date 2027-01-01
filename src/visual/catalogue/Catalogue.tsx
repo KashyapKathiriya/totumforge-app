@@ -6,7 +6,7 @@ import { useState } from "react";
 import { tools, type CategoryId, type ToolDeclaration } from "@/bridge";
 import { Button, EmptyState, IconButton } from "@/visual/components/controls";
 import { Glyph } from "@/visual/components/Glyph";
-import { categories, getCategory, jobGroups, toolsIn } from "@/visual/lib/categories";
+import { getCategory, jobGroups, toolsIn } from "@/visual/lib/categories";
 import { useEarlyInput } from "@/visual/lib/earlyInput";
 import { DEFAULT_LIBRARY, isPinned, library, updateLibrary } from "@/visual/lib/library";
 import { plural } from "@/visual/lib/plural";
@@ -14,6 +14,7 @@ import { TASKS } from "@/visual/lib/tasks";
 import { prepare } from "@/visual/lib/sessions";
 import { findConversion, searchTools } from "@/visual/lib/ui";
 import { useStore } from "@/visual/lib/useStore";
+import { useVisible } from "@/visual/lib/visible";
 import { ToolList } from "./ToolList";
 
 const KINDS: Record<string, { label: string; matches: (tool: ToolDeclaration) => boolean }> = {
@@ -47,10 +48,12 @@ export function Catalogue({ id }: { id?: CategoryId }) {
   const [expanded, setExpanded] = useState<string[]>([]);
   const task = TASKS.find((each) => each.id === taskId);
   const category = id && getCategory(id);
-  const all = id ? toolsIn(id) : tools;
+  const visible = useVisible();
+  const q = query.trim();
+  // Hidden tools stay out of what you browse, and come back the moment you search for them.
+  const all = q ? (id ? toolsIn(id) : tools) : id ? visible.toolsIn(id) : tools.filter(visible.toolShown);
   const title = category ? category.name : "All tools";
 
-  const q = query.trim();
   const filtering = Boolean(q) || kind !== "all" || onlyPinned || Boolean(task);
   const found = searchTools(q, all).filter((tool) => KINDS[kind].matches(tool) && (!onlyPinned || isPinned(tool.slug, bench)));
   const ready = q && !id ? findConversion(q) : null;
@@ -67,9 +70,9 @@ export function Catalogue({ id }: { id?: CategoryId }) {
   // A search is answered best match first; by category, the right tool could be far down.
   else if (q) groups = [{ id: "best", name: id ? undefined : "Best matches", list: found }];
   else if (!id)
-    groups = categories.map((c) => {
+    groups = visible.categories.map((c) => {
       const list = found.filter((tool) => tool.category === c.id);
-      return { id: c.id, name: c.name, list: filtering ? list : list.slice(0, PREVIEW), more: `All ${toolsIn(c.id).length}` };
+      return { id: c.id, name: c.name, list: filtering ? list : list.slice(0, PREVIEW), more: `All ${visible.toolsIn(c.id).length}` };
     });
   else if (!filtering && jobGroups[id])
     groups = jobGroups[id]!.map((g) => ({ id: g.id, name: g.name, list: g.tools.flatMap((slug) => all.filter((t) => t.slug === slug)) }));
@@ -90,13 +93,13 @@ export function Catalogue({ id }: { id?: CategoryId }) {
         <Link href="/tools" aria-current={id ? undefined : "page"}>
           <LayoutGrid aria-hidden />
           All tools
-          <span className="num">{tools.length}</span>
+          <span className="num">{tools.filter(visible.toolShown).length}</span>
         </Link>
-        {categories.map((c) => (
+        {visible.categories.map((c) => (
           <Link key={c.id} href={`/category/${c.id}`} aria-current={c.id === id ? "page" : undefined}>
             <Glyph category={c.id} />
             {c.short}
-            <span className="num">{toolsIn(c.id).length}</span>
+            <span className="num">{visible.toolsIn(c.id).length}</span>
           </Link>
         ))}
       </nav>
@@ -106,7 +109,7 @@ export function Catalogue({ id }: { id?: CategoryId }) {
           {category ? `${category.name} tools` : "All tools"}
         </h1>
         <p className="lead">
-          {category ? `${category.line}. ${plural(all.length, "tool")}.` : `${tools.length} tools in ${categories.length} categories.`}
+          {category ? `${category.line}. ${plural(all.length, "tool")}.` : `${all.length} tools in ${visible.categories.length} categories.`}
         </p>
         <div className="filters">
           <div className="filter-box">
@@ -196,7 +199,7 @@ export function Catalogue({ id }: { id?: CategoryId }) {
         )}
         {browsing && (
           <ul className="cat-rows" aria-label="Categories">
-            {categories.map((c) => (
+            {visible.categories.map((c) => (
               <li key={c.id}>
                 <Link href={`/category/${c.id}`}>
                   <Glyph category={c.id} />
@@ -204,7 +207,7 @@ export function Catalogue({ id }: { id?: CategoryId }) {
                     <b>{c.name}</b>
                     <small>{c.line}</small>
                   </span>
-                  <span className="num">{toolsIn(c.id).length}</span>
+                  <span className="num">{visible.toolsIn(c.id).length}</span>
                   <ChevronRight aria-hidden />
                 </Link>
               </li>
