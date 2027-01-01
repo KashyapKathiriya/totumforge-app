@@ -245,6 +245,8 @@ test("the bench and the tool page share one workbook, and leaving the site at on
   await page.keyboard.type("on the bench");
   // A full load of another page, with the cell still open.
   await page.goto("/about");
+  // What was cut off is put back at the next visit to the files.
+  await open(page, "/files");
   await expect.poll(async () => (await byName(page, was)).text).toContain("on the bench");
   expect((await byName(page, was)).text).toContain("on the page");
   expect(await stored(page)).toHaveLength(3);

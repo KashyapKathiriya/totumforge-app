@@ -98,6 +98,41 @@ describe("workspace files", () => {
     await expect(workspace.write(id, "stale", { over: undefined })).rejects.toBeInstanceOf(ChangedElsewhere);
   });
 
+  it("puts back what was rescued as the page closed, and only once", async () => {
+    const { workspace } = setup();
+    const { id, revision } = await workspace.create("sheet", { name: "Budget", content: "old" });
+    await workspace.rescue({ id, kind: "sheet", name: "Budget", content: "last words", over: [revision] });
+    expect(await workspace.read(id)).toBe("old");
+    await workspace.recover();
+    expect(await workspace.read(id)).toBe("last words");
+    const { revision: after } = (await workspace.get(id))!;
+    await workspace.recover();
+    expect((await workspace.get(id))!.revision).toBe(after);
+    expect(await workspace.list()).toHaveLength(1);
+  });
+
+  it("keeps both when the file changed after the rescue, and makes the file when it was never created", async () => {
+    const { workspace } = setup();
+    const { id, revision } = await workspace.create("sheet", { name: "Budget", content: "old" });
+    await workspace.rescue({ id, kind: "sheet", name: "Budget", content: "mine", over: [revision] });
+    await workspace.write(id, "theirs");
+    await workspace.rescue({ id: "never", kind: "sheet", name: "New", content: "first", over: [undefined] });
+    await workspace.recover();
+    expect(await workspace.read(id)).toBe("theirs");
+    expect(await workspace.read("never")).toBe("first");
+    const copy = (await workspace.list()).find((file) => file.name === "Copy of Budget")!;
+    expect(await workspace.read(copy.id)).toBe("mine");
+  });
+
+  it("makes no copy when the normal save landed after all", async () => {
+    const { workspace } = setup();
+    const { id, revision } = await workspace.create("sheet", { content: { bytes: new Uint8Array([1]) } });
+    await workspace.rescue({ id, kind: "sheet", content: { bytes: new Uint8Array([2]) }, over: [revision] });
+    await workspace.write(id, { bytes: new Uint8Array([2]) }, { over: revision });
+    await workspace.recover();
+    expect(await workspace.list()).toHaveLength(1);
+  });
+
   it("finds words inside files", async () => {
     const { workspace } = setup();
     await workspace.create("kanban", { name: "Sprint", content: { columns: [{ cards: [{ title: "Ship the Editor" }] }] } });

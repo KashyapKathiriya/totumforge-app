@@ -45,6 +45,16 @@ export class ChangedElsewhere extends Error {
   }
 }
 
+/** Content kept in one step while a page closes, when there is no time for a normal save. */
+export interface Rescue {
+  id: string;
+  kind: string;
+  name?: string;
+  content: unknown;
+  /** The revisions that this content replaces. */
+  over: (string | undefined)[];
+}
+
 /** What must still be true of a stored value, looked at in the same step as the write. */
 export interface Guard {
   table: Table;

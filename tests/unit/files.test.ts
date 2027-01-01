@@ -224,6 +224,58 @@ describe("moving from one file to another", () => {
   });
 });
 
+describe("a page that closes before its save is done", () => {
+  beforeEach(() => sheet("A"));
+  /** The page goes: a write asked for at once still lands, and no answer to a read ever comes. */
+  const close = async (tab: Awaited<ReturnType<typeof openTab>>) => {
+    const alive = { ...storage.backend };
+    const never = () => new Promise<never>(() => {});
+    Object.assign(storage.backend, { get: never, all: never, keys: never });
+    tab.page.dispatchEvent(new Event("pagehide"));
+    await settled();
+    Object.assign(storage.backend, alive);
+  };
+
+  it("has the last edits at the next visit", async () => {
+    const tab = await openTab(storage);
+    const typed = engine(tab.files);
+    await tab.files.openFile("sheet", "A");
+    typed.cell = "last words";
+    await close(tab);
+    const next = await openTab(storage);
+    expect((await next.files.openFile("sheet", "A"))!.content).toBe("last words");
+    expect(await storage.disk.list()).toHaveLength(1);
+  });
+
+  it("does not take an earlier save of its own for someone else's", async () => {
+    const tab = await openTab(storage);
+    const typed = engine(tab.files);
+    await tab.files.openFile("sheet", "A");
+    typed.text = "first";
+    // The page closes while the first save is on its way to the disk, where it still lands.
+    storage.before = async () => {
+      typed.text = "second";
+      void close(tab);
+    };
+    void tab.files.flush();
+    await settled(80);
+    expect((await onDisk("A")).content).toBe("first");
+    const next = await openTab(storage);
+    expect((await next.files.openFile("sheet", "A"))!.content).toBe("second");
+    expect(await storage.disk.list()).toHaveLength(1);
+  });
+
+  it("leaves nothing behind after an ordinary save", async () => {
+    const tab = await openTab(storage);
+    const typed = engine(tab.files);
+    await tab.files.openFile("sheet", "A");
+    typed.text = "saved";
+    tab.page.dispatchEvent(new Event("pagehide"));
+    await settled();
+    expect(await storage.backend.keys("meta", "rescue:")).toEqual([]);
+  });
+});
+
 describe("one workbook in two tabs", () => {
   beforeEach(() => sheet("A"));
 

@@ -67,6 +67,8 @@ export function indexedDbBackend(name = "totumforge-workspace"): Backend {
       if (!guard) {
         try {
           put();
+          // Without waiting for the answers, so that it also lands when the page closes now.
+          transaction.commit?.();
         } catch (error) {
           // What was put before the problem must not land by itself.
           transaction.abort();

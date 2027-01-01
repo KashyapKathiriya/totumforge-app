@@ -29,6 +29,8 @@ let running: Promise<void> | null = null;
  */
 export const bringOldSaves = () =>
   (running ??= (async () => {
+    // First what the last visit could not finish saving.
+    await workspace.recover().catch(() => undefined);
     for (const kind of Object.keys(KINDS)) {
       try {
         await workspace.once(kind, async () => {

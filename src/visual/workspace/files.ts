@@ -103,6 +103,10 @@ const writing = new Map<Active, { kind: string; left: number }>();
 const broken = new Set<string>();
 /** The ids of files not created yet. Trying again with the same one cannot make a second file. */
 const planned = new WeakMap<Active, string>();
+/** The revision that the write under way gives its file. */
+const coming = new WeakMap<Active, string>();
+/** What was last kept by {@link rescue}. */
+const rescued = new WeakMap<Active, unknown>();
 let saving: Promise<void> = Promise.resolve();
 let warned = false;
 
@@ -151,7 +155,7 @@ function forget(kind: string) {
   }
 }
 
-async function create(kind: string, active: Active, given: { name?: string; folder?: string; content: unknown }) {
+async function create(kind: string, active: Active, given: { name?: string; folder?: string; content: unknown; revision?: string }) {
   const id = planned.get(active) ?? crypto.randomUUID();
   planned.set(active, id);
   const file = await workspace.create(kind, { ...given, id });
@@ -181,14 +185,16 @@ function write(kind: string, active: Active) {
   // What is written is what was here at this moment, whatever happens to the file before its turn comes.
   const { content } = active;
   saving = saving.then(async () => {
+    const revision = crypto.randomUUID();
+    coming.set(active, revision);
     try {
       const { id, name } = active;
       let file: FileMeta;
-      if (!id) file = await create(kind, active, { name, content });
+      if (!id) file = await create(kind, active, { name, content, revision });
       else if (!holds.has(kind)) file = await workspace.write(id, content, { name });
       else {
         try {
-          file = await workspace.write(id, content, { name, over: active.revision });
+          file = await workspace.write(id, content, { name, over: active.revision, revision, rescued: rescued.get(active) === content });
         } catch (problem) {
           if (!(problem instanceof ChangedElsewhere)) throw problem;
           file = await part(kind, active, content);
@@ -230,6 +236,18 @@ export function keep(kind: string, active: Active) {
   moved();
 }
 
+/** Keeps what a screen holds and has not saved, in one step that a closing page still has time for. */
+function rescue() {
+  for (const [active, { kind }] of [...waiting, ...writing]) {
+    const { content, name } = active;
+    if (!holds.has(kind) || !content || rescued.get(active) === content) continue;
+    const id = active.id ?? planned.get(active) ?? crypto.randomUUID();
+    if (!active.id) planned.set(active, id);
+    rescued.set(active, content);
+    void workspace.rescue({ id, kind, name, content, over: [active.revision, coming.get(active)] }).catch(() => rescued.delete(active));
+  }
+}
+
 /** Writes everything still waiting. False when something could not be saved; it is kept, and tried again next time. */
 export async function flush(): Promise<boolean> {
   let sound = true;
@@ -255,7 +273,11 @@ export async function settle(kind: string): Promise<boolean> {
 
 if (typeof window !== "undefined") {
   window.addEventListener("pagehide", () => {
-    for (const hold of holds.values()) hold.commit();
+    for (const hold of holds.values()) {
+      hold.commit();
+      hold.drain();
+    }
+    rescue();
     void flush();
   });
   // A write may not finish once the page has gone. What has no note in localStorage is asked about first.

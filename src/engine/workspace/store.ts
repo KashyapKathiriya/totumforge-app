@@ -1,4 +1,4 @@
-import { ChangedElsewhere, type Backend, type FileMeta, type Version, type Write } from "./contract";
+import { ChangedElsewhere, type Backend, type FileMeta, type Rescue, type Version, type Write } from "./contract";
 import type { Exported } from "./exported";
 import { isKind, KINDS } from "./kinds";
 
@@ -17,6 +17,7 @@ export interface NewFile {
   updated?: number;
   starred?: boolean;
   trashed?: number;
+  revision?: string;
 }
 
 
@@ -28,6 +29,15 @@ export function sizeOf(value: unknown): number {
   if (typeof value === "string") return value.length;
   if (typeof value !== "object") return 8;
   return Object.values(value).reduce<number>((sum, item) => sum + sizeOf(item) + 4, 0);
+}
+
+/** Whether two pieces of content are the same. */
+function same(a: unknown, b: unknown): boolean {
+  if (Object.is(a, b)) return true;
+  if (!a || !b || typeof a !== "object" || typeof b !== "object") return false;
+  if (a instanceof Uint8Array) return b instanceof Uint8Array && a.length === b.length && a.every((byte, i) => byte === b[i]);
+  const keys = Object.keys(a);
+  return keys.length === Object.keys(b).length && keys.every((key) => same((a as Record<string, unknown>)[key], (b as Record<string, unknown>)[key]));
 }
 
 /** Every piece of text in a file, for search. */
@@ -60,6 +70,7 @@ export function fromPlain(value: unknown): unknown {
 }
 
 const newRevision = () => crypto.randomUUID();
+const RESCUE = "rescue:";
 const versionKey = (id: string, at: number) => `${id}:${String(at).padStart(15, "0")}`;
 
 export function createWorkspace(backend: Backend, { now = Date.now, newId = () => crypto.randomUUID() } = {}) {
@@ -110,7 +121,7 @@ export function createWorkspace(backend: Backend, { now = Date.now, newId = () =
       created: given.created ?? at,
       updated: given.updated ?? at,
       size: sizeOf(given.content),
-      revision: newRevision(),
+      revision: given.revision ?? newRevision(),
       starred: given.starred === true,
       ...(given.trashed ? { trashed: given.trashed } : {}),
     };
@@ -156,9 +167,10 @@ export function createWorkspace(backend: Backend, { now = Date.now, newId = () =
 
     /**
      * Saves new content, and sometimes keeps the old as a version. With `over`, the revision that the content was
-     * made from, it throws {@link ChangedElsewhere} instead of replacing anything newer.
+     * made from, it throws {@link ChangedElsewhere} instead of replacing anything newer. `rescued` says that the
+     * same content was also given to `rescue`, which is then not needed any more.
      */
-    write: (id: string, content: unknown, options: { name?: string; over?: string } = {}) =>
+    write: (id: string, content: unknown, options: { name?: string; over?: string; revision?: string; rescued?: boolean } = {}) =>
       inTurn(async () => {
         const checked = "over" in options;
         const current = (value: unknown) => value !== undefined && (value as FileMeta).revision === options.over;
@@ -168,14 +180,42 @@ export function createWorkspace(backend: Backend, { now = Date.now, newId = () =
         const latest = (await backend.keys("versions", `${id}:`)).sort().at(-1);
         const before = await read(id);
         const due = before !== undefined && (!latest || at - Number(latest.slice(id.length + 1)) >= VERSION_EVERY);
-        const next: FileMeta = { ...meta, name: text(options.name, MOST_NAME) || meta.name, updated: at, size: sizeOf(content), revision: newRevision() };
+        const next: FileMeta = { ...meta, name: text(options.name, MOST_NAME) || meta.name, updated: at, size: sizeOf(content), revision: options.revision ?? newRevision() };
         const writes: Write[] = [
           ...(due ? await keepVersion(id, before, at) : []),
           { table: "files", key: id, value: next },
           { table: "content", key: id, value: content },
+          ...(options.rescued ? [{ table: "meta", key: RESCUE + id } as const] : []),
         ];
         await backend.write(writes, checked ? { table: "files", key: id, holds: current } : undefined);
         return next;
+      }),
+
+    /** Keeps content in a single step, out of turn, for {@link recover} to put in its file at the next visit. */
+    rescue: (rescue: Rescue) => backend.write([{ table: "meta", key: RESCUE + rescue.id, value: rescue }]),
+    /** Puts rescued content in its file. If that has changed in another way since, both are kept. */
+    recover: () =>
+      inTurn(async () => {
+        for (const key of await backend.keys("meta", RESCUE)) {
+          const { id, kind, name, content, over } = (await backend.get("meta", key)) as Rescue;
+          const done: Write = { table: "meta", key };
+          const meta = await get(id);
+          const before = await read(id);
+          if (meta && same(before, content)) await backend.write([done]);
+          else if (meta && over.includes(meta.revision)) {
+            const at = now();
+            const next: FileMeta = { ...meta, name: text(name, MOST_NAME) || meta.name, updated: at, size: sizeOf(content), revision: newRevision() };
+            const writes: Write[] = [...(await keepVersion(id, before, at)), { table: "files", key: id, value: next }, { table: "content", key: id, value: content }, done];
+            const holds = (value: unknown) => (value as FileMeta | undefined)?.revision === meta.revision;
+            // If another tab is quicker, this waits for the next visit, which finds the change.
+            await backend.write(writes, { table: "files", key: id, holds }).catch((problem: unknown) => {
+              if (!(problem instanceof ChangedElsewhere)) throw problem;
+            });
+          } else {
+            const given = meta ? { name: `Copy of ${name ?? meta.name}`, folder: meta.folder } : { id, name };
+            await backend.write([...make(kind, { ...given, content }).writes, done]);
+          }
+        }
       }),
 
     rename: (id: string, name: string) => change(id, (meta) => ({ ...meta, name: text(name, MOST_NAME) || meta.name, updated: now() })),
@@ -270,7 +310,7 @@ export function createWorkspace(backend: Backend, { now = Date.now, newId = () =
     /** Adds what a backup holds. A file with the same id is replaced; others are left alone. */
     importAll: (data: Exported) =>
       inTurn(async () => {
-        const writes = data.files.flatMap(({ content, kind, ...meta }) => make(kind, { ...meta, content: fromPlain(content) }).writes);
+        const writes = data.files.flatMap(({ content, kind, ...meta }) => make(kind, { ...meta, revision: undefined, content: fromPlain(content) }).writes);
         await backend.write([...writes, saveFolders([...(await folders()), ...data.folders])]);
         return data.files.length;
       }),
