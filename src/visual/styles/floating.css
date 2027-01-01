@@ -147,7 +147,9 @@
   gap: 12px;
   padding: 8px 8px 8px 16px;
   min-height: 44px;
-  max-width: calc(100vw - 32px);
+  /* Its place in the middle would otherwise leave it half the window. */
+  width: max-content;
+  max-width: min(640px, calc(100vw - 32px));
   border-radius: var(--radius-panel);
   background: var(--surface);
   box-shadow: var(--float);
@@ -168,6 +170,9 @@
 }
 .toast p {
   padding-right: 8px;
+}
+.toast button {
+  flex: none;
 }
 .drop-overlay {
   position: fixed;

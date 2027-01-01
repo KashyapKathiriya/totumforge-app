@@ -29,11 +29,12 @@ export function Toast() {
           {message.undo && (
             <Button
               onClick={() => {
-                message.undo?.();
+                // First, so that what the button does can say something of its own.
                 toastMessage.set(null);
+                message.undo?.();
               }}
             >
-              Undo
+              {message.action}
             </Button>
           )}
         </div>

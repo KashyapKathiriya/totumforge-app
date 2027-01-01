@@ -279,3 +279,16 @@ test("the top bar's menus stay readable over the page on glass", async ({ page }
   await page.getByRole("button", { name: "Tools", exact: true }).click();
   expect(await solid(".tools-menu")).toBeGreaterThan(0.9);
 });
+
+test("a file chosen from the list opens, and not the one that was open before", async ({ page }) => {
+  for (const name of ["First", "Second"]) {
+    await open(page, "/about");
+    await open(page, "/edit/flowchart#f=new");
+    await expect(page).toHaveURL(/#f=[\w-]{8,}/);
+    await fileName(page).fill(name);
+    await expect(page.locator(".ws-state")).toHaveText(/^Saved/);
+  }
+  await page.getByRole("link", { name: "Back to files" }).click();
+  await page.getByRole("link", { name: "First" }).first().click();
+  await expect(fileName(page)).toHaveValue("First");
+});

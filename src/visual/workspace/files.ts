@@ -1,4 +1,4 @@
-import { workspace } from "@/bridge/workspace";
+import { ChangedElsewhere, workspace, type FileMeta } from "@/bridge/workspace";
 import { createStore, type Store } from "@/visual/lib/store";
 import { toast } from "@/visual/lib/ui";
 import { bringOldSaves } from "./migrate";
@@ -11,10 +11,13 @@ export interface Active {
   /** Asked for as new, so it starts blank and not with the example. */
   fresh: boolean;
   name?: string;
+  /** The saved content that this was read from or last written as, so that a newer one is never replaced. */
+  revision?: string;
 }
 
 export type SaveState = "saved" | "saving" | "failed";
-export const saveState = createStore<SaveState>("saved");
+/** Goes up when something starts or stops waiting to be saved. Read {@link stateOf} then. */
+export const saves = createStore(0);
 /** Goes up when files are added, renamed or removed, so lists can read again. */
 export const changes = createStore(0);
 
@@ -24,6 +27,25 @@ export function slot(kind: string) {
   if (!found) slots.set(kind, (found = createStore<Active | null>(null)));
   return found;
 }
+
+/**
+ * A screen that keeps its content in an engine of its own, such as the spreadsheet, says here how to reach it.
+ * Such content is too large for the note in localStorage, so the screen does not move to another file until the
+ * open one is saved, and a newer save from another tab is never replaced.
+ */
+export interface Hold {
+  /** Ends the typing in an open cell, as leaving the cell does. */
+  commit(): void;
+  /** Gives the changes made since the last call to {@link keep}. False when they could not be read. */
+  drain(): boolean;
+  /** True while something is typed that `drain` does not see yet. */
+  busy(): boolean;
+  /** True when changes were seen that `drain` could not give. */
+  stuck(): boolean;
+  /** The file got another name without the screen asking. */
+  named(active: Active): void;
+}
+export const holds = new Map<string, Hold>();
 
 let channel: BroadcastChannel | null = null;
 /** Tells this tab and the others that the files changed. */
@@ -37,11 +59,30 @@ function listen() {
   channel.onmessage = ({ data }) => {
     changes.set((n) => n + 1);
     for (const [kind, store] of slots) {
-      // Another tab saved the file that is open here. Ours is read again, unless it has changes still to save.
-      if (store.get()?.id === data && !waiting.has(kind)) void openFile(kind, data as string);
+      const active = store.get();
+      if (active?.id && active.id === data) void refresh(kind, active).catch(() => undefined);
     }
   };
 }
+
+/** Another tab saved the file that is open here. It is read again, unless there are changes here still to save. */
+async function refresh(kind: string, active: Active) {
+  const hold = holds.get(kind);
+  const turn = turns.get(kind) ?? 0;
+  const file = await workspace.get(active.id!);
+  if (!file) return;
+  const same = hold && file.revision !== undefined && file.revision === active.revision;
+  const content = same ? null : await workspace.read(file.id);
+  // Only now is it known what is unsaved here, or whether another file was opened meanwhile.
+  if (slot(kind).get() !== active || (turns.get(kind) ?? 0) !== turn) return;
+  if (hold?.busy() || hold?.drain() === false || unsaved(active)) return;
+  if (!same) return slot(kind).set(activeOf(file, content));
+  if (file.name === active.name) return;
+  active.name = file.name;
+  hold.named(active);
+  changes.set((n) => n + 1);
+}
+const activeOf = (file: FileMeta, content: unknown): Active => ({ id: file.id, content, fresh: false, name: file.name, revision: file.revision });
 
 const LAST = "totumforge:last:";
 const remember = (kind: string, id: string) => {
@@ -54,9 +95,26 @@ const remember = (kind: string, id: string) => {
 
 /* ---------- Saving ---------- */
 
-const waiting = new Map<string, { timer: ReturnType<typeof setTimeout>; active: Active }>();
+/** Changes still to write, by the file they belong to. One that could not be written stays, and is tried again. */
+const waiting = new Map<Active, { kind: string; timer?: ReturnType<typeof setTimeout>; failed?: boolean }>();
+/** Files being written at this moment. */
+const writing = new Map<Active, { kind: string; left: number }>();
+/** Kinds whose files could not be read. */
+const broken = new Set<string>();
+/** The ids of files not created yet. Trying again with the same one cannot make a second file. */
+const planned = new WeakMap<Active, string>();
 let saving: Promise<void> = Promise.resolve();
 let warned = false;
+
+const unsaved = (active: Active) => waiting.has(active) || writing.has(active);
+const moved = () => saves.set((n) => n + 1);
+
+/** How the open file of this kind is doing. */
+export function stateOf(kind: string): SaveState {
+  const active = slot(kind).get();
+  if (broken.has(kind) || holds.get(kind)?.stuck() || (active && waiting.get(active)?.failed)) return "failed";
+  return active && unsaved(active) ? "saving" : "saved";
+}
 
 /*
  * A write to the database may not finish if the page is closed just after a change. So the latest change is
@@ -93,74 +151,180 @@ function forget(kind: string) {
   }
 }
 
+async function create(kind: string, active: Active, given: { name?: string; folder?: string; content: unknown }) {
+  const id = planned.get(active) ?? crypto.randomUUID();
+  planned.set(active, id);
+  const file = await workspace.create(kind, { ...given, id });
+  planned.delete(active);
+  active.id = file.id;
+  // Asks the browser not to clear what is saved when it runs short of room.
+  void navigator.storage?.persist?.().catch(() => false);
+  if (slot(kind).get() === active) remember(kind, file.id);
+  return file;
+}
+
+/** What is here and what is there are both kept: this one becomes a file of its own. */
+async function part(kind: string, active: Active, content: unknown) {
+  const there = await workspace.get(active.id!);
+  const name = active.name ?? there?.name;
+  const file = await create(kind, active, { name: there && name ? `Copy of ${name}` : name, folder: there?.folder, content });
+  active.name = file.name;
+  holds.get(kind)?.named(active);
+  toast(there ? `This file was also changed somewhere else. Your version is now “${file.name}”.` : "This file was deleted. Your version is kept as a new file.");
+  return file;
+}
+
 function write(kind: string, active: Active) {
-  clearTimeout(waiting.get(kind)?.timer);
-  waiting.delete(kind);
-  const { content, name } = active;
+  clearTimeout(waiting.get(active)?.timer);
+  waiting.delete(active);
+  writing.set(active, { kind, left: (writing.get(active)?.left ?? 0) + 1 });
+  // What is written is what was here at this moment, whatever happens to the file before its turn comes.
+  const { content } = active;
   saving = saving.then(async () => {
     try {
-      if (active.id) await workspace.write(active.id, content, { name });
+      const { id, name } = active;
+      let file: FileMeta;
+      if (!id) file = await create(kind, active, { name, content });
+      else if (!holds.has(kind)) file = await workspace.write(id, content, { name });
       else {
-        active.id = (await workspace.create(kind, { name, content })).id;
-        // Asks the browser not to clear what is saved when it runs short of room.
-        void navigator.storage?.persist?.().catch(() => false);
-        remember(kind, active.id);
+        try {
+          file = await workspace.write(id, content, { name, over: active.revision });
+        } catch (problem) {
+          if (!(problem instanceof ChangedElsewhere)) throw problem;
+          file = await part(kind, active, content);
+        }
       }
+      active.revision = file.revision;
       warned = false;
+      broken.delete(kind);
+      done(active);
       // A newer change has its own note, which must stay until it is written too.
-      if (!waiting.has(kind)) forget(kind);
-      if (!waiting.size) saveState.set("saved");
-      changed(active.id);
+      if (![...waiting.values()].some((entry) => entry.kind === kind)) forget(kind);
+      changed(file.id);
     } catch {
-      saveState.set("failed");
+      done(active);
+      // A newer change of the same file is tried in its place.
+      if (!waiting.has(active)) waiting.set(active, { kind, failed: true });
       if (!warned) toast("This browser could not save. Its storage may be full or turned off.");
       warned = true;
     }
+    moved();
   });
+}
+function done(active: Active) {
+  const entry = writing.get(active)!;
+  if (!--entry.left) writing.delete(active);
 }
 
 /** Saves a moment from now, so that typing does not write on every key. */
 export function keep(kind: string, active: Active) {
-  clearTimeout(waiting.get(kind)?.timer);
+  clearTimeout(waiting.get(active)?.timer);
+  // An older copy of the same file, from before it was opened again, has nothing more to say.
+  for (const [other, entry] of waiting)
+    if (other !== active && active.id && other.id === active.id) {
+      clearTimeout(entry.timer);
+      waiting.delete(other);
+    }
   note(kind, active);
-  waiting.set(kind, { active, timer: setTimeout(() => write(kind, active), kind === "sheet" ? 0 : 400) });
-  saveState.set("saving");
+  waiting.set(active, { kind, timer: setTimeout(() => write(kind, active), holds.has(kind) ? 0 : 400) });
+  moved();
 }
 
-/** Writes everything still waiting. */
-export function flush() {
-  for (const [kind, { active }] of [...waiting]) write(kind, active);
-  return saving;
+/** Writes everything still waiting. False when something could not be saved; it is kept, and tried again next time. */
+export async function flush(): Promise<boolean> {
+  let sound = true;
+  for (const hold of holds.values()) if (!hold.drain()) sound = false;
+  for (const [active, { kind }] of [...waiting]) write(kind, active);
+  await saving;
+  return sound && ![...waiting.values()].some((entry) => entry.failed);
+}
+
+/** Saves the open file of this kind, with what changes meanwhile. False when it could not be saved. */
+export async function settle(kind: string): Promise<boolean> {
+  const hold = holds.get(kind);
+  for (;;) {
+    const active = slot(kind).get();
+    hold?.commit();
+    if (hold?.drain() === false) return false;
+    if (!active || !unsaved(active)) return true;
+    if (waiting.has(active)) write(kind, active);
+    await saving;
+    if (waiting.get(active)?.failed) return false;
+  }
 }
 
 if (typeof window !== "undefined") {
-  window.addEventListener("pagehide", () => void flush());
+  window.addEventListener("pagehide", () => {
+    for (const hold of holds.values()) hold.commit();
+    void flush();
+  });
+  // A write may not finish once the page has gone. What has no note in localStorage is asked about first.
+  window.addEventListener("beforeunload", (event) => {
+    for (const hold of holds.values()) {
+      hold.commit();
+      if (!hold.drain()) event.preventDefault();
+    }
+    if (![...waiting.values(), ...writing.values()].some(({ kind }) => holds.has(kind))) return;
+    event.preventDefault();
+    void flush();
+  });
   document.addEventListener("visibilitychange", () => document.hidden && void flush());
 }
 
 /* ---------- Names ---------- */
 
-/** Screens that show the file's name in their own content say how to change it. */
-export const onRename = new Map<string, (name: string) => void>();
+/** Screens that show the file's name in their own content say how to change it. False when they have not read it yet. */
+export const onRename = new Map<string, (name: string) => void | false>();
 
 export function renameFile(kind: string, name: string) {
   const active = slot(kind).get();
   if (!active) return;
   active.name = name;
   const own = onRename.get(kind);
-  if (own) own(name);
-  else if (active.id) {
-    void workspace.rename(active.id, name).then(() => changed(active.id!));
-  }
+  if (own && own(name) !== false) return;
+  const { id } = active;
+  if (id)
+    void workspace.rename(id, name).then(
+      () => changed(id),
+      () => toast("The new name could not be saved."),
+    );
 }
 
 /* ---------- Opening ---------- */
 
-/** Opens a file, a new one, or else the one worked on last. */
-export async function openFile(kind: string, id?: string): Promise<Active> {
+const turns = new Map<string, number>();
+/** Takes a turn to open a file. Of several, the last one asked for is the one that opens, however long each takes. */
+export function begin(kind: string): number {
+  const turn = (turns.get(kind) ?? 0) + 1;
+  turns.set(kind, turn);
+  return turn;
+}
+const over = (kind: string, turn: number) => turns.get(kind) !== turn;
+
+const called = (active: Active) => (active.name ? `“${active.name}”` : "The open file");
+function refuse(active: Active, leave?: () => void) {
+  toast(`${called(active)} could not be saved, so it stays open. Save a copy to your device, or make room and try again.`, leave, "Leave anyway");
+}
+
+/**
+ * Opens a file, a new one, or else the one worked on last. Gives the file that is open afterwards: the one before,
+ * if that could not be saved or the new one could not be read. Null when something else was asked for meanwhile.
+ * With `leave`, a file that could not be saved is left. It stays in memory and is tried again.
+ */
+export async function openFile(kind: string, id?: string, { leave = false }: { leave?: boolean } = {}): Promise<Active | null> {
+  const turn = begin(kind);
+  const open = slot(kind);
+  const held = holds.has(kind) && !leave;
+  const stay = (active: Active) => {
+    refuse(active, () => void openFile(kind, id, { leave: true }));
+    return active;
+  };
   listen();
+  holds.get(kind)?.commit();
+  if (held && !(await settle(kind))) return over(kind, turn) ? null : stay(open.get()!);
   await flush();
   let active: Active = { id: null, content: null, fresh: id === "new" };
+  let sound = true;
   try {
     await bringOldSaves();
     if (id !== "new") {
@@ -173,33 +337,61 @@ export async function openFile(kind: string, id?: string): Promise<Active> {
       }
       const file = id ? await workspace.get(id) : (files.find((f) => f.id === last) ?? files[0]);
       if (id && !file) toast("That file is no longer on this device.");
-      else if (file) {
-        active = { id: file.id, content: await workspace.read(file.id), fresh: false, name: file.name };
-        remember(kind, file.id);
-      }
+      else if (file) active = activeOf(file, await workspace.read(file.id));
     }
-    const draft = id === "new" ? null : draftOf(kind);
-    if (draft && draft.id === active.id && (!id || id === draft.id)) {
+    const left = [...waiting.keys()].find((other) => active.id && other.id === active.id);
+    const draft = id === "new" || left ? null : draftOf(kind);
+    if (left) active = left;
+    else if (draft && draft.id === active.id && (!id || id === draft.id)) {
       const saved = draft.id ? await workspace.get(draft.id) : undefined;
       if (!saved || draft.at > saved.updated) {
-        active = { id: active.id, content: draft.content, fresh: false, name: draft.name };
+        active = { ...active, content: draft.content, fresh: false, name: draft.name };
         keep(kind, active);
       }
     }
   } catch {
-    saveState.set("failed");
+    if (over(kind, turn)) return null;
+    const before = open.get();
+    if (before) {
+      toast("That file could not be read, so it was not opened. Nothing in it was changed.");
+      return before;
+    }
+    sound = false;
+    broken.add(kind);
+    moved();
     toast("This browser is not letting the site save anything, so work here is not kept.");
   }
-  slot(kind).set(active);
+  // Something may have been typed while the next file was read.
+  if (held && !(await settle(kind))) return over(kind, turn) ? null : stay(open.get()!);
+  if (over(kind, turn)) return null;
+  if (active.id) remember(kind, active.id);
+  if (sound) broken.delete(kind);
+  open.set(active);
   return active;
 }
 
-/** Something read from a file on the device becomes a file of its own, so it never replaces the one that is open. */
-export async function openAsNew(kind: string, name: string, content: unknown) {
+/**
+ * Something read from a file on the device becomes a file of its own, so it never replaces the one that is open.
+ * True when it is open afterwards. Take the turn with {@link begin} before reading something that takes long.
+ */
+export async function openAsNew(kind: string, name: string, content: unknown, turn = begin(kind)): Promise<boolean> {
+  const open = slot(kind);
+  const held = holds.has(kind);
+  listen();
+  if (held && !over(kind, turn) && !(await settle(kind))) {
+    refuse(open.get()!);
+    return false;
+  }
   await flush();
-  const { id } = await workspace.create(kind, { name, content });
-  changed(id);
-  await openFile(kind, id);
+  const file = await workspace.create(kind, { name, content });
+  changed(file.id);
+  if (over(kind, turn) || (held && !(await settle(kind))) || over(kind, turn)) {
+    toast(`“${file.name}” is in your files.`);
+    return false;
+  }
+  remember(kind, file.id);
+  open.set(activeOf(file, content));
+  return true;
 }
 
 /**

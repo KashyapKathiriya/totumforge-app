@@ -1,4 +1,4 @@
-import type { Backend, FileMeta, Version, Write } from "./contract";
+import { ChangedElsewhere, type Backend, type FileMeta, type Version, type Write } from "./contract";
 import type { Exported } from "./exported";
 import { isKind, KINDS } from "./kinds";
 
@@ -59,6 +59,7 @@ export function fromPlain(value: unknown): unknown {
   return value;
 }
 
+const newRevision = () => crypto.randomUUID();
 const versionKey = (id: string, at: number) => `${id}:${String(at).padStart(15, "0")}`;
 
 export function createWorkspace(backend: Backend, { now = Date.now, newId = () => crypto.randomUUID() } = {}) {
@@ -109,6 +110,7 @@ export function createWorkspace(backend: Backend, { now = Date.now, newId = () =
       created: given.created ?? at,
       updated: given.updated ?? at,
       size: sizeOf(given.content),
+      revision: newRevision(),
       starred: given.starred === true,
       ...(given.trashed ? { trashed: given.trashed } : {}),
     };
@@ -152,20 +154,27 @@ export function createWorkspace(backend: Backend, { now = Date.now, newId = () =
         return meta;
       }),
 
-    /** Saves new content, and sometimes keeps the old as a version. */
-    write: (id: string, content: unknown, { name }: { name?: string } = {}) =>
+    /**
+     * Saves new content, and sometimes keeps the old as a version. With `over`, the revision that the content was
+     * made from, it throws {@link ChangedElsewhere} instead of replacing anything newer.
+     */
+    write: (id: string, content: unknown, options: { name?: string; over?: string } = {}) =>
       inTurn(async () => {
+        const checked = "over" in options;
+        const current = (value: unknown) => value !== undefined && (value as FileMeta).revision === options.over;
+        if (checked && !current(await get(id))) throw new ChangedElsewhere();
         const meta = await need(id);
         const at = now();
         const latest = (await backend.keys("versions", `${id}:`)).sort().at(-1);
         const before = await read(id);
         const due = before !== undefined && (!latest || at - Number(latest.slice(id.length + 1)) >= VERSION_EVERY);
-        const next: FileMeta = { ...meta, name: text(name, MOST_NAME) || meta.name, updated: at, size: sizeOf(content) };
-        await backend.write([
+        const next: FileMeta = { ...meta, name: text(options.name, MOST_NAME) || meta.name, updated: at, size: sizeOf(content), revision: newRevision() };
+        const writes: Write[] = [
           ...(due ? await keepVersion(id, before, at) : []),
           { table: "files", key: id, value: next },
           { table: "content", key: id, value: content },
-        ]);
+        ];
+        await backend.write(writes, checked ? { table: "files", key: id, holds: current } : undefined);
         return next;
       }),
 
@@ -220,7 +229,7 @@ export function createWorkspace(backend: Backend, { now = Date.now, newId = () =
         const stamp = now();
         await backend.write([
           ...(await keepVersion(id, await read(id), stamp)),
-          { table: "files", key: id, value: { ...meta, updated: stamp, size: sizeOf(old) } },
+          { table: "files", key: id, value: { ...meta, updated: stamp, size: sizeOf(old), revision: newRevision() } },
           { table: "content", key: id, value: old },
         ]);
         return old;

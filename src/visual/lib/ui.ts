@@ -23,10 +23,12 @@ export interface ToastMessage {
   id: number;
   text: string;
   undo?: () => void;
+  /** What the button says. */
+  action: string;
 }
 export const toastMessage = createStore<ToastMessage | null>(null);
 let toastId = 0;
-export const toast = (text: string, undo?: () => void) => toastMessage.set({ id: ++toastId, text, undo });
+export const toast = (text: string, undo?: () => void, action = "Undo") => toastMessage.set({ id: ++toastId, text, undo, action });
 
 /* ---------- Smart box on the home page ---------- */
 

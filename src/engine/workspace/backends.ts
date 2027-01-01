@@ -1,4 +1,4 @@
-import type { Backend, Table } from "./contract";
+import { ChangedElsewhere, type Backend, type Table } from "./contract";
 
 const TABLES: Table[] = ["files", "content", "versions", "meta"];
 
@@ -9,7 +9,8 @@ export function memoryBackend(): Backend {
     get: async (table, key) => structuredClone(data[table].get(key)),
     all: async (table) => structuredClone([...data[table].values()]),
     keys: async (table, prefix) => [...data[table].keys()].filter((key) => key.startsWith(prefix)),
-    async write(writes) {
+    async write(writes, guard) {
+      if (guard && !guard.holds(data[guard.table].get(guard.key))) throw new ChangedElsewhere();
       for (const { table, key, value } of writes) {
         if (value === undefined) data[table].delete(key);
         else data[table].set(key, structuredClone(value));
@@ -48,17 +49,46 @@ export function indexedDbBackend(name = "totumforge-workspace"): Backend {
     get: async (table, key) => done((await reading(table)).get(key)),
     all: async (table) => done((await reading(table)).getAll()),
     keys: async (table, prefix) => (await done((await reading(table)).getAllKeys(IDBKeyRange.bound(prefix, `${prefix}\uffff`)))) as string[],
-    async write(writes) {
+    async write(writes, guard) {
       if (!writes.length) return;
-      const transaction = (await database()).transaction([...new Set(writes.map((w) => w.table))], "readwrite");
+      const tables = writes.map((w) => w.table);
+      const transaction = (await database()).transaction([...new Set(guard ? [...tables, guard.table] : tables)], "readwrite");
       const finished = new Promise<void>((resolve, reject) => {
         transaction.oncomplete = () => resolve();
         transaction.onerror = transaction.onabort = () => reject(transaction.error);
       });
-      for (const { table, key, value } of writes) {
-        const store = transaction.objectStore(table);
-        if (value === undefined) store.delete(key);
-        else store.put(value, key);
+      const put = () => {
+        for (const { table, key, value } of writes) {
+          const store = transaction.objectStore(table);
+          if (value === undefined) store.delete(key);
+          else store.put(value, key);
+        }
+      };
+      if (!guard) {
+        try {
+          put();
+        } catch (error) {
+          // What was put before the problem must not land by itself.
+          transaction.abort();
+          await finished.catch(() => undefined);
+          throw error;
+        }
+      } else {
+        // No other tab can write to these tables between this read and the writes after it.
+        const now = transaction.objectStore(guard.table).get(guard.key);
+        let problem: unknown;
+        now.onsuccess = () => {
+          try {
+            if (!guard.holds(now.result)) throw new ChangedElsewhere();
+            put();
+          } catch (error) {
+            problem = error;
+            transaction.abort();
+          }
+        };
+        return finished.catch((error: unknown) => {
+          throw problem ?? error;
+        });
       }
       await finished;
     },

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { memoryBackend } from "@/engine/workspace/backends";
+import { ChangedElsewhere } from "@/engine/workspace/contract";
 import { KINDS } from "@/engine/workspace/kinds";
 import { findIn } from "@/visual/views/doc-find";
 import { FILE_TOOLS } from "@/visual/workspace/fileTools";
@@ -55,6 +56,46 @@ describe("workspace files", () => {
     wait();
     await workspace.restoreVersion(id, kept.at(-1)!.at);
     expect(await workspace.read(id)).toBe("n4");
+  });
+
+  it("refuses a write made from content that has changed since, and only then", async () => {
+    const { workspace } = setup();
+    const { id, revision } = await workspace.create("sheet", { content: "one" });
+    const two = await workspace.write(id, "two", { over: revision });
+    await expect(workspace.write(id, "stale", { over: revision })).rejects.toBeInstanceOf(ChangedElsewhere);
+    expect(await workspace.read(id)).toBe("two");
+    // A new name or place is not new content.
+    await workspace.rename(id, "Renamed");
+    await workspace.move(id, "Launch");
+    await workspace.write(id, "three", { over: two.revision });
+    // Without saying what it was made from, a write goes through as it always has.
+    await workspace.write(id, "four");
+    const at = (await workspace.versions(id))[0]!.at;
+    const { revision: before } = (await workspace.get(id))!;
+    await workspace.restoreVersion(id, at);
+    await expect(workspace.write(id, "stale", { over: before })).rejects.toBeInstanceOf(ChangedElsewhere);
+    await workspace.remove(id);
+    await expect(workspace.write(id, "gone", { over: before })).rejects.toBeInstanceOf(ChangedElsewhere);
+  });
+
+  it("checks at the moment of writing, when two tabs write from the same copy", async () => {
+    const backend = memoryBackend();
+    const [one, two] = [createWorkspace(backend), createWorkspace(backend)];
+    const { id, revision } = await one.create("sheet", { content: "start" });
+    const results = await Promise.allSettled([one.write(id, "one", { over: revision }), two.write(id, "two", { over: revision })]);
+    expect(results.map((result) => result.status).sort()).toEqual(["fulfilled", "rejected"]);
+    expect(await one.read(id)).toBe(results[0].status === "fulfilled" ? "one" : "two");
+  });
+
+  it("accepts a file saved before revisions were kept", async () => {
+    const backend = memoryBackend();
+    const workspace = createWorkspace(backend);
+    const { id } = await workspace.create("sheet", { content: "old" });
+    const old = await workspace.get(id);
+    delete old!.revision;
+    await backend.write([{ table: "files", key: id, value: old }]);
+    await workspace.write(id, "new", { over: undefined });
+    await expect(workspace.write(id, "stale", { over: undefined })).rejects.toBeInstanceOf(ChangedElsewhere);
   });
 
   it("finds words inside files", async () => {

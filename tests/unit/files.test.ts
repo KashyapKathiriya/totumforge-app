@@ -1,0 +1,294 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { makeStorage, openTab, settled, type Storage } from "./tabs";
+
+vi.setConfig({ testTimeout: 20_000 });
+
+let storage: Storage;
+beforeEach(() => void (storage = makeStorage()));
+afterEach(() => vi.unstubAllGlobals());
+
+const sheet = (name: string, content: unknown = name) => storage.disk.create("sheet", { id: name, name, content });
+const onDisk = async (id: string) => ({ name: (await storage.disk.get(id))?.name, content: await storage.disk.read(id) });
+
+describe("saving the open files", () => {
+  it("saves both of two files of one kind that change before either is written", async () => {
+    await sheet("A");
+    await sheet("B");
+    const { files } = await openTab(storage);
+    const a = (await files.openFile("sheet", "A"))!;
+    const b = (await files.openFile("sheet", "B"))!;
+    files.keep("sheet", Object.assign(a, { content: "A1" }));
+    files.keep("sheet", Object.assign(b, { content: "B1" }));
+    await files.flush();
+    expect([await onDisk("A"), await onDisk("B")]).toEqual([{ name: "A", content: "A1" }, { name: "B", content: "B1" }]);
+  });
+
+  it("writes only the newest of several changes to one file", async () => {
+    await sheet("A");
+    const { files } = await openTab(storage);
+    const a = (await files.openFile("sheet", "A"))!;
+    for (const content of ["1", "2", "3"]) files.keep("sheet", Object.assign(a, { content }));
+    await files.flush();
+    expect((await onDisk("A")).content).toBe("3");
+  });
+
+  it("says that a write failed, keeps the change, and saves it once there is room", async () => {
+    await sheet("A");
+    const { files } = await openTab(storage);
+    const a = (await files.openFile("sheet", "A"))!;
+    storage.refuse = true;
+    files.keep("sheet", Object.assign(a, { content: "A1" }));
+    expect(await files.flush()).toBe(false);
+    expect(files.stateOf("sheet")).toBe("failed");
+    storage.refuse = false;
+    expect(await files.flush()).toBe(true);
+    expect(files.stateOf("sheet")).toBe("saved");
+    expect((await onDisk("A")).content).toBe("A1");
+  });
+
+  it("does not call a file saved because another one was", async () => {
+    await sheet("A");
+    await storage.disk.create("markdown", { id: "M", name: "M", content: "m" });
+    const { files } = await openTab(storage);
+    const a = (await files.openFile("sheet", "A"))!;
+    const m = (await files.openFile("markdown", "M"))!;
+    storage.before = async () => void (storage.refuse = true);
+    files.keep("sheet", Object.assign(a, { content: "A1" }));
+    await files.flush();
+    // The sheet is refused once more, and then there is room for the other file.
+    storage.before = async () => void (storage.refuse = true);
+    files.keep("markdown", Object.assign(m, { content: "m1" }));
+    const both = files.flush();
+    await settled();
+    await both;
+    expect(files.stateOf("sheet")).toBe("failed");
+  });
+
+  it("makes one file when the first attempt to create it lands but reports a failure", async () => {
+    const { files } = await openTab(storage);
+    const made = (await files.openFile("sheet", "new"))!;
+    const write = storage.backend.write;
+    storage.backend.write = async (...given) => {
+      await write(...given);
+      storage.backend.write = write;
+      throw new Error("The connection was lost");
+    };
+    files.keep("sheet", Object.assign(made, { content: "new one", name: "N" }));
+    expect(await files.flush()).toBe(false);
+    expect(await files.flush()).toBe(true);
+    expect((await storage.disk.list()).map((file) => file.name)).toEqual(["N"]);
+  });
+});
+
+/** A stand-in for a screen that keeps its content in an engine of its own. */
+function engine(files: Awaited<ReturnType<typeof openTab>>["files"]) {
+  const typed = { text: null as string | null, cell: null as string | null };
+  files.holds.set("sheet", {
+    commit: () => {
+      if (typed.cell !== null) [typed.text, typed.cell] = [typed.cell, null];
+    },
+    drain: () => {
+      const active = files.slot("sheet").get();
+      if (typed.text === null || !active) return true;
+      files.keep("sheet", Object.assign(active, { content: typed.text }));
+      typed.text = null;
+      return true;
+    },
+    busy: () => typed.cell !== null,
+    stuck: () => false,
+    named: () => {},
+  });
+  return typed;
+}
+
+describe("moving from one file to another", () => {
+  beforeEach(async () => {
+    for (const name of ["A", "B", "C"]) await sheet(name);
+  });
+
+  it("takes what is still in the engine, and in the open cell, before it leaves", async () => {
+    const { files } = await openTab(storage);
+    const typed = engine(files);
+    await files.openFile("sheet", "A");
+    typed.cell = "typed last";
+    await files.openFile("sheet", "B");
+    expect((await onDisk("A")).content).toBe("typed last");
+    expect((await onDisk("B")).content).toBe("B");
+  });
+
+  it("saves what is typed while the next file is still being read", async () => {
+    const { files } = await openTab(storage);
+    const typed = engine(files);
+    await files.openFile("sheet", "A");
+    let read = () => {};
+    storage.slow = { id: "B", until: new Promise((resolve) => (read = resolve)) };
+    const opening = files.openFile("sheet", "B");
+    await settled();
+    typed.text = "typed late";
+    read();
+    await opening;
+    expect(files.slot("sheet").get()!.id).toBe("B");
+    expect((await onDisk("A")).content).toBe("typed late");
+    expect((await onDisk("B")).content).toBe("B");
+  });
+
+  it("ends on the file asked for last, when an earlier one is slower to read", async () => {
+    const { files } = await openTab(storage);
+    await files.openFile("sheet", "A");
+    let read = () => {};
+    storage.slow = { id: "B", until: new Promise((resolve) => (read = resolve)) };
+    const slow = files.openFile("sheet", "B");
+    await settled();
+    await files.openFile("sheet", "C");
+    read();
+    expect(await slow).toBeNull();
+    expect(files.slot("sheet").get()!.id).toBe("C");
+  });
+
+  it("stays on a workbook that could not be saved, until told to leave", async () => {
+    const { files, said, press } = await openTab(storage);
+    const typed = engine(files);
+    const a = await files.openFile("sheet", "A");
+    typed.text = "precious";
+    storage.refuse = true;
+    expect(await files.openFile("sheet", "B")).toBe(a);
+    expect(files.slot("sheet").get()).toBe(a);
+    expect(said()).toContain("could not be saved");
+    press();
+    await settled();
+    expect(files.slot("sheet").get()!.id).toBe("B");
+    // It is still held, and opening it again shows the change and not the older copy on the disk.
+    expect((await files.openFile("sheet", "A"))!.content).toBe("precious");
+    storage.refuse = false;
+    await files.flush();
+    expect((await onDisk("A")).content).toBe("precious");
+    expect((await onDisk("B")).content).toBe("B");
+  });
+
+  it("stays on the open file when the next one cannot be read", async () => {
+    const { files } = await openTab(storage);
+    const a = await files.openFile("sheet", "A");
+    storage.unreadable = "B";
+    expect(await files.openFile("sheet", "B")).toBe(a);
+    expect(files.slot("sheet").get()).toBe(a);
+  });
+
+  it("stops saying that saving failed once files can be read again", async () => {
+    const { files } = await openTab(storage);
+    storage.unreadable = "A";
+    await files.openFile("sheet", "A");
+    expect(files.stateOf("sheet")).toBe("failed");
+    storage.unreadable = "";
+    await files.openFile("sheet", "B");
+    expect(files.stateOf("sheet")).toBe("saved");
+  });
+
+  it("creates nothing from an import when the open workbook cannot be saved", async () => {
+    const { files } = await openTab(storage);
+    const typed = engine(files);
+    const a = await files.openFile("sheet", "A");
+    typed.text = "precious";
+    storage.refuse = true;
+    expect(await files.openAsNew("sheet", "prices", "p")).toBe(false);
+    storage.refuse = false;
+    expect(files.slot("sheet").get()).toBe(a);
+    expect(await storage.disk.list()).toHaveLength(3);
+  });
+
+  it("keeps a slow import as a file, without leaving the file opened since", async () => {
+    const { files } = await openTab(storage);
+    await files.openFile("sheet", "A");
+    const turn = files.begin("sheet");
+    await files.openFile("sheet", "C");
+    expect(await files.openAsNew("sheet", "prices", "p", turn)).toBe(false);
+    expect(files.slot("sheet").get()!.id).toBe("C");
+    expect((await storage.disk.list()).map((file) => file.name)).toContain("prices");
+  });
+
+  it("takes the last edits when the page is left, and asks first while they are unsaved", async () => {
+    const { files, page } = await openTab(storage);
+    const typed = engine(files);
+    await files.openFile("sheet", "A");
+    const leave = () => {
+      const event = new Event("beforeunload", { cancelable: true });
+      page.dispatchEvent(event);
+      return event.defaultPrevented;
+    };
+    expect(leave()).toBe(false);
+    typed.text = "last words";
+    expect(leave()).toBe(true);
+    page.dispatchEvent(new Event("pagehide"));
+    await settled();
+    expect((await onDisk("A")).content).toBe("last words");
+    expect(leave()).toBe(false);
+  });
+});
+
+describe("one workbook in two tabs", () => {
+  beforeEach(() => sheet("A"));
+
+  it("shows the other tab's save when there is nothing unsaved here", async () => {
+    const one = await openTab(storage);
+    engine(one.files);
+    await one.files.openFile("sheet", "A");
+    const two = await openTab(storage);
+    const typed = engine(two.files);
+    await two.files.openFile("sheet", "A");
+    typed.text = "from two";
+    await two.files.flush();
+    await settled(80);
+    expect(one.files.slot("sheet").get()!.content).toBe("from two");
+  });
+
+  it("keeps both when both changed, and never writes over the other tab's save", async () => {
+    await storage.disk.move("A", "Work");
+    const one = await openTab(storage);
+    const first = engine(one.files);
+    await one.files.openFile("sheet", "A");
+    const two = await openTab(storage);
+    const second = engine(two.files);
+    await two.files.openFile("sheet", "A");
+    first.text = "from one";
+    second.text = "from two";
+    await two.files.flush();
+    await settled(80);
+    await one.files.flush();
+    expect((await onDisk("A")).content).toBe("from two");
+    const copy = (await storage.disk.list()).find((file) => file.id !== "A")!;
+    expect(copy).toMatchObject({ name: "Copy of A", folder: "Work" });
+    expect(await storage.disk.read(copy.id)).toBe("from one");
+    expect(one.files.slot("sheet").get()).toMatchObject({ id: copy.id, name: "Copy of A" });
+    // Later changes here go to the copy.
+    first.text = "more from one";
+    await one.files.flush();
+    expect((await onDisk("A")).content).toBe("from two");
+    expect(await storage.disk.read(copy.id)).toBe("more from one");
+    expect(await storage.disk.list()).toHaveLength(2);
+  });
+
+  it("does not replace a workbook while a cell is being typed in", async () => {
+    const one = await openTab(storage);
+    const typed = engine(one.files);
+    const active = await one.files.openFile("sheet", "A");
+    typed.cell = "half a wo";
+    const two = await openTab(storage);
+    const other = engine(two.files);
+    await two.files.openFile("sheet", "A");
+    other.text = "from two";
+    await two.files.flush();
+    await settled(80);
+    expect(one.files.slot("sheet").get()).toBe(active);
+  });
+
+  it("keeps unsaved work when the file was deleted in the other tab", async () => {
+    const { files } = await openTab(storage);
+    const typed = engine(files);
+    await files.openFile("sheet", "A");
+    await storage.disk.remove("A");
+    typed.text = "still here";
+    expect(await files.flush()).toBe(true);
+    const [file] = await storage.disk.list();
+    expect(file!.name).toBe("A");
+    expect(await storage.disk.read(file!.id)).toBe("still here");
+  });
+});

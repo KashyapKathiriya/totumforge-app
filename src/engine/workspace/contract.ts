@@ -18,6 +18,8 @@ export interface FileMeta {
   starred: boolean;
   /** When it was put in the trash. */
   trashed?: number;
+  /** Changes with every new content, and not with a name or a folder. Files saved by older versions of the app have none. */
+  revision?: string;
 }
 
 /** An earlier copy of a file's content. */
@@ -36,11 +38,25 @@ export interface Write {
   value?: unknown;
 }
 
+/** The file's content changed, or the file went, after the copy that a write was made from was read. */
+export class ChangedElsewhere extends Error {
+  constructor() {
+    super("This file was changed somewhere else.");
+  }
+}
+
+/** What must still be true of a stored value, looked at in the same step as the write. */
+export interface Guard {
+  table: Table;
+  key: string;
+  holds(value: unknown): boolean;
+}
+
 export interface Backend {
   get(table: Table, key: string): Promise<unknown>;
   all(table: Table): Promise<unknown[]>;
   /** Keys that start with `prefix`. */
   keys(table: Table, prefix: string): Promise<string[]>;
-  /** All of them land, or none. */
-  write(writes: Write[]): Promise<void>;
+  /** All of them land, or none. None do when the guard does not hold, which throws {@link ChangedElsewhere}. */
+  write(writes: Write[], guard?: Guard): Promise<void>;
 }

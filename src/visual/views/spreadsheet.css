@@ -60,6 +60,13 @@
   }
 }
 
+.ss-stop {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+  justify-items: start;
+  max-width: 60ch;
+}
 .ss-sort {
   display: grid;
   gap: 0.75rem;

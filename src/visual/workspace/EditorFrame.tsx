@@ -12,17 +12,24 @@ import { Dialog } from "@/visual/shell/Dialog";
 import { ViewTool } from "@/visual/views";
 import { AppIcon } from "./AppIcon";
 import { appById, isShared, SHARED, toolFor } from "./apps";
-import { changed, changes, flush, openFile, renameFile, saveState, slot } from "./files";
+import { changed, changes, flush, openFile, renameFile, saves, settle, slot, stateOf } from "./files";
 import { bytes, when } from "./items";
 import { Menu, MenuItem } from "./Menu";
 
 const SAID = { saved: "Saved on this device", saving: "Saving", failed: "Not saved" };
 
+/** Saves the open file before something is done with what is stored. */
+async function saved(kind: string) {
+  const done = await settle(kind);
+  if (!done) toast("The latest changes could not be saved, so nothing was done. Make room on this device and try again.");
+  return done;
+}
+
 function Versions({ kind, id, close }: { kind: string; id: string; close: () => void }) {
   const [versions, setVersions] = useState<Version[] | null>(null);
   useEffect(() => void flush().then(() => workspace.versions(id)).then(setVersions), [id]);
   const restore = async (at: number) => {
-    await flush();
+    if (!(await saved(kind))) return;
     await workspace.restoreVersion(id, at);
     await openFile(kind, id);
     changed(id);
@@ -56,13 +63,15 @@ function Versions({ kind, id, close }: { kind: string; id: string; close: () => 
   );
 }
 
-/** The name, save state and file actions above a file from the workspace. */
-function FileBar({ kind }: { kind: string }) {
+/** The name, save state and file actions above a file from the workspace. `ready` once the file that was asked for is open. */
+function FileBar({ kind, ready }: { kind: string; ready: boolean }) {
   const router = useRouter();
   const open = slot(kind);
-  const active = useSyncExternalStore(open.subscribe, open.get, () => null);
+  const found = useSyncExternalStore(open.subscribe, open.get, () => null);
+  // Until then, this is the file of the last visit.
+  const active = ready ? found : null;
   const version = useSyncExternalStore(changes.subscribe, changes.get, changes.get);
-  const state = useSyncExternalStore(saveState.subscribe, saveState.get, saveState.get);
+  const state = useSyncExternalStore(saves.subscribe, () => stateOf(kind), () => "saved" as const);
   const [meta, setMeta] = useState<FileMeta | null>(null);
   const [typed, setTyped] = useState<string | null>(null);
   const [history, setHistory] = useState(false);
@@ -72,12 +81,6 @@ function FileBar({ kind }: { kind: string }) {
     if (!id) return;
     void workspace.get(id).then((found) => setMeta(found ?? null));
   }, [id, version]);
-
-  // The address names the open file, such as one just saved for the first time. Only a change of file may do
-  // this: run for any other reason, it would undo an address that asks for another file.
-  useEffect(() => {
-    if (id && location.hash !== `#f=${id}`) window.history.replaceState(window.history.state, "", `#f=${id}`);
-  }, [id]);
 
   const current = meta && meta.id === id ? meta : null;
   const name = typed ?? active?.name ?? current?.name ?? "";
@@ -121,14 +124,12 @@ function FileBar({ kind }: { kind: string }) {
           <>
             <MenuItem
               icon={Copy}
-              onClick={() =>
-                void flush()
-                  .then(() => workspace.duplicate(id))
-                  .then((copy) => {
-                    changed(copy.id);
-                    location.hash = `f=${copy.id}`;
-                  })
-              }
+              onClick={async () => {
+                if (!(await saved(kind))) return;
+                const copy = await workspace.duplicate(id);
+                changed(copy.id);
+                location.hash = `f=${copy.id}`;
+              }}
             >
               Make a copy
             </MenuItem>
@@ -137,16 +138,14 @@ function FileBar({ kind }: { kind: string }) {
             </MenuItem>
             <MenuItem
               icon={Trash2}
-              onClick={() =>
-                void flush()
-                  .then(() => workspace.trash(id))
-                  .then(() => {
-                    changed(id);
-                    open.set(null);
-                    router.push("/files");
-                    toast("Moved to the trash");
-                  })
-              }
+              onClick={async () => {
+                if (!(await saved(kind))) return;
+                await workspace.trash(id);
+                changed(id);
+                open.set(null);
+                router.push("/files");
+                toast("Moved to the trash");
+              }}
             >
               Move to trash
             </MenuItem>
@@ -172,17 +171,44 @@ export function EditorFrame({ kind }: { kind: string }) {
   useEffect(() => {
     if (!isKind(kind)) return;
     let live = true;
+    let first = true;
+    let reading = 0;
+    let named: string | null = null;
+    const open = slot(kind);
+    const address = (id: string | null) => window.history.replaceState(window.history.state, "", id ? `#f=${id}` : location.pathname + location.search);
+    // The address names the open file, such as one just saved for the first time. Only a change of file may do
+    // this, and not while another file is asked for: that would undo an address that asks for it. A page that
+    // is shown again runs this again, with the file of the last visit still open.
+    const follow = () => {
+      const id = open.get()?.id ?? null;
+      if (reading || id === named) return;
+      named = id;
+      if (id && location.hash !== `#f=${id}`) address(id);
+    };
     const read = async () => {
       const id = /^#f=([\w-]+)$/.exec(location.hash)?.[1];
-      const now = slot(kind).get();
-      if (!(id && id !== "new" && now?.id === id)) await openFile(kind, id);
-      if (live) setReady(true);
+      const before = open.get();
+      if (!(id && id !== "new" && before?.id === id)) {
+        reading++;
+        if (first) setReady(false);
+        first = false;
+        const now = await openFile(kind, id);
+        reading--;
+        // The file before this one stayed open, so the address names it again.
+        if (live && before && now === before) address(before.id);
+      }
+      if (!live) return;
+      follow();
+      // Without a file yet, another one is on its way, and the screen must not ask for one of its own.
+      if (open.get()) setReady(true);
     };
     void read();
     window.addEventListener("hashchange", read);
+    const stops = [open.subscribe(follow), changes.subscribe(follow)];
     return () => {
       live = false;
       window.removeEventListener("hashchange", read);
+      for (const stop of stops) stop();
       void flush();
     };
   }, [kind]);
@@ -209,7 +235,7 @@ export function EditorFrame({ kind }: { kind: string }) {
             <h1 className="ws-title">{appById(SHARED[kind as keyof typeof SHARED].app).name}</h1>
           </>
         ) : (
-          <FileBar kind={kind} />
+          <FileBar kind={kind} ready={ready} />
         )}
       </header>
       <div className="ws-body">{ready && <ViewTool tool={getTool(tool)!} />}</div>

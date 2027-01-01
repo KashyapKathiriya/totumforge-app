@@ -1,6 +1,14 @@
 import { init, Model } from "@ironcalc/workbook";
 import { MOST_CELLS, readRows } from "@/bridge/sheet";
 
+let loading: Promise<unknown> | null = null;
+/** Loads the engine once. Loaded twice at the same time, workbooks made by the first could not be used. */
+export const ready = () =>
+  (loading ??= init().catch((problem: unknown) => {
+    loading = null;
+    throw problem;
+  }));
+
 const MOST_BYTES = 10 * 1024 * 1024;
 const zone = () => Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
 export const blank = (name = "Untitled") => new Model(name, "en", zone(), "en");
@@ -28,7 +36,7 @@ export function words(model: Model): string {
 /** An .xlsx, .csv or .tsv file as the content of a new workbook. Throws a message for the person. */
 export async function readWorkbook(file: File) {
   if (file.size > MOST_BYTES) throw new Error("That file is over 10 MB, which is more than this screen handles.");
-  await init();
+  await ready();
   const name = file.name.replace(/\.[^.]+$/, "") || "Untitled";
   let model: Model;
   let rows: string[][] | null = [];
