@@ -1,0 +1,7 @@
+tinyasr.wasm is the WebAssembly build of tinyasr (https://github.com/dkaraush/tinyasr), copied unchanged from
+web/tinyasr.wasm at commit 388ffb2eb7d3ba39d9c6b39272f2d6a47b1dc454. SHA-256:
+feaf674f85b66ff80243397f3c10f103d5eef92ffae277490601ea45af2eb0e7
+
+tinyasr is licensed under the Apache License, Version 2.0, http://www.apache.org/licenses/LICENSE-2.0
+Its models (https://huggingface.co/TelegramMessenger/TinyASR) are under the same licence and are downloaded, after
+the person agrees, when they are first used. They were trained mainly on YODAS v3 (CC BY 3.0).

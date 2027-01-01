@@ -91,9 +91,13 @@ PDFs made from text use the fonts built into PDF readers, plus DejaVu Sans (also
 
 Background remover (MODNet, U²-Net), Image upscaler (Swin2SR) and Speech to text (Whisper tiny) run Apache-2.0 models on the device with ONNX Runtime. After the user agrees, `public/download-worker.js`, the only part allowed to reach huggingface.co, fetches the model once and keeps it in the browser.
 
+Speech to text also offers TinyASR (Telegram, Apache-2.0, 75 languages). Its WebAssembly build is `public/tinyasr.wasm`, copied unchanged from the tinyasr repository at the commit named in `public/tinyasr.NOTICE.txt`, with its licence beside it. Its model files come from huggingface.co, at a pinned revision, through the same downloader. `src/engine/tools/speech-to-text/tinyasr.ts` wraps its C interface.
+
 HEIC photos are opened with libheif (LGPL-3.0, through libheif-js), loaded only when a browser cannot read one itself.
 
 Background remover (MODNet, U²-Net), Image upscaler (Swin2SR) and Speech to text (Whisper tiny) run Apache-2.0 models on the device with ONNX Runtime. After the user agrees, `public/download-worker.js`, the only part allowed to reach huggingface.co, fetches the model once and keeps it in the browser.
+
+Speech to text also offers TinyASR (Telegram, Apache-2.0, 75 languages). Its WebAssembly build is `public/tinyasr.wasm`, copied unchanged from the tinyasr repository at the commit named in `public/tinyasr.NOTICE.txt`, with its licence beside it. Its model files come from huggingface.co, at a pinned revision, through the same downloader. `src/engine/tools/speech-to-text/tinyasr.ts` wraps its C interface.
 
 HEIC photos are opened with libheif (LGPL-3.0, through libheif-js), loaded only when a browser cannot read one itself.
 

@@ -1,4 +1,5 @@
 import { defineTool } from "../../core/contract";
+import { SPOKEN } from "./languages";
 
 export default defineTool({
   slug: "speech-to-text",
@@ -9,8 +10,8 @@ export default defineTool({
   aliases: ["transcribe", "audio to text", "video to text", "subtitle generator", "speech recognition", "voice to text"],
   layout: "files",
   network: "assets",
-  asset: { name: "Speech recognition model (Whisper)", size: "about 45 MB", from: "huggingface.co" },
-  limits: "A small model: expect mistakes, mostly with noise or several speakers",
+  asset: { name: "Speech recognition model (TinyASR or Whisper)", size: "about 32 to 45 MB", from: "huggingface.co" },
+  limits: "Small models: expect mistakes, mostly with noise, names, numbers or several speakers",
   manual: true,
   inputs: [
     {
@@ -26,10 +27,30 @@ export default defineTool({
   ],
   options: [
     {
-      id: "language",
+      id: "engine",
+      type: "choice",
+      label: "Model",
+      hint: "TinyASR adds punctuation and paragraphs. Whisper tiny is the older choice.",
+      default: "tinyasr",
+      choices: [
+        { value: "tinyasr", label: "TinyASR, 75 languages" },
+        { value: "whisper", label: "Whisper tiny, 8 languages" },
+      ],
+    },
+    {
+      id: "spoken",
       type: "choice",
       label: "Spoken language",
+      default: "en",
+      when: { option: "engine", is: ["tinyasr"] },
+      choices: SPOKEN.map(({ value, label }) => ({ value, label })),
+    },
+    {
+      id: "language",
+      type: "choice",
+      label: "Whisper language",
       default: "english",
+      when: { option: "engine", is: ["whisper"] },
       choices: [
         { value: "english", label: "English" },
         { value: "hindi", label: "Hindi" },
