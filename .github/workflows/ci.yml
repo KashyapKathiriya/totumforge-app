@@ -23,7 +23,7 @@ jobs:
       # The apps bundle a static export. This keeps a server-only feature from breaking them unnoticed.
       - run: pnpm build:native
       - name: Keep the export small enough to ship
-        run: test "$(tar czf - out | wc -c)" -lt 75000000
+        run: test "$(tar czf - out | wc -c)" -lt 76000000
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm test:native
   browsers:

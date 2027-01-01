@@ -175,7 +175,7 @@ The app ID, the page origin and the Android key cannot change after release with
 4. One policy file feeds both builds, with a test that they match.
 5. The same tool samples run against the TypeScript, WASM and native runners.
 6. Before the first public release, add a version number to the sharing protocol. Installed apps lag behind the site.
-7. CI fails if the compressed export passes 75 MB.
+7. CI fails if the compressed export passes 76 MB (raised from 75 MB for the TinyASR engine).
 
 The interface is shared, but the apps should not feel like a website: safe areas, the Android back button, touch targets, the keyboard and window state all need care. That is milestone 3.
 

@@ -269,7 +269,7 @@ export function BatchTool({ tool, onBench = false }: ToolBodyProps) {
         <div className="empty-state">
           <h2>This tool needs one download</h2>
           <p>
-            {tool.asset.name}, {tool.asset.size}, from {tool.asset.from}. Your images stay on this device.
+            {tool.asset.name}, {tool.asset.size}, from {tool.asset.from}. Your files stay on this device.
           </p>
           <div className="row">
             <Button
