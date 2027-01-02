@@ -277,6 +277,20 @@ describe("a page that closes before its save is done", () => {
     expect(await storage.disk.list()).toHaveLength(1);
   });
 
+  it("has kept its snapshot when it is asked whether it may close, and does without it when it stays", async () => {
+    const tab = await openTab(storage);
+    const typed = engine(tab.files);
+    await tab.files.openFile("sheet", "A");
+    typed.cell = "last words";
+    let kept: string[] = [];
+    storage.before = async () => void (storage.before = async () => void (kept = await storage.backend.keys("meta", "rescue:")));
+    tab.page.dispatchEvent(new Event("beforeunload", { cancelable: true }));
+    await settled();
+    expect(kept).toHaveLength(1);
+    expect((await onDisk("A")).content).toBe("last words");
+    expect(await storage.backend.keys("meta", "rescue:")).toEqual([]);
+  });
+
   it("keeps the work of two tabs that close together", async () => {
     const one = await openTab(storage);
     const first = engine(one.files);

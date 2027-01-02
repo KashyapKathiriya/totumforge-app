@@ -339,6 +339,8 @@ if (typeof window !== "undefined") {
     }
     if (![...waiting.values(), ...writing.values()].some(({ kind }) => holds.has(kind))) return;
     event.preventDefault();
+    // Kept here already, since what is asked for in pagehide is at times too late. A save removes it if the page stays.
+    rescue();
     void flush();
   });
   document.addEventListener("visibilitychange", () => document.hidden && void flush());
