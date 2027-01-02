@@ -236,6 +236,18 @@ describe("a page that closes before its save is done", () => {
     Object.assign(storage.backend, alive);
   };
 
+  /** The page goes: what it keeps in one step lands, and no ordinary save does. */
+  const onlyRescue = async (tab: Awaited<ReturnType<typeof openTab>>) => {
+    const { write } = storage.backend;
+    storage.backend.write = async (writes, ...rest) => {
+      if (!writes.some(({ key, value }) => key.startsWith("rescue:") && value)) throw new Error("Closing");
+      return write(writes, ...rest);
+    };
+    tab.page.dispatchEvent(new Event("pagehide"));
+    await settled();
+    storage.backend.write = write;
+  };
+
   it("has the last edits at the next visit", async () => {
     const tab = await openTab(storage);
     const typed = engine(tab.files);
@@ -263,6 +275,61 @@ describe("a page that closes before its save is done", () => {
     const next = await openTab(storage);
     expect((await next.files.openFile("sheet", "A"))!.content).toBe("second");
     expect(await storage.disk.list()).toHaveLength(1);
+  });
+
+  it("keeps the work of two tabs that close together", async () => {
+    const one = await openTab(storage);
+    const first = engine(one.files);
+    await one.files.openFile("sheet", "A");
+    const two = await openTab(storage);
+    const second = engine(two.files);
+    await two.files.openFile("sheet", "A");
+    first.cell = "from one";
+    second.cell = "from two";
+    await close(one);
+    await close(two);
+    for (let visit = 0; visit < 2; visit++) {
+      const next = await openTab(storage);
+      await next.files.openFile("sheet", "A");
+      const held = await Promise.all((await storage.disk.list()).map((file) => storage.disk.read(file.id)));
+      expect(held.sort()).toEqual(["from one", "from two"]);
+      if (!visit) expect(next.said()).toContain("Copy of A");
+    }
+  });
+
+  it("does not bring back an edit that the same page has since replaced", async () => {
+    const tab = await openTab(storage);
+    const typed = engine(tab.files);
+    await tab.files.openFile("sheet", "A");
+    // The browser puts the page aside twice, and each time shows it again.
+    for (const text of ["first", "second"]) {
+      typed.text = text;
+      await onlyRescue(tab);
+      expect(await storage.backend.keys("meta", "rescue:")).toHaveLength(1);
+    }
+    typed.text = "third";
+    await tab.files.flush();
+    expect(await storage.backend.keys("meta", "rescue:")).toEqual([]);
+    const next = await openTab(storage);
+    expect((await next.files.openFile("sheet", "A"))!.content).toBe("third");
+    expect(await storage.disk.list()).toHaveLength(1);
+  });
+
+  it("goes on with its own file when another tab has put its last edits back", async () => {
+    for (const id of ["A", "new"]) {
+      const tab = await openTab(storage);
+      const typed = engine(tab.files);
+      const active = (await tab.files.openFile("sheet", id))!;
+      const files = (await storage.disk.list()).length + (id === "new" ? 1 : 0);
+      typed.text = "first";
+      // Another tab starts, and then this page is shown again.
+      await onlyRescue(tab);
+      await storage.disk.recover();
+      typed.text = "second";
+      await tab.files.flush();
+      expect(await storage.disk.read(active.id!)).toBe("second");
+      expect(await storage.disk.list()).toHaveLength(files);
+    }
   });
 
   it("leaves nothing behind after an ordinary save", async () => {
@@ -316,6 +383,78 @@ describe("one workbook in two tabs", () => {
     expect((await onDisk("A")).content).toBe("from two");
     expect(await storage.disk.read(copy.id)).toBe("more from one");
     expect(await storage.disk.list()).toHaveLength(2);
+  });
+
+  it("leaves no snapshot of a version that became a copy", async () => {
+    const { files, page } = await openTab(storage);
+    const typed = engine(files);
+    await files.openFile("sheet", "A");
+    await storage.disk.write("A", "theirs");
+    typed.text = "mine";
+    page.dispatchEvent(new Event("pagehide"));
+    await settled();
+    expect(await storage.backend.keys("meta", "rescue:")).toEqual([]);
+    await storage.disk.recover();
+    expect(await storage.disk.list()).toHaveLength(2);
+  });
+
+  it("says what the copy is called and can open the original", async () => {
+    const { files, said, press, toastMessage } = await openTab(storage);
+    const typed = engine(files);
+    await files.openFile("sheet", "A");
+    await storage.disk.write("A", "theirs");
+    typed.text = "mine";
+    await files.flush();
+    expect(said()).toContain("“Copy of A”");
+    expect(toastMessage.get()!.action).toBe("Open the original");
+    press();
+    await settled();
+    expect(files.slot("sheet").get()).toMatchObject({ id: "A", content: "theirs" });
+  });
+
+  it("does not undo a name given in the other tab while there was unsaved work here", async () => {
+    const { files } = await openTab(storage);
+    const typed = engine(files);
+    await files.openFile("sheet", "A");
+    await storage.disk.rename("A", "Plan");
+    typed.text = "mine";
+    await files.flush();
+    expect(await onDisk("A")).toEqual({ name: "Plan", content: "mine" });
+    expect(files.slot("sheet").get()!.name).toBe("Plan");
+    files.renameFile("sheet", "Ours");
+    await settled();
+    typed.text = "more";
+    await files.flush();
+    expect(await onDisk("A")).toEqual({ name: "Ours", content: "more" });
+  });
+
+  it("ends on the name typed last, when that is the first one again", async () => {
+    const { files } = await openTab(storage);
+    const a = (await files.openFile("sheet", "A"))!;
+    files.keep("sheet", Object.assign(a, { content: "1", name: "AB" }));
+    storage.before = async () => void Object.assign(a, { name: "A" });
+    await files.flush();
+    files.keep("sheet", Object.assign(a, { content: "2" }));
+    await files.flush();
+    expect(await onDisk("A")).toEqual({ name: "A", content: "2" });
+  });
+
+  it("makes no copy of its own work when a save landed but was reported as failed", async () => {
+    const { files } = await openTab(storage);
+    const typed = engine(files);
+    await files.openFile("sheet", "A");
+    const { write } = storage.backend;
+    storage.backend.write = async (...given) => {
+      await write(...given);
+      storage.backend.write = write;
+      throw new Error("The connection was lost");
+    };
+    typed.text = "one";
+    expect(await files.flush()).toBe(false);
+    typed.text = "two";
+    expect(await files.flush()).toBe(true);
+    expect((await onDisk("A")).content).toBe("two");
+    expect(await storage.disk.list()).toHaveLength(1);
   });
 
   it("does not replace a workbook while a cell is being typed in", async () => {

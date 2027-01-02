@@ -11,6 +11,8 @@ export interface Active {
   /** Asked for as new, so it starts blank and not with the example. */
   fresh: boolean;
   name?: string;
+  /** The name that is stored, as far as this tab knows. A save gives the name only when it is another one. */
+  known?: string;
   /** The saved content that this was read from or last written as, so that a newer one is never replaced. */
   revision?: string;
 }
@@ -78,11 +80,11 @@ async function refresh(kind: string, active: Active) {
   if (hold?.busy() || hold?.drain() === false || unsaved(active)) return;
   if (!same) return slot(kind).set(activeOf(file, content));
   if (file.name === active.name) return;
-  active.name = file.name;
+  active.name = active.known = file.name;
   hold.named(active);
   changes.set((n) => n + 1);
 }
-const activeOf = (file: FileMeta, content: unknown): Active => ({ id: file.id, content, fresh: false, name: file.name, revision: file.revision });
+const activeOf = (file: FileMeta, content: unknown): Active => ({ id: file.id, content, fresh: false, name: file.name, known: file.name, revision: file.revision });
 
 const LAST = "totumforge:last:";
 const remember = (kind: string, id: string) => {
@@ -103,10 +105,20 @@ const writing = new Map<Active, { kind: string; left: number }>();
 const broken = new Set<string>();
 /** The ids of files not created yet. Trying again with the same one cannot make a second file. */
 const planned = new WeakMap<Active, string>();
-/** The revision that the write under way gives its file. */
-const coming = new WeakMap<Active, string>();
-/** What was last kept by {@link rescue}. */
-const rescued = new WeakMap<Active, unknown>();
+/**
+ * The revisions that the content here was made from, oldest first: the one that was read, and each that this tab
+ * gave it since. A file with one of these holds our own earlier work, even if we never heard that it landed.
+ */
+const lines = new WeakMap<Active, (string | undefined)[]>();
+const lineOf = (active: Active) => lines.get(active) ?? (active.id ? [active.revision] : []);
+function next(active: Active) {
+  const revision = crypto.randomUUID();
+  const before = lineOf(active);
+  lines.set(active, [...before, revision]);
+  return { revision, before };
+}
+/** What {@link rescue} kept and no save has taken over yet, oldest first. */
+const rescued = new WeakMap<Active, { snapshot: string; content: unknown }[]>();
 let saving: Promise<void> = Promise.resolve();
 let warned = false;
 
@@ -155,10 +167,22 @@ function forget(kind: string) {
   }
 }
 
-async function create(kind: string, active: Active, given: { name?: string; folder?: string; content: unknown; revision?: string }) {
+interface Save {
+  content: unknown;
+  revision: string;
+  rescued: string[];
+  /** The revisions that it may replace. */
+  over: (string | undefined)[];
+}
+
+async function create(kind: string, active: Active, { over, rescued, ...given }: Save & { folder?: string; name?: string }) {
   const id = planned.get(active) ?? crypto.randomUUID();
   planned.set(active, id);
-  const file = await workspace.create(kind, { ...given, id });
+  const file = await workspace.create(kind, { ...given, id }, { rescued }).catch((problem: unknown) => {
+    if (!(problem instanceof ChangedElsewhere)) throw problem;
+    // An earlier attempt landed after all, or another tab put back what this one kept as it closed.
+    return workspace.write(id, given.content, { name: given.name, over, revision: given.revision, rescued });
+  });
   planned.delete(active);
   active.id = file.id;
   // Asks the browser not to clear what is saved when it runs short of room.
@@ -168,13 +192,16 @@ async function create(kind: string, active: Active, given: { name?: string; fold
 }
 
 /** What is here and what is there are both kept: this one becomes a file of its own. */
-async function part(kind: string, active: Active, content: unknown) {
-  const there = await workspace.get(active.id!);
+async function part(kind: string, active: Active, save: Save) {
+  const id = active.id ?? planned.get(active)!;
+  const there = await workspace.get(id);
   const name = active.name ?? there?.name;
-  const file = await create(kind, active, { name: there && name ? `Copy of ${name}` : name, folder: there?.folder, content });
-  active.name = file.name;
+  planned.delete(active);
+  const file = await create(kind, active, { ...save, over: [], name: there && name ? `Copy of ${name}` : name, folder: there?.folder });
+  active.name = active.known = file.name;
   holds.get(kind)?.named(active);
-  toast(there ? `This file was also changed somewhere else. Your version is now “${file.name}”.` : "This file was deleted. Your version is kept as a new file.");
+  if (there) toast(`This file was also changed somewhere else. Your version is now “${file.name}”.`, () => void openFile(kind, id), "Open the original");
+  else toast("This file was deleted. Your version is kept as a new file.");
   return file;
 }
 
@@ -184,23 +211,40 @@ function write(kind: string, active: Active) {
   writing.set(active, { kind, left: (writing.get(active)?.left ?? 0) + 1 });
   // What is written is what was here at this moment, whatever happens to the file before its turn comes.
   const { content } = active;
+  const { revision } = next(active);
+  /** The snapshots that this save makes needless: those from before it, and one of the same content. */
+  const covered = () => {
+    const line = lineOf(active);
+    return (rescued.get(active) ?? []).filter((kept) => kept.content === content || line.indexOf(kept.snapshot) < line.indexOf(revision)).map((kept) => kept.snapshot);
+  };
   saving = saving.then(async () => {
-    const revision = crypto.randomUUID();
-    coming.set(active, revision);
     try {
-      const { id, name } = active;
+      const { id, name, known: was } = active;
+      const line = lineOf(active);
+      const save: Save = { content, revision, rescued: covered(), over: line.slice(0, line.indexOf(revision)) };
       let file: FileMeta;
-      if (!id) file = await create(kind, active, { name, content, revision });
-      else if (!holds.has(kind)) file = await workspace.write(id, content, { name });
-      else {
-        try {
-          file = await workspace.write(id, content, { name, over: active.revision, revision, rescued: rescued.get(active) === content });
-        } catch (problem) {
-          if (!(problem instanceof ChangedElsewhere)) throw problem;
-          file = await part(kind, active, content);
-        }
+      try {
+        if (!id) file = await create(kind, active, { ...save, name });
+        else file = await workspace.write(id, content, { name, was, revision, rescued: save.rescued, ...(holds.has(kind) ? { over: save.over } : {}) });
+      } catch (problem) {
+        if (!(problem instanceof ChangedElsewhere)) throw problem;
+        file = await part(kind, active, save);
       }
       active.revision = file.revision;
+      const hold = holds.get(kind);
+      if (active.name !== name) active.known = file.name;
+      else if (!hold || file.name === name) active.known = name;
+      else {
+        // A name given in another tab is taken over, where the screen can be told.
+        active.name = active.known = file.name;
+        hold.named(active);
+      }
+      // One kept while this was being written may hold no more than what is now saved.
+      const late = covered().filter((snapshot) => !save.rescued.includes(snapshot));
+      if (late.length) await workspace.discard(late).catch(() => undefined);
+      const gone = [...save.rescued, ...late];
+      rescued.set(active, (rescued.get(active) ?? []).filter((kept) => !gone.includes(kept.snapshot)));
+      lines.set(active, lineOf(active).slice(lineOf(active).indexOf(revision)));
       warned = false;
       broken.delete(kind);
       done(active);
@@ -238,13 +282,20 @@ export function keep(kind: string, active: Active) {
 
 /** Keeps what a screen holds and has not saved, in one step that a closing page still has time for. */
 function rescue() {
-  for (const [active, { kind }] of [...waiting, ...writing]) {
-    const { content, name } = active;
-    if (!holds.has(kind) || !content || rescued.get(active) === content) continue;
+  for (const [active, { kind }] of new Map<Active, { kind: string }>([...waiting, ...writing])) {
+    const { content, name, known: was } = active;
+    const before = rescued.get(active) ?? [];
+    if (!holds.has(kind) || !content || before.at(-1)?.content === content) continue;
     const id = active.id ?? planned.get(active) ?? crypto.randomUUID();
     if (!active.id) planned.set(active, id);
-    rescued.set(active, content);
-    void workspace.rescue({ id, kind, name, content, over: [active.revision, coming.get(active)] }).catch(() => rescued.delete(active));
+    const { revision: snapshot, before: over } = next(active);
+    const replaces = before.map((kept) => kept.snapshot);
+    rescued.set(active, [...before, { snapshot, content }]);
+    const without = (gone: string[]) => rescued.set(active, rescued.get(active)!.filter((kept) => !gone.includes(kept.snapshot)));
+    void workspace.rescue({ snapshot, replaces, id, kind, name, was, content, over, at: Date.now() }).then(
+      () => without(replaces),
+      () => without([snapshot]),
+    );
   }
 }
 
@@ -307,7 +358,10 @@ export function renameFile(kind: string, name: string) {
   const { id } = active;
   if (id)
     void workspace.rename(id, name).then(
-      () => changed(id),
+      () => {
+        if (active.name === name) active.known = name;
+        changed(id);
+      },
       () => toast("The new name could not be saved."),
     );
 }

@@ -47,12 +47,20 @@ export class ChangedElsewhere extends Error {
 
 /** Content kept in one step while a page closes, when there is no time for a normal save. */
 export interface Rescue {
+  /** Names this one snapshot, so that only a save which holds it removes it. It becomes the revision of the file it is put in. */
+  snapshot: string;
+  /** Older snapshots from the same page, which this one takes the place of. */
+  replaces?: string[];
   id: string;
   kind: string;
   name?: string;
+  /** The name that the file had when `name` was read. If they are the same, a newer name is left alone. */
+  was?: string;
   content: unknown;
-  /** The revisions that this content replaces. */
+  /** The revisions that this content was made from. Empty when its file was never created. */
   over: (string | undefined)[];
+  /** When it was kept. The oldest is put back first. */
+  at?: number;
 }
 
 /** What must still be true of a stored value, looked at in the same step as the write. */
@@ -67,6 +75,6 @@ export interface Backend {
   all(table: Table): Promise<unknown[]>;
   /** Keys that start with `prefix`. */
   keys(table: Table, prefix: string): Promise<string[]>;
-  /** All of them land, or none. None do when the guard does not hold, which throws {@link ChangedElsewhere}. */
-  write(writes: Write[], guard?: Guard): Promise<void>;
+  /** All of them land, or none. None do when a guard does not hold, which throws {@link ChangedElsewhere}. */
+  write(writes: Write[], guards?: Guard[]): Promise<void>;
 }

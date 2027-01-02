@@ -101,7 +101,7 @@ describe("workspace files", () => {
   it("puts back what was rescued as the page closed, and only once", async () => {
     const { workspace } = setup();
     const { id, revision } = await workspace.create("sheet", { name: "Budget", content: "old" });
-    await workspace.rescue({ id, kind: "sheet", name: "Budget", content: "last words", over: [revision] });
+    await workspace.rescue({ snapshot: "s0", id, kind: "sheet", name: "Budget", content: "last words", over: [revision] });
     expect(await workspace.read(id)).toBe("old");
     await workspace.recover();
     expect(await workspace.read(id)).toBe("last words");
@@ -114,9 +114,9 @@ describe("workspace files", () => {
   it("keeps both when the file changed after the rescue, and makes the file when it was never created", async () => {
     const { workspace } = setup();
     const { id, revision } = await workspace.create("sheet", { name: "Budget", content: "old" });
-    await workspace.rescue({ id, kind: "sheet", name: "Budget", content: "mine", over: [revision] });
+    await workspace.rescue({ snapshot: "s1", id, kind: "sheet", name: "Budget", content: "mine", over: [revision] });
     await workspace.write(id, "theirs");
-    await workspace.rescue({ id: "never", kind: "sheet", name: "New", content: "first", over: [undefined] });
+    await workspace.rescue({ snapshot: "s2", id: "never", kind: "sheet", name: "New", content: "first", over: [] });
     await workspace.recover();
     expect(await workspace.read(id)).toBe("theirs");
     expect(await workspace.read("never")).toBe("first");
@@ -127,7 +127,7 @@ describe("workspace files", () => {
   it("makes no copy when the normal save landed after all", async () => {
     const { workspace } = setup();
     const { id, revision } = await workspace.create("sheet", { content: { bytes: new Uint8Array([1]) } });
-    await workspace.rescue({ id, kind: "sheet", content: { bytes: new Uint8Array([2]) }, over: [revision] });
+    await workspace.rescue({ snapshot: "s3", id, kind: "sheet", content: { bytes: new Uint8Array([2]) }, over: [revision] });
     await workspace.write(id, { bytes: new Uint8Array([2]) }, { over: revision });
     await workspace.recover();
     expect(await workspace.list()).toHaveLength(1);

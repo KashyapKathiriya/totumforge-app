@@ -1,4 +1,4 @@
-import { ChangedElsewhere, type Backend, type FileMeta, type Rescue, type Version, type Write } from "./contract";
+import { ChangedElsewhere, type Backend, type FileMeta, type Guard, type Rescue, type Version, type Write } from "./contract";
 import type { Exported } from "./exported";
 import { isKind, KINDS } from "./kinds";
 
@@ -19,7 +19,6 @@ export interface NewFile {
   trashed?: number;
   revision?: string;
 }
-
 
 const text = (value: unknown, most: number) => (typeof value === "string" ? value.trim().slice(0, most) : "");
 
@@ -70,6 +69,7 @@ export function fromPlain(value: unknown): unknown {
 }
 
 const newRevision = () => crypto.randomUUID();
+const GONE = "This file is no longer on this device.";
 const RESCUE = "rescue:";
 const versionKey = (id: string, at: number) => `${id}:${String(at).padStart(15, "0")}`;
 
@@ -87,12 +87,48 @@ export function createWorkspace(backend: Backend, { now = Date.now, newId = () =
   const read = (id: string) => backend.get("content", id);
   const need = async (id: string) => {
     const meta = await get(id);
-    if (!meta) throw new Error("This file is no longer on this device.");
+    if (!meta) throw new Error(GONE);
     return meta;
   };
 
+  /*
+   * Another tab may write between what is read here and what is written from it. So a write says what it has read,
+   * and when that is no longer there, nothing lands and the work is done again from what is there now.
+   */
+  const unchanged = (table: Guard["table"], key: string, value: unknown): Guard => ({ table, key, holds: (now) => same(now, value) });
+  const asRead = (id: string, meta: FileMeta | undefined) => unchanged("files", id, meta);
+  /** False when something read for it has changed, and then nothing is written. */
+  const commit = (writes: Write[], guards: Guard[]) =>
+    backend.write(writes, guards).then(
+      () => true,
+      (problem: unknown) => {
+        if (problem instanceof ChangedElsewhere) return false;
+        throw problem;
+      },
+    );
+  /** Runs `attempt` in its turn, and again for as long as it gives null. Each time, another tab got its own write in. */
+  const untilDone = <T>(attempt: () => Promise<T | null>) =>
+    inTurn(async () => {
+      for (;;) {
+        const result = await attempt();
+        if (result !== null) return result;
+      }
+    });
+
   const folders = async () => ((await backend.get("meta", "folders")) as string[] | undefined) ?? [];
   const saveFolders = (list: string[]): Write => ({ table: "meta", key: "folders", value: [...new Set(list)].sort((a, b) => a.localeCompare(b)) });
+  /** The list of folders after `change`, with the check that it is still the list that was read. */
+  const folderWrite = async (change: (list: string[]) => string[]) => {
+    const list = (await backend.get("meta", "folders")) as string[] | undefined;
+    return { write: saveFolders(change(list ?? [])), guard: unchanged("meta", "folders", list) };
+  };
+  const addFolder = (folder: string) =>
+    untilDone(async () => {
+      const name = text(folder, MOST_FOLDER);
+      if (!name) return name;
+      const { write, guard } = await folderWrite((list) => [...list, name]);
+      return (await commit([write], [guard])) ? name : null;
+    });
 
   const versions = async (id: string): Promise<Version[]> => {
     const keys = (await backend.keys("versions", `${id}:`)).sort().reverse();
@@ -135,11 +171,14 @@ export function createWorkspace(backend: Backend, { now = Date.now, newId = () =
   };
 
   const change = (id: string, patch: (meta: FileMeta) => FileMeta) =>
-    inTurn(async () => {
-      const next = patch(await need(id));
-      await backend.write([{ table: "files", key: id, value: next }]);
-      return next;
+    untilDone(async () => {
+      const meta = await need(id);
+      const next = patch(meta);
+      return (await commit([{ table: "files", key: id, value: next }], [asRead(id, meta)])) ? next : null;
     });
+  /** The name a save gives. One that was not changed since it was read does not undo a newer one. */
+  const nameFor = (meta: FileMeta, { name, was }: { name?: string; was?: string }) => (name === was ? meta.name : text(name, MOST_NAME) || meta.name);
+  const drop = (snapshots: string[] = []) => snapshots.map((snapshot): Write => ({ table: "meta", key: RESCUE + snapshot }));
 
   const removals = async (id: string): Promise<Write[]> => [
     { table: "files", key: id },
@@ -158,65 +197,82 @@ export function createWorkspace(backend: Backend, { now = Date.now, newId = () =
       return (await all()).filter((f) => Boolean(f.trashed) === trashed && (!kind || f.kind === kind)).sort((a, b) => b.updated - a.updated);
     },
 
-    create: (kind: string, given: NewFile = {}) =>
+    /** Makes a file. Throws {@link ChangedElsewhere} when there is one with the id given. `rescued` is as in `write`. */
+    create: (kind: string, given: NewFile = {}, { rescued }: { rescued?: string[] } = {}) =>
       inTurn(async () => {
         const { meta, writes } = make(kind, given);
-        await backend.write(writes);
+        await backend.write([...writes, ...drop(rescued)], [asRead(meta.id, undefined)]);
         return meta;
       }),
 
     /**
-     * Saves new content, and sometimes keeps the old as a version. With `over`, the revision that the content was
-     * made from, it throws {@link ChangedElsewhere} instead of replacing anything newer. `rescued` says that the
-     * same content was also given to `rescue`, which is then not needed any more.
+     * Saves new content, and sometimes keeps the old as a version. With `over`, the revisions that the content was
+     * made from, it throws {@link ChangedElsewhere} instead of replacing anything else. `was` is the name that the
+     * file had when `name` was read. `rescued` names the snapshots given to `rescue` that this content makes needless.
      */
-    write: (id: string, content: unknown, options: { name?: string; over?: string; revision?: string; rescued?: boolean } = {}) =>
-      inTurn(async () => {
-        const checked = "over" in options;
-        const current = (value: unknown) => value !== undefined && (value as FileMeta).revision === options.over;
-        if (checked && !current(await get(id))) throw new ChangedElsewhere();
-        const meta = await need(id);
+    write: (id: string, content: unknown, options: { name?: string; was?: string; over?: string | (string | undefined)[]; revision?: string; rescued?: string[] } = {}) =>
+      untilDone(async () => {
+        const meta = await get(id);
+        if ("over" in options && !(meta && [options.over].flat().includes(meta.revision))) throw new ChangedElsewhere();
+        if (!meta) throw new Error(GONE);
         const at = now();
         const latest = (await backend.keys("versions", `${id}:`)).sort().at(-1);
         const before = await read(id);
         const due = before !== undefined && (!latest || at - Number(latest.slice(id.length + 1)) >= VERSION_EVERY);
-        const next: FileMeta = { ...meta, name: text(options.name, MOST_NAME) || meta.name, updated: at, size: sizeOf(content), revision: options.revision ?? newRevision() };
+        const next: FileMeta = { ...meta, name: nameFor(meta, options), updated: at, size: sizeOf(content), revision: options.revision ?? newRevision() };
         const writes: Write[] = [
           ...(due ? await keepVersion(id, before, at) : []),
           { table: "files", key: id, value: next },
           { table: "content", key: id, value: content },
-          ...(options.rescued ? [{ table: "meta", key: RESCUE + id } as const] : []),
+          ...drop(options.rescued),
         ];
-        await backend.write(writes, checked ? { table: "files", key: id, holds: current } : undefined);
-        return next;
+        return (await commit(writes, [asRead(id, meta)])) ? next : null;
       }),
 
     /** Keeps content in a single step, out of turn, for {@link recover} to put in its file at the next visit. */
-    rescue: (rescue: Rescue) => backend.write([{ table: "meta", key: RESCUE + rescue.id, value: rescue }]),
-    /** Puts rescued content in its file. If that has changed in another way since, both are kept. */
-    recover: () =>
-      inTurn(async () => {
-        for (const key of await backend.keys("meta", RESCUE)) {
-          const { id, kind, name, content, over } = (await backend.get("meta", key)) as Rescue;
-          const done: Write = { table: "meta", key };
-          const meta = await get(id);
-          const before = await read(id);
-          if (meta && same(before, content)) await backend.write([done]);
-          else if (meta && over.includes(meta.revision)) {
-            const at = now();
-            const next: FileMeta = { ...meta, name: text(name, MOST_NAME) || meta.name, updated: at, size: sizeOf(content), revision: newRevision() };
-            const writes: Write[] = [...(await keepVersion(id, before, at)), { table: "files", key: id, value: next }, { table: "content", key: id, value: content }, done];
-            const holds = (value: unknown) => (value as FileMeta | undefined)?.revision === meta.revision;
-            // If another tab is quicker, this waits for the next visit, which finds the change.
-            await backend.write(writes, { table: "files", key: id, holds }).catch((problem: unknown) => {
-              if (!(problem instanceof ChangedElsewhere)) throw problem;
-            });
-          } else {
-            const given = meta ? { name: `Copy of ${name ?? meta.name}`, folder: meta.folder } : { id, name };
-            await backend.write([...make(kind, { ...given, content }).writes, done]);
-          }
+    rescue: (rescue: Rescue) => backend.write([...drop(rescue.replaces), { table: "meta", key: RESCUE + rescue.snapshot, value: rescue }]),
+    /** Removes snapshots whose content is saved. */
+    discard: (snapshots: string[]) => backend.write(drop(snapshots)),
+    /**
+     * Puts rescued content in its file. If that has changed in another way since, both are kept: `copies` names the
+     * files made. One that cannot be put back stays for the next visit, and does not hold up the others.
+     */
+    async recover() {
+      const copies: string[] = [];
+      let failed = 0;
+      const found = await Promise.all((await backend.keys("meta", RESCUE)).map(async (key) => ({ key, rescue: (await backend.get("meta", key)) as Rescue | undefined })));
+      found.sort((a, b) => (a.rescue?.at ?? 0) - (b.rescue?.at ?? 0));
+      for (const { key, rescue } of found) {
+        // Another tab put it back in the meantime.
+        if (!rescue) continue;
+        try {
+          await untilDone(async () => {
+            if (!(await backend.get("meta", key))) return true;
+            const { id, kind, content, over, snapshot: revision } = rescue;
+            const meta = await get(id);
+            const before = await read(id);
+            const here = meta !== undefined && over.includes(meta.revision);
+            const name = meta && here ? nameFor(meta, rescue) : meta?.name;
+            // Each is put back once, by the tab that also removes it.
+            const guards: Guard[] = [{ table: "meta", key, holds: (value) => value !== undefined }, asRead(id, meta)];
+            const done: Write = { table: "meta", key };
+            if (meta && same(before, content) && name === meta.name) return (await commit([done], guards)) || null;
+            if (meta && here) {
+              const at = now();
+              const next: FileMeta = { ...meta, name: name!, updated: at, size: sizeOf(content), revision };
+              return (await commit([...(await keepVersion(id, before, at)), { table: "files", key: id, value: next }, { table: "content", key: id, value: content }, done], guards)) || null;
+            }
+            const made = make(kind, meta ? { name: `Copy of ${rescue.name ?? meta.name}`, folder: meta.folder, content, revision } : { id, name: rescue.name, content, revision });
+            if (!(await commit([...made.writes, done], guards))) return null;
+            if (meta) copies.push(made.meta.name);
+            return true;
+          });
+        } catch {
+          failed++;
         }
-      }),
+      }
+      return { copies, failed };
+    },
 
     rename: (id: string, name: string) => change(id, (meta) => ({ ...meta, name: text(name, MOST_NAME) || meta.name, updated: now() })),
     star: (id: string, starred: boolean) => change(id, (meta) => ({ ...meta, starred })),
@@ -224,7 +280,7 @@ export function createWorkspace(backend: Backend, { now = Date.now, newId = () =
     restore: (id: string) => change(id, (meta) => Object.fromEntries(Object.entries(meta).filter(([key]) => key !== "trashed")) as unknown as FileMeta),
     async move(id: string, folder: string) {
       const name = text(folder, MOST_FOLDER);
-      if (name) await inTurn(async () => backend.write([saveFolders([...(await folders()), name])]));
+      if (name) await addFolder(name);
       return change(id, (meta) => ({ ...meta, folder: name }));
     },
 
@@ -239,40 +295,35 @@ export function createWorkspace(backend: Backend, { now = Date.now, newId = () =
     /** Deletes for good, with its versions. */
     remove: (id: string) => inTurn(async () => backend.write(await removals(id))),
     emptyTrash: () =>
-      inTurn(async () => {
+      untilDone(async () => {
         const gone = (await all()).filter((f) => f.trashed);
-        await backend.write((await Promise.all(gone.map((f) => removals(f.id)))).flat());
+        const writes = (await Promise.all(gone.map((f) => removals(f.id)))).flat();
+        return (await commit(writes, gone.map((f) => asRead(f.id, f)))) || null;
       }),
 
-    addFolder: (folder: string) =>
-      inTurn(async () => {
-        const name = text(folder, MOST_FOLDER);
-        if (name) await backend.write([saveFolders([...(await folders()), name])]);
-        return name;
-      }),
+    addFolder,
     /** Removes the folder. Its files stay, in no folder. */
     removeFolder: (folder: string) =>
-      inTurn(async () => {
+      untilDone(async () => {
         const moved = (await all()).filter((f) => f.folder === folder);
-        await backend.write([
-          saveFolders((await folders()).filter((f) => f !== folder)),
-          ...moved.map((f): Write => ({ table: "files", key: f.id, value: { ...f, folder: "" } })),
-        ]);
+        const { write, guard } = await folderWrite((list) => list.filter((f) => f !== folder));
+        const writes = [write, ...moved.map((f): Write => ({ table: "files", key: f.id, value: { ...f, folder: "" } }))];
+        return (await commit(writes, [guard, ...moved.map((f) => asRead(f.id, f))])) || null;
       }),
 
     /** Puts an earlier version back. What was there is kept as a version too. */
     restoreVersion: (id: string, at: number) =>
-      inTurn(async () => {
+      untilDone(async () => {
         const meta = await need(id);
         const old = await backend.get("versions", versionKey(id, at));
         if (old === undefined) throw new Error("That version is no longer kept.");
         const stamp = now();
-        await backend.write([
+        const writes: Write[] = [
           ...(await keepVersion(id, await read(id), stamp)),
           { table: "files", key: id, value: { ...meta, updated: stamp, size: sizeOf(old), revision: newRevision() } },
           { table: "content", key: id, value: old },
-        ]);
-        return old;
+        ];
+        return (await commit(writes, [asRead(id, meta)])) ? { content: old } : null;
       }),
 
     /** Files whose name or text holds every word of the query. */
@@ -300,7 +351,7 @@ export function createWorkspace(backend: Backend, { now = Date.now, newId = () =
     /** For use inside `once`, which already holds the queue. */
     async adopt(kind: string, given: NewFile) {
       const { meta, writes } = make(kind, given);
-      if (!(await get(meta.id))) await backend.write(writes);
+      await commit(writes, [asRead(meta.id, undefined)]);
     },
 
     async exportAll(): Promise<Exported> {
@@ -309,10 +360,10 @@ export function createWorkspace(backend: Backend, { now = Date.now, newId = () =
     },
     /** Adds what a backup holds. A file with the same id is replaced; others are left alone. */
     importAll: (data: Exported) =>
-      inTurn(async () => {
+      untilDone(async () => {
         const writes = data.files.flatMap(({ content, kind, ...meta }) => make(kind, { ...meta, revision: undefined, content: fromPlain(content) }).writes);
-        await backend.write([...writes, saveFolders([...(await folders()), ...data.folders])]);
-        return data.files.length;
+        const { write, guard } = await folderWrite((list) => [...list, ...data.folders]);
+        return (await commit([...writes, write], [guard])) ? data.files.length : null;
       }),
   };
 }

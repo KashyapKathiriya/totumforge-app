@@ -1,4 +1,5 @@
 import { KINDS, workspace } from "@/bridge/workspace";
+import { toast } from "@/visual/lib/ui";
 import { bookStore } from "@/visual/views/book-store";
 
 export const legacyId = (kind: string) => `legacy-${kind}`;
@@ -30,7 +31,13 @@ let running: Promise<void> | null = null;
 export const bringOldSaves = () =>
   (running ??= (async () => {
     // First what the last visit could not finish saving.
-    await workspace.recover().catch(() => undefined);
+    try {
+      const { copies, failed } = await workspace.recover();
+      if (failed) toast("Some changes from your last visit could not be put back yet. They are kept, and tried again next time.");
+      else if (copies.length) toast(`A file was changed in two places before they closed. The other version is in ${copies.map((name) => `“${name}”`).join(", ")}.`);
+    } catch {
+      // Nothing can be read, which opening a file reports.
+    }
     for (const kind of Object.keys(KINDS)) {
       try {
         await workspace.once(kind, async () => {

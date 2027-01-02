@@ -209,6 +209,92 @@ test("the same workbook changed in two tabs at once becomes two files", async ({
   const ash = await byName(page, "Ash");
   expect(ash.text).toContain("from the second");
   expect(ash.text).not.toContain("from the first");
+  // The address names the copy, and the original is one press away.
+  await expect(page).toHaveURL(new RegExp((await byName(page, "Copy of Ash")).id));
+  await page.getByRole("button", { name: "Open the original" }).click();
+  await expect(fileName(page)).toHaveValue("Ash");
+  await expect(page).toHaveURL(new RegExp(ids.Ash));
+});
+
+test("two tabs that close at once, before either has saved, both keep their work", async ({ page, context }) => {
+  const ids = await seed(page);
+  const other = await context.newPage();
+  await openSheet(other, ids.Ash, "Ash");
+  await openSheet(page, ids.Ash, "Ash");
+  for (const [tab, text] of [[page, "from the first"], [other, "from the second"]] as const) {
+    await tab.bringToFront();
+    await type(tab, text, false);
+    // No answer comes to anything read from here on, as when the page is gone. So an ordinary save cannot finish.
+    await tab.evaluate(() => void (IDBObjectStore.prototype.get = () => ({}) as IDBRequest));
+  }
+  await Promise.all([page.goto("/about"), other.goto("/about")]);
+  for (let visit = 0; visit < 2; visit++) {
+    await open(page, "/files");
+    await expect(page.locator(".ws-rows .ws-name > span")).toHaveCount(4);
+    const files = (await stored(page)).filter((file) => /Ash$/.test(file.name));
+    expect(files.map((file) => file.name).sort()).toEqual(["Ash", "Copy of Ash"]);
+    for (const text of ["from the first", "from the second"]) expect(files.filter((file) => file.text.includes(text)), text).toHaveLength(1);
+  }
+});
+
+test("starring a workbook in the list while it is changed in another tab undoes neither", async ({ page, context }) => {
+  const ids = await seed(page);
+  const other = await context.newPage();
+  await openSheet(other, ids.Ash, "Ash");
+  await page.bringToFront();
+  await page.locator(".ws-rows li").filter({ has: page.getByRole("link", { name: "Ash", exact: true }) }).locator("button[popovertarget]").click();
+  // The other tab's save, put in the queue between what this tab reads and what it writes.
+  await page.evaluate((id) => {
+    const real = IDBDatabase.prototype.transaction;
+    IDBDatabase.prototype.transaction = function (this: IDBDatabase, ...given: Parameters<typeof real>) {
+      if (given[1] === "readwrite") {
+        IDBDatabase.prototype.transaction = real;
+        const files = real.call(this, "files", "readwrite").objectStore("files");
+        const found = files.get(id);
+        found.onsuccess = () => files.put({ ...found.result, revision: "theirs" }, id);
+      }
+      return real.apply(this, given);
+    };
+  }, ids.Ash);
+  await page.getByRole("button", { name: "Star", exact: true }).click();
+  const meta = () =>
+    page.evaluate(
+      (id) =>
+        new Promise<{ starred: boolean; revision: string }>((resolve) => {
+          indexedDB.open("totumforge-workspace").onsuccess = (event) => {
+            const database = (event.target as IDBOpenDBRequest).result;
+            database.transaction("files").objectStore("files").get(id).onsuccess = (found) => {
+              resolve((found.target as IDBRequest).result);
+              database.close();
+            };
+          };
+        }),
+      ids.Ash,
+    );
+  await expect.poll(async () => (await meta()).starred).toBe(true);
+  expect((await meta()).revision).toBe("theirs");
+});
+
+test("what is typed in the formula bar is kept when another workbook is opened, and when the site is left", async ({ page }) => {
+  const ids = await seed(page);
+  await openSheet(page, ids.Ash, "Ash");
+  const bar = async (text: string) => {
+    const grid = (await page.locator(".ss-grid canvas").first().boundingBox())!;
+    await page.mouse.click(grid.x + 90, grid.y + 180);
+    const box = (await page.locator(".ss-grid .ic-editor-container").first().boundingBox())!;
+    await page.mouse.click(box.x + 40, box.y + box.height / 2);
+    await page.keyboard.type(text);
+  };
+  await bar("typed in the bar");
+  await go(page, ids.Birch);
+  await expect(fileName(page)).toHaveValue("Birch");
+  await expect.poll(async () => (await byName(page, "Ash")).text).toContain("typed in the bar");
+  await page.waitForTimeout(500);
+  await bar("left in the bar");
+  await page.goto("/about");
+  await open(page, "/files");
+  await expect.poll(async () => (await byName(page, "Birch")).text).toContain("left in the bar");
+  expect(await stored(page)).toHaveLength(3);
 });
 
 test("the spreadsheet tool page keeps its work when it is left at once", async ({ page }) => {
