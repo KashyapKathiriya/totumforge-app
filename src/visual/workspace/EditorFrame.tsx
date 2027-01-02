@@ -194,8 +194,8 @@ export function EditorFrame({ kind }: { kind: string }) {
         first = false;
         const now = await openFile(kind, id);
         reading--;
-        // The file before this one stayed open, so the address names it again.
-        if (live && before && now === before) address(before.id);
+        // The file before this one stayed open, or the one asked for cannot be opened here. The address says so.
+        if (live && now && (now === before || (id && id !== "new" && now.id !== id))) address(now.id);
       }
       if (!live) return;
       follow();

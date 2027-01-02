@@ -206,3 +206,39 @@ describe("a file made under an id that was planned", () => {
     expect(await b.list()).toHaveLength(1);
   });
 });
+
+describe("a file replaced by one of another kind", () => {
+  it("is not written by an editor of the first kind, in either order", async () => {
+    for (const late of [false, true]) {
+      const { storage, a, b, id } = await setup();
+      const paper = { id, name: "Paper", content: "paper" };
+      const replace = async () => {
+        await b.remove(id);
+        await b.create("latex", paper);
+      };
+      if (late) storage.before = replace;
+      else await replace();
+      const before = await b.get(id);
+      await expect(a.write(id, "cells", { kind: "sheet" })).rejects.toBeInstanceOf(ChangedElsewhere);
+      expect(await b.get(id)).toEqual(late ? expect.objectContaining({ kind: "latex", name: "Paper" }) : before);
+      expect(await b.read(id)).toBe("paper");
+      expect(await b.versions(id)).toEqual([]);
+      await a.write(id, "more", { kind: "latex" });
+      expect(await b.read(id)).toBe("more");
+    }
+  });
+
+  it("does not take what was rescued for the first kind, whatever its revision or content", async () => {
+    for (const content of ["cells", "paper"]) {
+      const { a, b, id, rescue } = await setup();
+      await b.remove(id);
+      const { revision } = await b.create("latex", { id, name: "Paper", content: "paper" });
+      await b.rescue(rescue(content, { over: [revision] }));
+      await a.recover();
+      expect(await b.get(id)).toMatchObject({ kind: "latex", revision });
+      expect(await b.read(id)).toBe("paper");
+      const [own] = await b.list({ kind: "sheet" });
+      expect(await b.read(own!.id)).toBe(content);
+    }
+  });
+});

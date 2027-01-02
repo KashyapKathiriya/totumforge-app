@@ -208,13 +208,15 @@ export function createWorkspace(backend: Backend, { now = Date.now, newId = () =
     /**
      * Saves new content, and sometimes keeps the old as a version. With `over`, the revisions that the content was
      * made from, it throws {@link ChangedElsewhere} instead of replacing anything else. `was` is the name that the
-     * file had when `name` was read. `rescued` names the snapshots given to `rescue` that this content makes needless.
+     * file had when `name` was read. With `kind`, a file of another kind under this id counts as something else too.
+     * `rescued` names the snapshots given to `rescue` that this content makes needless.
      */
-    write: (id: string, content: unknown, options: { name?: string; was?: string; over?: string | (string | undefined)[]; revision?: string; rescued?: string[] } = {}) =>
+    write: (id: string, content: unknown, options: { kind?: string; name?: string; was?: string; over?: string | (string | undefined)[]; revision?: string; rescued?: string[] } = {}) =>
       untilDone(async () => {
         const meta = await get(id);
         if ("over" in options && !(meta && [options.over].flat().includes(meta.revision))) throw new ChangedElsewhere();
         if (!meta) throw new Error(GONE);
+        if (options.kind && meta.kind !== options.kind) throw new ChangedElsewhere();
         const at = now();
         const latest = (await backend.keys("versions", `${id}:`)).sort().at(-1);
         const before = await read(id);
@@ -251,12 +253,12 @@ export function createWorkspace(backend: Backend, { now = Date.now, newId = () =
             const { id, kind, content, over, snapshot: revision } = rescue;
             const meta = await get(id);
             const before = await read(id);
-            const here = meta !== undefined && over.includes(meta.revision);
+            const here = meta?.kind === kind && over.includes(meta.revision);
             const name = meta && here ? nameFor(meta, rescue) : meta?.name;
             // Each is put back once, by the tab that also removes it.
             const guards: Guard[] = [{ table: "meta", key, holds: (value) => value !== undefined }, asRead(id, meta)];
             const done: Write = { table: "meta", key };
-            if (meta && same(before, content) && name === meta.name) return (await commit([done], guards)) || null;
+            if (meta?.kind === kind && same(before, content) && name === meta.name) return (await commit([done], guards)) || null;
             if (meta && here) {
               const at = now();
               const next: FileMeta = { ...meta, name: name!, updated: at, size: sizeOf(content), revision };

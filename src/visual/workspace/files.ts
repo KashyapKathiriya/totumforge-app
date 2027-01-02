@@ -72,7 +72,8 @@ async function refresh(kind: string, active: Active) {
   const hold = holds.get(kind);
   const turn = turns.get(kind) ?? 0;
   const file = await workspace.get(active.id!);
-  if (!file) return;
+  // Another kind of file in its place is not for this screen. The next save here makes a file of its own.
+  if (file?.kind !== kind) return;
   const same = hold && file.revision !== undefined && file.revision === active.revision;
   const content = same ? null : await workspace.read(file.id);
   // Only now is it known what is unsaved here, or whether another file was opened meanwhile.
@@ -181,7 +182,7 @@ async function create(kind: string, active: Active, { over, rescued, ...given }:
   const file = await workspace.create(kind, { ...given, id }, { rescued }).catch((problem: unknown) => {
     if (!(problem instanceof ChangedElsewhere)) throw problem;
     // An earlier attempt landed after all, or another tab put back what this one kept as it closed.
-    return workspace.write(id, given.content, { name: given.name, over, revision: given.revision, rescued });
+    return workspace.write(id, given.content, { kind, name: given.name, over, revision: given.revision, rescued });
   });
   planned.delete(active);
   active.id = file.id;
@@ -200,7 +201,8 @@ async function part(kind: string, active: Active, save: Save) {
   const file = await create(kind, active, { ...save, over: [], name: there && name ? `Copy of ${name}` : name, folder: there?.folder });
   active.name = active.known = file.name;
   holds.get(kind)?.named(active);
-  if (there) toast(`This file was also changed somewhere else. Your version is now “${file.name}”.`, () => void openFile(kind, id), "Open the original");
+  if (there && there.kind !== kind) toast(`Another kind of file has taken this one’s place. Your version is now “${file.name}”.`);
+  else if (there) toast(`This file was also changed somewhere else. Your version is now “${file.name}”.`, () => void openFile(kind, id), "Open the original");
   else toast("This file was deleted. Your version is kept as a new file.");
   return file;
 }
@@ -225,7 +227,7 @@ function write(kind: string, active: Active) {
       let file: FileMeta;
       try {
         if (!id) file = await create(kind, active, { ...save, name });
-        else file = await workspace.write(id, content, { name, was, revision, rescued: save.rescued, ...(holds.has(kind) ? { over: save.over } : {}) });
+        else file = await workspace.write(id, content, { kind, name, was, revision, rescued: save.rescued, ...(holds.has(kind) ? { over: save.over } : {}) });
       } catch (problem) {
         if (!(problem instanceof ChangedElsewhere)) throw problem;
         file = await part(kind, active, save);
@@ -415,6 +417,14 @@ export async function openFile(kind: string, id?: string, { leave = false }: { l
       }
       const file = id ? await workspace.get(id) : (files.find((f) => f.id === last) ?? files[0]);
       if (id && !file) toast("That file is no longer on this device.");
+      else if (file && file.kind !== kind) {
+        // An address with the wrong editor in it. What is written here must not end up in that file.
+        if (over(kind, turn)) return null;
+        const there = `/edit/${file.kind}#f=${file.id}`;
+        toast(`“${file.name}” belongs to another app, so it was not opened here.`, () => location.assign(there), "Open it there");
+        const before = open.get();
+        if (before) return before;
+      }
       else if (file) active = activeOf(file, await workspace.read(file.id));
     }
     const left = [...waiting.keys()].find((other) => active.id && other.id === active.id);

@@ -497,3 +497,87 @@ describe("one workbook in two tabs", () => {
     expect(await storage.disk.read(file!.id)).toBe("still here");
   });
 });
+
+describe("a file of another kind under the id that was asked for", () => {
+  const before = { name: "Ash", bytes: new Uint8Array([1, 2, 3]) };
+  let meta: Awaited<ReturnType<typeof sheet>>;
+  beforeEach(async () => void (meta = await sheet("A", before)));
+  const untouched = async () => {
+    expect(await storage.disk.get("A")).toEqual(meta);
+    expect(await storage.disk.read("A")).toEqual(before);
+    expect(await storage.disk.versions("A")).toEqual([]);
+  };
+
+  it("is not opened, and what is written goes to a file of its own", async () => {
+    const { files, said, toastMessage } = await openTab(storage);
+    const active = (await files.openFile("latex", "A"))!;
+    expect(active).toMatchObject({ id: null, content: null });
+    expect(said()).toContain("“A”");
+    expect(toastMessage.get()!.action).toBe("Open it there");
+    files.keep("latex", Object.assign(active, { content: { source: "typed" } }));
+    expect(await files.flush()).toBe(true);
+    await untouched();
+    expect((await storage.disk.list({ kind: "latex" })).map((file) => file.id)).toEqual([active.id]);
+    // It is not taken for the file worked on last.
+    expect((await files.openFile("latex"))!.id).toBe(active.id);
+  });
+
+  it("leaves the open file where it is", async () => {
+    await storage.disk.create("latex", { id: "L", name: "Paper", content: { source: "mine" } });
+    const { files } = await openTab(storage);
+    const open = await files.openFile("latex", "L");
+    expect(await files.openFile("latex", "A")).toBe(open);
+    expect(files.slot("latex").get()).toBe(open);
+    // A file of the right kind is saved as ever.
+    files.keep("latex", Object.assign(open!, { content: { source: "more" } }));
+    await files.flush();
+    expect((await onDisk("L")).content).toEqual({ source: "more" });
+    await untouched();
+  });
+
+  it("does not take a draft that was noted for it", async () => {
+    const { files } = await openTab(storage);
+    localStorage.setItem("totumforge:draft:latex", JSON.stringify({ id: "A", name: "A", content: { source: "draft" }, at: Date.now() + 1000 }));
+    expect((await files.openFile("latex", "A"))!.content).toBeNull();
+    await files.flush();
+    await untouched();
+  });
+
+  it("is not written over when it took the place of the open one, also by a save under way", async () => {
+    for (const late of [false, true]) {
+      storage = makeStorage();
+      await storage.disk.create("latex", { id: "A", name: "Paper", content: { source: "mine" } });
+      const { files, said } = await openTab(storage);
+      const open = (await files.openFile("latex", "A"))!;
+      // A backup brings another kind of file under the same id.
+      const replace = async () => {
+        await storage.disk.remove("A");
+        meta = await sheet("A", before);
+      };
+      if (late) storage.before = replace;
+      else await replace();
+      files.keep("latex", Object.assign(open, { content: { source: "unsaved" } }));
+      expect(await files.flush()).toBe(true);
+      await untouched();
+      const [own] = await storage.disk.list({ kind: "latex" });
+      expect(own!.id).toBe(open.id);
+      expect(await storage.disk.read(own!.id)).toEqual({ source: "unsaved" });
+      expect(said()).toContain(`“${own!.name}”`);
+    }
+  });
+
+  it("is not shown when another tab says that it changed", async () => {
+    storage = makeStorage();
+    await storage.disk.create("latex", { id: "A", name: "Paper", content: { source: "mine" } });
+    const one = await openTab(storage);
+    const open = await one.files.openFile("latex", "A");
+    await storage.disk.remove("A");
+    await sheet("A", before);
+    const two = await openTab(storage);
+    two.files.changed("A");
+    await two.files.openFile("sheet", "A");
+    two.files.changed("A");
+    await settled(80);
+    expect(one.files.slot("latex").get()).toBe(open);
+  });
+});

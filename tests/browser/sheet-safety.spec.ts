@@ -359,3 +359,33 @@ test("a save from another tab that lands just before this one is still noticed",
   expect((await byName(page, "Copy of Ash")).text).toContain("mine");
   expect((await byName(page, "Ash")).text).toBe("Ash 2 sum 42");
 });
+
+test("a workbook asked for in the address of another editor is not touched, and can be opened in its own", async ({ page }) => {
+  const ids = await seed(page);
+  const before = await byName(page, "Ash");
+  await open(page, `/edit/latex#f=${ids.Ash}`);
+  const source = page.getByRole("textbox", { name: "LaTeX source" });
+  await expect(source).toBeVisible();
+  await expect(fileName(page)).not.toHaveValue("Ash");
+  await expect(page).not.toHaveURL(new RegExp(ids.Ash));
+  const there = page.getByRole("button", { name: "Open it there" });
+  await expect(there).toBeVisible();
+  await source.fill("latex from the wrong editor");
+  // It is saved, in a file of its own, which the address then names.
+  await expect(page).toHaveURL(/#f=[\w-]{8,}/);
+  await expect(page.locator(".ws-state")).toHaveText("Saved on this device");
+  expect(await byName(page, "Ash")).toEqual(before);
+  expect(await stored(page)).toHaveLength(4);
+
+  // The same with a paper open, this time going on to the workbook.
+  const own = page.url();
+  await go(page, ids.Ash);
+  await expect(there).toBeVisible();
+  await expect(page).toHaveURL(own);
+  await expect(source).toHaveValue("latex from the wrong editor");
+  await there.click();
+  await expect(page).toHaveURL(new RegExp(`/edit/sheet#f=${ids.Ash}`));
+  await expect(fileName(page)).toHaveValue("Ash");
+  await expect(page.locator(".ss-grid canvas").first()).toBeVisible();
+  expect(await byName(page, "Ash")).toEqual(before);
+});
