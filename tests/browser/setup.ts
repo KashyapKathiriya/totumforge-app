@@ -95,5 +95,9 @@ export async function choose(page: Page, list: string, option: string) {
   await page.getByRole("option", { name: option, exact: true }).click();
 }
 
-/** Playwright's WebKit on Linux reports a space in a download's name as "_" (microsoft/playwright#44130). Safari keeps it. */
-export const savedAs = (name: string, browserName: string) => (browserName === "webkit" ? name.replace(/ /g, "_") : name);
+/**
+ * The file name a download suggests. Playwright's WebKit builds for Windows report a space as "_"
+ * (microsoft/playwright#44130); the Linux build (1.66.1, checked in the cloud) keeps it, as Safari does.
+ * Each is asserted as it is, so a change in either shows up.
+ */
+export const savedAs = (name: string, browserName: string) => (browserName === "webkit" && process.platform !== "linux" ? name.replace(/ /g, "_") : name);
