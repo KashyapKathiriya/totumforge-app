@@ -45,6 +45,8 @@ const PAGES = [
   "/about",
   "/privacy",
 ];
+/** The pages in parts, so that the long sweeps over all of them share the workers. */
+const PARTS = Array.from({ length: Math.ceil(PAGES.length / 10) }, (_, i) => PAGES.slice(i * 10, i * 10 + 10));
 
 test("the home page holds only the tools and the categories", async ({ page }) => {
   await open(page, "/");
@@ -477,55 +479,73 @@ test("an unknown address says so", async ({ page }) => {
   expect(await response.text()).toContain("There is no page here");
 });
 
-for (const colorScheme of ["light", "dark"] as const)
-  for (const surface of ["solid", "glass"] as const)
-  test(`accessibility rules pass, ${colorScheme}, ${surface}`, async ({ page, browserName }) => {
-    test.slow();
-    // The same sweep takes far longer in Firefox and WebKit on the CI runners.
-    if (browserName !== "chromium") test.setTimeout(300_000);
-    await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
-    if (surface === "glass")
-      await page.addInitScript(() => {
-        const saved = JSON.parse(localStorage.getItem("totumforge:prefs") ?? "{}");
-        if (!saved.look) localStorage.setItem("totumforge:prefs", JSON.stringify({ ...saved, version: 4, look: "glass", accent: "ocean", radius: 4, surface: "glass" }));
-      });
-    const problems: string[] = [];
-    const check = async (where: string) => {
-      const { violations } = await new AxeBuilder({ page })
-        .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"])
-        .analyze();
-      for (const { id, nodes } of violations) problems.push(`${where}: ${id}: ${nodes.map((node) => node.target.join(" ")).join(" | ")}`);
+const AXE = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"];
+test.describe("accessibility rules pass", () => {
+  for (const surface of ["solid", "glass"] as const) {
+    /** Every rule in the light theme. Then the same page turns dark, where only the rules about color can differ. */
+    const sweep = async (page: Page) => {
+      await page.emulateMedia({ colorScheme: "light", reducedMotion: "reduce" });
+      if (surface === "glass")
+        await page.addInitScript(() => {
+          const saved = JSON.parse(localStorage.getItem("totumforge:prefs") ?? "{}");
+          if (!saved.look) localStorage.setItem("totumforge:prefs", JSON.stringify({ ...saved, version: 4, look: "glass", accent: "ocean", radius: 4, surface: "glass" }));
+        });
+      const problems: string[] = [];
+      const note = (where: string, { violations }: Awaited<ReturnType<AxeBuilder["analyze"]>>) => {
+        for (const { id, nodes } of violations) problems.push(`${where}: ${id}: ${nodes.map((node) => node.target.join(" ")).join(" | ")}`);
+      };
+      const check = async (where: string) => {
+        note(where, await new AxeBuilder({ page }).withTags(AXE).analyze());
+        await page.emulateMedia({ colorScheme: "dark" });
+        // Canvases and editors are drawn again for the other theme.
+        await page.waitForTimeout(100);
+        note(`${where}, dark`, await new AxeBuilder({ page }).withRules(["color-contrast", "link-in-text-block"]).analyze());
+        await page.emulateMedia({ colorScheme: "light" });
+      };
+      return { check, problems };
     };
-    for (const path of PAGES) {
-      await open(page, path);
-      const sample = page.getByRole("button", { name: "Try a sample" });
-      // A pipeline with no steps has nothing to fill in yet.
-      if ((await sample.count()) && (await sample.isEnabled())) await sample.click();
-      await page.waitForTimeout(400);
-      await check(path);
-    }
-    await page.keyboard.press("Control+k");
-    await check("search");
-    await page.keyboard.press("Escape");
-    await page.keyboard.press("?");
-    await check("shortcuts");
-    await open(page, "/");
-    await page.getByRole("button", { name: "Arrange", exact: true }).click();
-    await check("arranging the default page");
-    await page.getByRole("button", { name: "Workbench" }).click();
-    await check("arranging panels");
-    await page.getByRole("button", { name: "Done", exact: true }).click();
-    await check("panels");
-    expect(problems).toEqual([]);
-  });
+    for (const [i, pages] of PARTS.entries())
+      test(`${surface}, pages part ${i + 1}`, async ({ page }) => {
+        test.slow();
+        const { check, problems } = await sweep(page);
+        for (const path of pages) {
+          await open(page, path);
+          const sample = page.getByRole("button", { name: "Try a sample" });
+          // A pipeline with no steps has nothing to fill in yet.
+          if ((await sample.count()) && (await sample.isEnabled())) await sample.click();
+          await page.waitForTimeout(400);
+          await check(path);
+        }
+        expect(problems).toEqual([]);
+      });
+    test(`${surface}, search, shortcuts and arranging`, async ({ page }) => {
+      test.slow();
+      const { check, problems } = await sweep(page);
+      await open(page, "/privacy");
+      await page.keyboard.press("Control+k");
+      await check("search");
+      await page.keyboard.press("Escape");
+      await page.keyboard.press("?");
+      await check("shortcuts");
+      await open(page, "/");
+      await page.getByRole("button", { name: "Arrange", exact: true }).click();
+      await check("arranging the default page");
+      await page.getByRole("button", { name: "Workbench" }).click();
+      await check("arranging panels");
+      await page.getByRole("button", { name: "Done", exact: true }).click();
+      await check("panels");
+      expect(problems).toEqual([]);
+    });
+  }
+});
 
 for (const width of [360, 768, 1280])
-  test(`nothing is cut off at ${width} px`, async ({ page }) => {
-    // Every page in one test, which does not fit the usual limit in WebKit on the CI runners.
+  for (const [i, pages] of PARTS.entries())
+  test(`nothing is cut off at ${width} px, pages part ${i + 1}`, async ({ page }) => {
     test.slow();
     await page.setViewportSize({ width, height: 800 });
     const problems: string[] = [];
-    for (const path of PAGES) {
+    for (const path of pages) {
       await open(page, path);
       const sample = page.getByRole("button", { name: "Try a sample" });
       // A pipeline with no steps has nothing to fill in yet.
