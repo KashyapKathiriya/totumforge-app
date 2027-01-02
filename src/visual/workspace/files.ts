@@ -129,7 +129,9 @@ const moved = () => saves.set((n) => n + 1);
 /** How the open file of this kind is doing. */
 export function stateOf(kind: string): SaveState {
   const active = slot(kind).get();
-  if (broken.has(kind) || holds.get(kind)?.stuck() || (active && waiting.get(active)?.failed)) return "failed";
+  // A file that was left behind with unsaved changes still counts, so the bar does not say "Saved" over it.
+  const failed = [...waiting.values()].some((entry) => entry.kind === kind && entry.failed);
+  if (broken.has(kind) || holds.get(kind)?.stuck() || failed) return "failed";
   return active && unsaved(active) ? "saving" : "saved";
 }
 
@@ -399,9 +401,13 @@ export async function openFile(kind: string, id?: string, { leave = false }: { l
     refuse(active, () => void openFile(kind, id, { leave: true }));
     return active;
   };
+  const stayOpen = () => {
+    const current = open.get();
+    return current ? stay(current) : null;
+  };
   listen();
   holds.get(kind)?.commit();
-  if (held && !(await settle(kind))) return over(kind, turn) ? null : stay(open.get()!);
+  if (held && !(await settle(kind))) return over(kind, turn) ? null : stayOpen();
   await flush();
   let active: Active = { id: null, content: null, fresh: id === "new" };
   let sound = true;
@@ -450,7 +456,7 @@ export async function openFile(kind: string, id?: string, { leave = false }: { l
     toast("This browser is not letting the site save anything, so work here is not kept.");
   }
   // Something may have been typed while the next file was read.
-  if (held && !(await settle(kind))) return over(kind, turn) ? null : stay(open.get()!);
+  if (held && !(await settle(kind))) return over(kind, turn) ? null : stayOpen();
   if (over(kind, turn)) return null;
   if (active.id) remember(kind, active.id);
   if (sound) broken.delete(kind);

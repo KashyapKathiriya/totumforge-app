@@ -46,6 +46,21 @@ describe("saving the open files", () => {
     expect((await onDisk("A")).content).toBe("A1");
   });
 
+  it("still says failed for a file that was left behind unsaved, once another one is open", async () => {
+    await sheet("A");
+    await sheet("B");
+    const { files } = await openTab(storage);
+    const a = (await files.openFile("sheet", "A"))!;
+    storage.refuse = true;
+    files.keep("sheet", Object.assign(a, { content: "A1" }));
+    expect(await files.flush()).toBe(false);
+    await files.openFile("sheet", "B", { leave: true });
+    expect(files.stateOf("sheet")).toBe("failed");
+    storage.refuse = false;
+    expect(await files.flush()).toBe(true);
+    expect(files.stateOf("sheet")).toBe("saved");
+  });
+
   it("does not call a file saved because another one was", async () => {
     await sheet("A");
     await storage.disk.create("markdown", { id: "M", name: "M", content: "m" });

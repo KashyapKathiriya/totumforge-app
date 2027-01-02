@@ -192,8 +192,12 @@ export function EditorFrame({ kind }: { kind: string }) {
         reading++;
         if (first) setReady(false);
         first = false;
-        const now = await openFile(kind, id);
-        reading--;
+        let now: Awaited<ReturnType<typeof openFile>> = null;
+        try {
+          now = await openFile(kind, id);
+        } finally {
+          reading--;
+        }
         // The file before this one stayed open, or the one asked for cannot be opened here. The address says so.
         if (live && now && (now === before || (id && id !== "new" && now.id !== id))) address(now.id);
       }

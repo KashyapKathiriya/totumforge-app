@@ -23,6 +23,7 @@ These are not built, and cannot be while files stay in one browser with no sign-
 | Sort by name or time | Yes |
 | Trash empties itself | No. Google deletes after 30 days; here files stay until you empty it. |
 | Version history | Sheets, slides, diagrams and plans. Not documents or whiteboards. |
+| Two tabs on one file, and a tab that closes mid-save | Changes are kept before the page closes. If another tab saved the same file first, this tab's work becomes a "Copy of" file, and a file is never saved as another kind of editor. Not live co-editing: that is the collaboration tool. |
 | Back up and restore everything | Yes, documents and whiteboards included, with an optional passphrase. By hand, to one file. |
 | Upload any file and preview it | No. Import opens Excel, CSV, PowerPoint, Word, Markdown, HTML and text files as workspace files. |
 | Grid view with thumbnails, multi-select | A grid view with an icon for each file. No thumbnails or multi-select. |
